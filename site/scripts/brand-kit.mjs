@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// brand-kit 1.0.2: every logo file a brand needs, generated from one master mark and one token file.
+// brand-kit 1.0.6: every logo file a brand needs, generated from one master mark and one token file.
 //
 //   node scripts/brand-kit.mjs            write the kit and the site's icon files
 //   node scripts/brand-kit.mjs --check    fail if any file on disk differs from what the sources make
@@ -23,11 +23,14 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { deflateSync, crc32 } from "node:zlib";
 import { Resvg } from "@resvg/resvg-js";
 
-const VERSION = "1.0.2";
+const VERSION = "1.0.6";
 const ROOT = process.cwd();
+const SCRIPT = relative(ROOT, fileURLToPath(import.meta.url)); // named in the generated README
 const CHECK = process.argv.includes("--check");
 const S = 1024;
 
@@ -56,6 +59,8 @@ const paint = (v) => (typeof v === "string" && v.startsWith("{") ? token(v.slice
 // A brand may also give a simpler mark for small sizes (kit.small = { mark, below }), drawn in the same
 // coordinates; rasters narrower than `below` px use it. Placement always comes from the main mark's box.
 // kit.small.markSize (with or without a small mark) sets the mark larger on icons narrower than `below` px.
+// kit.small may also be a list of these, one per size (pixel hinting differs at 16 and 32 px); the entry with the
+// lowest `below` above the raster's width applies.
 function loadMark(path) {
   const src = readFileSync(join(ROOT, path), "utf8");
   const vb = src.match(/viewBox="([^"]+)"/)?.[1].split(/[ ,]+/).map(Number);
@@ -82,8 +87,9 @@ function loadMark(path) {
   return { vb, inner, roles, painted, mono };
 }
 const MAIN = loadMark(kit.mark ?? "brand/mark.svg");
-const SMALL = kit.small?.mark ? loadMark(kit.small.mark) : null;
-const markFor = (width) => (SMALL && width < kit.small.below ? SMALL : MAIN);
+const SMALLS = [].concat(kit.small ?? []).map((s) => ({ ...s, M: s.mark ? loadMark(s.mark) : null })).sort((a, b) => a.below - b.below);
+const smallFor = (width) => SMALLS.find((s) => width < s.below);
+const markFor = (width) => smallFor(width)?.M ?? MAIN;
 
 // Bounding box of the mark as resvg draws it (strokes included), in mark units. Measured on the solid art:
 // resvg's getBBox ignores masks, so a mark with holes would measure as the whole mask area.
@@ -95,11 +101,14 @@ const box = kit.box ?? [bb.x, bb.y, bb.width, bb.height]; // an explicit optical
 // Placement: the mark's longer side is `markSize` of the canvas, centred on its box (plus an optional
 // optical offset in mark units). Both numbers are brand rules, written once in the token file.
 function place(size, markSize, offset = [0, 0]) {
-  const s = r4((markSize * size) / Math.max(box[2], box[3])); // rounded before the translate is worked out from it
+  // The scale keeps 8 decimals and the translate is worked out from that same rounded scale: at 4 decimals a
+  // scale like 0.597333 lands up to 0.04 px off at the mark's edge, enough to move thin lines (found on Tickerz).
+  const s = r8((markSize * size) / Math.max(box[2], box[3]));
   const cx = box[0] + box[2] / 2 + offset[0], cy = box[1] + box[3] / 2 + offset[1];
-  return `translate(${r4(size / 2 - s * cx)} ${r4(size / 2 - s * cy)}) scale(${r4(s)})`;
+  return `translate(${r4(size / 2 - s * cx)} ${r4(size / 2 - s * cy)}) scale(${s})`;
 }
 const r4 = (n) => Math.round(n * 1e4) / 1e4;
+const r8 = (n) => Math.round(n * 1e8) / 1e8;
 
 // ---- documents ----------------------------------------------------------------------------------
 const icon = kit.icon;                     // { markSize, offset?, radius? }
@@ -117,11 +126,11 @@ function groundRect(size, way, radius = 0) {
 }
 function roleMap(way) { return Object.fromEntries(Object.entries(way.roles).map(([k, v]) => [k, paint(v)])); }
 
-function iconSvg(wayName, { size = S, radius = 0, markSize, ground = true, px = S } = {}) {
+function iconSvg(wayName, { size = S, radius = 0, markSize, offset = icon.offset, ground = true, px = S } = {}) {
   const way = ways[wayName], M = markFor(px);
-  markSize ??= kit.small?.markSize && px < kit.small.below ? kit.small.markSize : icon.markSize;
+  markSize ??= smallFor(px)?.markSize ?? icon.markSize;
   const art = way.mono ? M.mono(paint(way.mono), `m-${wayName}`) : M.painted(roleMap(way));
-  return svgDoc(size, `<defs>${defs}</defs>${ground ? groundRect(size, way, radius) : ""}<g transform="${place(size, markSize, icon.offset)}">${art}</g>`);
+  return svgDoc(size, `<defs>${defs}</defs>${ground ? groundRect(size, way, radius) : ""}<g transform="${place(size, markSize, offset)}">${art}</g>`);
 }
 function markSvg(ink, id, px = S) {
   const M = markFor(px);
@@ -130,8 +139,37 @@ function markSvg(ink, id, px = S) {
 }
 
 // ---- rasters ------------------------------------------------------------------------------------
+// A raster mark (an <image> in mark.svg, for a drawing) is drawn at 1024 px or more and averaged down:
+// resvg samples an embedded image without mipmaps, so a large drawing shrunk to favicon size would alias.
+const RASTER = /<image\b/.test(MAIN.inner);
 function png(svg, width) {
-  return Buffer.from(new Resvg(svg, { fitTo: { mode: "width", value: width }, background: "rgba(0,0,0,0)" }).render().asPng());
+  const k = RASTER ? Math.ceil(S / width) : 1;
+  if (k === 1) return Buffer.from(new Resvg(svg, { fitTo: { mode: "width", value: width }, background: "rgba(0,0,0,0)" }).render().asPng());
+  const big = new Resvg(svg, { fitTo: { mode: "width", value: width * k }, background: "rgba(0,0,0,0)" }).render();
+  const W = big.width, h = Math.round(big.height / k), src = big.pixels, out = Buffer.alloc(width * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < width; x++) {
+    const sum = [0, 0, 0, 0];
+    for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) {
+      const o = ((y * k + j) * W + x * k + i) * 4;
+      for (let c = 0; c < 4; c++) sum[c] += src[o + c]; // premultiplied, so a plain average is right
+    }
+    const o = (y * width + x) * 4, a = sum[3] / (k * k);
+    for (let c = 0; c < 3; c++) out[o + c] = a ? Math.min(255, Math.round((sum[c] / (k * k)) * 255 / a)) : 0;
+    out[o + 3] = Math.round(a);
+  }
+  return encodePng(width, h, out);
+}
+function encodePng(w, h, rgba) { // 8-bit RGBA, no filter, zlib level 9
+  const rows = Buffer.alloc((w * 4 + 1) * h);
+  for (let y = 0; y < h; y++) rgba.copy(rows, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4);
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type), data]), crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body));
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr.set([8, 6, 0, 0, 0], 8);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr),
+    chunk("IDAT", deflateSync(rows, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
 }
 function ico(pngs) { // PNG-in-ICO, one entry per size
   const head = Buffer.alloc(6 + 16 * pngs.length);
@@ -184,14 +222,16 @@ if (kit.oneColor !== false) put(`${OUT}/apple/${kit.slug}-tinted.png`, png(markS
 // Web: the five files and the manifest icons.
 const fav = kit.favicon ?? {};
 const favRadius = fav.radius ?? icon.radius ?? 0;
-// favicon.ground: false for a favicon that is the bare mark, with no tile behind it.
-const favGround = fav.ground !== false;
-const favLight = iconSvg(fav.light ?? "default", { radius: favRadius, ground: favGround, px: 32 });
-const favAt = (n) => iconSvg(fav.light ?? "default", { radius: favRadius, ground: favGround, px: n });
+const favSize = fav.markSize; // a brand whose tab icon draws the mark larger than its app icon sets favicon.markSize
+const favOffset = fav.offset; // and favicon.offset, when that tab icon also sits differently
+const favGround = fav.ground !== false; // favicon.ground: false for a favicon that is the bare mark, with no tile
+// The SVG favicon is drawn at tab size, unless favicon.svgPx says otherwise (when it is also an install icon).
+const favPx = fav.svgPx ?? 32;
+const favLight = iconSvg(fav.light ?? "default", { radius: favRadius, ground: favGround, px: favPx, markSize: favSize, offset: favOffset });
+const favAt = (n) => iconSvg(fav.light ?? "default", { radius: favRadius, ground: favGround, px: n, markSize: favSize, offset: favOffset });
 let favSvg = favLight;
-if (SMALL) favSvg = favLight; // the SVG favicon is drawn at tab size
 if (fav.dark && ways[fav.dark]) { // one SVG that follows the system theme
-  const darkInner = iconSvg(fav.dark, { radius: favRadius, ground: favGround, px: 32 }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>\n$/, "");
+  const darkInner = iconSvg(fav.dark, { radius: favRadius, ground: favGround, px: favPx, markSize: favSize, offset: favOffset }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>\n$/, "");
   const lightInner = favLight.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\n$/, "");
   favSvg = svgDoc(S, `<style>.d{display:none}@media (prefers-color-scheme:dark){.l{display:none}.d{display:inline}}</style>` +
     `<g class="l">${lightInner}</g><g class="d">${darkInner.replace(/id="m-/g, 'id="md-').replace(/url\(#m-/g, "url(#md-")}</g>`);
@@ -201,15 +241,21 @@ put(`${OUT}/web/favicon.ico`, ico([16, 32, 48].map((n) => [n, png(favAt(n), n)])
 put(`${OUT}/web/apple-touch-icon.png`, png(iconSvg("default", { px: 180 }), 180));
 put(`${OUT}/web/icon-192.png`, png(iconSvg("default", { px: 192 }), 192));
 put(`${OUT}/web/icon-512.png`, png(iconSvg("default", { px: 512 }), 512));
-// Maskable: the mark inside the circle of radius 40%, on its ground.
-const maskSize = Math.min(icon.markSize, (0.8 * Math.max(box[2], box[3])) / Math.hypot(box[2], box[3]));
+// Maskable: the mark inside the circle of radius 40%, on its ground. The optical offset moves the box off centre,
+// so its farthest corner is measured from the point placed at the centre (the same size as before with no offset).
+const [odx, ody] = icon.offset ?? [0, 0];
+const maskSize = Math.min(icon.markSize, (0.8 * Math.max(box[2], box[3])) / Math.hypot(box[2] + 2 * Math.abs(odx), box[3] + 2 * Math.abs(ody)));
 const maskSvg = iconSvg("default", { markSize: maskSize, px: 512 });
 circleSafe("maskable icon", iconSvg("default", { markSize: maskSize, ground: false }), 0.4);
 put(`${OUT}/web/icon-mask.png`, png(maskSvg, 512));
+// Monochrome (opt-in, kit.monochrome: true): white on transparent at the maskable size, holes open. The
+// manifest's "monochrome" purpose uses only the alpha channel, for badges and themed launchers.
+if (kit.monochrome) put(`${OUT}/web/icon-mono.png`, png(svgDoc(S, `<defs>${defs}</defs><g transform="${place(S, maskSize, icon.offset)}">${markFor(512).mono("#FFFFFF", "mm")}</g>`), 512));
 put(`${OUT}/web/manifest-icons.json`, JSON.stringify({ icons: [
   { src: "/icon-192.png", type: "image/png", sizes: "192x192" },
   { src: "/icon-mask.png", type: "image/png", sizes: "512x512", purpose: "maskable" },
   { src: "/icon-512.png", type: "image/png", sizes: "512x512" },
+  ...(kit.monochrome ? [{ src: "/icon-mono.png", type: "image/png", sizes: "512x512", purpose: "monochrome" }] : []),
 ] }, null, 2) + "\n");
 
 // The site's own icon files, copied from the kit so the live site and the kit can never differ.
@@ -231,7 +277,7 @@ function readme() {
   const way = (n) => `\`${n}\` (ground ${[].concat(ways[n].ground).map(paint).join(" under ")})`;
   return `# ${kit.name} brand kit
 
-Generated by \`scripts/brand-kit.mjs\` from \`${kit.mark ?? "brand/mark.svg"}\` and \`${TOKENS}\`. Do not edit these files; edit the sources and run \`node scripts/brand-kit.mjs${TOKENS === "brand/brand.tokens.json" ? "" : ` --tokens ${TOKENS}`}\`. \`--check\` fails when anything here is out of date.
+Generated by \`${SCRIPT}\` from \`${kit.mark ?? "brand/mark.svg"}\` and \`${TOKENS}\`. Do not edit these files; edit the sources and run \`node ${SCRIPT}${TOKENS === "brand/brand.tokens.json" ? "" : ` --tokens ${TOKENS}`}\`. \`--check\` fails when anything here is out of date.
 
 ## Which file, where
 
@@ -240,7 +286,7 @@ Generated by \`scripts/brand-kit.mjs\` from \`${kit.mark ?? "brand/mark.svg"}\` 
 | Profile picture (X, Instagram, LinkedIn, GitHub, Discord, Slack) | \`icon/${kit.slug}-icon-default.png\` (1024) or \`icon/${kit.slug}-avatar-400.png\` |
 | App icon, App Store or Xcode | \`icon/${kit.slug}-icon-default.png\` (1024, square, opaque, no rounded corners: the system masks it) |
 | Icon Composer (iOS 26 and later) | \`apple/${kit.slug}-background.svg\` and \`apple/${kit.slug}-foreground.svg\` as layers${ways.dark ? `; \`apple/${kit.slug}-dark.png\` for the dark appearance` : ""}${kit.oneColor !== false ? `; \`apple/${kit.slug}-tinted.png\` for tinted` : ""} |
-| Website | \`web/\`: favicon.ico, icon.svg${fav.dark && ways[fav.dark] ? " (follows light and dark mode)" : ""}, apple-touch-icon.png, icon-192.png, icon-512.png, icon-mask.png and \`manifest-icons.json\` |
+| Website | \`web/\`: favicon.ico, icon.svg${fav.dark && ways[fav.dark] ? " (follows light and dark mode)" : ""}, apple-touch-icon.png, icon-192.png, icon-512.png, icon-mask.png${kit.monochrome ? ", icon-mono.png" : ""} and \`manifest-icons.json\` |
 | On top of a photo, a slide or a document | \`mark/\`: the mark with no background${kit.oneColor !== false ? ", in colour, black or white" : ", in colour"} |
 
 ## Rules
@@ -255,10 +301,10 @@ ${kit.notes ? kit.notes.map((n) => `- ${n}`).join("\n") + "\n" : ""}`;
 // Text files (SVG, JSON, Markdown) must match byte for byte. Rasters must match pixel for pixel within
 // 2/255 per channel: resvg is pinned, but a Mac (arm64) and a Linux build server (x64) can round a
 // float differently, and that must never fail a build. kit.json is compared on its file list only.
-function pixels(pngBuf) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg"><image href="data:image/png;base64,${pngBuf.toString("base64")}"/></svg>`;
-  const img = new Resvg(svg).render();
-  return img;
+function pixels(pngBuf) { // decode a PNG through resvg at its own size (width and height from the IHDR chunk)
+  const w = pngBuf.readUInt32BE(16), h = pngBuf.readUInt32BE(20);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><image width="${w}" height="${h}" href="data:image/png;base64,${pngBuf.toString("base64")}"/></svg>`;
+  return new Resvg(svg).render();
 }
 function icoEntries(buf) {
   const n = buf.readUInt16LE(4), out = [];
@@ -268,7 +314,8 @@ function icoEntries(buf) {
 function samePixels(a, b) {
   const pa = pixels(a), pb = pixels(b);
   if (pa.width !== pb.width || pa.height !== pb.height) return false;
-  for (let i = 0; i < pa.pixels.length; i++) if (Math.abs(pa.pixels[i] - pb.pixels[i]) > 2) return false;
+  const x = pa.pixels, y = pb.pixels; // read once: resvg-js copies the buffer on every .pixels access
+  for (let i = 0; i < x.length; i++) if (Math.abs(x[i] - y[i]) > 2) return false;
   return true;
 }
 function same(p, disk, made) {
