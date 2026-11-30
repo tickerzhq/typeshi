@@ -70,7 +70,7 @@ export function drawing({ radius, width, adaptive = false }) {
 const EDGE = 16;
 
 /** The tile as the header shows it. At tab size fn fills two thirds of it so it reads at 16 px (the brand
- * kit's favicon.markSize); as an app icon it gets more room, as app icons do. */
+ * kit's small.markSize); as an app icon it gets more room, as app icons do. */
 const TAB = { radius: 1 / 6, width: 0.66 };
 const APP = { radius: 1 / 6, width: 0.58 };
 

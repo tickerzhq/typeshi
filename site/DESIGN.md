@@ -104,7 +104,7 @@ added them.
 | `public/icons/icon-192.png`, `icon-512.png` | 192, 512 | kit | the manifest (`src/app/manifest.ts`), full bleed like the apple icon |
 | `public/icons/icon-maskable-512.png` | 512 | kit | full bleed, `fn` at 56% of the side, its corners inside the central circle of radius 40% that every Android mask keeps. Never the same file as an "any" icon |
 
-At tab size `fn` spans two thirds of the tile so it reads at 16 px (`favicon.markSize`, 0.66); the app icons
+At tab size `fn` spans two thirds of the tile so it reads at 16 px (`small.markSize`, 0.66, for every icon under 64 px); the app icons
 give it more room (`icon.markSize`, 0.56). `npm test` fails when a kit file is out of date
 (`scripts/brand-kit.test.mjs`), when its colors leave the tokens, or when `brand/mark.svg` is no longer the tab
 icon's `fn`. The two PNGs `icons.mjs` still makes carry a hash of their drawing (a `tEXt` chunk), and

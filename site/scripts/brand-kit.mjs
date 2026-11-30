@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// brand-kit 1.0.1: every logo file a brand needs, generated from one master mark and one token file.
+// brand-kit 1.0.2: every logo file a brand needs, generated from one master mark and one token file.
 //
 //   node scripts/brand-kit.mjs            write the kit and the site's icon files
 //   node scripts/brand-kit.mjs --check    fail if any file on disk differs from what the sources make
@@ -26,7 +26,7 @@ import { dirname, join, relative } from "node:path";
 import { createHash } from "node:crypto";
 import { Resvg } from "@resvg/resvg-js";
 
-const VERSION = "1.0.1";
+const VERSION = "1.0.2";
 const ROOT = process.cwd();
 const CHECK = process.argv.includes("--check");
 const S = 1024;
@@ -36,7 +36,6 @@ const TOKENS = ti > 0 ? process.argv[ti + 1] : "brand/brand.tokens.json";
 const tokens = JSON.parse(readFileSync(join(ROOT, TOKENS), "utf8"));
 const kit = tokens.$extensions?.["com.skirberg.brand-kit"];
 if (!kit) fail(`${TOKENS} has no $extensions["com.skirberg.brand-kit"]`);
-const markSrc = readFileSync(join(ROOT, kit.mark ?? "brand/mark.svg"), "utf8");
 const OUT = kit.outDir ?? "public/brand/kit";
 
 function fail(msg) { console.error(`brand-kit: ${msg}`); process.exit(1); }
@@ -56,6 +55,7 @@ const paint = (v) => (typeof v === "string" && v.startsWith("{") ? token(v.slice
 // ---- the mark ---------------------------------------------------------------------------------
 // A brand may also give a simpler mark for small sizes (kit.small = { mark, below }), drawn in the same
 // coordinates; rasters narrower than `below` px use it. Placement always comes from the main mark's box.
+// kit.small.markSize (with or without a small mark) sets the mark larger on icons narrower than `below` px.
 function loadMark(path) {
   const src = readFileSync(join(ROOT, path), "utf8");
   const vb = src.match(/viewBox="([^"]+)"/)?.[1].split(/[ ,]+/).map(Number);
@@ -82,7 +82,7 @@ function loadMark(path) {
   return { vb, inner, roles, painted, mono };
 }
 const MAIN = loadMark(kit.mark ?? "brand/mark.svg");
-const SMALL = kit.small ? loadMark(kit.small.mark) : null;
+const SMALL = kit.small?.mark ? loadMark(kit.small.mark) : null;
 const markFor = (width) => (SMALL && width < kit.small.below ? SMALL : MAIN);
 
 // Bounding box of the mark as resvg draws it (strokes included), in mark units. Measured on the solid art:
@@ -95,7 +95,7 @@ const box = kit.box ?? [bb.x, bb.y, bb.width, bb.height]; // an explicit optical
 // Placement: the mark's longer side is `markSize` of the canvas, centred on its box (plus an optional
 // optical offset in mark units). Both numbers are brand rules, written once in the token file.
 function place(size, markSize, offset = [0, 0]) {
-  const s = (markSize * size) / Math.max(box[2], box[3]);
+  const s = r4((markSize * size) / Math.max(box[2], box[3])); // rounded before the translate is worked out from it
   const cx = box[0] + box[2] / 2 + offset[0], cy = box[1] + box[3] / 2 + offset[1];
   return `translate(${r4(size / 2 - s * cx)} ${r4(size / 2 - s * cy)}) scale(${r4(s)})`;
 }
@@ -117,8 +117,9 @@ function groundRect(size, way, radius = 0) {
 }
 function roleMap(way) { return Object.fromEntries(Object.entries(way.roles).map(([k, v]) => [k, paint(v)])); }
 
-function iconSvg(wayName, { size = S, radius = 0, markSize = icon.markSize, ground = true, px = S } = {}) {
+function iconSvg(wayName, { size = S, radius = 0, markSize, ground = true, px = S } = {}) {
   const way = ways[wayName], M = markFor(px);
+  markSize ??= kit.small?.markSize && px < kit.small.below ? kit.small.markSize : icon.markSize;
   const art = way.mono ? M.mono(paint(way.mono), `m-${wayName}`) : M.painted(roleMap(way));
   return svgDoc(size, `<defs>${defs}</defs>${ground ? groundRect(size, way, radius) : ""}<g transform="${place(size, markSize, icon.offset)}">${art}</g>`);
 }
@@ -183,15 +184,14 @@ if (kit.oneColor !== false) put(`${OUT}/apple/${kit.slug}-tinted.png`, png(markS
 // Web: the five files and the manifest icons.
 const fav = kit.favicon ?? {};
 const favRadius = fav.radius ?? icon.radius ?? 0;
-// favicon.markSize: the mark's size at tab size, when it differs from the app icon's.
 // favicon.ground: false for a favicon that is the bare mark, with no tile behind it.
-const favOpts = (px) => ({ radius: favRadius, markSize: fav.markSize ?? icon.markSize, ground: fav.ground !== false, px });
-const favLight = iconSvg(fav.light ?? "default", favOpts(32));
-const favAt = (n) => iconSvg(fav.light ?? "default", favOpts(n));
+const favGround = fav.ground !== false;
+const favLight = iconSvg(fav.light ?? "default", { radius: favRadius, ground: favGround, px: 32 });
+const favAt = (n) => iconSvg(fav.light ?? "default", { radius: favRadius, ground: favGround, px: n });
 let favSvg = favLight;
 if (SMALL) favSvg = favLight; // the SVG favicon is drawn at tab size
 if (fav.dark && ways[fav.dark]) { // one SVG that follows the system theme
-  const darkInner = iconSvg(fav.dark, favOpts(32)).replace(/^<svg[^>]*>/, "").replace(/<\/svg>\n$/, "");
+  const darkInner = iconSvg(fav.dark, { radius: favRadius, ground: favGround, px: 32 }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>\n$/, "");
   const lightInner = favLight.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\n$/, "");
   favSvg = svgDoc(S, `<style>.d{display:none}@media (prefers-color-scheme:dark){.l{display:none}.d{display:inline}}</style>` +
     `<g class="l">${lightInner}</g><g class="d">${darkInner.replace(/id="m-/g, 'id="md-').replace(/url\(#m-/g, "url(#md-")}</g>`);
@@ -252,11 +252,44 @@ ${kit.notes ? kit.notes.map((n) => `- ${n}`).join("\n") + "\n" : ""}`;
 }
 
 // ---- write or check -----------------------------------------------------------------------------
+// Text files (SVG, JSON, Markdown) must match byte for byte. Rasters must match pixel for pixel within
+// 2/255 per channel: resvg is pinned, but a Mac (arm64) and a Linux build server (x64) can round a
+// float differently, and that must never fail a build. kit.json is compared on its file list only.
+function pixels(pngBuf) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg"><image href="data:image/png;base64,${pngBuf.toString("base64")}"/></svg>`;
+  const img = new Resvg(svg).render();
+  return img;
+}
+function icoEntries(buf) {
+  const n = buf.readUInt16LE(4), out = [];
+  for (let i = 0; i < n; i++) { const e = 6 + 16 * i; out.push(buf.subarray(buf.readUInt32LE(e + 12), buf.readUInt32LE(e + 12) + buf.readUInt32LE(e + 8))); }
+  return out;
+}
+function samePixels(a, b) {
+  const pa = pixels(a), pb = pixels(b);
+  if (pa.width !== pb.width || pa.height !== pb.height) return false;
+  for (let i = 0; i < pa.pixels.length; i++) if (Math.abs(pa.pixels[i] - pb.pixels[i]) > 2) return false;
+  return true;
+}
+function same(p, disk, made) {
+  if (disk.equals(made)) return true;
+  if (p.endsWith(".png")) return samePixels(disk, made);
+  if (p.endsWith(".ico")) {
+    const a = icoEntries(disk), b = icoEntries(made);
+    return a.length === b.length && a.every((x, i) => samePixels(x, b[i]));
+  }
+  if (p.endsWith("/kit.json")) {
+    const keys = (j) => JSON.stringify([JSON.parse(j).generator, Object.keys(JSON.parse(j).files)]);
+    return keys(disk.toString()) === keys(made.toString());
+  }
+  return false;
+}
+
 let stale = [];
 for (const [p, data] of files) {
   const abs = join(ROOT, p);
   if (CHECK) {
-    if (!existsSync(abs) || !readFileSync(abs).equals(data)) stale.push(p);
+    if (!existsSync(abs) || !same(p, readFileSync(abs), data)) stale.push(p);
   } else {
     mkdirSync(dirname(abs), { recursive: true });
     writeFileSync(abs, data);

@@ -49,8 +49,9 @@
           }
         }
       },
-      "favicon": {
-        "markSize": 0.66
+      "small": {
+        "markSize": 0.66,
+        "below": 64
       },
       "targets": {
         "src/app/favicon.ico": "web/favicon.ico",
