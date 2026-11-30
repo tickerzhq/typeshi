@@ -1,12 +1,13 @@
-// Draws every icon the site serves from one drawing: the header's mark, `fn` in Geist Mono Bold on a brand-teal
-// tile (DESIGN.md, "The mark"). The letters are Geist Mono's own outlines (scripts/glyphs.mjs reads them out of
+// Draws the header's mark, `fn` in Geist Mono Bold on a brand-teal tile (DESIGN.md, "The mark"), where it is
+// more than the mark alone. The letters are Geist Mono's own outlines (scripts/glyphs.mjs reads them out of
 // the font), and every color is a token (src/lib/tokens.ts), so nothing depends on fonts the reader has.
 //
 //   src/app/icon.svg                     the tab icon; its edge follows the reader's light or dark tab bar
-//   src/app/favicon.ico                  16, 32 and 48 px, for crawlers and anything that asks for /favicon.ico
-//   src/app/apple-icon.png               180 px, full bleed: iOS rounds the corners itself
-//   public/icons/icon-192.png, icon-512.png   the manifest's icons, the tile as the tab shows it
-//   public/icons/icon-maskable-512.png   full bleed, fn inside the middle 80%, for Android's circles and squircles
+//   ../editors/vscode/icon.png           the VS Code extension's icon, the tile with rounded corners
+//   drawing()                            the tile in brand/make.mjs's pictures
+//
+// favicon.ico, apple-icon.png and the manifest's icons come from the brand kit (scripts/brand-kit.mjs,
+// `npm run brand`), which copies this tile's fn exactly (brand/mark.svg).
 //
 // `npm run icons` writes them. Each PNG carries a hash of the drawing it was made from, so
 // scripts/icons.test.mjs fails when a drawing changes and its pictures weren't redrawn, without failing
@@ -68,20 +69,14 @@ export function drawing({ radius, width, adaptive = false }) {
 /** The light-scheme edge, in drawing units: 1 px at 32 px. */
 const EDGE = 16;
 
-/** The tile as the header shows it. At tab size fn fills two thirds of it so it reads at 16 px; as an app
- * icon it gets more room, as app icons do. */
+/** The tile as the header shows it. At tab size fn fills two thirds of it so it reads at 16 px (the brand
+ * kit's favicon.markSize); as an app icon it gets more room, as app icons do. */
 const TAB = { radius: 1 / 6, width: 0.66 };
 const APP = { radius: 1 / 6, width: 0.58 };
 
 /** Every icon: its repo path, the drawing it comes from, and the pixel sizes it holds (none for the SVG). */
 export const ICONS = [
   { path: "src/app/icon.svg", svg: drawing({ ...TAB, adaptive: true }) },
-  { path: "src/app/favicon.ico", svg: drawing(TAB), sizes: [16, 32, 48] },
-  { path: "src/app/apple-icon.png", svg: drawing({ radius: 0, width: 0.56 }), sizes: [180] },
-  { path: "public/icons/icon-192.png", svg: drawing(APP), sizes: [192] },
-  { path: "public/icons/icon-512.png", svg: drawing(APP), sizes: [512] },
-  // The safe zone is a circle of 40% radius in the middle; fn at 46% of the side sits well inside it.
-  { path: "public/icons/icon-maskable-512.png", svg: drawing({ radius: 0, width: 0.46 }), sizes: [512] },
   // The VS Code extension's icon, in the marketplace and the extensions list (editors/vscode/package.json).
   { path: "../editors/vscode/icon.png", svg: drawing(APP), sizes: [256] },
 ];

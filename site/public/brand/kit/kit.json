@@ -1,0 +1,30 @@
+{
+  "generator": "brand-kit 1.0.1",
+  "brand": "typeshi",
+  "files": {
+    "public/brand/kit/apple/typeshi-background.svg": "381dee6953d6ce12337d3b5ecc6ce7880e0487afd06065b36147d0b20b31b1d1",
+    "public/brand/kit/apple/typeshi-foreground.svg": "06022379e792a49ee81f7ae76f7b74d2b098bdd7da0fa1a26a85d4d4a619e2f2",
+    "public/brand/kit/apple/typeshi-tinted.png": "bb581c2898a21d9ef9e7e5010002e1e94c935a5b7e83e2511897450f53519db1",
+    "public/brand/kit/icon/typeshi-avatar-400.png": "4ec42ad0bec7aa7c943978a941601c0b1617540d43fcf7e5551c2645240885e6",
+    "public/brand/kit/icon/typeshi-icon-default.png": "83f1188bc0ea94a83121bd7771d6473531dcf5d9272c5fe4e6b993238e602a87",
+    "public/brand/kit/icon/typeshi-icon-default.svg": "c69866f0e387347d2cc1a94ea573aa4204b08d2b1622fafb30435604ba63fd0e",
+    "public/brand/kit/mark/typeshi-mark-black.png": "8352fbc57bd64b2cf51d95e0f0e8de257e5ea5be1f010af0fe1322f4a8dc89d7",
+    "public/brand/kit/mark/typeshi-mark-black.svg": "537904faa12c8a663cb4af0cad78d3acbca43e834005cd718f6b190e66f02e44",
+    "public/brand/kit/mark/typeshi-mark-color.png": "6ccf250bfbc26858a23ff1eb91aeeb79e8e2fb17e2f9476a735d8e6709ec21b0",
+    "public/brand/kit/mark/typeshi-mark-color.svg": "06022379e792a49ee81f7ae76f7b74d2b098bdd7da0fa1a26a85d4d4a619e2f2",
+    "public/brand/kit/mark/typeshi-mark-white.png": "bb581c2898a21d9ef9e7e5010002e1e94c935a5b7e83e2511897450f53519db1",
+    "public/brand/kit/mark/typeshi-mark-white.svg": "bbc91054bf93c7ad997bf2d352005ecda37e9904fb0c438e939859113b2b280d",
+    "public/brand/kit/web/apple-touch-icon.png": "a9b587357448fe9d1da29e7f9f2dc79c30e4f86e2a79fee391b8ee74182d489c",
+    "public/brand/kit/web/favicon.ico": "690ed679212ae65eb081823cf56723384db96613d105cd656097b6e6c59ac6fa",
+    "public/brand/kit/web/icon-192.png": "b0e90602c3b30b5baab33f7a561401e9a73f11b30197ccefd44887416725ce11",
+    "public/brand/kit/web/icon-512.png": "24a4287aad9a13c39b5fa30928d9b1a400b993b31f466d02e4cef7ff26c5d96a",
+    "public/brand/kit/web/icon-mask.png": "24a4287aad9a13c39b5fa30928d9b1a400b993b31f466d02e4cef7ff26c5d96a",
+    "public/brand/kit/web/icon.svg": "b5cdbab48e0b25bd22e90ad931103a2ee276a02a3a3ed49ee5af53861bd5fbcd",
+    "public/brand/kit/web/manifest-icons.json": "cfcc98bf1358c999b4e9c0dc3e6ea92312b05bf44bfd83346fdc402d5d31586e",
+    "public/icons/icon-192.png": "b0e90602c3b30b5baab33f7a561401e9a73f11b30197ccefd44887416725ce11",
+    "public/icons/icon-512.png": "24a4287aad9a13c39b5fa30928d9b1a400b993b31f466d02e4cef7ff26c5d96a",
+    "public/icons/icon-maskable-512.png": "24a4287aad9a13c39b5fa30928d9b1a400b993b31f466d02e4cef7ff26c5d96a",
+    "src/app/apple-icon.png": "a9b587357448fe9d1da29e7f9f2dc79c30e4f86e2a79fee391b8ee74182d489c",
+    "src/app/favicon.ico": "690ed679212ae65eb081823cf56723384db96613d105cd656097b6e6c59ac6fa"
+  }
+}

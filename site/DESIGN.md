@@ -85,23 +85,30 @@ same tile. `brand/README.md` has the rules for using it.
 
 ## Icons
 
-One drawing, `scripts/icons.mjs` (`npm run icons`), makes all of them. The letters are Geist Mono's own
-outlines, read out of `src/fonts/static/GeistMono-700.woff` by `scripts/glyphs.mjs`, so the icon never
-depends on a font the reader has; the colors are the tokens. Research (Vercel, Linear, Bun, Gleam) is in
-the pull request that added them.
+Two scripts, one `fn`. The letters are Geist Mono's own outlines, read out of
+`src/fonts/static/GeistMono-700.woff` by `scripts/glyphs.mjs`, so the icon never depends on a font the
+reader has; the colors are the tokens. Research (Vercel, Linear, Bun, Gleam) is in the pull request that
+added them.
 
-| file | size | why |
-|---|---|---|
-| `src/app/icon.svg` | any | the tab. Linear's filled tile: it holds on a dark or a light tab bar. With a light scheme it gets a hairline in the light theme's dark teal, because teal on white has about 1.5:1 of edge |
-| `src/app/favicon.ico` | 16, 32, 48 | for crawlers, feed readers and anything that asks for `/favicon.ico` without reading the page |
-| `src/app/apple-icon.png` | 180 | iOS reads neither SVG nor the manifest. Full bleed: iOS rounds the corners and paints transparent ones black |
-| `public/icons/icon-192.png`, `icon-512.png` | 192, 512 | the manifest (`src/app/manifest.ts`), the tile as the tab shows it |
-| `public/icons/icon-maskable-512.png` | 512 | full bleed, `fn` at 46% of the side, inside the middle 80% that Android's circles and squircles keep |
+- `scripts/icons.mjs` (`npm run icons`) draws the tab icon and the VS Code extension's icon.
+- The brand kit, `scripts/brand-kit.mjs` (`npm run brand`), draws everything else from `brand/mark.svg`
+  (the tab icon's `fn`, copied exactly) and `brand/brand.tokens.json` (the two colors and the kit's sizes),
+  and writes the whole kit to `public/brand/kit` (profile pictures, Icon Composer layers, the bare mark in
+  color, black and white; its README says which file goes where). It renders with resvg, pinned.
 
-At tab size `fn` spans two thirds of the tile so it reads at 16 px; the app icons give it more room.
-Each PNG carries a hash of the drawing it came from (a `tEXt` chunk), and `scripts/icons.test.mjs` fails
-when a drawing changes and its pictures weren't redrawn, without failing when a Next.js update renders
-the same drawing a pixel differently.
+| file | size | made by | why |
+|---|---|---|---|
+| `src/app/icon.svg` | any | icons | the tab. Linear's filled tile: it holds on a dark or a light tab bar. With a light scheme it gets a hairline in the light theme's dark teal, because teal on white has about 1.5:1 of edge. The hairline is a detail of the tab, not of the mark, so the kit's own `web/icon.svg` is the same tile without it |
+| `src/app/favicon.ico` | 16, 32, 48 | kit | for crawlers, feed readers and anything that asks for `/favicon.ico` without reading the page. The tab's tile, no hairline |
+| `src/app/apple-icon.png` | 180 | kit | iOS reads neither SVG nor the manifest. Full bleed and opaque: iOS rounds the corners and paints transparent ones black |
+| `public/icons/icon-192.png`, `icon-512.png` | 192, 512 | kit | the manifest (`src/app/manifest.ts`), full bleed like the apple icon |
+| `public/icons/icon-maskable-512.png` | 512 | kit | full bleed, `fn` at 56% of the side, its corners inside the central circle of radius 40% that every Android mask keeps. Never the same file as an "any" icon |
+
+At tab size `fn` spans two thirds of the tile so it reads at 16 px (`favicon.markSize`, 0.66); the app icons
+give it more room (`icon.markSize`, 0.56). `npm test` fails when a kit file is out of date
+(`scripts/brand-kit.test.mjs`), when its colors leave the tokens, or when `brand/mark.svg` is no longer the tab
+icon's `fn`. The two PNGs `icons.mjs` still makes carry a hash of their drawing (a `tEXt` chunk), and
+`scripts/icons.test.mjs` fails when a drawing changes and its pictures weren't redrawn.
 
 ## Share cards
 
@@ -344,6 +351,10 @@ Rust it becomes, the banned moves, the fixed error codes, a whole program and th
 
 ## Changes
 
+- **Nov 30 2026, the brand kit**: `favicon.ico`, the apple icon and the manifest's icons come from
+  `scripts/brand-kit.mjs`, with a full kit in `public/brand/kit`. The favicon and the apple icon look as before.
+  The manifest's 192 and 512 are now full bleed squares (they were rounded tiles, `fn` at 58%) and the maskable
+  icon's `fn` grew from 46% to 56%, still inside the 40% circle. The tab icon is unchanged.
 - **Nov 23 2026, large text**: with 200% system text (Android's largest) on a 320 px phone, 30 pages
   scrolled sideways, and three lessons did at 150%: one-word names like `golden_parachute` didn't fit
   their column, buttons didn't wrap, and the lesson tabs, the playground's buttons and a chapter's meter

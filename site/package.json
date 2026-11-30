@@ -5,6 +5,8 @@
   "scripts": {
     "tokens": "node scripts/tokens.mjs",
     "icons": "node scripts/icons.mjs",
+    "brand": "node scripts/brand-kit.mjs --tokens ../brand/brand.tokens.json",
+    "brand:check": "node scripts/brand-kit.mjs --tokens ../brand/brand.tokens.json --check",
     "sync": "node scripts/sync.mjs",
     "predev": "node scripts/tokens.mjs && node scripts/sync.mjs",
     "dev": "next dev",
@@ -35,6 +37,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "1.65.1",
+    "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
