@@ -13,8 +13,12 @@ of the look is the compiler: what `typeshi check` really prints, set in Geist Mo
 | `preview.txt` | | The exact compiler output the pictures show |
 | `playground-dark.png`, `playground-light.png` | 2560×1406, shown at 830 | The README's demo: the real playground compiling the starter program, retaken by `site/scripts/readme-shot.mjs` |
 
-The icons live with the site, drawn by [`site/scripts/icons.mjs`](../site/scripts/icons.mjs) (`npm run icons`):
-`favicon.ico` (16, 32, 48), `icon.svg`, a 180 px `apple-icon.png`, and the manifest's 192, 512 and maskable 512.
+`mark.svg` and `brand.tokens.json` here are the brand kit's sources: `fn` exactly as the tab icon draws it, and its
+two colors and sizes. From `site/`, `npm run brand` ([`site/scripts/brand-kit.mjs`](../site/scripts/brand-kit.mjs))
+makes `favicon.ico` (16, 32, 48), a 180 px `apple-icon.png`, the manifest's 192, 512 and maskable 512, and the
+whole kit in [`site/public/brand/kit`](../site/public/brand/kit): profile pictures, Icon Composer layers, and the
+bare mark in color, black and white (its README says which file goes where). The tab's `icon.svg` and the VS Code
+icon are drawn by [`site/scripts/icons.mjs`](../site/scripts/icons.mjs) (`npm run icons`).
 Every page's share card is drawn at build by `site/src/lib/card.tsx`. Both are in [`site/DESIGN.md`](../site/DESIGN.md).
 
 ## The mark
@@ -24,7 +28,9 @@ Every page's share card is drawn at build by `site/src/lib/card.tsx`. Both are i
 - Beside it, the name: `typeshi` in Geist Mono Bold. Nothing else: no tagline in the lockup, no gradient, no outline.
 - In a tab with a light theme the tile gets a hairline in the light theme's green (`#3f7b04`), because lime on
   white has almost no edge. That is the only variant.
-- Don't redraw it, recolor it or set `fn` in another face. Change the tokens or `icons.mjs` and run `npm run icons`.
+- Don't redraw it, recolor it or set `fn` in another face. Change the tokens or `icons.mjs` and run `npm run icons`,
+  then copy the new `fn` into `mark.svg` and the colors into `brand.tokens.json` and run `npm run brand`
+  (`npm test` fails until you do).
 
 ## Colors
 

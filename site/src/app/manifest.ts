@@ -4,9 +4,9 @@ import { colors } from "@/lib/tokens";
 
 export const dynamic = "force-static";
 
-// Lets a phone or a desktop browser install typeshi like an app. The icons are scripts/icons.mjs's: the
-// header's fn tile, and a full-bleed one Android can crop to any shape. Colors are the dark theme's page,
-// the site's default look.
+// Lets a phone or a desktop browser install typeshi like an app. The icons are the brand kit's
+// (scripts/brand-kit.mjs): the fn tile full bleed, and a maskable one Android can crop to any shape, never the
+// same file. Colors are the dark theme's page, the site's default look.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",

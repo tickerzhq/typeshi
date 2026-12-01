@@ -25,7 +25,8 @@ npm test            # design tokens, the scale check, contrast in every theme
 npm run build       # prebuild writes the tokens and runs scripts/sync.mjs
 npm run e2e         # Playwright, desktop and phone; serves the last build with next start on port 3100
 npm run tokens      # site/tokens/*.json to src/app/tokens.css and src/lib/tokens.ts
-npm run icons       # redraw every icon from the tokens
+npm run icons       # redraw the tab icon and the VS Code icon from the tokens
+npm run brand       # the brand kit: favicon.ico, apple icon, manifest icons and public/brand/kit
 npm run wasm        # rebuild the browser compiler, then sync
 ```
 
@@ -53,6 +54,7 @@ Every cargo step uses `--locked`, so commit `Cargo.lock` (and `site/wasm/Cargo.l
 - `site/public/typeshi.wasm` and `site/src/wasm/`: written by `npm run wasm`. When the compiler changes, rebuild and commit them with `site/src/generated/`, or the site keeps running the old compiler.
 - `site/src/generated/content.json`: written by `scripts/sync.mjs` before every dev and build. The build fails if the committed wasm no longer produces the committed example `.rs`, or if the editor grammar and the compiler disagree on the banned moves.
 - `site/src/app/tokens.css` and `site/src/lib/tokens.ts`: from `site/tokens/*.json` via `npm run tokens`. `npm test` fails on a color, size or space set by hand in a stylesheet.
+- `site/src/app/favicon.ico`, `site/src/app/apple-icon.png`, `site/public/icons/` and `site/public/brand/kit/`: from `brand/mark.svg` and `brand/brand.tokens.json` via `npm run brand` in `site/`. `npm test` fails when one is stale, when the kit's colors leave the tokens, or when `brand/mark.svg` is no longer the tab icon's `fn`.
 - `brand/preview.txt` and the brand pictures: drawn from real `typeshi check` output on `tests/fixtures/rug.shi`. If a message changes, `cargo test` fails until you run `cargo build --release && node brand/make.mjs` (needs `npm install` and Playwright's Chromium in `brand/`).
 
 ## Gotchas
