@@ -1,10 +1,12 @@
 {
-  "generator": "brand-kit 1.0.6",
+  "generator": "brand-kit 1.0.7",
   "brand": "typeshi",
   "files": {
     "public/brand/kit/apple/typeshi-background.svg": "381dee6953d6ce12337d3b5ecc6ce7880e0487afd06065b36147d0b20b31b1d1",
     "public/brand/kit/apple/typeshi-foreground.svg": "3e134e3a4b7e4957d23b4cbd85f2b91f7c1bd339600be69dfbd75539e99c94ed",
     "public/brand/kit/apple/typeshi-tinted.png": "03b8ed159495ef9a331a97b80a61b101571779c557994dcaf2eddc7ed2d12ce3",
+    "public/brand/kit/apple/typeshi.icon/Assets/mark.svg": "3e134e3a4b7e4957d23b4cbd85f2b91f7c1bd339600be69dfbd75539e99c94ed",
+    "public/brand/kit/apple/typeshi.icon/icon.json": "3e9565a8a40b37f9f787c456a6957c2d7575c11e7a3073b810601cff81b0bd13",
     "public/brand/kit/icon/typeshi-avatar-400.png": "0b915d526f67faecf2a48510ce5fde4ae72434c2e3b808cb159d6e7cf7b2a404",
     "public/brand/kit/icon/typeshi-icon-default.png": "96ef4461f8a380aab33d9b7d69e8d0a85ee064333ca162d54c2dc8ec95ab0da0",
     "public/brand/kit/icon/typeshi-icon-default.svg": "1c80a7372610ebe3e11588ad89123d8bfa2b7ea3b47d5bab92a96ee41959775d",

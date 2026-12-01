@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// brand-kit 1.0.6: every logo file a brand needs, generated from one master mark and one token file.
+// brand-kit 1.0.7: every logo file a brand needs, generated from one master mark and one token file.
 //
 //   node scripts/brand-kit.mjs            write the kit and the site's icon files
 //   node scripts/brand-kit.mjs --check    fail if any file on disk differs from what the sources make
@@ -21,14 +21,14 @@
 //
 // Rendering is resvg (no browser, no fonts, same bytes every run), pinned in package.json.
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { deflateSync, crc32 } from "node:zlib";
 import { Resvg } from "@resvg/resvg-js";
 
-const VERSION = "1.0.6";
+const VERSION = "1.0.7";
 const ROOT = process.cwd();
 const SCRIPT = relative(ROOT, fileURLToPath(import.meta.url)); // named in the generated README
 const CHECK = process.argv.includes("--check");
@@ -216,8 +216,101 @@ if (kit.oneColor !== false) {
 // Apple: layers for Icon Composer, plus flat appearances for anything that takes one file.
 put(`${OUT}/apple/${kit.slug}-background.svg`, svgDoc(S, `<defs>${defs}</defs>${groundRect(S, ways.default)}`));
 put(`${OUT}/apple/${kit.slug}-foreground.svg`, iconSvg("default", { ground: false }));
-if (ways.dark) put(`${OUT}/apple/${kit.slug}-dark.png`, png(iconSvg("dark"), S));
+// The dark appearance: kit.appearance.dark names a colourway; else a colourway called "dark"; else the default
+// itself when its ground is already dark (Apple: "color backgrounds generally offer the greatest contrast in dark icons").
+const hexOf = (v) => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : null);
+const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const groundHex = (w) => { const g = [].concat(ways[w].ground); return g.length === 1 ? hexOf(paint(g[0])) : null; };
+const DARK = kit.appearance?.dark ?? (ways.dark ? "dark" : (groundHex("default") && lum(groundHex("default")) < 0.05 ? "default" : null));
+if (DARK && !ways[DARK]) fail(`appearance.dark names a colourway that does not exist: ${DARK}`);
+if (DARK) put(`${OUT}/apple/${kit.slug}-dark.png`, png(iconSvg(DARK), S));
 if (kit.oneColor !== false) put(`${OUT}/apple/${kit.slug}-tinted.png`, png(markSvg("#FFFFFF", "mt"), S));
+
+// Icon Composer file (<slug>.icon): the format Apple prefers since iOS 26, written the way psst's hand-made one
+// is (design/app-icon/psst.icon). The ground is the icon's fill, per appearance. The mark becomes layers: parts whose
+// colour never changes between appearances share one layer; a part that changes gets its own layer with a fill
+// for each appearance, or is hidden where its colourway paints it "none". Parts that are holes in one-colour
+// versions are hidden in the tinted appearance. All art is placed exactly as in the 1024 icon.
+{
+  const srgb = (hex) => `srgb:${[1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(5)).join(",")},1.00000`;
+  const def = roleMap(ways.default), dk = DARK ? roleMap(ways[DARK]) : def;
+  // Every place a role is painted, in drawing order. A role can be painted at more than one depth (an outline under
+  // one shape and over another), so layers are cut by these places, not by role names. Runs of paints that never
+  // change share a layer; a changing role's run is its own layer. Icon Composer lists layers front first.
+  // Each paint, with whether its own element is a hole in one-colour versions (holes are per element, not per role).
+  const occ = [...MAIN.inner.matchAll(/<[^>]+>/g)].flatMap((t) => [...t[0].matchAll(/role:([\w-]+)/g)].map((m) => ({ r: m[1], hole: /data-mono="hole"/.test(t[0]) })));
+  // A layer's art: the kept paints in one appearance's colours (default unless asked), everything else unpainted.
+  const layerSvg = (keep, map = null) => { let i = 0; return svgDoc(S, `<defs>${defs}</defs><g transform="${place(S, icon.markSize, icon.offset)}">${MAIN.inner.replace(/role:([\w-]+)/g, (_, r) => (keep.has(i++) ? (map ? map[r] : def[r] === "none" ? dk[r] : def[r]) : "none"))}</g>`); };
+  const changes = (o) => dk[o.r] !== def[o.r] || o.hole;
+  const runs = [];
+  occ.forEach((o, i) => {
+    const last = runs[runs.length - 1], key = changes(o) ? `${o.r}${o.hole ? ":hole" : ""}` : null;
+    if (last && last.key === key) last.at.add(i); else runs.push({ key, r: o.r, hole: o.hole, at: new Set([i]) });
+  });
+  const glass = !/<image\b/.test(MAIN.inner);
+  const layers = [], assets = {};
+  if (!MAIN.roles.length) { // a mark with no roles (a drawing) is one layer, as drawn
+    assets["mark.svg"] = svgDoc(S, `<defs>${defs}</defs><g transform="${place(S, icon.markSize, icon.offset)}">${MAIN.inner}</g>`);
+    layers.push({ name: "mark", "image-name": "mark.svg", glass });
+  }
+  // Two or more changing paints next to each other (a view inside one clip, a dot and its bar) become one layer per
+  // appearance, each drawn and clipped once, as a hand-made Icon Composer file does it: layered one by one, their
+  // shared edges would stack. A single changing paint stays one layer, recoloured or hidden per appearance.
+  const blocks = [];
+  for (const run of runs) {
+    const last = blocks[blocks.length - 1];
+    if (run.key && last && last.changing) last.runs.push(run); else blocks.push({ changing: !!run.key, runs: [run] });
+  }
+  const seen = {}, nameOf = (base) => { seen[base] = (seen[base] ?? 0) + 1; return seen[base] > 1 ? `${base}-${seen[base]}` : base; };
+  for (const block of blocks) {
+    if (!block.changing) {
+      const n = nameOf("mark");
+      assets[`${n}.svg`] = layerSvg(block.runs[0].at);
+      layers.unshift({ name: n, "image-name": `${n}.svg`, glass });
+      continue;
+    }
+    const hole = block.runs.some((r) => r.hole);
+    if (block.runs.length === 1) {
+      const run = block.runs[0], r = run.r, a = hexOf(def[r]), c = hexOf(dk[r]), name = nameOf(r);
+      assets[`${name}.svg`] = layerSvg(run.at);
+      const layer = { name, "image-name": `${name}.svg`, glass };
+      if (a && c && a !== c) layer["fill-specializations"] = [{ value: { solid: srgb(a) } }, { appearance: "dark", value: { solid: srgb(c) } }];
+      const hide = [];
+      if (dk[r] === "none" || def[r] === "none") hide.push({ value: def[r] === "none" }, { appearance: "dark", value: dk[r] === "none" });
+      if (hole) { if (!hide.length) hide.push({ value: false }); hide.push({ appearance: "tinted", value: true }); }
+      if (hide.length) layer["hidden-specializations"] = hide;
+      layers.unshift(layer);
+      continue;
+    }
+    const at = new Set(block.runs.flatMap((r) => [...r.at]));
+    const base = [...new Set(block.runs.map((r) => r.r))].join("-");
+    const differs = block.runs.some((r) => dk[r.r] !== def[r.r]);
+    const tinted = hole ? [{ appearance: "tinted", value: true }] : [];
+    if (!differs) {
+      const name = nameOf(base); assets[`${name}.svg`] = layerSvg(at, def);
+      layers.unshift({ name, "image-name": `${name}.svg`, glass, ...(hole ? { "hidden-specializations": [{ value: false }, ...tinted] } : {}) });
+    } else {
+      const day = nameOf(`${base}-day`), night = nameOf(`${base}-night`);
+      assets[`${day}.svg`] = layerSvg(at, def); assets[`${night}.svg`] = layerSvg(at, dk);
+      layers.unshift({ name: day, "image-name": `${day}.svg`, glass, "hidden-specializations": [{ value: false }, { appearance: "dark", value: true }, ...tinted] });
+      layers.unshift({ name: night, "image-name": `${night}.svg`, glass, "hidden-specializations": [{ value: true }, { appearance: "dark", value: false }, ...tinted] });
+    }
+  }
+  const groups = [{ name: kit.name, lighting: "combined", specular: true,
+    "shadow-specializations": [{ value: { kind: "neutral", opacity: 0.5 } }, { appearance: "dark", value: { kind: "neutral", opacity: 0.6 } }],
+    translucency: { enabled: false, value: 0 }, layers }];
+  const doc = { "color-space-for-untagged-svg-colors": "srgb" };
+  const g0 = groundHex("default"), g1 = DARK ? groundHex(DARK) : g0;
+  if (g0) doc["fill-specializations"] = [{ value: { solid: srgb(g0) } }, ...(g1 && g1 !== g0 ? [{ appearance: "dark", value: { solid: srgb(g1) } }] : [])];
+  else { // a ground that is not one flat colour (a gradient, a glow) goes in as the back layer
+    assets["ground.svg"] = svgDoc(S, `<defs>${defs}</defs>${groundRect(S, ways.default)}`);
+    groups.push({ name: "ground", specular: false, shadow: { kind: "none", opacity: 0 }, translucency: { enabled: false, value: 0 }, layers: [{ name: "ground", "image-name": "ground.svg", glass: false }] });
+  }
+  doc.groups = groups; doc["supported-platforms"] = { squares: "shared" };
+  const B = `${OUT}/apple/${kit.slug}.icon`;
+  put(`${B}/icon.json`, JSON.stringify(doc, null, 2) + "\n");
+  for (const [n, svg] of Object.entries(assets)) put(`${B}/Assets/${n}`, svg);
+}
 
 // Web: the five files and the manifest icons.
 const fav = kit.favicon ?? {};
@@ -285,7 +378,7 @@ Generated by \`${SCRIPT}\` from \`${kit.mark ?? "brand/mark.svg"}\` and \`${TOKE
 |---|---|
 | Profile picture (X, Instagram, LinkedIn, GitHub, Discord, Slack) | \`icon/${kit.slug}-icon-default.png\` (1024) or \`icon/${kit.slug}-avatar-400.png\` |
 | App icon, App Store or Xcode | \`icon/${kit.slug}-icon-default.png\` (1024, square, opaque, no rounded corners: the system masks it) |
-| Icon Composer (iOS 26 and later) | \`apple/${kit.slug}-background.svg\` and \`apple/${kit.slug}-foreground.svg\` as layers${ways.dark ? `; \`apple/${kit.slug}-dark.png\` for the dark appearance` : ""}${kit.oneColor !== false ? `; \`apple/${kit.slug}-tinted.png\` for tinted` : ""} |
+| Icon Composer (iOS 26 and later) | \`apple/${kit.slug}.icon\`: open it in Icon Composer or drop it into Xcode (default, dark and tinted, with glass). Flat copies: \`apple/${kit.slug}-background.svg\` and \`-foreground.svg\`${DARK ? `, \`apple/${kit.slug}-dark.png\` for the dark appearance` : ""}${kit.oneColor !== false ? `; \`apple/${kit.slug}-tinted.png\` for tinted` : ""} |
 | Website | \`web/\`: favicon.ico, icon.svg${fav.dark && ways[fav.dark] ? " (follows light and dark mode)" : ""}, apple-touch-icon.png, icon-192.png, icon-512.png, icon-mask.png${kit.monochrome ? ", icon-mono.png" : ""} and \`manifest-icons.json\` |
 | On top of a photo, a slide or a document | \`mark/\`: the mark with no background${kit.oneColor !== false ? ", in colour, black or white" : ", in colour"} |
 
@@ -332,7 +425,12 @@ function same(p, disk, made) {
   return false;
 }
 
+// Files the last run made (listed in its kit.json) that this run no longer makes: a removed colourway or option.
+// Writing deletes them; --check reports them, so a kit can never keep files its sources no longer explain.
 let stale = [];
+const prev = join(ROOT, OUT, "kit.json");
+const orphans = existsSync(prev) ? Object.keys(JSON.parse(readFileSync(prev, "utf8")).files ?? {}).filter((p) => !files.has(p) && existsSync(join(ROOT, p))) : [];
+for (const p of orphans) { if (CHECK) stale.push(`${p} (no longer made)`); else rmSync(join(ROOT, p)); }
 for (const [p, data] of files) {
   const abs = join(ROOT, p);
   if (CHECK) {
