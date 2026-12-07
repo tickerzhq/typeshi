@@ -39,8 +39,9 @@ allowance flags:
   --to <cdp|turnkey|privy> just that wallet's policy, ready to send to its API
 
 rule flags:
-  --emit <text|json|hash|ts|anchor|manifest>  one target: the words, the canonical JSON, its sha256,
-                           the TypeScript counter, the Anchor settlement program, its Cargo.toml
+  --emit <text|json|hash|bindings|code-hash|ts|anchor|manifest>  one target: the words, the canonical
+                           JSON, its sha256, the column bindings and their hash, the TypeScript
+                           counter, the Anchor settlement program, its Cargo.toml
 
 count flags:
   --since <YYYY-MM-DD>     periods from this day
@@ -163,11 +164,16 @@ fn run() -> i32 {
             },
             "--locked" => flags.locked = true,
             "--emit" => match args.next() {
-                Some(t) if matches!(t.as_str(), "text" | "json" | "hash" | "ts" | "anchor" | "manifest") => {
+                Some(t)
+                    if matches!(
+                        t.as_str(),
+                        "text" | "json" | "hash" | "bindings" | "code-hash" | "ts" | "anchor" | "manifest"
+                    ) =>
+                {
                     flags.emit = Some(t)
                 }
                 _ => {
-                    eprintln!("error: --emit takes text, json, hash, ts, anchor or manifest");
+                    eprintln!("error: --emit takes text, json, hash, bindings, code-hash, ts, anchor or manifest");
                     return NGMI;
                 }
             },
@@ -1063,6 +1069,8 @@ fn cmd_rule(file: &Path, flags: &Flags) -> i32 {
     match flags.emit.as_deref().unwrap_or("text") {
         "json" => println!("{}", r.json()),
         "hash" => println!("{}", r.hash()),
+        "bindings" => println!("{}", r.bindings_json()),
+        "code-hash" => println!("{}", r.code_hash()),
         "ts" => print!("{}", typeshi::rule::typescript(&r, &from)),
         "anchor" | "manifest" => {
             let out = if flags.emit.as_deref() == Some("anchor") {

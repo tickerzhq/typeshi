@@ -17,6 +17,9 @@ pub const RULE_HASH: [u8; 32] = [54, 111, 189, 1, 143, 22, 49, 240, 67, 166, 162
 pub const RULE_VERSION: u32 = 1;
 pub const DECIMALS: u8 = 0;
 pub const CADENCE: u8 = 2;
+/// sha256 of the rule hash with the column bindings and closing numbers the counters read
+/// (`typeshi rule --emit bindings`): the recount that backs a print can be checked against it.
+pub const CODE_HASH: [u8; 32] = [235, 104, 188, 41, 66, 201, 249, 147, 171, 162, 170, 195, 252, 111, 197, 254, 160, 225, 181, 141, 140, 151, 94, 179, 221, 126, 86, 252, 232, 24, 185, 88];
 /// The Tickerz oracle program, which owns the feed.
 pub const ORACLE: Pubkey = pubkey!("838cdWMpb2WeAT4stt7rgaBcwEcJh5ziS9P9RKLeTw7o");
 

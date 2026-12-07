@@ -208,3 +208,134 @@ fn a_missing_part_is_named() {
     let d = rule::from_source(&src.replace("    still_filling 0;\n", "")).unwrap_err();
     assert!(d.iter().any(|x| x.msg.contains("never says `still_filling`")), "{d:?}");
 }
+
+/// The same digits the TypeScript counter's `exact` is checked against in tests/rules/count.test.mts.
+const EXACT_CASES: &[(&str, i128)] = &[
+    ("0.964", 964_000_000_000_000_000),
+    ("-4.5", -4_500_000_000_000_000_000),
+    ("1e3", 1_000_000_000_000_000_000_000),
+    ("2.5e-18", 3),
+    ("-2.5e-18", -3),
+    ("2.4e-19", 0),
+    ("1.23456789012345678949", 1_234_567_890_123_456_789),
+    (".5", 500_000_000_000_000_000),
+];
+
+#[test]
+fn the_code_hash_covers_the_column_bindings() {
+    let src = std::fs::read_to_string(root().join("rules/layoffs.shi")).unwrap();
+    let base = layoffs();
+    let one = |s: &str| rule::from_source(s).unwrap_or_else(|d| panic!("{d:?}")).remove(0);
+    let row = one(&src.replace("\"state\" = st;", "\"state\" = state_code;"));
+    let period = one(&src.replace("saturday = rptdate;", "saturday = reflecting_week_ended;"));
+    // The published hash is the words alone (tickerz-rule/1), so it stays the live one...
+    assert_eq!(row.hash(), LIVE_HASH);
+    assert_eq!(period.hash(), LIVE_HASH);
+    // ...and the code hash, which names that hash and every binding the counters read, moves.
+    assert_ne!(row.code_hash(), base.code_hash());
+    assert_ne!(period.code_hash(), base.code_hash());
+    assert_ne!(row.code_hash(), period.code_hash());
+    assert!(base.bindings_json().contains(LIVE_HASH));
+    assert!(base.bindings_json().contains("\"row\":\"st\"") && base.bindings_json().contains("\"period\":\"rptdate\""));
+}
+
+#[test]
+fn values_are_summed_exactly_whatever_the_row_order() {
+    for (s, want) in EXACT_CASES {
+        assert_eq!(rule::exact(s), Some(*want), "{s}");
+    }
+    assert_eq!(rule::exact("NaN"), None);
+    assert_eq!(rule::exact("1e400"), None);
+    // Three members, two decimals. In floating point 0.964 + 0.517 + 0.424 rounds to 1.90 or 1.91
+    // depending on the order; the exact sum is 1.905, which rounds half up to 1.91 in every order.
+    let src = std::fs::read_to_string(root().join("rules/layoffs.shi")).unwrap();
+    let small = src
+        .replace("sum over 53", "sum over 3")
+        .replace("all 53 in", "all 3 in")
+        .replace("decimals 0;", "decimals 2;");
+    let r = rule::from_source(&small).unwrap_or_else(|d| panic!("{d:?}")).remove(0);
+    let rows = [
+        "\"AK\",\"2026-11-28\",0.964",
+        "\"CA\",\"2026-11-28\",0.517",
+        "\"PR\",\"2026-11-28\",0.424",
+    ];
+    for order in [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] {
+        let csv = std::iter::once("st,rptdate,c3")
+            .chain(order.iter().map(|&i| rows[i]))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let got = rule::count(&r, &csv, "2026-01-01", "2026-12-07").unwrap();
+        assert_eq!(got.get("2026-11-28"), Some(&191), "order {order:?}");
+    }
+    // The real file, rows reversed, counts the same.
+    let file = fixture("rules/ar539-from-2026-08-01.csv");
+    let mut lines: Vec<&str> = file.lines().collect();
+    lines[1..].reverse();
+    let base = layoffs();
+    assert_eq!(
+        rule::count(&base, &lines.join("\n"), "2026-08-01", "2026-12-07").unwrap(),
+        rule::count(&base, &file, "2026-08-01", "2026-12-07").unwrap()
+    );
+}
+
+#[test]
+fn a_day_that_does_not_exist_is_not_a_period() {
+    for d in [
+        "2025-02-29",
+        "1900-02-29",
+        "2026-04-31",
+        "2026-13-01",
+        "2026-00-10",
+        "2026-06-00",
+    ] {
+        assert_eq!(rule::days_from_civil(d), None, "{d}");
+    }
+    for d in ["2024-02-29", "2000-02-29", "2026-04-30", "2026-12-31"] {
+        let n = rule::days_from_civil(d).unwrap_or_else(|| panic!("{d}"));
+        assert_eq!(rule::civil_from_days(n), d);
+    }
+    // 2025-02-29 would key a week ending Saturday (it rolls to Saturday Mar 1); it is not counted.
+    let src = std::fs::read_to_string(root().join("rules/layoffs.shi")).unwrap();
+    let small = src
+        .replace("sum over 53", "sum over 1")
+        .replace("all 53 in", "all 1 in");
+    let r = rule::from_source(&small).unwrap_or_else(|d| panic!("{d:?}")).remove(0);
+    let got = rule::count(
+        &r,
+        "st,rptdate,c3\nAK,2025-02-29,5\nAK,2025-03-01,7",
+        "2025-01-01",
+        "2026-01-01",
+    )
+    .unwrap();
+    assert_eq!(got.into_iter().collect::<Vec<_>>(), vec![("2025-03-01".to_string(), 7)]);
+}
+
+#[test]
+fn a_monthly_market_opens_only_on_the_first() {
+    let src = std::fs::read_to_string(root().join("rules/layoffs.shi")).unwrap();
+    let monthly = src
+        .replace("period week ending saturday = rptdate;", "period month = rptdate;")
+        .replace(" The week ends Saturday.", "");
+    let r = rule::from_source(&monthly)
+        .unwrap_or_else(|d| panic!("{d:?}"))
+        .remove(0);
+    let program = rule::anchor(&r, "rules/monthly.shi").unwrap();
+    assert!(program.contains("day_of_month(period_start / 86_400) == 1"));
+    assert!(program.contains("fn day_of_month(days: i64) -> i64"));
+    // The generated day_of_month is civil_from_days's day: check it on every day of four years.
+    fn day_of_month(days: i64) -> i64 {
+        let z = days + 719_468;
+        let era = z.div_euclid(146_097);
+        let doe = z - era * 146_097;
+        let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+        let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+        let mp = (5 * doy + 2) / 153;
+        doy - (153 * mp + 2) / 5 + 1
+    }
+    assert!(program.contains("let mp = (5 * doy + 2) / 153;"));
+    let start = rule::days_from_civil("2023-01-01").unwrap();
+    for n in start..start + 4 * 366 {
+        let civil = rule::civil_from_days(n);
+        assert_eq!(day_of_month(n), civil[8..10].parse::<i64>().unwrap(), "{civil}");
+    }
+}

@@ -4,6 +4,10 @@
 
 /** sha256 of RULE_JSON: the hash the Solana feed holds and every signed report names. */
 export const RULE_HASH = "366fbd018f1631f043a6a21e4145e4ec60296b35de6c89c6f43bbf34f429018f";
+/** sha256 of the rule hash with the column bindings and closing numbers below (typeshi-bindings/1). */
+export const CODE_HASH = "eb68bc2942c9f993aba2aac3fc6fc5fea0e1b58d8c975eb3dd7e56fce818b958";
+/** What CODE_HASH is the hash of. */
+export const BINDINGS_JSON = "{\"all_in\":53,\"cadence\":\"week\",\"decimals\":0,\"ends_on\":6,\"file\":\"https://oui.doleta.gov/unemploy/csv/ar539.csv\",\"period\":\"rptdate\",\"row\":\"st\",\"rule_hash\":\"366fbd018f1631f043a6a21e4145e4ec60296b35de6c89c6f43bbf34f429018f\",\"schema\":\"typeshi-bindings/1\",\"still_filling\":0,\"value\":\"c3\"}";
 /** The rule as canonical JSON (tickerz-rule/1). */
 export const RULE_JSON = "{\"aggregation\":\"sum over the 53 jurisdictions\",\"cadence\":\"week\",\"counts\":\"People filing a first claim for unemployment insurance in the week, added across the 50 states, DC, Puerto Rico and the Virgin Islands. Not seasonally adjusted. The week ends Saturday.\",\"decimals\":0,\"grade\":\"reference\",\"precision\":\"Whole claims, not seasonally adjusted, summed across 53 jurisdictions. The week ends Saturday. No rounding.\",\"query\":{\"file\":\"https://oui.doleta.gov/unemploy/csv/ar539.csv\",\"rows\":\"state rows, initial claims (c3), week ending Saturday\"},\"revision_policy\":\"The states' file lands about ten days after the week ends. Until all 53 jurisdictions are in it, the week stays open. A week that never lands is void. A print is never edited: a correction is a new signed report that names the one it corrects.\",\"rights\":{\"checked\":\"2026-10-07\",\"clause\":\"Materials created by the federal government are generally part of the public domain and may be used, reproduced and distributed without permission.\",\"status\":\"clean\",\"url\":\"https://www.dol.gov/general/aboutdol/copyright\"},\"rulebook\":\"Rulebook v0.2, 2026-10-04\",\"schema\":\"tickerz-rule/1\",\"settleable\":true,\"source\":{\"name\":\"US Department of Labor, ETA 539 weekly claims file, state rows\",\"terms\":\"US government work, public domain.\",\"url\":\"https://oui.doleta.gov/unemploy/claims.asp\"},\"ticker\":\"LAYOFFS\",\"trailing_partial\":0,\"transform\":\"none\",\"unit\":\"claims\",\"version\":1}";
 
@@ -18,6 +22,36 @@ const ENDS_ON = 6;
 const DECIMALS = 0;
 const STILL_FILLING = 0;
 const PLAIN_NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+/** Values are summed as exact integers at 10^-18, so the total does not depend on row order. */
+const EXACT_DIGITS = 18;
+const I128_MAX = (1n << 127n) - 1n;
+
+/** A plain number as an exact integer at 10^-18, rounded half away from zero past the 18th decimal. */
+export function exact(raw: string): bigint | null {
+  const m = /^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(raw);
+  if (!m || !PLAIN_NUMBER.test(raw)) return null;
+  const exp = Number(m[4] ?? "0");
+  if (Math.abs(exp) > 40) return null;
+  const int = m[2] ?? "", digits = int + (m[3] ?? "");
+  const shift = EXACT_DIGITS + int.length + exp - digits.length;
+  let keep = digits, up = false;
+  if (shift < 0) {
+    const drop = -shift;
+    if (drop > digits.length) keep = "";
+    else { keep = digits.slice(0, digits.length - drop); up = digits.charCodeAt(digits.length - drop) >= 53; }
+  }
+  let n = BigInt(keep || "0");
+  if (shift > 0) n *= 10n ** BigInt(shift);
+  if (up) n += 1n;
+  if (n > I128_MAX) return null;
+  return m[1] === "-" ? -n : n;
+}
+
+/** A real calendar day: 2025-02-29 is not one. */
+function isDay(period: string): boolean {
+  const t = Date.parse(period + "T00:00:00Z");
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === period;
+}
 
 /** One CSV line into fields: commas split, double quotes group, "" is a quote. Fields are trimmed. */
 export function fields(line: string): string[] {
@@ -46,33 +80,37 @@ export function count(text: string, opts: { since?: string; today?: string } = {
   const head = fields(lines[0] ?? "").map((h) => h.toLowerCase());
   const iRow = head.indexOf(ROW), iPeriod = head.indexOf(PERIOD), iValue = head.indexOf(VALUE);
   if (iRow < 0 || iPeriod < 0 || iValue < 0) throw new Error("source_changed_shape");
-  const periods = new Map<string, { by: Map<string, number>; conflict: boolean }>();
+  const periods = new Map<string, { by: Map<string, bigint>; conflict: boolean }>();
   for (let i = 1; i < lines.length; i++) {
     if (!lines[i]) continue;
     const f = fields(lines[i]);
     const period = (f[iPeriod] ?? "").slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(period) || period < since) continue;
+    if (!isDay(period)) continue;
     const t = Date.parse(period + "T00:00:00Z");
-    if (Number.isNaN(t)) continue;
     if (ENDS_ON >= 0 && new Date(t).getUTCDay() !== ENDS_ON) continue;
     const key = (f[iRow] ?? "").toUpperCase();
     const raw = f[iValue] ?? "";
     if (!key || !PLAIN_NUMBER.test(raw)) continue;
-    const v = Number(raw);
-    if (!Number.isFinite(v)) continue;
-    const p = periods.get(period) ?? { by: new Map<string, number>(), conflict: false };
+    const v = exact(raw);
+    if (v === null) continue;
+    const p = periods.get(period) ?? { by: new Map<string, bigint>(), conflict: false };
     const prev = p.by.get(key);
     if (prev === undefined) p.by.set(key, v);
     else if (prev !== v) p.conflict = true;
     periods.set(period, p);
   }
-  const scale = 10 ** DECIMALS;
+  // floor(total * 10^DECIMALS + 0.5) on exact integers, as the Rust counter does.
+  const q = 10n ** BigInt(EXACT_DIGITS - DECIMALS);
   const out = new Map<string, number>();
   for (const [period, p] of [...periods].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
     if (p.conflict || p.by.size !== ALL_IN || period >= today) continue;
-    let total = 0;
+    let total = 0n;
     for (const v of p.by.values()) total += v;
-    out.set(period, Math.floor(total * scale + 0.5) / scale);
+    if (total > I128_MAX || total < -I128_MAX) continue;
+    const n = total + q / 2n;
+    const scaled = n >= 0n ? n / q : -((-n + q - 1n) / q);
+    out.set(period, Number(scaled) / 10 ** DECIMALS);
   }
   for (let i = 0; i < STILL_FILLING; i++) {
     const last = [...out.keys()].pop();

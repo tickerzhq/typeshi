@@ -801,6 +801,40 @@ impl Rule {
     pub fn hash(&self) -> String {
         hex(&sha256(self.json().as_bytes()))
     }
+
+    /// What the counters read, beyond the published words: the column each of row, period and
+    /// value is bound to, and the numbers that decide when a period closes. Canonical JSON.
+    pub fn bindings_json(&self) -> String {
+        let s = |v: &str| Json::Str(v.to_string());
+        Json::Obj(vec![
+            ("schema".to_string(), s("typeshi-bindings/1")),
+            ("rule_hash".to_string(), s(&self.hash())),
+            ("file".to_string(), s(&self.file)),
+            ("row".to_string(), s(&self.row.name.to_lowercase())),
+            ("period".to_string(), s(&self.period.name.to_lowercase())),
+            ("value".to_string(), s(&self.value.name.to_lowercase())),
+            ("all_in".to_string(), Json::Int(self.all_in as i64)),
+            ("cadence".to_string(), s(self.cadence_name())),
+            (
+                "ends_on".to_string(),
+                Json::Int(match self.cadence {
+                    Cadence::Week(d) => d as i64,
+                    _ => -1,
+                }),
+            ),
+            ("decimals".to_string(), Json::Int(self.decimals as i64)),
+            ("still_filling".to_string(), Json::Int(self.still_filling as i64)),
+        ])
+        .canonical()
+    }
+
+    /// sha256 of `bindings_json`, which itself names the rule hash: one hash that changes when the
+    /// words change or when any column binding or closing number changes. The settlement program
+    /// and both counters carry it; a feed's rule hash alone does not cover the bindings under
+    /// tickerz-rule/1.
+    pub fn code_hash(&self) -> String {
+        hex(&sha256(self.bindings_json().as_bytes()))
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1013,6 +1047,54 @@ pub fn plain_number(s: &str) -> Option<f64> {
     s.parse::<f64>().ok().filter(|x| x.is_finite())
 }
 
+/// Fractional digits every value is held at while a period is summed.
+pub const EXACT_DIGITS: u32 = 18;
+
+/// A plain decimal number as an exact integer at 10^-18, rounded half away from zero past the
+/// 18th decimal. The same digits give the same integer whatever order the rows come in, so a sum
+/// of them is exact and order free. None when it is no plain number or does not fit in an i128.
+pub fn exact(s: &str) -> Option<i128> {
+    plain_number(s)?;
+    let (neg, rest) = match s.as_bytes().first() {
+        Some(b'-') => (true, &s[1..]),
+        Some(b'+') => (false, &s[1..]),
+        _ => (false, s),
+    };
+    let (mant, exp) = match rest.find(['e', 'E']) {
+        Some(i) => (&rest[..i], rest[i + 1..].parse::<i64>().ok()?),
+        None => (rest, 0),
+    };
+    if exp.abs() > 40 {
+        return None;
+    }
+    let (int, frac) = mant.split_once('.').unwrap_or((mant, ""));
+    let digits: Vec<u8> = int.bytes().chain(frac.bytes()).map(|c| c - b'0').collect();
+    // value = digits * 10^shift at the 10^-18 scale
+    let shift = EXACT_DIGITS as i64 + int.len() as i64 + exp - digits.len() as i64;
+    let (keep, round_up) = if shift >= 0 {
+        (&digits[..], false)
+    } else {
+        let drop = (-shift) as usize;
+        if drop > digits.len() {
+            (&digits[..0], false)
+        } else {
+            let k = digits.len() - drop;
+            (&digits[..k], digits[k] >= 5)
+        }
+    };
+    let mut n: i128 = 0;
+    for &d in keep {
+        n = n.checked_mul(10)?.checked_add(d as i128)?;
+    }
+    if shift > 0 {
+        n = n.checked_mul(10i128.checked_pow(shift as u32)?)?;
+    }
+    if round_up {
+        n = n.checked_add(1)?;
+    }
+    Some(if neg { -n } else { n })
+}
+
 /// Days since 1970-01-01 for a `YYYY-MM-DD` date (proleptic Gregorian).
 pub fn days_from_civil(date: &str) -> Option<i64> {
     if !is_date(date) {
@@ -1021,7 +1103,7 @@ pub fn days_from_civil(date: &str) -> Option<i64> {
     let y: i64 = date[0..4].parse().ok()?;
     let m: i64 = date[5..7].parse().ok()?;
     let d: i64 = date[8..10].parse().ok()?;
-    if !(1..=12).contains(&m) || !(1..=31).contains(&d) {
+    if !(1..=12).contains(&m) || d < 1 || d > days_in_month(y, m) {
         return None;
     }
     let y2 = if m <= 2 { y - 1 } else { y };
@@ -1031,6 +1113,16 @@ pub fn days_from_civil(date: &str) -> Option<i64> {
     let doy = (153 * mp + 2) / 5 + d - 1;
     let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
     Some(era * 146097 + doe - 719468)
+}
+
+/// Days in a month of the proleptic Gregorian calendar: February has 29 in a leap year.
+pub fn days_in_month(y: i64, m: i64) -> i64 {
+    match m {
+        2 if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    }
 }
 
 /// The `YYYY-MM-DD` of a day number (the inverse of `days_from_civil`).
@@ -1064,7 +1156,7 @@ pub fn count(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<
         ));
     };
     struct P {
-        by: BTreeMap<String, f64>,
+        by: BTreeMap<String, i128>,
         conflict: bool,
     }
     let mut periods: BTreeMap<String, P> = BTreeMap::new();
@@ -1088,7 +1180,7 @@ pub fn count(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<
             }
         }
         let key = f.get(i_row).map(|s| s.to_uppercase()).unwrap_or_default();
-        let Some(v) = f.get(i_value).and_then(|s| plain_number(s)) else {
+        let Some(v) = f.get(i_value).and_then(|s| exact(s)) else {
             continue;
         };
         if key.is_empty() {
@@ -1107,13 +1199,19 @@ pub fn count(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<
         }
     }
     let mut out = BTreeMap::new();
-    let scale = 10f64.powi(r.decimals as i32);
+    // floor(total * 10^decimals + 0.5), done on exact integers: q is even, so q / 2 is exact.
+    let q = 10i128.pow(EXACT_DIGITS - r.decimals as u32);
     for (period, p) in periods {
         if p.conflict || p.by.len() != r.all_in as usize || period.as_str() >= today {
             continue;
         }
-        let total: f64 = p.by.values().sum();
-        out.insert(period, (total * scale + 0.5).floor() as i64);
+        let Some(total) = p.by.values().try_fold(0i128, |a, v| a.checked_add(*v)) else {
+            continue;
+        };
+        let Ok(scaled) = i64::try_from((total + q / 2).div_euclid(q)) else {
+            continue;
+        };
+        out.insert(period, scaled);
     }
     // The newest periods the rule calls still filling in are left out.
     for _ in 0..r.still_filling {
@@ -1170,6 +1268,11 @@ pub fn text(r: &Rule, from_file: &str) -> String {
     let _ = writeln!(s, "Written in typeshi (`{from_file}`) and generated from it. Do not edit this file: change the rule and run `typeshi rule {from_file} --emit text`.");
     let _ = writeln!(s);
     let _ = writeln!(s, "- Rule hash (sha256 of the canonical JSON): `{}`", r.hash());
+    let _ = writeln!(
+        s,
+        "- Code hash (sha256 of the rule hash with the column bindings and closing numbers the counters read): `{}`",
+        r.code_hash()
+    );
     let _ = writeln!(s, "- Applies from {}, under {}.", r.from, r.rulebook);
     let _ = writeln!(s);
     let _ = writeln!(s, "## What it counts");
@@ -1249,6 +1352,10 @@ pub fn typescript(r: &Rule, from_file: &str) -> String {
 
 /** sha256 of RULE_JSON: the hash the Solana feed holds and every signed report names. */
 export const RULE_HASH = "{hash}";
+/** sha256 of the rule hash with the column bindings and closing numbers below (typeshi-bindings/1). */
+export const CODE_HASH = "{code_hash}";
+/** What CODE_HASH is the hash of. */
+export const BINDINGS_JSON = {bindings_lit};
 /** The rule as canonical JSON (tickerz-rule/1). */
 export const RULE_JSON = {json_lit};
 
@@ -1263,6 +1370,36 @@ const ENDS_ON = {end};
 const DECIMALS = {decimals};
 const STILL_FILLING = {still};
 const PLAIN_NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+/** Values are summed as exact integers at 10^-18, so the total does not depend on row order. */
+const EXACT_DIGITS = 18;
+const I128_MAX = (1n << 127n) - 1n;
+
+/** A plain number as an exact integer at 10^-18, rounded half away from zero past the 18th decimal. */
+export function exact(raw: string): bigint | null {{
+  const m = /^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(raw);
+  if (!m || !PLAIN_NUMBER.test(raw)) return null;
+  const exp = Number(m[4] ?? "0");
+  if (Math.abs(exp) > 40) return null;
+  const int = m[2] ?? "", digits = int + (m[3] ?? "");
+  const shift = EXACT_DIGITS + int.length + exp - digits.length;
+  let keep = digits, up = false;
+  if (shift < 0) {{
+    const drop = -shift;
+    if (drop > digits.length) keep = "";
+    else {{ keep = digits.slice(0, digits.length - drop); up = digits.charCodeAt(digits.length - drop) >= 53; }}
+  }}
+  let n = BigInt(keep || "0");
+  if (shift > 0) n *= 10n ** BigInt(shift);
+  if (up) n += 1n;
+  if (n > I128_MAX) return null;
+  return m[1] === "-" ? -n : n;
+}}
+
+/** A real calendar day: 2025-02-29 is not one. */
+function isDay(period: string): boolean {{
+  const t = Date.parse(period + "T00:00:00Z");
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === period;
+}}
 
 /** One CSV line into fields: commas split, double quotes group, "" is a quote. Fields are trimmed. */
 export function fields(line: string): string[] {{
@@ -1291,33 +1428,37 @@ export function count(text: string, opts: {{ since?: string; today?: string }} =
   const head = fields(lines[0] ?? "").map((h) => h.toLowerCase());
   const iRow = head.indexOf(ROW), iPeriod = head.indexOf(PERIOD), iValue = head.indexOf(VALUE);
   if (iRow < 0 || iPeriod < 0 || iValue < 0) throw new Error("source_changed_shape");
-  const periods = new Map<string, {{ by: Map<string, number>; conflict: boolean }}>();
+  const periods = new Map<string, {{ by: Map<string, bigint>; conflict: boolean }}>();
   for (let i = 1; i < lines.length; i++) {{
     if (!lines[i]) continue;
     const f = fields(lines[i]);
     const period = (f[iPeriod] ?? "").slice(0, 10);
     if (!/^\d{{4}}-\d{{2}}-\d{{2}}$/.test(period) || period < since) continue;
+    if (!isDay(period)) continue;
     const t = Date.parse(period + "T00:00:00Z");
-    if (Number.isNaN(t)) continue;
     if (ENDS_ON >= 0 && new Date(t).getUTCDay() !== ENDS_ON) continue;
     const key = (f[iRow] ?? "").toUpperCase();
     const raw = f[iValue] ?? "";
     if (!key || !PLAIN_NUMBER.test(raw)) continue;
-    const v = Number(raw);
-    if (!Number.isFinite(v)) continue;
-    const p = periods.get(period) ?? {{ by: new Map<string, number>(), conflict: false }};
+    const v = exact(raw);
+    if (v === null) continue;
+    const p = periods.get(period) ?? {{ by: new Map<string, bigint>(), conflict: false }};
     const prev = p.by.get(key);
     if (prev === undefined) p.by.set(key, v);
     else if (prev !== v) p.conflict = true;
     periods.set(period, p);
   }}
-  const scale = 10 ** DECIMALS;
+  // floor(total * 10^DECIMALS + 0.5) on exact integers, as the Rust counter does.
+  const q = 10n ** BigInt(EXACT_DIGITS - DECIMALS);
   const out = new Map<string, number>();
   for (const [period, p] of [...periods].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {{
     if (p.conflict || p.by.size !== ALL_IN || period >= today) continue;
-    let total = 0;
+    let total = 0n;
     for (const v of p.by.values()) total += v;
-    out.set(period, Math.floor(total * scale + 0.5) / scale);
+    if (total > I128_MAX || total < -I128_MAX) continue;
+    const n = total + q / 2n;
+    const scaled = n >= 0n ? n / q : -((-n + q - 1n) / q);
+    out.set(period, Number(scaled) / 10 ** DECIMALS);
   }}
   for (let i = 0; i < STILL_FILLING; i++) {{
     const last = [...out.keys()].pop();
@@ -1329,6 +1470,8 @@ export function count(text: string, opts: {{ since?: string; today?: string }} =
         ticker = r.ticker,
         version = r.version,
         hash = r.hash(),
+        code_hash = r.code_hash(),
+        bindings_lit = json_string(&r.bindings_json()),
         json_lit = json_string(&r.json()),
         file = json_string(&r.file),
         row = json_string(&r.row.name.to_lowercase()),
@@ -1376,7 +1519,12 @@ pub fn anchor(r: &Rule, from_file: &str) -> Option<String> {
             (end as i64 + 1) % 7
         ),
         Cadence::Day => "require!(period_start % 86_400 == 0, SettleError::NotAPeriod);".to_string(),
-        Cadence::Month => "require!(period_start % 86_400 == 0, SettleError::NotAPeriod);".to_string(),
+        // A month is keyed by its first day: midnight UTC on the 1st, nothing else.
+        Cadence::Month => "require!(period_start % 86_400 == 0 && day_of_month(period_start / 86_400) == 1, SettleError::NotAPeriod);".to_string(),
+    };
+    let month_fn = match r.cadence {
+        Cadence::Month => "\n/// The day of the month (1 to 31) of a day count since 1970-01-01, proleptic Gregorian.\nfn day_of_month(days: i64) -> i64 {\n    let z = days + 719_468;\n    let era = z.div_euclid(146_097);\n    let doe = z - era * 146_097;\n    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;\n    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);\n    let mp = (5 * doy + 2) / 153;\n    doy - (153 * mp + 2) / 5 + 1\n}\n",
+        _ => "",
     };
     Some(format!(
         r#"//! Generated by typeshi from {from_file}. Do not edit: change the rule and run
@@ -1398,6 +1546,9 @@ pub const RULE_HASH: [u8; 32] = [{rule_hash}];
 pub const RULE_VERSION: u32 = {version};
 pub const DECIMALS: u8 = {decimals};
 pub const CADENCE: u8 = {cadence};
+/// sha256 of the rule hash with the column bindings and closing numbers the counters read
+/// (`typeshi rule --emit bindings`): the recount that backs a print can be checked against it.
+pub const CODE_HASH: [u8; 32] = [{code_hash}];{month_fn}
 /// The Tickerz oracle program, which owns the feed.
 pub const ORACLE: Pubkey = pubkey!("{oracle}");
 
@@ -1582,6 +1733,8 @@ mod tests {{
         hash = r.hash(),
         ticker_bytes = byte_list(&ticker),
         rule_hash = byte_list(&hex_bytes(&r.hash())),
+        code_hash = byte_list(&hex_bytes(&r.code_hash())),
+        month_fn = month_fn,
         decimals = r.decimals,
         disc = byte_list(disc),
     ))

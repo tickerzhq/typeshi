@@ -94,13 +94,17 @@ Every statement ends with `;` or a `{ ... }` block. Each is said once. All are r
 The TypeScript counter and `typeshi count` do the same thing, and CI runs both on the same file:
 
 1. Find the three columns by header name. A file without them is refused, never read as zero.
-2. Read each row: the period (the first 10 characters, a `YYYY-MM-DD`), the member (upper-cased)
-   and the value. A value that is not a plain decimal number (`2048`, `-4.5`, `1e3`) is skipped.
+2. Read each row: the period (the first 10 characters, a real `YYYY-MM-DD` day: `2025-02-29` is
+   skipped, never rolled over to March 1), the member (upper-cased) and the value. A value that is
+   not a plain decimal number (`2048`, `-4.5`, `1e3`) is skipped.
 3. One figure per member per period. The same member twice with the same figure counts once;
    with two different figures, the period is unreadable and is not counted.
 4. A period counts only with exactly `all N` members in, and only once it is over: a period keyed
    on or after today is not closed.
-5. The number is the sum, as the scaled integer a print carries (`round(sum * 10^decimals)`).
+5. The number is the sum, as the scaled integer a print carries (`floor(sum * 10^decimals + 0.5)`).
+   Each value is held as an exact integer at 10^-18 (rounded half away from zero past the 18th
+   decimal) and summed exactly, so the total does not depend on the order of the rows and both
+   counters give the same digits.
 6. The newest `still_filling` periods are left out.
 
 ## The settlement program
@@ -131,6 +135,16 @@ $T rule rules/layoffs.shi --emit ts > rules/layoffs/count.ts
 $T rule rules/layoffs.shi --emit anchor > examples/trenches/programs/layoffs_settle/src/lib.rs
 $T rule rules/layoffs.shi --emit manifest > examples/trenches/programs/layoffs_settle/Cargo.toml
 ```
+
+## The code hash
+
+The rule hash is the hash of the words, in the tickerz-rule/1 form the oracle already publishes,
+so it does not name the columns the counter reads: `= st` and `= state_code` give the same rule
+hash. `typeshi rule r.shi --emit code-hash` is the sha256 of `--emit bindings`, a canonical JSON that
+names the rule hash, the file, the row, period and value columns, `all N`, the week's end day,
+the decimals and `still_filling`. Change any of them and the code hash moves. The TypeScript counter
+exports it as `CODE_HASH`, RULE.md prints it and the settlement program carries it. Putting the
+bindings into the published hash itself is a new rule version, and goes through the verifier.
 
 ## Not yet
 
