@@ -11,6 +11,7 @@ compiles it to every place the rule has to be the same:
 | the counter | `typeshi rule r.shi --emit ts` | a TypeScript module with no imports: the site reads with it, the public recount runs it |
 | the recount | `typeshi count r.shi source.csv` | the compiler runs the rule itself: a second counter, written apart from the TypeScript one |
 | the contract | `typeshi rule r.shi --emit anchor` | an Anchor 1.2 program that settles a market on the feed, only on a final print, only while the feed's rule hash is this one |
+| the signature | `typeshi sign r.shi` | an ML-DSA-65 (post-quantum) signature over every file above; `typeshi verify` checks it ([Signing](#signing)) |
 
 So the rule, the code, the recount and the contract cannot drift apart: they are one file. And
 where the author's own sentence states a fact the code also decides, [SHI009](checks/SHI009.md)
@@ -148,6 +149,39 @@ the decimals and `still_filling`. Change any of them and the code hash moves. Th
 exports it as `CODE_HASH`, RULE.md prints it and the settlement program carries it. Putting the
 bindings into the published hash itself is a new rule version, and goes through the verifier.
 
+## Signing
+
+Hashes say which rule; a signature says who published these exact files. `typeshi sign` signs a **bundle**: the
+sha256 of every file the rule compiles to (`rule.json`, `RULE.md`, `count.ts`, the settlement program and its
+`Cargo.toml`), the `.shi` source, the rule hash and the code hash, as canonical JSON (`--emit bundle` prints it).
+
+```sh
+TYPESHI_MLDSA_SEED=<base64 of 32 bytes> typeshi sign rules/layoffs.shi > layoffs.signed.json
+typeshi verify rules/layoffs.shi layoffs.signed.json --key <sha256 of the public key, hex>
+```
+
+The signature is ML-DSA-65 ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final), NIST security category 3), the
+scheme the Tickerz Oracle co-signs its reports with:
+
+- the key is made from a 32-byte seed (FIPS 204 `ML-DSA.KeyGen_internal`), so a seed is the whole secret;
+- the signed bytes are `typeshi-bundle-v1:` followed by the 32 raw bytes of sha256(bundle JSON), with the empty
+  context. The Oracle signs `tickerz-report-v1:` and its report hash the same way, so neither signature can stand in
+  for the other;
+- the envelope carries `scheme`, `public_key` and `signature` in base64, as the Oracle's `signature_pq` does, plus
+  `key_fingerprint`, the sha256 of the public key a reader pins with `--key`.
+
+Signing is deterministic (FIPS 204 allows it, and a verifier cannot tell), so the compiler needs no random number
+source. `tests/pq.rs` verifies a signature made by @noble/post-quantum 0.7.1, the library the Oracle uses, and checks
+that the same seed makes the same key in both. The Rust side is RustCrypto's `ml-dsa` 0.1.0; neither library has an
+independent audit yet, which is why the Oracle keeps Ed25519 beside it and a reader should too where both exist.
+
+`verify` fails when the signature is bad, when `--key` is given and the signer is not one of them, or when the files
+it covers are not what the rule compiles to now. Without `--key` it says who signed, not that you should trust them.
+
+The hashes stay sha256. Grover's algorithm only halves a hash's security margin, leaving about 128 bits against a
+quantum computer; Shor's algorithm breaks the elliptic-curve signatures, which NIST IR 8547 (final, 2026-10-27)
+deprecates after 2030 and disallows after 2035.
+
 ## Not yet
 
 - Sources other than one CSV file: JSON APIs (BLS, Socrata), several files summed, a chain's own
@@ -155,5 +189,7 @@ bindings into the published hash itself is a new rule version, and goes through 
 - Transforms other than none, and aggregations other than a sum over a fixed set.
 - Verifying the publisher's Ed25519 signature on the report inside the settlement program; it
   trusts the oracle program's account, which only the publisher can write.
+- A publisher key for typeshi releases. `typeshi sign` needs a seed held as a secret where releases are built; until
+  one exists, bundles are signed by whoever publishes a rule (the Tickerz Oracle's key lives in its own deploy).
 - The playground and the tour: they run the compiler as WebAssembly, which checks `no_cap` blocks
   but has no page for the other targets yet.

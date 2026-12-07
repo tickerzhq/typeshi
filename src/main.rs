@@ -28,6 +28,8 @@ usage:
   typeshi allowance <file> an agent's pocket_money as wallet policy JSON: Coinbase CDP, Turnkey, Privy
   typeshi rule <file>      a no_cap counting rule in plain English, with its hash (--emit for the rest)
   typeshi count <file> <csv>  count a source file under a no_cap rule: one line per closed period
+  typeshi sign <file>      sign everything a no_cap rule compiles to with ML-DSA-65 (post-quantum), key from TYPESHI_MLDSA_SEED
+  typeshi verify <file> <signed.json>  check a signed bundle against what the rule compiles to now
   typeshi fud [dir]        a roast of your code (also: typeshi --fud)
   typeshi wen moon         answers the question
 
@@ -39,9 +41,13 @@ allowance flags:
   --to <cdp|turnkey|privy> just that wallet's policy, ready to send to its API
 
 rule flags:
-  --emit <text|json|hash|bindings|code-hash|ts|anchor|manifest>  one target: the words, the canonical
-                           JSON, its sha256, the column bindings and their hash, the TypeScript
-                           counter, the Anchor settlement program, its Cargo.toml
+  --emit <text|json|hash|bindings|code-hash|ts|anchor|manifest|bundle>  one target: the words, the
+                           canonical JSON, its sha256, the column bindings and their hash, the TypeScript
+                           counter, the Anchor settlement program, its Cargo.toml, or the bundle a
+                           signature covers (every file above, by sha256)
+
+verify flags:
+  --key <fingerprint>      only trust this ML-DSA-65 key (sha256 of the public key, hex). Repeatable
 
 count flags:
   --since <YYYY-MM-DD>     periods from this day
@@ -74,6 +80,7 @@ struct Flags {
     emit: Option<String>,
     since: Option<String>,
     today: Option<String>,
+    keys: Vec<String>,
 }
 
 struct Out {
@@ -134,6 +141,7 @@ fn run() -> i32 {
         emit: None,
         since: None,
         today: None,
+        keys: vec![],
     };
     let mut pos: Vec<String> = vec![];
     let mut args = env::args().skip(1);
@@ -167,13 +175,22 @@ fn run() -> i32 {
                 Some(t)
                     if matches!(
                         t.as_str(),
-                        "text" | "json" | "hash" | "bindings" | "code-hash" | "ts" | "anchor" | "manifest"
+                        "text" | "json" | "hash" | "bindings" | "code-hash" | "ts" | "anchor" | "manifest" | "bundle"
                     ) =>
                 {
                     flags.emit = Some(t)
                 }
                 _ => {
-                    eprintln!("error: --emit takes text, json, hash, bindings, code-hash, ts, anchor or manifest");
+                    eprintln!(
+                        "error: --emit takes text, json, hash, bindings, code-hash, ts, anchor, manifest or bundle"
+                    );
+                    return NGMI;
+                }
+            },
+            "--key" => match args.next() {
+                Some(k) if k.len() == 64 && k.bytes().all(|b| b.is_ascii_hexdigit()) => flags.keys.push(k),
+                _ => {
+                    eprintln!("error: --key takes a key fingerprint: 64 hex characters, the sha256 of the public key");
                     return NGMI;
                 }
             },
@@ -273,6 +290,20 @@ fn run() -> i32 {
             (Some(f), Some(data)) => cmd_count(Path::new(f), Path::new(data), &flags),
             _ => {
                 eprintln!("error: count what, ser? `typeshi count rules/layoffs.shi ar539.csv`");
+                NGMI
+            }
+        },
+        "sign" => match pos.get(1) {
+            Some(f) => cmd_sign(Path::new(f)),
+            None => {
+                eprintln!("error: sign what, ser? `typeshi sign rules/layoffs.shi > layoffs.signed.json`");
+                NGMI
+            }
+        },
+        "verify" => match (pos.get(1), pos.get(2)) {
+            (Some(f), Some(env)) => cmd_verify(Path::new(f), Path::new(env), &flags),
+            _ => {
+                eprintln!("error: verify what, ser? `typeshi verify rules/layoffs.shi layoffs.signed.json`");
                 NGMI
             }
         },
@@ -1071,6 +1102,13 @@ fn cmd_rule(file: &Path, flags: &Flags) -> i32 {
         "hash" => println!("{}", r.hash()),
         "bindings" => println!("{}", r.bindings_json()),
         "code-hash" => println!("{}", r.code_hash()),
+        "bundle" => match fs::read_to_string(file) {
+            Ok(src) => println!("{}", typeshi::pq::bundle_json(&r, &src, &from)),
+            Err(e) => {
+                eprintln!("error: can't read {}: {e}", file.display());
+                return NGMI;
+            }
+        },
         "ts" => print!("{}", typeshi::rule::typescript(&r, &from)),
         "anchor" | "manifest" => {
             let out = if flags.emit.as_deref() == Some("anchor") {
@@ -1091,6 +1129,69 @@ fn cmd_rule(file: &Path, flags: &Flags) -> i32 {
         _ => print!("{}", typeshi::rule::text(&r, &from)),
     }
     WAGMI
+}
+
+/// The bundle a rule compiles to now, or the exit code after saying why not.
+fn rule_bundle(file: &Path) -> Result<String, i32> {
+    let r = load_rule(file)?;
+    let src = fs::read_to_string(file).map_err(|e| {
+        eprintln!("error: can't read {}: {e}", file.display());
+        NGMI
+    })?;
+    Ok(typeshi::pq::bundle_json(&r, &src, &rule_path(file)))
+}
+
+fn cmd_sign(file: &Path) -> i32 {
+    let bundle = match rule_bundle(file) {
+        Ok(b) => b,
+        Err(c) => return c,
+    };
+    let Some(seed) = env::var(typeshi::pq::SEED_ENV)
+        .ok()
+        .and_then(|s| typeshi::pq::seed_from_base64(&s))
+    else {
+        eprintln!(
+            "error: set {} to the publisher's ML-DSA-65 seed, base64 of 32 bytes. it is never printed.",
+            typeshi::pq::SEED_ENV
+        );
+        return NGMI;
+    };
+    let pk = typeshi::pq::public_key(&seed);
+    let sig = typeshi::pq::sign(&seed, &typeshi::pq::message(&bundle));
+    print!("{}", typeshi::pq::envelope(&bundle, &pk, &sig));
+    eprintln!("signed with key {}", typeshi::pq::fingerprint(&pk));
+    WAGMI
+}
+
+fn cmd_verify(file: &Path, signed: &Path, flags: &Flags) -> i32 {
+    let bundle = match rule_bundle(file) {
+        Ok(b) => b,
+        Err(c) => return c,
+    };
+    let env = match fs::read_to_string(signed) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("error: can't read {}: {e}", signed.display());
+            return NGMI;
+        }
+    };
+    match typeshi::pq::verify_envelope(env.trim(), &bundle, &flags.keys) {
+        Ok(v) => {
+            println!("ML-DSA-65 signature verified");
+            println!("key {}", v.key_fingerprint);
+            println!("bundle {}", v.bundle_hash);
+            if flags.keys.is_empty() {
+                println!("no --key given: this says who signed, not that you trust them. pin the publisher's key.");
+            }
+            println!("wagmi");
+            WAGMI
+        }
+        Err(e) => {
+            eprintln!("error: {e}");
+            eprintln!("ngmi");
+            NGMI
+        }
+    }
 }
 
 fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {

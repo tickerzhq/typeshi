@@ -3,12 +3,12 @@ name = "typeshi"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.85"
-description = "lock in fn. A joke language that really works: slang over Rust that compiles to Solana programs (Anchor 1.2). Made by Tickerz."
+description = "lock in fn. A language for the rules money settles on: one counting rule compiles to its words, a counter for each side and a Solana program (Anchor 1.2), signed post-quantum. Made by Tickerz."
 license = "MIT"
 repository = "https://github.com/tickerzhq/typeshi"
 homepage = "https://typeshi.tickerz.com"
 readme = "README.md"
-keywords = ["solana", "anchor", "transpiler", "oracle", "joke"]
+keywords = ["solana", "anchor", "oracle", "settlement", "post-quantum"]
 categories = ["development-tools", "compilers", "command-line-utilities"]
 autoexamples = false
 include = [
@@ -40,6 +40,7 @@ path = "src/main.rs"
 proc-macro2 = { version = "1", features = ["span-locations"] }
 syn = { version = "3", default-features = false, features = ["full", "parsing", "printing"] }
 prettyplease = "0.3"
+ml-dsa = { version = "=0.1.0", default-features = false }
 
 [dev-dependencies]
 serde_json = "1.0.154"
