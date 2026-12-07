@@ -4,6 +4,18 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### What typeshi is for
+
+- typeshi is a language for the rules money settles on: one `no_cap` rule compiles to its words, a counter for each side and the program that pays, tied to one hash. The README, the home page and `llms.txt` lead with it; [`docs/POSITIONING.md`](docs/POSITIONING.md) has the evidence and where it is the wrong tool. [`docs/verify.md`](docs/verify.md) walks through checking a settled `$LAYOFFS` number yourself.
+
+### Post-quantum signatures
+
+- `typeshi sign <rule>` signs every file a rule compiles to with ML-DSA-65 (FIPS 204), the scheme the Tickerz Oracle co-signs its reports with; `typeshi verify <rule> <signed.json> --key <fingerprint>` checks a signed bundle against what the rule compiles to now. `--emit bundle` prints what a signature covers. A signature made by @noble/post-quantum verifies here (`tests/pq.rs`).
+
+### The site
+
+- `/quantum`: paste a Bitcoin or Ethereum address and see whether its public key is already on chain or still behind a hash, with dated sources for the estimates and plain steps. The lookup goes from the browser straight to mempool.space or PublicNode; the site never sees the address.
+
 ## [0.1.0] - 2026-11-24
 
 The first release. Binaries for Linux x86_64, macOS (Apple silicon and Intel) and Windows x86_64, with SHA256 checksums, are on the release page.

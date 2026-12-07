@@ -14,7 +14,7 @@ export function GET() {
   const lines = [
     "# typeshi",
     "",
-    "> lock in fn. A language for code that moves money: slang over Rust that compiles to real Solana programs (Anchor 1.2). The bugs that drain programs are compile errors, and so is `rug!()`.",
+    "> lock in fn. A language for the rules money settles on: write how a number is counted once (a `no_cap` rule), and it compiles to the words a trader reads, a counter for each side (TypeScript and Rust) and a Solana program (Anchor 1.2) that pays only under that rule's hash. `typeshi sign` adds an ML-DSA-65 (post-quantum) signature over every compiled file. The same compiler turns slang over Rust into plain Anchor, and the bugs that drain programs are compile errors, and so is `rug!()`.",
     "",
     `typeshi ${content.version} is a source-to-source compiler: it reads \`.shi\` files as Rust tokens, rewrites the slang into plain Anchor Rust, and writes the \`.rs\` next to it. The generated Rust is ordinary Anchor you can read and audit. Errors keep the file, line and column of the \`.shi\` you wrote. Install: \`cargo install --git https://github.com/tickerzhq/typeshi\`, then \`typeshi new gm_counter && cd gm_counter && typeshi check\`.`,
     "",
@@ -22,6 +22,9 @@ export function GET() {
     "",
     `- [The tour](${base}/tour): ${content.tour.length} short lessons, each checked by the real compiler in the browser`,
     `- [Playground](${base}/play): write typeshi and see the Rust it becomes`,
+    "- [Check a number yourself](https://github.com/tickerzhq/typeshi/blob/main/docs/verify.md): the live $LAYOFFS rule, from the source file to the settlement program",
+    "- [Rules](https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md): the `no_cap` grammar, the counters, the settlement program and signing",
+    `- [Quantum check](${base}/quantum): whether a Bitcoin or Ethereum address has its public key on chain`,
     `- [Exploits](${base}/exploits): ${content.exploits.length} real exploits rewritten in typeshi, each refused by the compiler`,
     `- [How it's built](${base}/built): the compiler, the wasm build, the site, the design tokens and the checks`,
     "- [README](https://github.com/tickerzhq/typeshi#readme): commands, flags, editor support",

@@ -22,7 +22,7 @@ export function pageMeta({ path, title, description }: { path: string; title: st
 export const homeMeta = {
   title: "typeshi: lock in fn.",
   description:
-    "A language for code that moves money: slang over Rust that compiles to real Solana programs (Anchor 1.2). The bugs behind real exploits are compile errors, and so is rug!(). Try the real compiler in your browser.",
-  social: "Slang over Rust that compiles to real Solana programs. The bugs that drain them don't compile.",
+    "A language for the rules money settles on: write how a number is counted once, and it compiles to the words a trader reads, a counter for each side and the Solana program (Anchor 1.2) that pays, tied to one hash and signed post-quantum. The bugs behind real exploits don't compile.",
+  social: "A language for the rules money settles on: one rule compiles to its words, a counter for each side and the Solana program that pays.",
   alternates: LLMS,
 };

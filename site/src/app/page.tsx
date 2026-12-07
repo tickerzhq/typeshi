@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Ban, Code, Scale, ShieldX, type LucideIcon } from "lucide-react";
+import { ArrowRight, Hash, KeyRound, Scale, ShieldX, type LucideIcon } from "lucide-react";
 import CopyButton from "@/components/CopyButton";
 import Footer from "@/components/Footer";
 import HeroProof, { type Proof } from "@/components/HeroProof";
@@ -9,7 +9,8 @@ import content from "@/generated/content.json";
 import type { EditorWords, Example, Exploit } from "@/lib/types";
 
 const INSTALL = "cargo install --git https://github.com/tickerzhq/typeshi";
-const CHECKS = "https://github.com/tickerzhq/typeshi/blob/main/docs/checks";
+const GITHUB = "https://github.com/tickerzhq/typeshi";
+const CHECKS = `${GITHUB}/blob/main/docs/checks`;
 const examples = content.examples as Example[];
 const exploits = content.exploits as Exploit[];
 const total = content.exploitTotal;
@@ -49,8 +50,22 @@ const proofs: Proof[] = [
   },
 ];
 
-// Four reasons, one line each, after rust-lang.org's "Why Rust?" and typescriptlang.org's columns.
+// Four reasons, one line each (the first two are what typeshi is for: docs/POSITIONING.md), after rust-lang.org's "Why Rust?" and typescriptlang.org's columns.
 const REASONS: { title: string; line: string; href: string; more: string; icon: LucideIcon }[] = [
+  {
+    title: "One rule, every side",
+    line: "The words, the counters and the contract come from one file. Change one and the hash moves.",
+    href: `${GITHUB}/blob/main/docs/verify.md`,
+    more: "Check a number yourself",
+    icon: Hash,
+  },
+  {
+    title: "Signed post-quantum",
+    line: "ML-DSA-65 over every compiled file, so a rule can still be checked after elliptic curves fall.",
+    href: "/quantum",
+    more: "Is your key on chain?",
+    icon: KeyRound,
+  },
   {
     title: "Exploits don't compile",
     line: `${exploits.length} real exploits, about $${total.usdM}M, rewritten. Every one is refused.`,
@@ -64,20 +79,6 @@ const REASONS: { title: string; line: string; href: string; more: string; icon: 
     href: `/exploits#${units.id}`,
     more: `See ${units.name}`,
     icon: Scale,
-  },
-  {
-    title: "Plain Anchor out",
-    line: `${content.keywords.length} words, each one the Rust you would have written.`,
-    href: "/keywords",
-    more: "See the keywords",
-    icon: Code,
-  },
-  {
-    title: "It has opinions",
-    line: `${content.banned.length} banned moves. Fail twice and it gets personal.`,
-    href: `/play#code=${content.bannedTry.rug}`,
-    more: "Fail on purpose",
-    icon: Ban,
   },
 ];
 
@@ -100,7 +101,8 @@ export default function Home() {
             lock in <code className="font-mono text-[0.94em] tracking-[-0.06em] text-brand-text">fn</code>.
           </h1>
           <p className="mb-0 mt-5 max-w-[26em] text-lede leading-[1.45] text-ink-2">
-            Slang over Rust for Solana programs. The bugs behind ${total.usdM}M of exploits don&apos;t compile.
+            A language for the rules money settles on. Write how a number is counted once: it compiles to the words a
+            trader reads, a counter for each side and the Solana program that pays, all tied to one hash.
           </p>
           <div className="mt-8 flex h-12 max-w-[34rem] items-stretch overflow-hidden rounded-card border border-line-strong bg-sunk">
             <code className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap px-4 font-mono text-code [scrollbar-width:none]">

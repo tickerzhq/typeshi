@@ -1,6 +1,6 @@
 # AGENTS.md
 
-typeshi is a joke language that really works: slang over Rust that a source-to-source compiler turns into plain Anchor 1.2 Rust for Solana programs. This repo holds the compiler and CLI (a Rust crate), the website in `site/` that runs the real compiler as WebAssembly, and a VS Code grammar.
+typeshi is a language for the rules money settles on: one `no_cap` counting rule compiles to its words, its canonical JSON and hash, a counter for each side (TypeScript and Rust) and an Anchor 1.2 settlement program, with an optional ML-DSA-65 signature over all of it; the same compiler turns slang over Rust into plain Anchor 1.2 programs and refuses the bug classes behind real exploits (docs/POSITIONING.md). This repo holds the compiler and CLI (a Rust crate), the website in `site/` that runs the real compiler as WebAssembly, and a VS Code grammar.
 
 ## Commands
 

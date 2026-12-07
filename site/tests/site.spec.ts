@@ -150,8 +150,8 @@ test("the home's proofs are the compiler's own output", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await expect(tabs.getByRole("tab", { name: "Opinions" })).toHaveAttribute("aria-selected", "true");
   for (const line of content.escalation) await expect(panel("Opinions")).toContainText(line);
-  // the escalation's try-it link really fails, twice, out loud
-  await page.getByRole("link", { name: /fail on purpose/i }).click();
+  // the escalation's try-it link (on /opinions) really fails, twice, out loud
+  await page.goto(`/play#code=${content.bannedTry.rug}`);
   await expect(term(page)).toContainText("ngmi", { timeout: 15_000 });
   const build = page.getByRole("button", { name: /^build/ });
   await build.click();
@@ -173,8 +173,10 @@ test("the home stays short: the docs live on their own pages", async ({ page }) 
     await page.getByRole("heading", { level: 2, name }).getByRole("link").click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
   }
+  // the reasons lead to what typeshi is for: one rule on every side, signed post-quantum
   await page.goto("/");
-  await page.getByRole("link", { name: "See the keywords" }).click();
-  await expect(page).toHaveURL(/\/keywords$/);
+  await page.getByRole("link", { name: "Is your key on chain?" }).click();
+  await expect(page).toHaveURL(/\/quantum$/);
+  await page.goto("/keywords");
   await expect(page.getByRole("row")).toHaveCount(content.keywords.length + 1);
 });
