@@ -101,6 +101,7 @@ export function count(text: string, opts: { since?: string; today?: string } = {
     if (!isDay(period)) continue;
     const t = Date.parse(period + "T00:00:00Z");
     if (ENDS_ON >= 0 && new Date(t).getUTCDay() !== ENDS_ON) continue;
+    if (MONTHLY && period.slice(8, 10) !== "01") continue;
     const key = (f[iRow] ?? "").toUpperCase();
     const raw = f[iValue] ?? "";
     if (!key || !PLAIN_NUMBER.test(raw)) continue;

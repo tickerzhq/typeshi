@@ -431,3 +431,28 @@ fn a_month_counts_only_once_it_is_over() {
     assert!(rule::count(&r, jan, "2026-01-01", "2026-12-31").unwrap().is_empty());
     assert_eq!(rule::count(&r, jan, "2026-01-01", "2027-01-01").unwrap().len(), 1);
 }
+
+#[test]
+fn a_month_is_keyed_by_its_first_day_only() {
+    let src = std::fs::read_to_string(root().join("rules/layoffs.shi")).unwrap();
+    let monthly = one_member(&src)
+        .replace("period week ending saturday = rptdate;", "period month = rptdate;")
+        .replace(" The week ends Saturday.", "");
+    let r = rule::from_source(&monthly)
+        .unwrap_or_else(|d| panic!("{d:?}"))
+        .remove(0);
+    // A Nov 15 row is no month key: it is skipped, so November is one period, from the Nov 1 row.
+    let csv = "st,rptdate,c3\nAK,2026-11-01,5\nAK,2026-11-15,9";
+    let want = vec![("2026-11-01".to_string(), 5)];
+    assert_eq!(
+        rule::count(&r, csv, "2026-01-01", "2026-12-07")
+            .unwrap()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        want
+    );
+    assert_eq!(
+        ts_count(&r, csv, "2026-01-01", "2026-12-07"),
+        vec![("2026-11-01".to_string(), 5.0)]
+    );
+}

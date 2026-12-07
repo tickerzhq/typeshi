@@ -95,7 +95,7 @@ The TypeScript counter and `typeshi count` do the same thing, and CI runs both o
 
 1. Find the three columns by header name. A file without them is refused, never read as zero.
 2. Read each row: the period (the first 10 characters, a real `YYYY-MM-DD` day: `2025-02-29` is
-   skipped, never rolled over to March 1), the member (upper-cased) and the value. A value that is
+   skipped, never rolled over to March 1; a monthly rule reads only rows keyed on the 1st), the member (upper-cased) and the value. A value that is
    not a plain decimal number (`2048`, `-4.5`, `1e3`) is skipped.
 3. One figure per member per period. The same member twice with the same figure counts once;
    with two different figures, the period is unreadable and is not counted.

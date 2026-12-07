@@ -1179,6 +1179,10 @@ pub fn count(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<
                 continue;
             }
         }
+        // A month is keyed by its first day; a row keyed by any other day is not a month of this rule.
+        if matches!(r.cadence, Cadence::Month) && &period[8..10] != "01" {
+            continue;
+        }
         let key = f.get(i_row).map(|s| s.to_uppercase()).unwrap_or_default();
         let Some(v) = f.get(i_value).and_then(|s| exact(s)) else {
             continue;
@@ -1465,6 +1469,7 @@ export function count(text: string, opts: {{ since?: string; today?: string }} =
     if (!isDay(period)) continue;
     const t = Date.parse(period + "T00:00:00Z");
     if (ENDS_ON >= 0 && new Date(t).getUTCDay() !== ENDS_ON) continue;
+    if (MONTHLY && period.slice(8, 10) !== "01") continue;
     const key = (f[iRow] ?? "").toUpperCase();
     const raw = f[iValue] ?? "";
     if (!key || !PLAIN_NUMBER.test(raw)) continue;
