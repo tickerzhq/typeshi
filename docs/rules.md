@@ -99,12 +99,14 @@ The TypeScript counter and `typeshi count` do the same thing, and CI runs both o
    not a plain decimal number (`2048`, `-4.5`, `1e3`) is skipped.
 3. One figure per member per period. The same member twice with the same figure counts once;
    with two different figures, the period is unreadable and is not counted.
-4. A period counts only with exactly `all N` members in, and only once it is over: a period keyed
-   on or after today is not closed.
+4. A period counts only with exactly `all N` members in, and only once it is over. A day or a week
+   is keyed by its last day and is over once today is past it; a month is keyed by its first day
+   and is over once today is on or after the first of the next month.
 5. The number is the sum, as the scaled integer a print carries (`floor(sum * 10^decimals + 0.5)`).
    Each value is held as an exact integer at 10^-18 (rounded half away from zero past the 18th
    decimal) and summed exactly, so the total does not depend on the order of the rows and both
-   counters give the same digits.
+   counters give the same digits. A total too big for the signed 64-bit integer a print carries
+   is not counted by either.
 6. The newest `still_filling` periods are left out.
 
 ## The settlement program

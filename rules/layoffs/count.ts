@@ -21,6 +21,10 @@ const ALL_IN = 53;
 const ENDS_ON = 6;
 const DECIMALS = 0;
 const STILL_FILLING = 0;
+/** A month is keyed by its first day and is over once today reaches the next month's first day. */
+const MONTHLY = false;
+/** A print carries a signed 64-bit integer: a total past it is not counted. */
+const I64_MIN = -(1n << 63n), I64_MAX = (1n << 63n) - 1n;
 const PLAIN_NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
 /** Values are summed as exact integers at 10^-18, so the total does not depend on row order. */
 const EXACT_DIGITS = 18;
@@ -45,6 +49,14 @@ export function exact(raw: string): bigint | null {
   if (up) n += 1n;
   if (n > I128_MAX) return null;
   return m[1] === "-" ? -n : n;
+}
+
+/** Whether a period is over on `today`: a day or week once today is past it, a month once its next month has begun. */
+function isOver(period: string, today: string): boolean {
+  if (!MONTHLY) return period < today;
+  const y = Number(period.slice(0, 4)), m = Number(period.slice(5, 7));
+  const next = m === 12 ? `${String(y + 1).padStart(4, "0")}-01-01` : `${period.slice(0, 4)}-${String(m + 1).padStart(2, "0")}-01`;
+  return next <= today;
 }
 
 /** A real calendar day: 2025-02-29 is not one. */
@@ -104,12 +116,13 @@ export function count(text: string, opts: { since?: string; today?: string } = {
   const q = 10n ** BigInt(EXACT_DIGITS - DECIMALS);
   const out = new Map<string, number>();
   for (const [period, p] of [...periods].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
-    if (p.conflict || p.by.size !== ALL_IN || period >= today) continue;
+    if (p.conflict || p.by.size !== ALL_IN || !isOver(period, today)) continue;
     let total = 0n;
     for (const v of p.by.values()) total += v;
     if (total > I128_MAX || total < -I128_MAX) continue;
     const n = total + q / 2n;
     const scaled = n >= 0n ? n / q : -((-n + q - 1n) / q);
+    if (scaled < I64_MIN || scaled > I64_MAX) continue;
     out.set(period, Number(scaled) / 10 ** DECIMALS);
   }
   for (let i = 0; i < STILL_FILLING; i++) {

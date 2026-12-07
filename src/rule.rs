@@ -1202,7 +1202,7 @@ pub fn count(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<
     // floor(total * 10^decimals + 0.5), done on exact integers: q is even, so q / 2 is exact.
     let q = 10i128.pow(EXACT_DIGITS - r.decimals as u32);
     for (period, p) in periods {
-        if p.conflict || p.by.len() != r.all_in as usize || period.as_str() >= today {
+        if p.conflict || p.by.len() != r.all_in as usize || !is_over(r, &period, today) {
             continue;
         }
         let Some(total) = p.by.values().try_fold(0i128, |a, v| a.checked_add(*v)) else {
@@ -1220,6 +1220,22 @@ pub fn count(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<
         }
     }
     Ok(out)
+}
+
+/// Whether a period is over on `today`. A day or a week is keyed by its last day, so it is over
+/// once today is past it; a month is keyed by its first day, so it is over once today is on or
+/// after the first of the next month.
+pub fn is_over(r: &Rule, period: &str, today: &str) -> bool {
+    match r.cadence {
+        Cadence::Month => {
+            let (Ok(y), Ok(m)) = (period[0..4].parse::<i64>(), period[5..7].parse::<i64>()) else {
+                return false;
+            };
+            let (ny, nm) = if m == 12 { (y + 1, 1) } else { (y, m + 1) };
+            format!("{ny:04}-{nm:02}-01").as_str() <= today
+        }
+        _ => period < today,
+    }
 }
 
 /// Every `no_cap` rule in a source file.
@@ -1369,6 +1385,10 @@ const ALL_IN = {all_in};
 const ENDS_ON = {end};
 const DECIMALS = {decimals};
 const STILL_FILLING = {still};
+/** A month is keyed by its first day and is over once today reaches the next month's first day. */
+const MONTHLY = {monthly};
+/** A print carries a signed 64-bit integer: a total past it is not counted. */
+const I64_MIN = -(1n << 63n), I64_MAX = (1n << 63n) - 1n;
 const PLAIN_NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
 /** Values are summed as exact integers at 10^-18, so the total does not depend on row order. */
 const EXACT_DIGITS = 18;
@@ -1393,6 +1413,14 @@ export function exact(raw: string): bigint | null {{
   if (up) n += 1n;
   if (n > I128_MAX) return null;
   return m[1] === "-" ? -n : n;
+}}
+
+/** Whether a period is over on `today`: a day or week once today is past it, a month once its next month has begun. */
+function isOver(period: string, today: string): boolean {{
+  if (!MONTHLY) return period < today;
+  const y = Number(period.slice(0, 4)), m = Number(period.slice(5, 7));
+  const next = m === 12 ? `${{String(y + 1).padStart(4, "0")}}-01-01` : `${{period.slice(0, 4)}}-${{String(m + 1).padStart(2, "0")}}-01`;
+  return next <= today;
 }}
 
 /** A real calendar day: 2025-02-29 is not one. */
@@ -1452,12 +1480,13 @@ export function count(text: string, opts: {{ since?: string; today?: string }} =
   const q = 10n ** BigInt(EXACT_DIGITS - DECIMALS);
   const out = new Map<string, number>();
   for (const [period, p] of [...periods].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {{
-    if (p.conflict || p.by.size !== ALL_IN || period >= today) continue;
+    if (p.conflict || p.by.size !== ALL_IN || !isOver(period, today)) continue;
     let total = 0n;
     for (const v of p.by.values()) total += v;
     if (total > I128_MAX || total < -I128_MAX) continue;
     const n = total + q / 2n;
     const scaled = n >= 0n ? n / q : -((-n + q - 1n) / q);
+    if (scaled < I64_MIN || scaled > I64_MAX) continue;
     out.set(period, Number(scaled) / 10 ** DECIMALS);
   }}
   for (let i = 0; i < STILL_FILLING; i++) {{
@@ -1480,6 +1509,7 @@ export function count(text: string, opts: {{ since?: string; today?: string }} =
         all_in = r.all_in,
         decimals = r.decimals,
         still = r.still_filling,
+        monthly = matches!(r.cadence, Cadence::Month),
     )
 }
 

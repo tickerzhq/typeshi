@@ -339,3 +339,95 @@ fn a_monthly_market_opens_only_on_the_first() {
         assert_eq!(day_of_month(n), civil[8..10].parse::<i64>().unwrap(), "{civil}");
     }
 }
+
+/// Run the TypeScript counter typeshi writes for `r` on `csv`, with Node, and return what it counts.
+fn ts_count(r: &Rule, csv: &str, since: &str, today: &str) -> Vec<(String, f64)> {
+    let dir = std::env::temp_dir().join(format!("typeshi-ts-{}-{}", std::process::id(), r.decimals));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("count.ts"), rule::typescript(r, "rules/test.shi")).unwrap();
+    std::fs::write(dir.join("in.csv"), csv).unwrap();
+    std::fs::write(
+        dir.join("run.mts"),
+        format!(
+            "import {{ readFileSync }} from \"node:fs\";\nimport {{ count }} from \"./count.ts\";\nconst m = count(readFileSync(new URL(\"./in.csv\", import.meta.url), \"utf8\"), {{ since: \"{since}\", today: \"{today}\" }});\nconsole.log(JSON.stringify([...m]));\n"
+        ),
+    )
+    .unwrap();
+    let out = std::process::Command::new("node")
+        .args(["--experimental-strip-types", "--no-warnings"])
+        .arg(dir.join("run.mts"))
+        .output()
+        .expect("node 22 or later runs the generated TypeScript counter");
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let pairs: Vec<(String, f64)> = String::from_utf8(out.stdout)
+        .unwrap()
+        .trim()
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .split("],[")
+        .filter(|s| !s.is_empty())
+        .map(|p| {
+            let p = p.trim_matches(|c| c == '[' || c == ']');
+            let (k, v) = p.split_once(',').unwrap();
+            (k.trim_matches('"').to_string(), v.parse().unwrap())
+        })
+        .collect();
+    pairs
+}
+
+fn one_member(src: &str) -> String {
+    src.replace("sum over 53", "sum over 1")
+        .replace("all 53 in", "all 1 in")
+}
+
+#[test]
+fn a_total_too_big_for_a_print_is_skipped_by_both_counters() {
+    // 10,000,000 at 12 decimals is 10^19 as a scaled integer: past i64, which a print carries.
+    let src = std::fs::read_to_string(root().join("rules/layoffs.shi")).unwrap();
+    let r = rule::from_source(&one_member(&src).replace("decimals 0;", "decimals 12;"))
+        .unwrap_or_else(|d| panic!("{d:?}"))
+        .remove(0);
+    let csv = "st,rptdate,c3\nAK,2026-11-21,10000000\nAK,2026-11-28,1000000";
+    let rust = rule::count(&r, csv, "2026-01-01", "2026-12-07").unwrap();
+    assert_eq!(
+        rust.into_iter().collect::<Vec<_>>(),
+        vec![("2026-11-28".to_string(), 1_000_000_000_000_000_000)]
+    );
+    assert_eq!(
+        ts_count(&r, csv, "2026-01-01", "2026-12-07"),
+        vec![("2026-11-28".to_string(), 1_000_000.0)]
+    );
+}
+
+#[test]
+fn a_month_counts_only_once_it_is_over() {
+    let src = std::fs::read_to_string(root().join("rules/layoffs.shi")).unwrap();
+    let monthly = one_member(&src)
+        .replace("period week ending saturday = rptdate;", "period month = rptdate;")
+        .replace(" The week ends Saturday.", "");
+    let r = rule::from_source(&monthly)
+        .unwrap_or_else(|d| panic!("{d:?}"))
+        .remove(0);
+    let csv = "st,rptdate,c3\nAK,2026-11-01,5\nAK,2026-12-01,7";
+    // On Dec 2, December is not over: only November counts.
+    let want = vec![("2026-11-01".to_string(), 5)];
+    assert_eq!(
+        rule::count(&r, csv, "2026-01-01", "2026-12-02")
+            .unwrap()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        want
+    );
+    assert_eq!(
+        ts_count(&r, csv, "2026-01-01", "2026-12-02"),
+        vec![("2026-11-01".to_string(), 5.0)]
+    );
+    // On Dec 1, November has just ended; on Nov 30 it has not.
+    assert_eq!(rule::count(&r, csv, "2026-01-01", "2026-12-01").unwrap().len(), 1);
+    assert!(rule::count(&r, csv, "2026-01-01", "2026-11-30").unwrap().is_empty());
+    assert!(ts_count(&r, csv, "2026-01-01", "2026-11-30").is_empty());
+    // January closes into the next year.
+    let jan = "st,rptdate,c3\nAK,2026-12-01,9";
+    assert!(rule::count(&r, jan, "2026-01-01", "2026-12-31").unwrap().is_empty());
+    assert_eq!(rule::count(&r, jan, "2026-01-01", "2027-01-01").unwrap().len(), 1);
+}

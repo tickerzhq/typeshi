@@ -31,12 +31,12 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo test --locked
-      # The TypeScript counter typeshi writes for $LAYOFFS, run on the Labor Department's file against
-      # the published weeks (cargo test runs the compiler's own counter on the same file).
+      # Node 22 before cargo test: tests/rule.rs runs the TypeScript counters typeshi writes beside
+      # the Rust one, and the node test runs $LAYOFFS's on the Labor Department's file.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
+      - run: cargo test --locked
       - run: node --experimental-strip-types tests/rules/count.test.mts
 
   msrv:
