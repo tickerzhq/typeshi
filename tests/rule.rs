@@ -342,7 +342,10 @@ fn a_monthly_market_opens_only_on_the_first() {
 
 /// Run the TypeScript counter typeshi writes for `r` on `csv`, with Node, and return what it counts.
 fn ts_count(r: &Rule, csv: &str, since: &str, today: &str) -> Vec<(String, f64)> {
-    let dir = std::env::temp_dir().join(format!("typeshi-ts-{}-{}", std::process::id(), r.decimals));
+    // One directory per call: the tests run in parallel, so a shared one would mix their files.
+    static RUN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let n = RUN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    let dir = std::env::temp_dir().join(format!("typeshi-ts-{}-{n}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("count.ts"), rule::typescript(r, "rules/test.shi")).unwrap();
     std::fs::write(dir.join("in.csv"), csv).unwrap();
@@ -358,6 +361,7 @@ fn ts_count(r: &Rule, csv: &str, since: &str, today: &str) -> Vec<(String, f64)>
         .arg(dir.join("run.mts"))
         .output()
         .expect("node 22 or later runs the generated TypeScript counter");
+    let _ = std::fs::remove_dir_all(&dir);
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     let pairs: Vec<(String, f64)> = String::from_utf8(out.stdout)
         .unwrap()
