@@ -84,6 +84,17 @@ explained (`typeshi explain`), and every explanation's examples are tests.
    and `SHI008` refuses a blank check. Next: rolling limits where a wallet has them (Privy),
    EVM, and Stripe and AP2 mandates.
 7. **EVM**, then off-chain Rust and TypeScript, where Tickerz, trading and payments code live.
+8. **Counting rules.** Started (2026-12-07): `no_cap` writes one index rule once and compiles
+   it to the words and hash a market lists on, a TypeScript counter, the Rust counter behind
+   `typeshi count`, and an Anchor program that settles only on a final print under that hash.
+   `SHI009` refuses a rule whose words and code disagree. Proof: `rules/layoffs.shi` compiles
+   byte for byte to the live Tickerz rule for $LAYOFFS (hash `366fbd018f16...`), and both
+   counters reproduce every published week since 2026-08-01 from the Labor Department's own
+   file. Why this is ours: the oracles price feeds use hash a job (Switchboard) or a binary
+   (Chainlink CRE) that nobody can read as a rule, and UMA asks a question in prose and votes
+   on disputes; none ties the sentence a trader reads to the code that counts and the
+   contract that pays. Spec in [rules.md](rules.md). Next: JSON sources (BLS), transforms
+   (seasonal factors, ratios), then every Tickerz index written in it.
 
 ## How it fails, and what we do about it
 

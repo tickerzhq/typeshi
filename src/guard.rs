@@ -128,6 +128,11 @@ pub const CHECKS: &[Check] = &[
         title: "an agent allowance that is a blank check",
         doc: include_str!("../docs/checks/SHI008.md"),
     },
+    Check {
+        code: "SHI009",
+        title: "a counting rule whose words and code disagree",
+        doc: include_str!("../docs/checks/SHI009.md"),
+    },
 ];
 
 /// The check with this code, any case (`shi001` works).

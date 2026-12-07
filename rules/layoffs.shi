@@ -1,0 +1,52 @@
+// layoffs.shi: the rule $LAYOFFS is counted under, written once.
+// no cap: the words, the counter, the recount and the contract all come from this file.
+//
+//   typeshi rule rules/layoffs.shi                  the rule in plain English, and its hash
+//   typeshi rule rules/layoffs.shi --emit json      the canonical JSON the hash is taken of
+//   typeshi rule rules/layoffs.shi --emit ts        the counter, for the site and the recount
+//   typeshi rule rules/layoffs.shi --emit anchor    the program a market settles through
+//   typeshi count rules/layoffs.shi ar539.csv       count the Labor Department's file under it
+
+no_cap LAYOFFS {
+    version 1 from "2026-10-07";
+    rulebook "Rulebook v0.2, 2026-10-04";
+    counts "People filing a first claim for unemployment insurance in the week, added across the 50 states, DC, Puerto Rico and the Virgin Islands. Not seasonally adjusted. The week ends Saturday.";
+    unit "claim" "claims";
+    decimals 0;
+    grade reference;
+
+    source "US Department of Labor, ETA 539 weekly claims file, state rows" {
+        page "https://oui.doleta.gov/unemploy/claims.asp";
+        terms "US government work, public domain.";
+    }
+
+    rights clean {
+        terms_page "https://www.dol.gov/general/aboutdol/copyright";
+        clause "Materials created by the federal government are generally part of the public domain and may be used, reproduced and distributed without permission.";
+        read_on "2026-10-07";
+    }
+
+    // where the data comes from
+    read csv "https://oui.doleta.gov/unemploy/csv/ar539.csv" {
+        one_row_per "state" = st;
+        period week ending saturday = rptdate;
+        value "initial claims" = c3;
+    }
+
+    // how it is counted
+    sum over 53 "jurisdictions";
+    not seasonally_adjusted;
+    no rounding;
+    still_filling 0;
+
+    // when it closes, and what is final
+    close {
+        lands about 10 days after "the states' file";
+        open until all 53 in;
+        never lands => void;
+        corrections append;
+    }
+
+    // how a market settles on it
+    settle on solana "838cdWMpb2WeAT4stt7rgaBcwEcJh5ziS9P9RKLeTw7o" when final;
+}

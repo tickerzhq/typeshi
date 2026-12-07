@@ -26,6 +26,8 @@ usage:
   typeshi expand <file>    print the Rust a .shi file turns into
   typeshi explain [code]   what a check catches, the exploit behind it, the fix (e.g. SHI001)
   typeshi allowance <file> an agent's pocket_money as wallet policy JSON: Coinbase CDP, Turnkey, Privy
+  typeshi rule <file>      a no_cap counting rule in plain English, with its hash (--emit for the rest)
+  typeshi count <file> <csv>  count a source file under a no_cap rule: one line per closed period
   typeshi fud [dir]        a roast of your code (also: typeshi --fud)
   typeshi wen moon         answers the question
 
@@ -35,6 +37,15 @@ check flags:
 
 allowance flags:
   --to <cdp|turnkey|privy> just that wallet's policy, ready to send to its API
+
+rule flags:
+  --emit <text|json|hash|ts|anchor|manifest>  one target: the words, the canonical JSON, its sha256,
+                           the TypeScript counter, the Anchor settlement program, its Cargo.toml
+
+count flags:
+  --since <YYYY-MM-DD>     periods from this day
+  --today <YYYY-MM-DD>     count as if on this day: later periods are not closed yet (default: today, UTC)
+  --json                   one JSON object per period
 
 build flags:
   --emit-only              write the .rs files and stop
@@ -59,6 +70,9 @@ struct Flags {
     json: bool,
     locked: bool,
     to: Option<String>,
+    emit: Option<String>,
+    since: Option<String>,
+    today: Option<String>,
 }
 
 struct Out {
@@ -116,6 +130,9 @@ fn run() -> i32 {
         json: false,
         locked: false,
         to: None,
+        emit: None,
+        since: None,
+        today: None,
     };
     let mut pos: Vec<String> = vec![];
     let mut args = env::args().skip(1);
@@ -145,6 +162,28 @@ fn run() -> i32 {
                 }
             },
             "--locked" => flags.locked = true,
+            "--emit" => match args.next() {
+                Some(t) if matches!(t.as_str(), "text" | "json" | "hash" | "ts" | "anchor" | "manifest") => {
+                    flags.emit = Some(t)
+                }
+                _ => {
+                    eprintln!("error: --emit takes text, json, hash, ts, anchor or manifest");
+                    return NGMI;
+                }
+            },
+            "--since" | "--today" => match args.next() {
+                Some(d) if typeshi::rule::days_from_civil(&d).is_some() => {
+                    if a == "--since" {
+                        flags.since = Some(d)
+                    } else {
+                        flags.today = Some(d)
+                    }
+                }
+                _ => {
+                    eprintln!("error: {a} takes a date like 2026-12-07");
+                    return NGMI;
+                }
+            },
             "--leverage" => match args.next().as_deref().and_then(banter::parse_leverage) {
                 Some(n) => flags.leverage = Some(n),
                 None => {
@@ -214,6 +253,20 @@ fn run() -> i32 {
             Some(f) => cmd_allowance(Path::new(f), &flags),
             None => {
                 eprintln!("error: allowance for what, ser? `typeshi allowance agent.shi --to turnkey`");
+                NGMI
+            }
+        },
+        "rule" => match pos.get(1) {
+            Some(f) => cmd_rule(Path::new(f), &flags),
+            None => {
+                eprintln!("error: rule for what, ser? `typeshi rule rules/layoffs.shi`");
+                NGMI
+            }
+        },
+        "count" => match (pos.get(1), pos.get(2)) {
+            (Some(f), Some(data)) => cmd_count(Path::new(f), Path::new(data), &flags),
+            _ => {
+                eprintln!("error: count what, ser? `typeshi count rules/layoffs.shi ar539.csv`");
                 NGMI
             }
         },
@@ -969,6 +1022,111 @@ fn cmd_fud(out: &Out, dir: &str) -> i32 {
 
 /// `typeshi allowance <file>`: every pocket_money in a file, as the policy JSON each wallet takes.
 /// JSON goes to stdout, so it can be piped into a wallet's API; notes and errors go to stderr.
+/// The one rule in a file, or the diagnostics that refuse it.
+fn load_rule(file: &Path) -> Result<typeshi::rule::Rule, i32> {
+    let src = match fs::read_to_string(file) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("error: can't read {}: {e}", file.display());
+            return Err(NGMI);
+        }
+    };
+    let shown = file.display().to_string();
+    let color = std::io::stderr().is_terminal() && env::var_os("NO_COLOR").is_none();
+    match typeshi::rule::from_source(&src) {
+        Ok(mut rules) if rules.len() == 1 => Ok(rules.remove(0)),
+        Ok(_) => {
+            eprintln!("error: one no_cap rule per file, ser: {shown} has more");
+            Err(NGMI)
+        }
+        Err(diags) => {
+            for d in &diags {
+                eprint!("{}", d.render(&shown, &src, color));
+            }
+            eprintln!("ngmi");
+            Err(NGMI)
+        }
+    }
+}
+
+/// The path a generated file names as its source: relative, with forward slashes.
+fn rule_path(file: &Path) -> String {
+    file.to_string_lossy().replace('\\', "/")
+}
+
+fn cmd_rule(file: &Path, flags: &Flags) -> i32 {
+    let r = match load_rule(file) {
+        Ok(r) => r,
+        Err(c) => return c,
+    };
+    let from = rule_path(file);
+    match flags.emit.as_deref().unwrap_or("text") {
+        "json" => println!("{}", r.json()),
+        "hash" => println!("{}", r.hash()),
+        "ts" => print!("{}", typeshi::rule::typescript(&r, &from)),
+        "anchor" | "manifest" => {
+            let out = if flags.emit.as_deref() == Some("anchor") {
+                typeshi::rule::anchor(&r, &from)
+            } else {
+                r.settle_on.as_ref().map(|_| typeshi::rule::anchor_manifest(&r))
+            };
+            match out {
+                Some(s) => print!("{s}"),
+                None => {
+                    eprintln!(
+                        "error: {from} doesn't say how a market settles: add `settle on solana \"...\" when final;`"
+                    );
+                    return NGMI;
+                }
+            }
+        }
+        _ => print!("{}", typeshi::rule::text(&r, &from)),
+    }
+    WAGMI
+}
+
+fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
+    let r = match load_rule(file) {
+        Ok(r) => r,
+        Err(c) => return c,
+    };
+    let text = match fs::read(data) {
+        Ok(b) => String::from_utf8_lossy(&b).into_owned(),
+        Err(e) => {
+            eprintln!("error: can't read {}: {e}", data.display());
+            return NGMI;
+        }
+    };
+    let today = flags.today.clone().unwrap_or_else(|| {
+        let secs = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        typeshi::rule::civil_from_days((secs / 86_400) as i64)
+    });
+    let since = flags.since.clone().unwrap_or_else(|| "0000-00-00".into());
+    match typeshi::rule::count(&r, &text, &since, &today) {
+        Ok(periods) => {
+            for (p, v) in &periods {
+                if flags.json {
+                    println!(
+                        "{{\"ticker\":\"{}\",\"period\":\"{p}\",\"value\":\"{v}\",\"rule_hash\":\"{}\"}}",
+                        r.ticker,
+                        r.hash()
+                    );
+                } else {
+                    println!("{p} {v}");
+                }
+            }
+            WAGMI
+        }
+        Err(e) => {
+            eprintln!("error: {e}");
+            NGMI
+        }
+    }
+}
+
 fn cmd_allowance(file: &Path, flags: &Flags) -> i32 {
     let src = match fs::read_to_string(file) {
         Ok(s) => s,

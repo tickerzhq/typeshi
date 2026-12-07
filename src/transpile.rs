@@ -688,6 +688,12 @@ impl<'a> Cx<'a> {
                 self.diags.extend(found);
                 continue;
             }
+            // a counting rule: checked here (SHI009), compiled by `typeshi rule`, no program Rust
+            if it.keyword() == "no_cap" {
+                let (_, found) = crate::rule::check_item(it.after_vis());
+                self.diags.extend(found);
+                continue;
+            }
             if it.keyword() == "stealth_launch" {
                 let b = it.after_vis();
                 let name = ident_str(b.get(1));
