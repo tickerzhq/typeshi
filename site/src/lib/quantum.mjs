@@ -32,7 +32,7 @@ export const SOURCES = [
     id: "gri-2025",
     who: "Global Risk Institute and evolutionQ (Mosca, Piani)",
     date: "2026-03-09",
-    title: "Quantum Threat Timeline Report 2025",
+    title: "Quantum Threat Timeline Report 2025 (published Mar 2026)",
     where: "a survey of 26 experts",
     href: "https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/",
     says: "The experts put a quantum computer that breaks today's public-key cryptography at 28 to 49% likely within 10 years, and 51 to 70% within 15.",
@@ -241,7 +241,7 @@ export function verdict(c, f) {
         steps: [
           "Make a new account in your wallet and don't send anything from it. Its key stays hidden until its first transaction.",
           "Move what you want to keep there. Fund its gas from elsewhere only when you finally move it on.",
-          "Watch for Ethereum's own post-quantum plans: an account with an exposed key will need to move when they ship.",
+          "Watch Ethereum's post-quantum plans; they may ask accounts with an exposed key to move.",
         ],
       };
     }
@@ -270,7 +270,7 @@ export function verdict(c, f) {
       why: "A Taproot address is the public key itself (BIP-341), tweaked but usable for a key-path spend. It is readable from the address, whether or not it has ever spent.",
       steps: [
         ...MOVE_BTC.slice(0, 2),
-        "Bitcoin developers are discussing an output type that hides the key again (BIP-360, a draft). Until something like it ships, a never-spent bc1q address keeps a key out of sight.",
+        "Bitcoin developers are discussing an output type that hides the key again (BIP-360, a draft).",
       ],
     };
   }

@@ -5,8 +5,8 @@ Written 2026-12-07. Every claim has a dated source; anything not checked says so
 ## The sentence
 
 **typeshi is a language for the rules money settles on: you write once how a number is counted, and it compiles to
-the words a trader reads, a counter for each side, and the program that pays, all tied to one hash, so anyone can
-recount a settled number and prove it was counted under the published rule.**
+the words a trader reads, a counter for each side, and the program that pays, so anyone can recount a settled number
+and check it was counted under the published rule.**
 
 Who has to use it: anyone who settles a contract on a published number. Venues that list markets on data (prediction
 markets, event contracts), oracles that sign those numbers, index publishers, and the desks and auditors on the
@@ -26,15 +26,16 @@ party's word to agree.
 | Polymarket on UMA | same | 470 disputes, Sep 9 to Oct 7 2026: 52% ended "too early", one disputer won 80 of 80, four lost $23,000 in bonds on one match | [Bitquery](https://bitquery.io/investigations/who-decides-polymarket-disputes), Oct 9 2026 |
 | Polymarket | Protocol V2 (Oct 5 2026) lets each market pick its oracle instead of UMA by default | the venue itself says one resolution path doesn't fit every market | same Bitquery report |
 | Kalshi | per-contract terms certified with the CFTC, a named Source Agency, an Outcome Review Committee | Kalshi's own letter to the CFTC lists what resolution needs: rules specific enough that a trader knows before trading what pays, primary and fallback sources, and how revisions are handled | [Kalshi to CFTC](https://comments.cftc.gov/Handlers/PdfHandler.ashx?id=36051), May 2026 |
-| Chainlink CRE / Functions | the operator hashes a compiled workflow binary | the hash proves which binary ran, not what rule it implements; nobody reads a rule in it | Chainlink CRE docs, read 2026-12-07 for PR #43 |
-| Switchboard | a hash of a job definition (fetch, parse, aggregate steps) | closer, but the job is steps, not a rule with its words, revisions and closing time | Switchboard feed hash docs, read for PR #43 |
-| Pyth | publishers sign prices; the program reads a confidence interval | right for prices; there is no rule for a counted number (claims, filings, launches) | Pyth price feed docs, read for PR #43 |
+| Chainlink CRE / Functions | the operator hashes a compiled workflow binary | the hash proves which binary ran, not what rule it implements | [Chainlink CRE docs](https://docs.chain.link/cre), read 2026-12-07 for PR #43 |
+| Switchboard | a hash of a job definition (fetch, parse, aggregate steps) | closer, but the job is steps, not a rule with its words, revisions and closing time | [Switchboard docs](https://docs.switchboard.xyz), read for PR #43 |
+| Pyth | publishers sign prices; the program reads a confidence interval | right for prices; there is no rule for a counted number (claims, filings, launches) | [Pyth docs](https://docs.pyth.network/price-feeds), read for PR #43 |
 | ISDA / FINOS Common Domain Model | one machine-executable model of trades, generated into several languages; ISDA's Digital Regulatory Reporting turns reporting rules into code | proves the pattern: finance already wants one executable definition every party runs, compiled to their language. It covers trade lifecycles and reporting, not counting a public number | [FINOS CDM](https://github.com/finos/common-domain-model); [ISDA, Oct 26 2026](https://www.isda.org/2026/10/26/the-common-domain-model-a-user-journey-from-concept-to-production) |
 | DAML | a contract language whose ledger enforces who may do what, across parties | about rights and workflow between parties, not deriving a number from source data | Digital Asset docs (not re-read for this) |
 | Cardano Plutus | validator code in Haskell, with off-chain code in the same language | shares one language between on-chain and off-chain, but a data rule still lives outside it | Plutus docs (not re-read for this) |
 
-What none of them does: tie the sentence a trader reads, the code each side counts with, and the contract that pays
-to one source file, with a hash that changes when any of them changes. typeshi `no_cap` does (PR #43): the live
+None of the systems above, as their docs describe them, ties the sentence a trader reads, the code each side counts
+with, and the contract that pays to one source file. In typeshi the rule hash moves when the words change and the code
+hash moves when the counter's bindings change. typeshi `no_cap` does (PR #43): the live
 `$LAYOFFS` rule compiles byte for byte to the JSON whose sha256 the Tickerz Solana feed holds, its TypeScript and
 Rust counters agree with all 18 published weeks, and `SHI009` refuses a rule whose words and code disagree.
 

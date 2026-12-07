@@ -80,8 +80,8 @@ export default function QuantumCheck() {
           </button>
         </div>
         <p id={`${id}-privacy`} className={s.privacy}>
-          Your browser asks {PROVIDERS.btc.name} (Bitcoin) or {PROVIDERS.eth.name} (Ethereum) directly. This site has no
-          server: the address is never sent to us, stored or put in a link.
+          Your browser asks {PROVIDERS.btc.name} (Bitcoin) or {PROVIDERS.eth.name} (Ethereum) directly. We never
+          receive or store the address, and it never goes in a link.
         </p>
       </form>
 

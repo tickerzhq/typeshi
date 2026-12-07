@@ -54,16 +54,16 @@ const proofs: Proof[] = [
 const REASONS: { title: string; line: string; href: string; more: string; icon: LucideIcon }[] = [
   {
     title: "One rule, every side",
-    line: "The words, the counters and the contract come from one file. Change one and the hash moves.",
+    line: "The words, the counters and the contract come from one file, so they can't drift apart.",
     href: `${GITHUB}/blob/main/docs/verify.md`,
     more: "Check a number yourself",
     icon: Hash,
   },
   {
     title: "Signed post-quantum",
-    line: "ML-DSA-65 over every compiled file, so a rule can still be checked after elliptic curves fall.",
+    line: "ML-DSA-65 over every compiled file, for after elliptic-curve signatures retire (NIST: after 2030).",
     href: "/quantum",
-    more: "Is your key on chain?",
+    more: "Check your key",
     icon: KeyRound,
   },
   {
@@ -101,8 +101,8 @@ export default function Home() {
             lock in <code className="font-mono text-[0.94em] tracking-[-0.06em] text-brand-text">fn</code>.
           </h1>
           <p className="mb-0 mt-5 max-w-[26em] text-lede leading-[1.45] text-ink-2">
-            A language for the rules money settles on. Write how a number is counted once: it compiles to the words a
-            trader reads, a counter for each side and the Solana program that pays, all tied to one hash.
+            A language for the rules money settles on. Write the rule once: it compiles to the words, a counter for
+            each side and the program that pays.
           </p>
           <div className="mt-8 flex h-12 max-w-[34rem] items-stretch overflow-hidden rounded-card border border-line-strong bg-sunk">
             <code className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap px-4 font-mono text-code [scrollbar-width:none]">

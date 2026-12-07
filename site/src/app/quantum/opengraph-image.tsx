@@ -1,14 +1,14 @@
 import { CARD, card } from "@/lib/card";
 
 export const alt =
-  "Is your key on chain? Paste a Bitcoin or Ethereum address and see whether its public key is already readable, or still hidden behind a hash.";
+  "Your key on chain: paste a Bitcoin or Ethereum address and see whether its public key is already readable, or still hidden behind a hash.";
 export const size = CARD;
 export const contentType = "image/png";
 
 export default function Image() {
   return card({
     path: "/quantum",
-    title: "is your key on chain?",
+    title: "your key on chain.",
     lede: "paste an address. see if a quantum computer could read its key.",
     terminal: {
       caption: "what the chain shows",

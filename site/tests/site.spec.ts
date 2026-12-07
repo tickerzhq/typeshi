@@ -175,7 +175,7 @@ test("the home stays short: the docs live on their own pages", async ({ page }) 
   }
   // the reasons lead to what typeshi is for: one rule on every side, signed post-quantum
   await page.goto("/");
-  await page.getByRole("link", { name: "Is your key on chain?" }).click();
+  await page.getByRole("link", { name: "Check your key" }).click();
   await expect(page).toHaveURL(/\/quantum$/);
   await page.goto("/keywords");
   await expect(page.getByRole("row")).toHaveCount(content.keywords.length + 1);

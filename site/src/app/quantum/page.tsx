@@ -9,9 +9,9 @@ import s from "./quantum.module.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/quantum",
-  title: "is your key on chain?",
+  title: "your key on chain",
   description:
-    "Paste a Bitcoin or Ethereum address and see whether its public key is already on chain, where a future quantum computer could read it, or still hidden behind a hash. Runs in your browser; nothing is stored.",
+    "Paste a Bitcoin or Ethereum address and see whether its public key is already on chain, where a future quantum computer could read it, or still hidden behind a hash. Runs in your browser; the address never reaches us.",
 });
 
 const source = (id: string) => SOURCES.find((x) => x.id === id)!;
@@ -38,9 +38,9 @@ export default function QuantumPage() {
           ["count-h", "How much is exposed"],
         ]}
       >
-        <PageHead title="is your key on chain?">
+        <PageHead title="your key on chain.">
           A quantum computer running Shor&apos;s algorithm could turn a public key into its private key. Most addresses
-          hide the key behind a hash until it is used. Paste one and see which yours is.
+          hide the key behind a hash until it is used.
         </PageHead>
 
         <section aria-labelledby="check-h" className={s.section}>
@@ -73,9 +73,8 @@ export default function QuantumPage() {
           <p className={s.sub}>
             Lookups come from public chain data: Bitcoin from{" "}
             <a href={PROVIDERS.btc.href}>{PROVIDERS.btc.name}</a>, Ethereum from{" "}
-            <a href={PROVIDERS.eth.href}>{PROVIDERS.eth.name}</a>. Both are free, need no key, and allow this use under
-            their <a href={PROVIDERS.btc.terms}>terms</a> (<a href={PROVIDERS.eth.terms}>and these</a>), read on Dec 7
-            2026.
+            <a href={PROVIDERS.eth.href}>{PROVIDERS.eth.name}</a>. Terms read Dec 7 2026:{" "}
+            <a href={PROVIDERS.btc.terms}>{PROVIDERS.btc.name}</a>, <a href={PROVIDERS.eth.terms}>{PROVIDERS.eth.name}</a>.
           </p>
         </section>
 
@@ -85,7 +84,7 @@ export default function QuantumPage() {
           </h2>
           <p className={s.sub}>
             No quantum computer today can do this. The size of the machine it would take keeps falling, and the people
-            who track it put real odds on the next 10 to 15 years.
+            who track it put 28 to 49% odds on the next 10 years.
           </p>
           <ul className={s.sources}>
             {SOURCES.map((x) => (
@@ -106,14 +105,13 @@ export default function QuantumPage() {
           </h2>
           <ul className={s.plain}>
             <li>
-              A time. The machine it would take shrank from 20 million qubits in 2019 to under a million in{" "}
-              {year(source("gidney-2025").date)}, and to under half a million for an elliptic-curve key in{" "}
-              {year(source("babbush-2026").date)}. It may keep shrinking. Anyone who gives you a countdown is guessing.
+              A time. Estimates keep falling: under half a million physical qubits for a secp256k1 key in{" "}
+              {year(source("babbush-2026").date)}. Anyone who gives you a countdown is guessing.
             </li>
             <li>Advice. It shows what the chain shows. What you do with your money is yours to decide.</li>
             <li>
-              Your address, to anyone but the explorer your browser asks. There is no server behind this page and no
-              log of what you paste.
+              Your address, to anyone but the explorer your browser asks. We never receive or store it; Vercel
+              Analytics counts page views only.
             </li>
           </ul>
         </section>
@@ -124,9 +122,7 @@ export default function QuantumPage() {
           </h2>
           <p className={s.sub}>
             Tickerz counts the bitcoin sitting in outputs that show their key, under a published rule, in{" "}
-            <a href="https://tickerz.com/research/quantum-exposed-bitcoin">its quantum study</a>. typeshi signs every
-            rule it compiles with ML-DSA-65, a post-quantum signature (FIPS 204), so a number counted under a rule
-            today can still be checked after elliptic-curve signatures stop being safe.
+            <a href="https://tickerz.com/research/quantum-exposed-bitcoin">its quantum study</a>.
           </p>
         </section>
       </ReadingFrame>

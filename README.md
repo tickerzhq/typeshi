@@ -9,9 +9,11 @@
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![try it: in your browser](https://img.shields.io/badge/try%20it-in%20your%20browser-b6f259.svg)](https://typeshi.tickerz.com/play)
 
-**lock in fn.** typeshi is a language for the rules money settles on: you write once how a number is counted, and it compiles to the words a trader reads, a counter for each side, and the program that pays, all tied to one hash, so anyone can recount a settled number and prove it was counted under the published rule. It is for anyone who settles a contract on a published number: prediction-market venues, oracles, index publishers, and the desks and auditors who count it themselves. Every compiled rule can carry a post-quantum signature (ML-DSA-65, FIPS 204). The programs it writes are plain Anchor 1.2 for Solana and refuse the bug classes behind about $469M of real exploits ([`docs/exploits`](docs/exploits)). Why this, with the evidence: [`docs/POSITIONING.md`](docs/POSITIONING.md).
+**lock in fn.** typeshi is a language for the rules money settles on. One rule compiles to its words, a counter for each side and the Solana program that pays, so anyone can recount a settled number and check it was counted under the published rule. Why, with evidence: [`docs/POSITIONING.md`](docs/POSITIONING.md).
 
-**[Check a number yourself](docs/verify.md)** · **[Try it in your browser](https://typeshi.tickerz.com/play)** · **[Is your key on chain?](https://typeshi.tickerz.com/quantum)** · [Take the tour](https://typeshi.tickerz.com/tour) · [Keywords](#keywords) · [Contributing](CONTRIBUTING.md)
+It is for anyone who settles a contract on a published number: prediction-market venues, oracles, index publishers, and the desks who count it themselves. Compiled rules can carry a post-quantum signature (ML-DSA-65). The programs it writes are plain Anchor 1.2 and refuse the bug classes behind about $469M of real exploits ([`docs/exploits`](docs/exploits)).
+
+**[Check a number yourself](docs/verify.md)** · **[Try it in your browser](https://typeshi.tickerz.com/play)** · **[Check your key](https://typeshi.tickerz.com/quantum)** · [Take the tour](https://typeshi.tickerz.com/tour) · [Keywords](#keywords) · [Contributing](CONTRIBUTING.md)
 
 <p align="center">
   <a href="https://typeshi.tickerz.com/play">
@@ -56,9 +58,9 @@ no_cap LAYOFFS {
 
 To check a settled number end to end, from the Labor Department's file to the settlement program, without trusting anyone's server: [`docs/verify.md`](docs/verify.md).
 
-### Signed for after elliptic curves
+### Post-quantum signatures
 
-`typeshi sign` signs every file a rule compiles to with ML-DSA-65 ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)), the scheme the Tickerz Oracle co-signs its reports with, and `typeshi verify` checks a signed bundle against what the rule compiles to on your machine now. Hashes stay sha256, which a quantum computer only weakens (Grover's algorithm halves the margin); the elliptic-curve signatures are what Shor's algorithm breaks, and NIST IR 8547 (final, Oct 2026) deprecates them after 2030. `tests/pq.rs` verifies a signature made by the Oracle's own library. Details: [`docs/rules.md#signing`](docs/rules.md#signing). To see whether your own wallet's key is already on chain: [typeshi.tickerz.com/quantum](https://typeshi.tickerz.com/quantum).
+`typeshi sign` signs every file a rule compiles to with ML-DSA-65 ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)), the scheme the Tickerz Oracle co-signs its reports with, and `typeshi verify` checks a signed bundle against what the rule compiles to on your machine now. Hashes stay sha256, which a quantum computer only weakens (Grover's algorithm halves the margin); the elliptic-curve signatures are what Shor's algorithm breaks, and NIST IR 8547 (final, Oct 2026) deprecates them after 2030. `tests/pq.rs` verifies a signature made by the Oracle's own library. Details: [`docs/rules.md#signing`](docs/rules.md#signing). To check whether your own wallet's key is already on chain: [typeshi.tickerz.com/quantum](https://typeshi.tickerz.com/quantum).
 
 ## A whole program
 
