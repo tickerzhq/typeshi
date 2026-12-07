@@ -35,7 +35,8 @@ pub const SIGNATURE_BYTES: usize = 3309;
 pub fn bundle_json(r: &Rule, source: &str, from: &str) -> String {
     let sha = |s: &str| Json::Str(hex(&sha256(s.as_bytes())));
     let mut files = vec![
-        ("rule.json".to_string(), sha(&r.json())),
+        // exactly what `--emit json` writes, newline included; the rule hash stays the hash of the JSON alone
+        ("rule.json".to_string(), sha(&format!("{}\n", r.json()))),
         ("RULE.md".to_string(), sha(&rule::text(r, from))),
         ("count.ts".to_string(), sha(&rule::typescript(r, from))),
     ];

@@ -63,6 +63,11 @@ test("Bitcoin verdicts", async () => {
   };
   const wpkh = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq";
   assert.equal(await at(wpkh, stats(3, 0)), "hidden");
+  // 1A1zP1… is the HASH160 of the genesis key, which a P2PK output shows: a no-spend verdict must say what it can't see.
+  const genesis = await classify("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa");
+  const v = verdict(genesis, facts(genesis, stats(3, 0)));
+  assert.doesNotMatch(v.headline + v.why, /still hidden|is hidden/);
+  assert.match(v.why, /another address/);
   assert.equal(await at(wpkh, stats(3, 1)), "exposed");
   assert.equal(await at(wpkh, stats(0, 0)), "unused");
   assert.equal(await at("3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy", stats(2, 2)), "exposed");

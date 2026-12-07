@@ -99,12 +99,11 @@ fn the_bundle_names_every_file_the_rule_compiles_to() {
         ),
     ] {
         let on_disk = std::fs::read_to_string(root().join(path)).unwrap();
-        let want = rule::hex(&rule::sha256(on_disk.trim_end_matches('\n').as_bytes()));
-        let want_nl = rule::hex(&rule::sha256(on_disk.as_bytes()));
+        let want = rule::hex(&rule::sha256(on_disk.as_bytes()));
         let got = files[name].as_str().unwrap();
-        assert!(
-            got == want || got == want_nl,
-            "{name} in the bundle is not the committed {path}"
+        assert_eq!(
+            got, want,
+            "{name} in the bundle is not the committed {path}, byte for byte"
         );
     }
 }

@@ -247,8 +247,8 @@ export function verdict(c, f) {
     }
     return {
       tier: "hidden",
-      headline: "The key is still hidden.",
-      why: "This account has never sent a transaction. An Ethereum address is a hash of the public key, so the key appears on chain only with the first transaction it sends.",
+      headline: "This account hasn't shown its key.",
+      why: "It has never sent a transaction. An Ethereum address is a hash of the public key, so the key appears on chain only with the first transaction it sends. If the same key ever signed anywhere else, it is out already; this check can't see that.",
       steps: [
         "Receiving is safe: it doesn't reveal the key.",
         "The first transaction you send reveals it. Plan to send rarely from an account that holds a lot.",
@@ -288,18 +288,19 @@ export function verdict(c, f) {
   if (f.received === 0) {
     return {
       tier: "unused",
-      headline: "Nothing here yet, and the key is hidden.",
-      why: "This address has never received or spent. Its key stays behind a hash until it spends.",
+      headline: "Nothing here yet.",
+      why: "This address has never received or spent, so it hasn't shown its key. The same key could still be on chain through another address.",
       steps: ["Use it once: receive, then later move everything out in one go."],
     };
   }
   return {
     tier: "hidden",
-    headline: "The key is still hidden.",
+    headline: "This address hasn't shown its key.",
     why:
-      c.kind === "p2sh" || c.kind === "p2wsh"
-        ? "This address has never spent. It is a hash of a script, so the keys inside stay out of sight until the first spend."
-        : "This address has never spent. It is a hash of the public key, so the key appears on chain only when it spends.",
+      (c.kind === "p2sh" || c.kind === "p2wsh"
+        ? "It has never spent. It is a hash of a script, so the keys inside stay out of sight until the first spend from it."
+        : "It has never spent. It is a hash of the public key, so this address shows the key only when it spends.") +
+      " The same key can be on chain through another address: an early pay-to-public-key output, or the same key used for a legacy and a SegWit address. This check can't see that.",
     steps: [
       "Keep it that way: don't spend from it until you move everything at once to a new address.",
       "When you do spend, the key is visible while the transaction waits for a block. A fast enough quantum computer could race it; no such machine exists yet.",

@@ -47,10 +47,11 @@ test("a spent bc1q address shows its key on chain, with steps and no time", asyn
   await expect(page).toHaveURL(/\/quantum$/);
 });
 
-test("a never-spent legacy address keeps its key hidden; an Ethereum sender does not", async ({ page }) => {
+test("a never-spent legacy address hasn't shown its key, with the limit said; an Ethereum sender has", async ({ page }) => {
   await setup(page);
   await check(page, "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa");
-  await expect(page.getByRole("article")).toContainText("The key is still hidden.");
+  await expect(page.getByRole("article")).toContainText("This address hasn't shown its key.");
+  await expect(page.getByRole("article")).toContainText("can't see that");
   await check(page, "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045");
   await expect(page.getByRole("article")).toContainText("has sent 31 transactions");
 });

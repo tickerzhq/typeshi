@@ -13,7 +13,7 @@ type State =
 
 const TIER_LABEL: Record<Verdict["tier"], string> = {
   exposed: "key on chain",
-  hidden: "key behind a hash",
+  hidden: "no spend from this address",
   unused: "unused",
   "no-key": "no key of its own",
 };
