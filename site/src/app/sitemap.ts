@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/opinions", 0.6),
     page("/keywords", 0.6),
     page("/built", 0.5),
+    page("/quantum", 0.7),
     ...content.tour.map((l) => page(`/tour/${l.slug}`, 0.5)),
   ];
 }

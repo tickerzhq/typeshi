@@ -33,7 +33,7 @@ test("robots.txt points at a sitemap that lists every page and lesson", async ({
   expect(robots).toContain("sitemap.xml");
   expect(robots).toContain("Disallow: /p/");
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  for (const path of ["/tour", "/play", "/exploits", "/opinions", "/keywords", "/built"]) expect(sitemap).toContain(`${path}</loc>`);
+  for (const path of ["/tour", "/play", "/exploits", "/opinions", "/keywords", "/built", "/quantum"]) expect(sitemap).toContain(`${path}</loc>`);
   for (const l of content.tour) expect(sitemap).toContain(`/tour/${l.slug}</loc>`);
 });
 

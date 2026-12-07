@@ -62,6 +62,7 @@ export const GROUPS: { label: string; links: [string, string][] }[] = [
       ["/exploits", "Exploits"],
       ["/opinions", "Opinions"],
       ["/keywords", "Keywords"],
+      ["/quantum", "Quantum check"],
       ["https://github.com/tickerzhq/typeshi/tree/main/docs/checks", "The checks"],
     ],
   },

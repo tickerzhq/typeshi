@@ -146,6 +146,7 @@ home's.
 | `/exploits` | the exploit benchmark: every file in `docs/exploits`, biggest loss first. A hairline ledger (name, loss in red, year, check), then one case per exploit: the facts and the source beside the error the compiler prints for it, and a try-it link. `sync.mjs` fails the build if the wasm accepts one or refuses it with another check. It ends on what no compiler stops (stolen keys, prices) |
 | `/opinions` | banned moves (each with a try-it link), three real error transcripts, the escalation, codes 0x1 to 0x6, the confessions |
 | `/keywords` | the keyword table with search, and how the compiler works |
+| `/quantum` | the quantum exposure check: an address field, one lookup from the browser to a named explorer, a verdict panel whose left rule is red for a key on chain and the accent for a hidden one, then the address types as hairline rows, the dated sources and what it never says. The address lives in component state only: never in the URL, storage or a log |
 | `/built` | how it's built: from `.shi` to the screen, the stack with versions read at build, the design system, the checks, the open files |
 | any other path | our own 404 (`not-found.tsx`): the site's header, tokens and theme, and every page as a row |
 
@@ -287,7 +288,7 @@ stay. `tests/share.spec.ts` fails if a page renders all-caps text outside code.
 
 ## Analytics
 
-Vercel Web Analytics and Speed Insights, on Vercel only (no cookies, nothing to consent to). Events:
+Vercel Web Analytics and Speed Insights, on Vercel only (no cookies, nothing to consent to). `/quantum` sends no event: a page view is all it records, and the address is never in the path. Events:
 `build` (with `ok`), `share`, `example`, `lesson_passed` (with the lesson), `solution_shown`,
 `tour_finished`. Both have to be turned on in the Vercel project.
 

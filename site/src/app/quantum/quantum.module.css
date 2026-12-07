@@ -1,0 +1,157 @@
+/* /quantum: the exposure check. Hairline rows like /built; the verdict is a raised panel whose left rule carries the
+   tier (error for a key on chain, accent for a hidden one). Mono only for what you'd paste. */
+.section {
+  padding-top: var(--space-2xl);
+}
+.h2 {
+  margin: 0 0 var(--space-s);
+  font: var(--weight-heavy) var(--step-subhead) / var(--leading-snug) var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.h3 {
+  margin: var(--space-m) 0 var(--space-2xs);
+  font: var(--weight-bold) var(--step-small) / var(--leading-snug) var(--font-sans);
+  color: var(--text-tertiary);
+}
+.sub {
+  margin: 0 0 var(--space-m);
+  max-width: 64ch;
+  color: var(--text-secondary);
+}
+
+.check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-m);
+}
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xs);
+}
+.label {
+  font: var(--weight-medium) var(--step-small) / var(--leading-snug) var(--font-sans);
+  color: var(--text-secondary);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.input {
+  flex: 1 1 18rem;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--size-cta);
+  padding: var(--space-2xs) var(--space-s);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+  color: var(--text-primary);
+  font: var(--weight-regular) var(--step-input) / var(--leading-snug) var(--font-mono);
+}
+.input:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+.privacy {
+  margin: 0;
+  max-width: 64ch;
+  font-size: var(--step-small);
+  color: var(--text-tertiary);
+}
+
+.result:empty {
+  display: none;
+}
+.wait,
+.error {
+  margin: 0;
+}
+.error {
+  color: var(--state-error);
+}
+.verdict {
+  padding: var(--space-m);
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--accent-text);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+.verdict[data-tier="exposed"] {
+  border-left-color: var(--state-error);
+}
+.verdict p {
+  margin: 0 0 var(--space-xs);
+  max-width: 64ch;
+  color: var(--text-secondary);
+}
+.kind {
+  font-size: var(--step-small);
+}
+.kind b {
+  color: var(--text-primary);
+}
+.headline {
+  margin: 0 0 var(--space-xs);
+  font: var(--weight-heavy) var(--step-subhead) / var(--leading-snug) var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.steps {
+  margin: 0;
+  padding-left: var(--space-m);
+  color: var(--text-secondary);
+}
+.steps li {
+  margin-bottom: var(--space-2xs);
+}
+.verdict .note {
+  margin: var(--space-s) 0 0;
+  font-size: var(--step-small);
+  color: var(--text-tertiary);
+}
+
+/* The address types: one row each, three columns when there is room, stacked when there isn't. */
+.types {
+  margin: 0 0 var(--space-m);
+  padding: 0;
+  list-style: none;
+  font-size: var(--step-small);
+}
+.types li {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: var(--space-3xs) var(--space-s);
+  padding: var(--space-xs) 0;
+  border-top: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.types b {
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+}
+
+.sources,
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sources li,
+.plain li {
+  overflow-wrap: anywhere;
+  padding: var(--space-s) 0;
+  border-top: 1px solid var(--border-default);
+  max-width: 64ch;
+  color: var(--text-secondary);
+}
+.says {
+  margin: 0 0 var(--space-3xs);
+  color: var(--text-primary);
+}
+.cite {
+  margin: 0;
+  font-size: var(--step-small);
+  color: var(--text-tertiary);
+}
