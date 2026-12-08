@@ -31,6 +31,7 @@ pub mod diag;
 pub mod guard;
 pub mod policy;
 pub mod remap;
+pub mod rule;
 pub mod scaffold;
 pub mod sourcemap;
 pub mod transpile;

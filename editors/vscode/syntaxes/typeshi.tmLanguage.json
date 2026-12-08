@@ -166,6 +166,17 @@
           }
         },
         {
+          "match": "\\b(no_cap)\\s+([A-Za-z_][A-Za-z0-9_.]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.declaration.rule.typeshi"
+            },
+            "2": {
+              "name": "entity.name.namespace.typeshi"
+            }
+          }
+        },
+        {
           "match": "\\b(pocket_money)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {

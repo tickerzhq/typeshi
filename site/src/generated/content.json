@@ -394,6 +394,11 @@
    "lesson": null
   },
   {
+   "shi": "`no_cap TICKER { ... }`",
+   "rust": "no program Rust: a counting rule, compiled by `typeshi rule` to its words, canonical JSON and hash, a TypeScript counter and an Anchor settlement program. Words that disagree with the code fail with SHI009 ([docs/rules.md](docs/rules.md))",
+   "lesson": null
+  },
+  {
    "shi": "`pocket_money name { ticker, mint, cap, pay, signer }`",
    "rust": "no Rust: an AI agent's allowance, compiled by `typeshi allowance` to Coinbase CDP, Turnkey and Privy policies. A blank check fails with SHI008",
    "lesson": null
@@ -1352,6 +1357,7 @@
   "SHI005": "init_if_needed lets a second call reset an account",
   "SHI006": "money that comes from nowhere or goes nowhere",
   "SHI007": "a conversion that comes out in the wrong unit or off by a power of ten",
-  "SHI008": "an agent allowance that is a blank check"
+  "SHI008": "an agent allowance that is a blank check",
+  "SHI009": "a counting rule whose words and code disagree"
  }
 }

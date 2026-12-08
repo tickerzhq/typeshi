@@ -8,7 +8,7 @@ license = "MIT"
 repository = "https://github.com/tickerzhq/typeshi"
 homepage = "https://typeshi.tickerz.com"
 readme = "README.md"
-keywords = ["solana", "anchor", "transpiler", "esolang", "joke"]
+keywords = ["solana", "anchor", "transpiler", "oracle", "joke"]
 categories = ["development-tools", "compilers", "command-line-utilities"]
 autoexamples = false
 include = [
@@ -17,6 +17,8 @@ include = [
     "tests/fixtures/**",
     "docs/checks/**",
     "docs/exploits/**",
+    "docs/rules.md",
+    "rules/**",
     "editors/vscode/**",
     "hooks/commit-msg",
     ".gitattributes",
