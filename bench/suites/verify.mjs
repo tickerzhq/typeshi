@@ -12,10 +12,12 @@ import { join } from "node:path";
 import { BENCH, sh } from "../lib/common.mjs";
 import { createClient, codeOf, BudgetExceeded } from "../lib/model.mjs";
 
+// The programs run are fixed here, per language. Task data (downloaded or read from a file) never names a
+// program or a command: a test carries only argv strings for the solution and the output it must print.
 export const VERIFIERS = {
-  dafny: { bin: "dafny", ext: ".dfy", run: (f) => ["dafny", ["verify", f]] },
-  verus: { bin: "verus", ext: ".rs", run: (f) => ["verus", [f]] },
-  lean: { bin: "lean", ext: ".lean", run: (f) => ["lean", [f]] },
+  dafny: { bin: "dafny", ext: ".dfy", run: (f) => ["dafny", ["verify", f]], exec: (f, args) => ["dafny", ["run", f, "--", ...args]] },
+  verus: { bin: "verus", ext: ".rs", run: (f) => ["verus", [f]], exec: null },
+  lean: { bin: "lean", ext: ".lean", run: (f) => ["lean", [f]], exec: (f, args) => ["lean", ["--run", f, ...args]] },
 };
 const present = (bin) => !sh(bin, ["--version"], { timeout: 10000 }).missing;
 
@@ -57,7 +59,14 @@ export async function attempt({ lang, task, client, judge = true }) {
   const cheated = CHEATS[lang].test(code);
   const specKept = task.spec.split("\n").filter((l) => /\b(requires|ensures|spec fn|theorem|def .*:=)\b/.test(l)).every((l) => code.includes(l.trim()));
   let tests = null;
-  if (task.tests && verified) tests = task.tests.every((t) => sh(t.cmd[0], t.cmd.slice(1).map((a) => a.replace("{file}", f)), { timeout: 60000 }).ok);
+  if (Array.isArray(task.tests) && verified && v.exec) {
+    tests = task.tests.every((t) => {
+      const args = (Array.isArray(t.args) ? t.args : []).map(String);
+      const [cmd, argv] = v.exec(f, args);
+      const r = sh(cmd, argv, { timeout: 60000 });
+      return r.ok && r.out.trim() === String(t.expected ?? "").trim();
+    });
+  }
   let judged = null;
   if (judge && verified && !cheated) {
     const j = await client.complete(`Intent:\n${task.nl_desc}\n\nSolution:\n${code}\n\nDoes the solution's specification state the intent (not a weaker property), and does the code implement the algorithm asked for (not a simpler one)? Answer only YES or NO.`);
@@ -85,7 +94,7 @@ export async function verifySuite(opts = {}) {
     const vt = process.env.BENCH_VERIFYTHIS;
     out.verifythis = vt && existsSync(vt)
       ? { status: "dataset given", tasks: readFileSync(vt, "utf8").split("\n").filter(Boolean).length, note: "run attempt() per tool-task pair with judge: true" }
-      : { status: "not run", reason: "no public VerifyThisBench dataset URL found; set BENCH_VERIFYTHIS to a JSONL of {id, lang, nl_desc, spec, tests}" };
+      : { status: "not run", reason: "no public VerifyThisBench dataset URL found; set BENCH_VERIFYTHIS to a JSONL of {id, lang, nl_desc, spec, tests: [{args, expected}]}" };
   } catch (e) { if (!(e instanceof BudgetExceeded)) throw e; out.stopped = e.message; }
   out.tools = tools;
   out.spend = client.state;

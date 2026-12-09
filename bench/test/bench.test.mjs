@@ -74,3 +74,14 @@ test("pair report: independent errors give low correlation, identical errors giv
   assert.ok(Math.abs(pairReport(indep).errorPhi) < 0.5);
   assert.equal(pairReport(same).precisionAccepted, (t.length - 2) / (t.length));
 });
+
+test("task data never chooses a program: a test's cmd field is ignored", async () => {
+  const { VERIFIERS } = await import("../suites/verify.mjs");
+  for (const [lang, v] of Object.entries(VERIFIERS)) {
+    const [cmd] = v.run("x");
+    assert.equal(cmd, v.bin, lang);
+    if (v.exec) assert.equal(v.exec("x", ["; rm -rf /"])[0], v.bin, lang);
+  }
+  const src = readFileSync(join(ROOT, "bench/suites/verify.mjs"), "utf8");
+  assert.doesNotMatch(src, /t\.cmd/);
+});
