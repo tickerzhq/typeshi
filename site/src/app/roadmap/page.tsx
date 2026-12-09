@@ -36,7 +36,7 @@ export default function RoadmapPage() {
   return (
     <>
       <ReadingFrame here="/roadmap" toc={sections.map((s) => [id(s.title), s.title])}>
-        <PageHead title="roadmap.">{intro.join(" ").replace(/^typeshi is /, "typeshi is ")}</PageHead>
+        <PageHead title="roadmap.">{intro.join(" ")}</PageHead>
         {sections.map((s) => (
           <section key={s.title} aria-labelledby={id(s.title)} className="mt-12">
             <h2 id={id(s.title)} className="m-0 flex flex-wrap items-baseline gap-x-3 text-section font-normal leading-tight tracking-[-0.02em]">
