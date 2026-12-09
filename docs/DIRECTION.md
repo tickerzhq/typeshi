@@ -94,7 +94,7 @@ explained (`typeshi explain`), and every explanation's examples are tests.
    (Chainlink CRE) that nobody can read as a rule, and UMA asks a question in prose and votes
    on disputes; none ties the sentence a trader reads to the code that counts and the
    contract that pays. Spec in [rules.md](rules.md). JSON sources landed (2026-12-09): `read json`
-   reads Socrata-style row arrays in both counters. Next: row counts for event logs, transforms
+   reads Socrata-style row arrays in both counters. Row counts landed the same day (`count rows;`). Next: transforms
    (change, ratios), periods spread over two fields (BLS), then every Tickerz index written in it.
 
 ## How it fails, and what we do about it

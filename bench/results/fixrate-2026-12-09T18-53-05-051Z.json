@@ -1,0 +1,201 @@
+{
+  "suite": "fixrate",
+  "date": "2026-12-09T18:53:05.051Z",
+  "commit": "57a5bd24ec164a0e280826d1f9d0f5a50a973445",
+  "dirty": false,
+  "node": "v22.23.5",
+  "mode": "dry",
+  "model": "none",
+  "spend": {
+    "mode": "dry",
+    "model": "none",
+    "provider": null,
+    "budgetUsd": 1,
+    "spentUsd": 0,
+    "calls": 0,
+    "inTokens": 0,
+    "outTokens": 0
+  },
+  "summary": {
+    "tasks": 14,
+    "graderValid": true,
+    "fixedOnFirstTry": null,
+    "attempted": 0
+  },
+  "graderValidation": [
+    {
+      "id": "fixture/rug",
+      "rejectsBroken": true,
+      "rejectsEmpty": true,
+      "acceptsReference": true
+    },
+    {
+      "id": "fixture/open_vault",
+      "rejectsBroken": true,
+      "rejectsEmpty": true,
+      "acceptsReference": true
+    },
+    {
+      "id": "fixture/edit_a_print",
+      "rejectsBroken": true,
+      "rejectsEmpty": true,
+      "acceptsReference": null
+    },
+    {
+      "id": "fixture/no_disclaimer",
+      "rejectsBroken": true,
+      "rejectsEmpty": true,
+      "acceptsReference": true
+    },
+    {
+      "id": "fixture/friday",
+      "rejectsBroken": true,
+      "rejectsEmpty": true,
+      "acceptsReference": true
+    },
+    {
+      "id": "fixture/mixed_units",
+      "rejectsBroken": true,
+      "rejectsEmpty": true,
+      "acceptsReference": null
+    },
+    {
+      "id": "exploit/candy-machine",
+      "rejectsBroken": true,
+      "rejectsEmpty": true,
+      "acceptsReference": null
+    },
+    {
+      "id": "exploit/cashio",
+      "rejectsBroken": true,
+      "rejectsEmpty": true,
+      "acceptsReference": null
+    },
+    {
+      "id": "exploit/crema",
+      "rejectsBroken": true,
+      "rejectsEmpty": true,
+      "acceptsReference": null
+    },
+    {
+      "id": "exploit/loopscale",
+      "rejectsBroken": true,
+      "rejectsEmpty": true,
+      "acceptsReference": null
+    },
+    {
+      "id": "exploit/moonwell",
+      "rejectsBroken": true,
+      "rejectsEmpty": true,
+      "acceptsReference": null
+    },
+    {
+      "id": "exploit/morpho-paxg",
+      "rejectsBroken": true,
+      "rejectsEmpty": true,
+      "acceptsReference": null
+    },
+    {
+      "id": "exploit/qubit",
+      "rejectsBroken": true,
+      "rejectsEmpty": true,
+      "acceptsReference": null
+    },
+    {
+      "id": "exploit/wormhole",
+      "rejectsBroken": true,
+      "rejectsEmpty": true,
+      "acceptsReference": null
+    }
+  ],
+  "rows": [
+    {
+      "id": "fixture/rug",
+      "pass": null
+    },
+    {
+      "id": "fixture/open_vault",
+      "pass": null
+    },
+    {
+      "id": "fixture/edit_a_print",
+      "pass": null
+    },
+    {
+      "id": "fixture/no_disclaimer",
+      "pass": null
+    },
+    {
+      "id": "fixture/friday",
+      "pass": null
+    },
+    {
+      "id": "fixture/mixed_units",
+      "pass": null
+    },
+    {
+      "id": "exploit/candy-machine",
+      "pass": null
+    },
+    {
+      "id": "exploit/cashio",
+      "pass": null
+    },
+    {
+      "id": "exploit/crema",
+      "pass": null
+    },
+    {
+      "id": "exploit/loopscale",
+      "pass": null
+    },
+    {
+      "id": "exploit/moonwell",
+      "pass": null
+    },
+    {
+      "id": "exploit/morpho-paxg",
+      "pass": null
+    },
+    {
+      "id": "exploit/qubit",
+      "pass": null
+    },
+    {
+      "id": "exploit/wormhole",
+      "pass": null
+    }
+  ],
+  "comparators": [
+    {
+      "lang": "rust",
+      "status": "not run",
+      "reason": "no error-message corpus built for this language yet"
+    },
+    {
+      "lang": "typescript",
+      "status": "not run",
+      "reason": "no error-message corpus built for this language yet"
+    },
+    {
+      "lang": "solidity",
+      "status": "not run",
+      "reason": "no error-message corpus built for this language yet"
+    },
+    {
+      "lang": "lean",
+      "status": "not run",
+      "reason": "no error-message corpus built for this language yet"
+    },
+    {
+      "lang": "dafny",
+      "status": "not run",
+      "reason": "no error-message corpus built for this language yet"
+    },
+    {
+      "lang": "verus",
+      "status": "not run",
+      "reason": "no error-message corpus built for this language yet"
+    }
+  ]
+}
