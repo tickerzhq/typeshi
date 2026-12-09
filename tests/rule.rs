@@ -775,3 +775,51 @@ fn a_count_of_rows_and_a_sum_do_not_mix() {
     let sum = EVICTIONS.replace("open until all 5 in;", "open until the day is over;");
     assert!(msgs(sum).contains("is for a rule that counts rows"));
 }
+
+#[test]
+fn a_socrata_feed_counts_rows_by_the_day_of_a_floating_timestamp() {
+    // The index factory's shape: one Socrata dataset, rows counted per day of a floating_timestamp field, read as
+    // JSON for one counter and as the CSV export for the other. The URL's query string is part of the rule as
+    // written: `$limit` and `$order` are kept byte for byte in the rule JSON, so they are under the hash.
+    let url = "https://data.cityofnewyork.us/resource/6z8x-wfk4.json?$limit=50000&$order=executed_date";
+    let src = filings("json")
+        .replace("https://data.example.gov/api/evictions.json", url)
+        .replace("        rows at \"data.items\";\n", "")
+        .replace("period day = \"filed-on\";", "period day = executed_date;");
+    let r = rule::from_source(&src).unwrap_or_else(|d| panic!("{d:?}")).remove(0);
+    assert!(r.json().contains(&rule::json_string(url)), "{}", r.json());
+    let other = rule::from_source(&src.replace("$limit=50000", "$limit=1000"))
+        .unwrap()
+        .remove(0);
+    assert_ne!(r.hash(), other.hash());
+
+    // Dec 2 has no rows at all: it is absent, never a zero.
+    let doc = r#"[
+        {"executed_date":"2026-12-01T09:30:00.000","borough":"BRONX"},
+        {"executed_date":"2026-12-01T23:59:59.999"},
+        {"executed_date":"2026-12-03T00:00:00.000"}
+    ]"#;
+    let want = vec![("2026-12-01".to_string(), 2), ("2026-12-03".to_string(), 1)];
+    let rust: Vec<_> = rule::count(&r, doc, "2026-01-01", "2026-12-09")
+        .unwrap()
+        .into_iter()
+        .collect();
+    assert_eq!(rust, want);
+    assert_eq!(
+        ts_count(&r, doc, "2026-01-01", "2026-12-09"),
+        want.iter().map(|(k, v)| (k.clone(), *v as f64)).collect::<Vec<_>>()
+    );
+
+    // The same rule over the CSV export: the other counter, another endpoint, the same numbers.
+    let csv_rule = rule::from_source(&src.replace("read json", "read csv").replace(".json?", ".csv?"))
+        .unwrap()
+        .remove(0);
+    let csv = "executed_date\n2026-12-01T09:30:00.000\n2026-12-01T23:59:59.999\n2026-12-03T00:00:00.000\n";
+    assert_eq!(
+        rule::count(&csv_rule, csv, "2026-01-01", "2026-12-09")
+            .unwrap()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        want
+    );
+}
