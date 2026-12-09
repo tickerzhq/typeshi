@@ -104,6 +104,8 @@ pub struct Rule {
     /// `sum over N "group"`: N members, all of which must be in before a period closes.
     pub members: u32,
     pub group: String,
+    /// `count rows;`: the number is how many rows the period has, not a sum of one figure per member.
+    pub count_rows: bool,
     pub seasonally_adjusted: bool,
     pub still_filling: u32,
     pub lands_days: u32,
@@ -247,6 +249,7 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
         },
         members: 0,
         group: String::new(),
+        count_rows: false,
         seasonally_adjusted: true,
         still_filling: 0,
         lands_days: 0,
@@ -254,6 +257,7 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
         all_in: 0,
         settle_on: None,
     };
+    let mut open_when_over: Option<String> = None;
     let mut seen: Vec<&'static str> = vec![];
     let mut spans: BTreeMap<&'static str, Span> = BTreeMap::new();
     let bad = |s: &[TokenTree], what: &str, diags: &mut Vec<Diag>| {
@@ -443,6 +447,18 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
                 }
                 "sum"
             }
+            "count" => {
+                if ws == ["count", "rows"] {
+                    r.count_rows = true;
+                } else {
+                    bad(
+                        &s,
+                        "write `count rows;`: the number is how many rows the period has",
+                        &mut diags,
+                    );
+                }
+                "sum"
+            }
             "not" if ws == ["not", "seasonally_adjusted"] => {
                 r.seasonally_adjusted = false;
                 "seasonal"
@@ -487,9 +503,14 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
                                     }
                                     _ => bad(&i, "write `open until all 53 in;`", &mut diags),
                                 },
+                                ["open", "until", "the", p, "is", "over"] if ["day", "week", "month"].contains(p) => {
+                                    open_when_over = Some(p.to_string());
+                                    spans.insert("all_in", i[3].span());
+                                    parts |= 2;
+                                }
                                 ["never", "lands", "=", ">", "void"] => parts |= 4,
                                 ["corrections", "append"] => parts |= 8,
-                                _ => bad(&i, "a close block holds `lands about N days after \"...\"`, `open until all N in`, `never lands => void` and `corrections append`", &mut diags),
+                                _ => bad(&i, "a close block holds `lands about N days after \"...\"`, `open until all N in` (or `open until the day is over`), `never lands => void` and `corrections append`", &mut diags),
                             }
                         }
                         if parts != 15 {
@@ -553,7 +574,7 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
             "read",
             "read csv \"...\" { one_row_per ...; period ...; value ...; } (or read json)",
         ),
-        ("sum", "sum over 53 \"jurisdictions\";"),
+        ("sum", "sum over 53 \"jurisdictions\"; (or count rows;)"),
         ("seasonal", "not seasonally_adjusted; (or seasonally_adjusted;)"),
         ("rounding", "no rounding;"),
         ("still_filling", "still_filling 0;"),
@@ -586,12 +607,61 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
             "rights are quoted, never assumed",
         ));
     }
-    if seen.contains(&"read") && (r.row.name.is_empty() || r.period.name.is_empty() || r.value.name.is_empty()) {
+    if seen.contains(&"read") && r.period.name.is_empty() {
+        diags.push(err(
+            kw,
+            6,
+            "a read needs a `period`.",
+            "say which column holds the period",
+        ));
+    }
+    if seen.contains(&"read") && !r.count_rows && (r.row.name.is_empty() || r.value.name.is_empty()) {
         diags.push(err(
             kw,
             6,
             "a read needs `one_row_per`, `period` and `value`.",
-            "say which column is which",
+            "say which column is which, or write `count rows;` to count the rows themselves",
+        ));
+    }
+    if r.count_rows {
+        if !r.row.name.is_empty() || !r.value.name.is_empty() {
+            diags.push(err(
+                kw,
+                6,
+                "`count rows;` reads no member and no figure.",
+                "drop `one_row_per` and `value`: each row counts once",
+            ));
+        }
+        if seen.contains(&"decimals") && r.decimals != 0 {
+            diags.push(err(kw, 6, "a count of rows is a whole number.", "write `decimals 0;`"));
+        }
+        if r.all_in != 0 {
+            diags.push(err(
+                spans.get("all_in").copied().unwrap_or(kw),
+                1,
+                "there is no member list to wait for when rows are counted.",
+                "write `open until the day is over;` (or the week, or the month)",
+            ));
+        }
+        match &open_when_over {
+            Some(p) if p == r.cadence_name() => {}
+            Some(p) => diags.push(err(
+                spans.get("all_in").copied().unwrap_or(kw),
+                1,
+                format!(
+                    "the rule closes when the {p} is over, but its period is a {}.",
+                    r.cadence_name()
+                ),
+                "name the same period the read does",
+            )),
+            None => {}
+        }
+    } else if open_when_over.is_some() {
+        diags.push(err(
+            spans.get("all_in").copied().unwrap_or(kw),
+            1,
+            "`open until the day is over` is for a rule that counts rows.",
+            "a sum waits for its members: write `open until all N in;`",
         ));
     }
     if diags.iter().any(|d| d.is_error()) {
@@ -648,7 +718,7 @@ fn drift_checks(r: &Rule, spans: &BTreeMap<&'static str, Span>, kw: Span) -> Vec
             "change the sentence, or the rule's `seasonally_adjusted;`",
         ));
     }
-    if r.all_in != r.members {
+    if !r.count_rows && r.all_in != r.members {
         d.push(drift(
             spans.get("all_in").copied().unwrap_or(kw),
             r.all_in.to_string().len(),
@@ -742,9 +812,21 @@ impl Rule {
             } else {
                 format!("`{}`", self.rows_at.join("."))
             };
+            if self.count_rows {
+                return format!(
+                    "{} rows, each counted once, {} ({}), JSON objects in the array at {}",
+                    self.unit.0, when, self.period.name, at
+                );
+            }
             return format!(
                 "{} rows, {} ({}), {}, JSON objects in the array at {}",
                 self.row.label, self.value.label, self.value.name, when, at
+            );
+        }
+        if self.count_rows {
+            return format!(
+                "{} rows, each counted once, {} ({})",
+                self.unit.0, when, self.period.name
             );
         }
         format!(
@@ -754,6 +836,9 @@ impl Rule {
     }
 
     pub fn aggregation_text(&self) -> String {
+        if self.count_rows {
+            return format!("count of the rows in the {}", self.cadence_name());
+        }
         format!("sum over the {} {}", self.members, self.group)
     }
 
@@ -768,10 +853,18 @@ impl Rule {
         } else {
             "not seasonally adjusted"
         };
-        let mut s = format!(
-            "{whole} {}, {sa}, summed across {} {}.",
-            self.unit.1, self.members, self.group
-        );
+        let mut s = if self.count_rows {
+            format!(
+                "{whole} {}, {sa}, counted from every row in the {}.",
+                self.unit.1,
+                self.cadence_name()
+            )
+        } else {
+            format!(
+                "{whole} {}, {sa}, summed across {} {}.",
+                self.unit.1, self.members, self.group
+            )
+        };
         if let Cadence::Week(_) = self.cadence {
             let _ = write!(s, " The week ends {}.", self.ends());
         }
@@ -781,6 +874,13 @@ impl Rule {
 
     pub fn revision_text(&self) -> String {
         let p = self.cadence_name();
+        if self.count_rows {
+            return format!(
+                "{} lands about {} days after the {p} ends. The {p} stays open until it is over. A {p} that never lands is void. {NEVER_EDITED}",
+                cap(&self.publisher),
+                number_word(self.lands_days),
+            );
+        }
         format!(
             "{} lands about {} days after the {p} ends. Until all {} {} are in it, the {p} stays open. A {p} that never lands is void. {NEVER_EDITED}",
             cap(&self.publisher),
@@ -870,6 +970,9 @@ impl Rule {
             ("decimals".to_string(), Json::Int(self.decimals as i64)),
             ("still_filling".to_string(), Json::Int(self.still_filling as i64)),
         ];
+        if self.count_rows {
+            kv.push(("count".to_string(), s("rows")));
+        }
         if self.json {
             kv.push(("format".to_string(), s("json")));
             kv.push(("rows_at".to_string(), s(&self.rows_at.join("."))));
@@ -1241,7 +1344,8 @@ pub fn count(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<
     // floor(total * 10^decimals + 0.5), done on exact integers: q is even, so q / 2 is exact.
     let q = 10i128.pow(EXACT_DIGITS - r.decimals as u32);
     for (period, p) in periods {
-        if p.conflict || p.by.len() != r.all_in as usize || !is_over(r, &period, today) {
+        // A sum waits for every member; a count of rows waits only for the period to be over.
+        if p.conflict || (!r.count_rows && p.by.len() != r.all_in as usize) || !is_over(r, &period, today) {
             continue;
         }
         let Some(total) = p.by.values().try_fold(0i128, |a, v| a.checked_add(*v)) else {
@@ -1269,6 +1373,26 @@ fn csv_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, Strin
         .map(|h| h.to_lowercase())
         .collect();
     let col = |c: &Column| head.iter().position(|h| *h == c.name.to_lowercase());
+    if r.count_rows {
+        let Some(i_period) = col(&r.period) else {
+            return Err(format!(
+                "the file has no `{}` column: the source changed its shape, so nothing is counted",
+                r.period.name
+            ));
+        };
+        // Every row counts once: a member of its own and a figure of one.
+        return Ok(lines
+            .filter(|l| !l.is_empty())
+            .enumerate()
+            .map(|(n, l)| {
+                (
+                    csv_fields(l).get(i_period).cloned().unwrap_or_default(),
+                    format!("#{n}"),
+                    "1".to_string(),
+                )
+            })
+            .collect());
+    }
     let (Some(i_row), Some(i_period), Some(i_value)) = (col(&r.row), col(&r.period), col(&r.value)) else {
         return Err(format!(
             "the file has no `{}`, `{}` or `{}` column: the source changed its shape, so nothing is counted",
@@ -1314,6 +1438,14 @@ fn json_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, Stri
     for row in rows {
         let Doc::Obj(kv) = row else { continue };
         let get = |name: &str| kv.iter().rev().find(|(k, _)| k == name).map(|(_, v)| v);
+        if r.count_rows {
+            let Some(p) = get(&r.period.name) else { continue };
+            carried = true;
+            if let Doc::Str(p) = p {
+                out.push((p.clone(), format!("#{}", out.len()), "1".to_string()));
+            }
+            continue;
+        }
         let (Some(p), Some(k), Some(v)) = (get(&r.period.name), get(&r.row.name), get(&r.value.name)) else {
             continue;
         };
@@ -1324,10 +1456,14 @@ fn json_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, Stri
         out.push((p.clone(), k, v));
     }
     if !rows.is_empty() && !carried {
-        return Err(shape(&format!(
-            "has rows without `{}`, `{}` and `{}`",
-            r.row.name, r.period.name, r.value.name
-        )));
+        return Err(shape(&if r.count_rows {
+            format!("has rows without `{}`", r.period.name)
+        } else {
+            format!(
+                "has rows without `{}`, `{}` and `{}`",
+                r.row.name, r.period.name, r.value.name
+            )
+        }));
     }
     Ok(out)
 }
@@ -1667,7 +1803,25 @@ pub fn text(r: &Rule, from_file: &str) -> String {
         Cadence::Day => format!("the day is in column `{}`", r.period.name),
         Cadence::Month => format!("the month is in column `{}`", r.period.name),
     };
-    if r.json {
+    if r.count_rows {
+        let place = if r.json {
+            let at = if r.rows_at.is_empty() {
+                "The document is the array of rows.".to_string()
+            } else {
+                format!("The rows are the array at `{}` in the document.", r.rows_at.join("."))
+            };
+            format!("the JSON document {}. {at} The field", r.file)
+        } else {
+            format!("the file {}. The column", r.file)
+        };
+        let _ = writeln!(
+            s,
+            "The counter reads {place} `{}` holds the {}. Every row with a real {} there counts once, so a row listed twice counts twice: the source's rows are the events.",
+            r.period.name,
+            r.cadence_name(),
+            r.cadence_name()
+        );
+    } else if r.json {
         let at = if r.rows_at.is_empty() {
             "The document is the array of rows.".to_string()
         } else {
@@ -1740,7 +1894,8 @@ function whole(v: unknown): string | null {
 
 /**
  * The rows of the JSON document: the objects in the array at ROWS_AT, fields found by exact name. A period is a
- * string; a member is a string or a whole number; a value is a string or a whole number. A row that does not fit is
+ * string; a member is a string or a whole number; a value is a string or a whole number. (A rule that counts rows
+ * reads only the period.) A row that does not fit is
  * skipped. A document that is not JSON, has no array there, or whose rows never carry the three fields is a source
  * that changed shape.
  */
@@ -1757,13 +1912,17 @@ function jsonRows(text: string): { period: string; key: string; value: string }[
   for (const o of node) {
     if (o === null || typeof o !== "object" || Array.isArray(o)) continue;
     const has = (k: string) => Object.prototype.hasOwnProperty.call(o, k);
-    if (!has(PERIOD) || !has(ROW) || !has(VALUE)) continue;
+    if (!has(PERIOD) || (ROW !== "" && !has(ROW)) || (VALUE !== "" && !has(VALUE))) continue;
     carried = true;
     const rec = o as Record<string, unknown>;
-    const p = rec[PERIOD], k = rec[ROW], v = rec[VALUE];
+    const p = rec[PERIOD];
+    if (typeof p !== "string") continue;
+    // A rule that counts rows has no member and no figure: each row is its own member, worth one.
+    if (ROW === "") { out.push({ period: p, key: "row" + out.length, value: "1" }); continue; }
+    const k = rec[ROW], v = rec[VALUE];
     const key = typeof k === "string" ? k : whole(k);
     const value = typeof v === "string" ? v : whole(v);
-    if (typeof p !== "string" || key === null || value === null) continue;
+    if (key === null || value === null) continue;
     out.push({ period: p, key, value });
   }
   if (node.length > 0 && !carried) throw new Error("source_changed_shape");
@@ -1787,6 +1946,7 @@ pub fn typescript(r: &Rule, from_file: &str) -> String {
         String::new()
     };
     let json_reader = if r.json { JSON_READER } else { "" };
+    let size_check = if r.count_rows { "" } else { "p.by.size !== ALL_IN || " };
     let (read_head, read_kv) = if r.json {
         (
             r#"  const periods = new Map<string, { by: Map<string, bigint>; conflict: boolean }>();
@@ -1794,6 +1954,20 @@ pub fn typescript(r: &Rule, from_file: &str) -> String {
     const period = o.period.slice(0, 10);"#,
             r#"    const key = o.key.toUpperCase();
     const raw = o.value;"#,
+        )
+    } else if r.count_rows {
+        (
+            r#"  const lines = text.replace(/^﻿/, "").split(/\r?\n/);
+  const head = fields(lines[0] ?? "").map((h) => h.toLowerCase());
+  const iPeriod = head.indexOf(PERIOD);
+  if (iPeriod < 0) throw new Error("source_changed_shape");
+  const periods = new Map<string, { by: Map<string, bigint>; conflict: boolean }>();
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i]) continue;
+    const f = fields(lines[i]);
+    const period = (f[iPeriod] ?? "").slice(0, 10);"#,
+            r#"    const key = "row" + i;
+    const raw = "1";"#,
         )
     } else {
         (
@@ -1921,7 +2095,7 @@ export function count(text: string, opts: {{ since?: string; today?: string }} =
   const q = 10n ** BigInt(EXACT_DIGITS - DECIMALS);
   const out = new Map<string, number>();
   for (const [period, p] of [...periods].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {{
-    if (p.conflict || p.by.size !== ALL_IN || !isOver(period, today)) continue;
+    if (p.conflict || {size_check}!isOver(period, today)) continue;
     let total = 0n;
     for (const v of p.by.values()) total += v;
     if (total > I128_MAX || total < -I128_MAX) continue;
@@ -1951,6 +2125,7 @@ export function count(text: string, opts: {{ since?: string; today?: string }} =
         json_reader = json_reader,
         read_head = read_head,
         read_kv = read_kv,
+        size_check = size_check,
         all_in = r.all_in,
         decimals = r.decimals,
         still = r.still_filling,
