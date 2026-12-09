@@ -3,58 +3,76 @@
 //   2. mutate it into candidate surface syntaxes
 //   3. keep only candidates that round-trip losslessly through the canonical tree
 //   4. have a model write every benchmark task in each candidate's syntax
-//   5. score = correct per thousand tokens (prompt + syntax spec + reply); parse must reproduce the exact tree
+//   5. score = correct per thousand tokens (prompt + syntax spec + reply); parse must reproduce the exact tree,
+//      and a code answer must also pass `typeshi check`
 //   6. a candidate ships only if it strictly beats the current view's score; repeat
+// Code candidates draw only from keywords the compiler accepts and layout, and must also pass `typeshi check`
+// on every good corpus tree and be refused with the expected code on every bad one.
 // Every generation is written to bench/generations/. Without --live and a key nothing is scored and
 // nothing ships: the log records the candidates, their validity and their prompt cost, and says so.
 import { mkdirSync, writeFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { BENCH, lexTokens, provenance } from "../lib/common.mjs";
 import { createClient, codeOf, BudgetExceeded } from "../lib/model.mjs";
-import { BASE, CORPUS, makeView, machineView, render, parse, roundTrips, machineRoundTrips, renderMachine, parseMachine, same, intent, LINES } from "./tree.mjs";
+import { BASE, CORPUS, CODE_CHOICES, KEYSETS, SPEC_TREE, makeView, machineView, codeView, renderAny, parseAny, roundTrips, same, intent, LINES } from "./tree.mjs";
+import { checkerAgrees, checkSource } from "./check.mjs";
 
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
+// The code pool is CODE_CHOICES: only keywords the compiler accepts and layout. The English pool rewrites sentences.
 const POOL = {
-  code: {
-    program: ["stealth_launch {name}", "gm {name}", "prog {name}", "{name}:"],
-    frame: ["frame {name} {fields}", "bag {name} {fields}", "struct {name} {fields}", "{name} = {fields}"],
-    fn: ["lock_in fn {name}({params})", "fn {name}({params})", "play {name}({params})", "{name}({params}) ->"],
-    fnSigned: ["lock_in fn {name}({params}) ser {signer}", "fn {name}({params}) by {signer}", "play {name}({params}) only {signer}", "{name}({params}) signed {signer}"],
-    add: ["number_go_up {target} {arg}", "{target} += {arg}", "up {target} {arg}", "add {target} {arg}"],
-    sub: ["number_go_down {target} {arg}", "{target} -= {arg}", "down {target} {arg}", "sub {target} {arg}"],
-    set: ["mark_to_market {target} {arg}", "{target} = {arg}", "set {target} {arg}", "put {target} {arg}"],
-  },
   english: {
     program: ["Program {name}.", "The program is called {name}.", "{name} is the program."],
+    ticker: ["{name} is money with {decimals} decimals.", "Unit {name} has {decimals} decimals.", "{name}: {decimals} decimals."],
+    price: ["{name} is a price with {decimals} decimals of {quote} per {base}.", "Price {name}: {decimals} decimals of {quote} per {base}.", "{name} prices {base} in {quote} with {decimals} decimals."],
     frame: ["Record {name} holds {fields}.", "{name} is a record with {fields}.", "Record {name}: {fields}."],
-    fn: ["Function {name} takes {params}.", "{name} is a function taking {params}.", "Function {name}: {params}."],
+    iou: ["{frame}.{field} is money owed to the program.", "{frame}.{field} is owed.", "Owed: {frame}.{field}."],
     fnSigned: ["Function {name}, signed by {signer}, takes {params}.", "{name} is a function signed by {signer} taking {params}.", "Function {name} for {signer}: {params}."],
+    writeTied: ["It writes {name}, a {frame} its signer owns.", "Writes {name} ({frame}), owner checked.", "{name} is a {frame} only its owner may write."],
+    writePublic: ["It writes {name}, a {frame} anyone may write.", "Writes {name} ({frame}), public.", "{name} is a {frame} anyone may write."],
+    in: ["{arg} comes in from the signer.", "Take {arg} in.", "In: {arg}."],
+    out: ["{arg} goes out of the vault.", "Pay {arg} out.", "Out: {arg}."],
     add: ["Then add {arg} to {target}.", "Add {arg} to {target}.", "{target} grows by {arg}."],
     sub: ["Then subtract {arg} from {target}.", "Subtract {arg} from {target}.", "{target} shrinks by {arg}."],
     set: ["Then set {target} to {arg}.", "Set {target} to {arg}.", "{target} becomes {arg}."],
   },
 };
-const ITEMS = { code: [["{n}:{t}", ", "], ["{n} {t}", ","], ["{t} {n}", ", "]], english: [["{n} as {t}", " and "], ["{n} ({t})", ", "], ["{n} of type {t}", "; "]] };
-const KEYS = [{ name: "name", frames: "frames", fields: "fields", fns: "fns", params: "params", signer: "signer", steps: "steps", op: "op", target: "target", arg: "arg" },
-  { name: "n", frames: "f", fields: "fl", fns: "g", params: "p", signer: "s", steps: "st", op: "o", target: "t", arg: "a" }];
+const ITEMS = { english: [["{n} as {t}", " and "], ["{n} ({t})", ", "], ["{n} of type {t}", "; "]] };
+const pick = (xs, rand) => xs[Math.floor(rand() * xs.length)];
 
-/** Mutate a view: re-draw one to three line templates (and sometimes the list style) from the pools. */
+/** Mutate a view: redraw one to three choices from its pool. Code views only change keywords and layout. */
 export function mutate(v, rand, serial) {
-  if (v.kind === "machine") { const keys = KEYS[Math.floor(rand() * KEYS.length)]; return machineView(`machine/g${serial}`, keys); }
+  if (v.kind === "machine") return machineView(`machine/g${serial}`, pick(Object.values(KEYSETS), rand));
+  if (v.kind === "code") {
+    const kw = { ...v.kw }, lay = { ...v.lay };
+    const axes = [...Object.keys(CODE_CHOICES.kw).map((k) => ["kw", k]), ...Object.keys(CODE_CHOICES.lay).map((k) => ["lay", k])];
+    const n = 1 + Math.floor(rand() * 3);
+    for (let i = 0; i < n; i++) { const [g, k] = pick(axes, rand); (g === "kw" ? kw : lay)[k] = pick(CODE_CHOICES[g][k], rand); }
+    return codeView(`code/g${serial}`, kw, lay);
+  }
   const t = { ...v.t };
   const n = 1 + Math.floor(rand() * 3);
-  for (let i = 0; i < n; i++) { const k = LINES[Math.floor(rand() * LINES.length)]; const p = POOL[v.kind][k]; t[k] = p[Math.floor(rand() * p.length)]; }
+  for (let i = 0; i < n; i++) { const k = pick(Object.keys(POOL.english), rand); t[k] = pick(POOL.english[k], rand); }
   let [item, sep] = [v.item, v.sep];
-  if (rand() < 0.3) [item, sep] = ITEMS[v.kind][Math.floor(rand() * ITEMS[v.kind].length)];
-  return makeView(`${v.kind}/g${serial}`, v.kind, t, item, sep);
+  if (rand() < 0.3) [item, sep] = pick(ITEMS.english, rand);
+  return makeView(`english/g${serial}`, "english", t, item, sep);
 }
 
-const specOf = (v) => (v.kind === "machine" ? `JSON with the keys ${Object.values(v.keys).join(", ")}; fields and params are [name,type] pairs; signer is null when unsigned; steps have op (add|sub|set), target, arg.`
-  : `One item per line. Line shapes (placeholders in braces; list items look like "${v.item}" joined by "${v.sep}"; steps are indented two spaces under their function):\n${LINES.map((k) => `${k}: ${v.t[k]}`).join("\n")}`);
-const renderAny = (t, v) => (v.kind === "machine" ? renderMachine(t, v) : render(t, v));
-const parseAny = (s, v) => (v.kind === "machine" ? parseMachine(s, v) : parse(s, v));
-const lossless = (v) => (v.kind === "machine" ? machineRoundTrips(v, CORPUS) : roundTrips(v, CORPUS));
+/** What the model is shown: the rules, and one reference program (not in the corpus) written in the view. */
+export const specOf = (v) => {
+  const rules = v.kind === "machine" ? `JSON with the keys ${Object.values(v.keys).join(", ")}. Write in and out steps with only op and arg.`
+    : v.kind === "code" ? "typeshi: the program as typeshi source, which must pass `typeshi check`. One cap_table per function, named in PascalCase; token accounts from, to, vault_tokens and vault only when money moves in or out."
+    : `One sentence per line; lines under a function are indented two spaces. List items look like "${v.item}" joined by "${v.sep}"; an empty list is "${v.none}". Line shapes:\n${LINES.map((k) => `${k}: ${v.t[k]}`).join("\n")}`;
+  return `${rules}\n\nExample (${intent(SPEC_TREE)}):\n${renderAny(SPEC_TREE, v)}`;
+};
+
+/** Lossless on every corpus tree, and for code, in agreement with the checker on every good and bad tree. */
+export function lossless(v) {
+  const rt = roundTrips(v, CORPUS);
+  if (!rt.ok || v.kind !== "code") return rt;
+  const ck = checkerAgrees(v);
+  return ck.ok ? rt : { ok: false, failures: [...ck.good.filter((g) => !g.passes).map((g) => ({ tree: g.tree, why: "typeshi check refused it" })), ...ck.bad.filter((b) => !b.matched).map((b) => ({ tree: b.tree, why: `expected ${b.expect}, got ${b.codes.join(", ") || "a pass"}` }))] };
+}
 
 /** Score one view: the model writes each task in the view's syntax. Returns null scores in dry mode. */
 export async function scoreView(v, client, tasks = CORPUS) {
@@ -66,7 +84,11 @@ export async function scoreView(v, client, tasks = CORPUS) {
     if (client.state.mode !== "live") { rows.push({ task: t.name, correct: null, tin: lexTokens(prompt), tout: null }); continue; }
     const r = await client.complete(prompt);
     let correct = false, outTree = null;
-    try { outTree = parseAny(codeOf(r.text).trim(), v); correct = same(outTree, t); } catch { /* unparseable is wrong */ }
+    try {
+      const src = codeOf(r.text).trim();
+      outTree = parseAny(src, v);
+      correct = same(outTree, t) && (v.kind !== "code" || checkSource(src + "\n").ok);
+    } catch { /* unparseable is wrong */ }
     rows.push({ task: t.name, correct, tin: r.tin, tout: r.tout, outTree });
   }
   const scored = rows.every((r) => r.correct !== null);
