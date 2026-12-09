@@ -8,7 +8,7 @@ export type Proof = {
   /** The line over the output, as a shell prompt or file name. */
   caption: string;
   /** The output's lines, each with a tone: an error, slang, the Rust it becomes, a verdict. */
-  lines: { text: string; tone?: "err" | "shi" | "bad" | "good" | "warn" | "dim" }[];
+  lines: { text: string; tone?: "err" | "shi" | "bad" | "good" | "warn" | "dim"; n?: number; hit?: string }[];
 };
 
 const TONE: Record<NonNullable<Proof["lines"][number]["tone"]> | "plain", string> = {
@@ -51,11 +51,28 @@ export default function HeroProof({ proofs }: { proofs: Proof[] }) {
         <Tabs.Panel key={p.tab} value={i} keepMounted className="min-h-72 p-4 outline-none focus-visible:outline-2 sm:p-5">
           <p className="m-0 mb-3 font-mono text-label text-ink-3">{p.caption}</p>
           <pre className="m-0 whitespace-pre-wrap font-mono text-code leading-relaxed [overflow-wrap:anywhere]">
-            {p.lines.map((l, j) => (
-              <span key={j} className={`block ${TONE[l.tone ?? "plain"]}`}>
-                {l.text}
-              </span>
-            ))}
+            {p.lines.map((l, j) =>
+              l.n ? (
+                <span key={j} className={`-mx-4 grid grid-cols-[2.5rem_minmax(0,1fr)] pr-4 sm:-mx-5 sm:pr-5 ${l.hit ? "bg-error/10 shadow-[inset_2px_0_0_var(--state-error)]" : ""}`}>
+                  <span className={`select-none pr-3 text-right ${l.hit ? "text-ink-2" : "text-ink-3"}`}>{l.n}</span>
+                  <span className="text-ink-2">
+                    {l.hit ? (
+                      <>
+                        {l.text.slice(0, l.text.indexOf(l.hit))}
+                        <span className="text-ink underline decoration-error decoration-wavy underline-offset-4">{l.hit}</span>
+                        {l.text.slice(l.text.indexOf(l.hit) + l.hit.length)}
+                      </>
+                    ) : (
+                      l.text
+                    )}
+                  </span>
+                </span>
+              ) : (
+                <span key={j} className={`block ${TONE[l.tone ?? "plain"]}`}>
+                  {l.text}
+                </span>
+              ),
+            )}
           </pre>
         </Tabs.Panel>
       ))}

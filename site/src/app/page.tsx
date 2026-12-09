@@ -1,19 +1,21 @@
 import Link from "next/link";
-import { ArrowRight, FileText, Code, Scale, type LucideIcon } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import CopyButton from "@/components/CopyButton";
 import Footer from "@/components/Footer";
 import HeroProof, { type Proof } from "@/components/HeroProof";
 import Playground from "@/components/Playground";
-import Shape from "@/components/Shape";
 import Section, { Arrow } from "@/components/SecHead";
 import content from "@/generated/content.json";
 import type { EditorWords, Example, Exploit } from "@/lib/types";
+import { SITE } from "@/lib/site";
 
 const INSTALL = "cargo install --git https://github.com/tickerzhq/typeshi";
+const AGENT_PROMPT = `Install typeshi with \`${INSTALL}\`. Read ${SITE}/llms.txt. Write the rule as a no_cap file, then run \`typeshi rule <file>\` until it holds, and \`typeshi check\` on any .shi program.`;
 const examples = content.examples as Example[];
 const exploits = content.exploits as Exploit[];
 const total = content.exploitTotal;
-// The first exploit refused for mixing money units, for the units tab and reason.
+const rule = content.rule;
+// The first exploit refused for mixing money units, for the units tab.
 const units = exploits.find((e) => e.check === "SHI002")!;
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 const chapters = [...new Set(content.tour.map((l) => l.chapter))].map((name) => {
@@ -21,12 +23,25 @@ const chapters = [...new Set(content.tour.map((l) => l.chapter))].map((name) => 
   return { name: cap(name), first: lessons[0], n: lessons.length };
 });
 
-// Every line in the hero's card is the compiler's own output, written into content.json at build time.
+// Every line in the hero's card is the compiler's own output, written into content.json at build time
+// (scripts/sync.mjs runs the same wasm the playground loads).
 const refused = (e: Exploit): Proof["lines"] => [
   ...e.rendered.split("\n").map((text, i) => ({ text, tone: i === 0 ? ("err" as const) : ("dim" as const) })),
   { text: "ngmi", tone: "bad" },
 ];
 const proofs: Proof[] = [
+  {
+    tab: "The rule",
+    caption: `$ typeshi rule ${rule.file.split("/").pop()}`,
+    lines: [
+      ...rule.drift.lines.map((l) => ({ text: l.text, n: l.n, hit: "hit" in l ? l.hit : undefined })),
+      { text: "" },
+      { text: rule.drift.message, tone: "err" },
+      { text: `  ${rule.drift.at}`, tone: "dim" },
+      { text: `   ${rule.drift.help}`, tone: "dim" },
+      { text: "ngmi", tone: "bad" },
+    ],
+  },
   { tab: "Exploits", caption: `${exploits[0].name}, ${exploits[0].amount} · $ typeshi check`, lines: refused(exploits[0]) },
   { tab: "Units", caption: `${units.name}, ${units.amount} · $ typeshi check`, lines: refused(units) },
   {
@@ -39,73 +54,119 @@ const proofs: Proof[] = [
   },
 ];
 
-// Four reasons, one line each, after rust-lang.org's "Why Rust?" and typescriptlang.org's columns.
-const REASONS: { title: string; line: string; href: string; more: string; icon: LucideIcon }[] = [
-  {
-    title: "Money has units",
-    line: `USDC plus lamports is a compile error, not a ${units.amount} bug.`,
-    href: `/exploits#${units.id}`,
-    more: `See ${units.name}`,
-    icon: Scale,
-  },
-  {
-    title: "Plain Anchor out",
-    line: `${content.keywords.length} words, each one the Rust you would have written.`,
-    href: "/keywords",
-    more: "See the keywords",
-    icon: Code,
-  },
-  {
-    title: "Rules you can read",
-    line: "One rule file emits the plain-english words, their hash, the counter and the contract.",
-    href: "https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md",
-    more: "See how a rule compiles",
-    icon: FileText,
-  },
+// What each generated copy is, in the order a reader meets them.
+const COPIES = [
+  { title: "The words", line: "Every sentence a person signs is written from what the counter does.", file: "RULE.md" },
+  { title: "The counter", line: "TypeScript with no imports, for the page that shows the number.", file: "count.ts" },
+  { title: "The recount", line: "A second counter in Rust, written apart, run against the first in CI.", file: "typeshi count" },
+  { title: "The contract", line: "Anchor that settles only under this exact rule and version.", file: "lib.rs" },
 ];
 
-const BUTTON = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-center text-body font-medium no-underline transition-colors";
-const MORE = "group mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-4 text-small font-medium text-ink no-underline md:min-h-9";
-const ROW = "grid min-h-11 grid-cols-[minmax(0,1fr)_28px] items-center gap-4 py-5 text-ink no-underline transition-colors hover:bg-hover";
+// Where typeshi stands against what you would use instead. Amber is where it loses today.
+type Cell = { t: string; tone?: "yes" | "no" | "lose" };
+const COMPARE: { row: string; cells: [Cell, Cell, Cell, Cell] }[] = [
+  {
+    row: "USDC added to lamports",
+    cells: [{ t: "compile error (SHI002)", tone: "yes" }, { t: "compiles, both u64", tone: "no" }, { t: "compiles, both uint256", tone: "no" }, { t: "if you model it" }],
+  },
+  {
+    row: "The rule in plain words, hashed with its code",
+    cells: [{ t: "one file, one hash", tone: "yes" }, { t: "no", tone: "no" }, { t: "no", tone: "no" }, { t: "no", tone: "no" }],
+  },
+  {
+    row: `Real exploits kept as tests`,
+    cells: [{ t: `${exploits.length}, CI fails if one compiles`, tone: "yes" }, { t: "no", tone: "no" }, { t: "no", tone: "no" }, { t: "no", tone: "no" }],
+  },
+  {
+    row: "Machine-checked proofs",
+    cells: [{ t: "not yet", tone: "lose" }, { t: "no", tone: "no" }, { t: "SMTChecker, outside tools" }, { t: "yes", tone: "yes" }],
+  },
+  {
+    row: "Targets",
+    cells: [{ t: "Solana (Anchor 1.2)", tone: "lose" }, { t: "Solana" }, { t: "EVM chains" }, { t: "Lean programs" }],
+  },
+];
+const TONE = { yes: "text-brand-text", no: "text-ink-3", lose: "text-warn" } as const;
+
+const BUTTON =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-5 py-2 text-center text-body font-semibold no-underline transition-colors";
+const ROW = "grid min-h-11 grid-cols-[minmax(0,1fr)_28px] items-center gap-4 py-4 text-ink no-underline transition-colors hover:bg-hover";
 const GO = "grid size-7 place-items-center rounded-full border border-line-strong text-ink-2 transition-colors group-hover:text-ink";
 
+function Install({ onBrand = false }: { onBrand?: boolean }) {
+  return (
+    <div
+      className={`flex h-12 max-w-[34rem] items-stretch overflow-hidden rounded-control border ${
+        onBrand ? "border-on-brand bg-on-brand text-brand" : "border-line-strong bg-sunk"
+      }`}
+    >
+      <code className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap px-4 font-mono text-code [scrollbar-width:none]">
+        <span aria-hidden="true" className={`select-none ${onBrand ? "opacity-60" : "text-ink-3"}`}>
+          $
+        </span>
+        {INSTALL}
+      </code>
+      <CopyButton
+        text={INSTALL}
+        className={`min-w-18 shrink-0 cursor-pointer border-0 border-l px-3 text-small font-medium transition-colors ${
+          onBrand ? "border-brand/25 bg-transparent text-brand hover:bg-brand/10" : "border-line-strong bg-raised text-ink hover:bg-hover"
+        }`}
+      />
+    </div>
+  );
+}
+
+/** One numbered line of a file, highlighted when it is the line the copies share. */
+function Ln({ n, text, link }: { n: number | string; text: string; link?: boolean }) {
+  return (
+    <span className={`grid grid-cols-[3rem_minmax(0,1fr)] pr-4 ${link ? "bg-brand/10 shadow-[inset_2px_0_0_var(--accent-fill)]" : ""}`}>
+      <span className="select-none pr-3 text-right text-ink-3">{n}</span>
+      <span className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${link ? "text-ink" : "text-ink-2"}`}>{text}</span>
+    </span>
+  );
+}
+
 /**
- * The home, on tickerz.com's system (its stack, grid and numbers: tk-home.css) in the order the best language sites use:
- * the claim and the install on the left and the compiler's proof on the right (typescriptlang.org, bun.sh), four reasons
- * (rust-lang.org), then the compiler and sections of cards and rows that lead to their pages. DESIGN.md, "Structure".
+ * The home, in the order the best language sites use (site/RESEARCH.md): the claim and the install beside a live
+ * proof, the one idea typeshi owns shown in its own files, the exploits that don't compile, an honest comparison,
+ * the real compiler to try, the tour, and one lime band to close. DESIGN.md, "The home".
  */
 export default function Home() {
   return (
     <>
-      <section aria-labelledby="hero-h" className="frame grid-page gap-y-12 pt-10 lg:items-center lg:pt-22">
+      <section aria-labelledby="hero-h" className="frame grid-page gap-y-12 pt-10 lg:items-start lg:pt-22">
         <div className="col-span-full min-w-0 lg:col-span-6">
-          <h1 id="hero-h" className="m-0 text-display font-normal leading-[1.02] tracking-[-0.03em]">
-            proven to do what you <span className="text-brand-text">meant</span>.
+          <h1 id="hero-h" className="m-0 max-w-[11ch] text-display font-bold lg:text-[min(var(--step-display),6rem)] leading-[0.92] tracking-[-0.055em]">
+            proven to do what you <span className="text-brand-text">meant.</span>
           </h1>
-          <p className="mb-0 mt-5 max-w-[28em] text-lede leading-[1.45] text-ink-2">
-            Write the rule in plain english. typeshi compiles it to the code, the counter and the contract, and refuses the bugs behind ${total.usdM}M
-            of exploits. Today that is money on Solana. Lean proofs and more targets are next.
+          <p className="mb-0 mt-7 max-w-[30em] text-lede leading-[1.5] text-ink-2">
+            Write the rule in words a person signs off on. typeshi compiles it to the code that counts and the contract that pays, and{" "}
+            <span className="font-medium text-ink">refuses any copy that says something else.</span> Today that is counting rules and Anchor
+            programs on Solana.
           </p>
-          <div className="mt-8 flex h-12 max-w-[34rem] items-stretch overflow-hidden rounded-card border border-line-strong bg-sunk">
-            <code className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap px-4 font-mono text-code [scrollbar-width:none]">
-              <span aria-hidden="true" className="select-none text-ink-3">
-                $
-              </span>
-              {INSTALL}
-            </code>
-            <CopyButton
-              text={INSTALL}
-              className="min-w-18 shrink-0 cursor-pointer border-0 border-l border-line-strong bg-raised px-3 text-small font-medium text-ink transition-colors hover:bg-hover"
-            />
+          <div className="mt-9">
+            <Install />
           </div>
-          <div className="mt-4 grid gap-2 sm:flex">
+          <div className="mt-3 grid gap-2 sm:flex">
             <Link href="/tour" className={`${BUTTON} bg-brand text-on-brand hover:bg-brand-hover`}>
               Take the tour <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
             </Link>
-            <Link href="/roadmap" className={`${BUTTON} border border-line-strong text-ink hover:bg-hover`}>
-              Read the roadmap
+            <Link href="/play" className={`${BUTTON} border border-line-strong text-ink hover:bg-hover`}>
+              Open the playground
             </Link>
           </div>
+          <p className="mb-0 mt-6 flex flex-wrap items-center gap-x-1 text-small text-ink-3">
+            Using an agent?
+            <CopyButton
+              text={AGENT_PROMPT}
+              label="prompt for your agent"
+              className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-1 text-small text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink"
+            />
+            the prompt, or point it at
+            <a href="/llms.txt" className="inline-flex min-h-11 items-center px-1 text-ink-2 decoration-line-strong underline-offset-4 hover:text-ink">
+              /llms.txt
+            </a>
+          </p>
         </div>
         <div className="col-span-full min-w-0 lg:col-span-6">
           <HeroProof proofs={proofs} />
@@ -113,60 +174,124 @@ export default function Home() {
       </section>
 
       <Section
-        id="gap"
-        title="A proof is not the point. Meaning is."
-        sub="A verifier shows code matches a spec. It cannot show the spec is what you meant."
+        id="drift"
+        title="The words and the code can't drift apart."
+        sub={`The live $${rule.ticker} index is one typeshi file. A person reads the sentence, a recount reruns it, and a Solana market settles on it.`}
       >
-        <div className="grid gap-x-4 gap-y-10 md:grid-cols-2">
+        <div className="grid overflow-hidden rounded-card border border-line-strong bg-terminal lg:grid-cols-2">
           <div className="min-w-0">
-            <p className="m-0 text-subhead font-normal leading-none tracking-[-0.02em] tabular-nums">213 and 21</p>
-            <p className="mb-0 mt-4 text-body text-ink-2">
-              On VerifyThisBench (NeurIPS 2026), the strongest of six models, GPT-5.4, had 213 of 1,078 tool-task pairs accepted by the verifier.
-              Only 21 did what the task asked. Six models together: 42.{" "}
-              <a href="https://www.eecg.utoronto.ca/~veneris/NeurIPS26.pdf" className="text-ink underline underline-offset-4">
-                The paper
-              </a>
-              .
+            <p className="m-0 flex justify-between gap-4 border-b border-line bg-raised px-4 py-3 font-mono text-label text-ink-3">
+              <span className="font-medium text-ink">{rule.file}</span>
+              <span>you write this</span>
             </p>
+            <pre className="m-0 py-4 font-mono text-code leading-relaxed">
+              {rule.source.map((l) => (
+                <Ln key={l.n} n={l.n} text={l.text} link={l.link} />
+              ))}
+            </pre>
           </div>
-          <div className="min-w-0">
-            <p className="m-0 text-subhead font-normal leading-none tracking-[-0.02em]">the intent gap</p>
-            <p className="mb-0 mt-4 text-body text-ink-2">
-              Microsoft Research calls turning intent into checkable specifications a grand challenge for reliable coding in the age of AI agents
-              (Lahiri, March 2026).{" "}
-              <a href="https://arxiv.org/abs/2603.17150" className="text-ink underline underline-offset-4">
-                arXiv 2603.17150
-              </a>
-              .
+          <div className="min-w-0 border-t border-line lg:border-l lg:border-t-0">
+            <p className="m-0 flex justify-between gap-4 border-b border-line bg-raised px-4 py-3 font-mono text-label text-ink-3">
+              <span className="font-medium text-ink">RULE.md · count.ts · lib.rs</span>
+              <span>typeshi writes these</span>
             </p>
+            <pre className="m-0 py-4 font-mono text-code leading-relaxed">
+              {rule.copies.map((c, i) => (
+                <Ln key={i} n={c.tag} text={c.text} link={c.link} />
+              ))}
+            </pre>
           </div>
         </div>
-        <p className="mb-0 mt-10 max-w-[40rem] text-body text-ink-2">
-          typeshi&apos;s answer: a person approves the plain-english rule, bound by hash to the code that counts and the contract that pays. That runs
-          today for counting rules like the live $LAYOFFS. Proving code against the rule in Lean is next, and not built yet.
-        </p>
-      </Section>
-
-      <Section id="shape" title="How it fits together" href="/roadmap" sub="Each part, and where it stands today.">
-        <Shape />
-      </Section>
-
-      <Section id="why" title="Why typeshi">
-        <ul className="m-0 grid list-none gap-x-4 gap-y-10 p-0 sm:grid-cols-3">
-          {REASONS.map((r) => (
-            <li key={r.title} className="flex min-w-0 flex-col">
-              <span className="grid size-11 place-items-center rounded-control border border-line-strong bg-raised text-brand-text">
-                <r.icon size={20} strokeWidth={1.5} aria-hidden="true" />
-              </span>
-              <h3 className="mb-0 mt-5 text-lede font-medium leading-tight">{r.title}</h3>
-              <p className="mb-0 mt-2 text-body text-ink-2">{r.line}</p>
-              <a href={r.href} className={MORE}>
-                {r.more}
-                <ArrowRight size={14} strokeWidth={2} aria-hidden="true" className="text-ink-3 transition-[color,translate] group-hover:translate-x-0.5 group-hover:text-brand-text" />
-              </a>
+        <ul className="m-0 mt-6 grid list-none gap-x-4 gap-y-4 border-t border-line p-0 pt-6 grid-cols-2 lg:grid-cols-4">
+          {COPIES.map((c) => (
+            <li key={c.title} className="min-w-0">
+              <h3 className="m-0 text-body font-semibold">{c.title}</h3>
+              <p className="mb-0 mt-1 text-small text-ink-2">
+                <span className="hidden sm:inline">{c.line} </span>
+                <code className="text-ink-3">{c.file}</code>
+              </p>
             </li>
           ))}
         </ul>
+        <p className="mb-0 mt-8 flex flex-wrap gap-x-4 gap-y-1 font-mono text-label text-ink-3">
+          <span>every copy carries the rule hash</span>
+          <a
+            href="https://github.com/tickerzhq/typeshi/blob/main/rules/layoffs/RULE.md"
+            className="text-brand-text no-underline [overflow-wrap:anywhere] hover:underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+          >
+            {rule.hash}
+          </a>
+        </p>
+      </Section>
+
+      <Section
+        id="exploits"
+        title="Exploits"
+        href="/exploits"
+        sub={`$${total.usdM}M and ${total.sol.toLocaleString("en-US")} SOL of real losses, rewritten in typeshi. None compile; CI fails the day one does.`}
+      >
+        <ul className="m-0 grid list-none gap-x-8 border-t border-line p-0 lg:grid-cols-2">
+          {exploits.map((e) => (
+            <li key={e.id} className="flex border-b border-line">
+              <Link
+                href={`/exploits#${e.id}`}
+                className="group grid min-h-11 flex-1 grid-cols-[minmax(0,1fr)_auto] content-start items-baseline gap-x-6 gap-y-1 py-3 text-ink no-underline transition-colors hover:bg-hover md:grid-cols-[8rem_minmax(0,1fr)_4rem_3rem]"
+              >
+                <span className="text-subhead font-bold leading-none tracking-[-0.04em] tabular-nums">{e.amount}</span>
+                <span className="font-mono text-label font-medium text-error md:order-3">{e.check}</span>
+                <span className="col-span-full min-w-0 md:order-2 md:col-span-1">
+                  <span className="text-body font-medium">{e.name}</span>{" "}
+                  <span className="hidden text-small text-ink-3 sm:block">{cap(e.checkTitle)}</span>
+                </span>
+                <span className="hidden text-right font-mono text-label text-ink-3 md:order-4 md:block">{e.date.slice(0, 4)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="stands" title="Where typeshi stands" sub="Against the tools you would use instead. Amber is where typeshi loses today.">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[40rem] border-collapse text-small">
+            <thead>
+              <tr>
+                <th className="w-[30%] pb-3">
+                  <span className="visually-hidden">What</span>
+                </th>
+                {["typeshi", "Anchor (Rust)", "Solidity", "Lean"].map((h, i) => (
+                  <th key={h} scope="col" className={`pb-3 pr-3 text-left font-mono text-label font-medium ${i === 0 ? "text-brand-text" : "text-ink-3"}`}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARE.map((r) => (
+                <tr key={r.row} className="border-t border-line">
+                  <th scope="row" className="py-3 pr-4 text-left align-top font-medium text-ink">
+                    {r.row}
+                  </th>
+                  {r.cells.map((c, i) => (
+                    <td key={i} className={`py-3 pr-3 align-top ${c.tone ? TONE[c.tone] : "text-ink-2"} ${i === 0 ? "bg-brand/5 pl-3" : ""}`}>
+                      {c.t}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mb-0 mt-5 text-small text-ink-3">
+          Every word typeshi adds is the Rust you would have written.{" "}
+          <Link href="/keywords" className="text-ink-2">
+            See the keywords
+          </Link>{" "}
+          or{" "}
+          <Link href="/roadmap" className="text-ink-2">
+            read the roadmap
+          </Link>
+          .
+        </p>
       </Section>
 
       <Section id="play" title="Playground" href="/play" sub="The real compiler, built to WebAssembly. Edit, then build.">
@@ -175,35 +300,8 @@ export default function Home() {
         </div>
       </Section>
 
-      <Section
-        id="exploits"
-        title="Exploits"
-        href="/exploits"
-        sub={`$${total.usdM}M and ${total.sol.toLocaleString("en-US")} SOL of real losses. None of them compile.`}
-      >
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(10rem,100%),1fr))] gap-3 p-0 md:gap-4 lg:grid-cols-4">
-          {exploits.map((e) => (
-            <li key={e.id} className="flex min-w-0">
-              <Link
-                href={`/exploits#${e.id}`}
-                className="flex min-w-0 flex-1 flex-col rounded-card border border-line-strong bg-raised p-4 text-ink no-underline transition-colors hover:border-ink-3 lg:min-h-50"
-              >
-                <span className="flex flex-wrap justify-between gap-x-3 font-mono text-label tracking-wide text-ink-3">
-                  <span className="text-error">{e.check}</span>
-                  <span>{e.date.slice(0, 4)}</span>
-                </span>
-                <span className="mt-2 text-body font-medium leading-snug sm:text-lede">{e.name}</span>
-                <span className="mt-auto pt-6 text-subhead font-normal leading-none tracking-[-0.02em] tabular-nums lg:pt-8 lg:text-section">
-                  {e.amount}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
       <Section id="tour" title="Tour" href="/tour" sub={`${content.tour.length} lessons. Each starts broken; you fix it here.`}>
-        <ul className="m-0 list-none border-t border-line p-0">
+        <ul className="m-0 grid list-none gap-x-8 border-t border-line p-0 md:grid-cols-2">
           {chapters.map((c) => (
             <li key={c.name} className="border-b border-line">
               <Link href={`/tour/${c.first.slug}`} className={`group ${ROW}`}>
@@ -221,6 +319,25 @@ export default function Home() {
           ))}
         </ul>
       </Section>
+
+      <section aria-labelledby="band-h" className="mt-12 bg-brand text-on-brand md:mt-20">
+        <div className="frame py-10 md:py-20">
+          <h2 id="band-h" className="m-0 max-w-[12ch] text-heading font-bold md:text-display lg:text-[min(var(--step-display),6rem)] leading-[0.92] tracking-[-0.055em]">
+            Write the rule. Lock it in.
+          </h2>
+          <p className="mb-0 mt-6 max-w-[32em] text-lede">
+            {content.tour.length} lessons, each starts broken. You fix it in the browser with the real compiler.
+          </p>
+          <div className="mt-9">
+            <Install onBrand />
+          </div>
+          <div className="mt-3 flex">
+            <Link href="/tour" className={`${BUTTON} border-[1.5px] border-on-brand text-on-brand hover:bg-on-brand/10`}>
+              Take the tour <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
 
       <Footer />
     </>

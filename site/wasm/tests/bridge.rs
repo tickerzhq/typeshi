@@ -70,3 +70,27 @@ fn the_lists_are_valid_json() {
     assert_eq!(parse(&typeshi_wasm::fixed_errors()).as_array().unwrap().len(), 6);
     assert_eq!(typeshi_wasm::wen_moon(), "soon\u{2122}");
 }
+
+const LAYOFFS: &str = include_str!("../../../rules/layoffs.shi");
+
+#[test]
+fn the_layoffs_rule_holds_and_has_the_published_hash() {
+    let v = parse(&typeshi_wasm::rule(LAYOFFS, "rules/layoffs.shi"));
+    assert_eq!(v["ok"], true);
+    assert_eq!(v["ticker"], "LAYOFFS");
+    let record = include_str!("../../../rules/layoffs/RULE.md");
+    assert!(record.contains(v["hash"].as_str().unwrap()), "the hash is RULE.md's");
+    assert!(
+        record.contains(v["code_hash"].as_str().unwrap()),
+        "the code hash is RULE.md's"
+    );
+}
+
+#[test]
+fn words_that_disagree_with_the_code_are_shi009() {
+    let drifted = LAYOFFS.replace("The week ends Saturday.", "The week ends Friday.");
+    let v = parse(&typeshi_wasm::rule(&drifted, "layoffs.shi"));
+    assert_eq!(v["ok"], false);
+    assert_eq!(v["diags"][0]["code"], "SHI009");
+    assert!(v["diags"][0]["message"].as_str().unwrap().contains("ends Friday"));
+}

@@ -36,7 +36,6 @@ export default function Footer() {
           </a>{" "}
           project
         </span>
-        <span className="text-ink-3 md:ml-auto">open source, MIT</span>
       </div>
     </footer>
   );

@@ -69,6 +69,38 @@ export function fud(i) {
 }
 
 /**
+ * Check a `no_cap` rule file. Returns JSON:
+ * `{ ok, ticker, hash, code_hash, text, diags: [...] }`: the plain words and both hashes when it holds,
+ * the compiler's diagnostics when it doesn't (SHI009 when the words and the code disagree).
+ * @param {string} src
+ * @param {string} file
+ * @returns {string}
+ */
+export function rule(src, file) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(src, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(file, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.rule(ptr0, len0, ptr1, len1);
+        deferred3_0 = ret[0];
+        deferred3_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
  * Transpile `.shi` source. Returns JSON:
  * `{ ok, rust, program, fns: [[name, lines]], diags: [...] }`.
  * @param {string} src

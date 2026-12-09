@@ -1457,5 +1457,113 @@
   "SHI007": "a conversion that comes out in the wrong unit or off by a power of ten",
   "SHI008": "an agent allowance that is a blank check",
   "SHI009": "a counting rule whose words and code disagree"
+ },
+ "rule": {
+  "file": "rules/layoffs.shi",
+  "ticker": "LAYOFFS",
+  "hash": "366fbd018f1631f043a6a21e4145e4ec60296b35de6c89c6f43bbf34f429018f",
+  "codeHash": "eb68bc2942c9f993aba2aac3fc6fc5fea0e1b58d8c975eb3dd7e56fce818b958",
+  "drift": {
+   "lines": [
+    {
+     "n": 10,
+     "text": "no_cap LAYOFFS {"
+    },
+    {
+     "n": 11,
+     "text": "    version 1 from \"2026-10-07\";"
+    },
+    {
+     "n": 13,
+     "text": "    counts \"People filing a first … The week ends Friday.\";",
+     "hit": "The week ends Friday."
+    },
+    {
+     "n": 30,
+     "text": "    read csv \"https://oui.doleta.gov/unemploy/csv/ar539.csv\" {"
+    },
+    {
+     "n": 31,
+     "text": "        one_row_per \"state\" = st;"
+    },
+    {
+     "n": 32,
+     "text": "        period week ending saturday = rptdate;"
+    },
+    {
+     "n": 33,
+     "text": "        value \"initial claims\" = c3;"
+    },
+    {
+     "n": 34,
+     "text": "    }"
+    },
+    {
+     "n": 37,
+     "text": "    sum over 53 \"jurisdictions\";"
+    }
+   ],
+   "said": "The week ends Saturday.",
+   "drift": "The week ends Friday.",
+   "message": "error[SHI009]: the rule says the week ends Friday, the code ends it on Saturday.",
+   "at": "--> layoffs.shi:13:12",
+   "help": "= help: make the sentence and `period week ending ...` name the same day"
+  },
+  "source": [
+   {
+    "n": 30,
+    "text": "    read csv \"https://oui.doleta.gov/unemploy/csv/ar539.csv\" {",
+    "link": false
+   },
+   {
+    "n": 31,
+    "text": "        one_row_per \"state\" = st;",
+    "link": false
+   },
+   {
+    "n": 32,
+    "text": "        period week ending saturday = rptdate;",
+    "link": true
+   },
+   {
+    "n": 33,
+    "text": "        value \"initial claims\" = c3;",
+    "link": false
+   },
+   {
+    "n": 34,
+    "text": "    }",
+    "link": false
+   },
+   {
+    "n": 37,
+    "text": "    sum over 53 \"jurisdictions\";",
+    "link": false
+   }
+  ],
+  "copies": [
+   {
+    "tag": "RULE",
+    "file": "rules/layoffs/RULE.md",
+    "text": "… summed across 53 jurisdictions. The week ends Saturday. No rounding.",
+    "link": true
+   },
+   {
+    "tag": "TS",
+    "file": "rules/layoffs/count.ts",
+    "text": "const ENDS_ON = 6;",
+    "link": true
+   },
+   {
+    "tag": "TS",
+    "file": "rules/layoffs/count.ts",
+    "text": "const ALL_IN = 53;"
+   },
+   {
+    "tag": "RS",
+    "file": "examples/trenches/programs/layoffs_settle/src/lib.rs",
+    "text": "require!(d[20..52] == RULE_HASH, SettleError::RuleChanged);"
+   }
+  ]
  }
 }

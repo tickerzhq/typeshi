@@ -137,7 +137,13 @@ test("the home's proofs are the compiler's own output", async ({ page }) => {
   const tabs = page.getByRole("tablist", { name: "what the compiler does" });
   // each panel by the tab that names it: during the indicator's slide the old panel can still be on screen
   const panel = (name: string) => tabs.locator("..").getByRole("tabpanel", { name });
-  // the first tab is the biggest exploit in docs/exploits, refused with its check
+  // the first tab is the live rule with its words changed, refused with SHI009 by the wasm build
+  await expect(panel("The rule")).toContainText(content.rule.drift.message);
+  await expect(panel("The rule")).toContainText(content.rule.drift.drift);
+  // the drift section shows the hash the wasm computed, which sync checked against rules/layoffs/RULE.md
+  await expect(page.locator("#drift")).toContainText(content.rule.hash);
+  await tabs.getByRole("tab", { name: "Exploits" }).click();
+  // then the biggest exploit in docs/exploits, refused with its check
   const top = content.exploits[0];
   await expect(panel("Exploits")).toContainText(`error[${top.check}]`);
   await expect(panel("Exploits")).toContainText(top.rendered.split("\n")[0]);

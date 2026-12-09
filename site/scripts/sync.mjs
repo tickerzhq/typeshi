@@ -370,10 +370,65 @@ const roadmap = (() => {
   return { intro, sections };
 })();
 
+// --- the rule on the home, from rules/layoffs.shi through the wasm -----------------------------------
+// The live $LAYOFFS rule: its hash as the browser's compiler computes it, the drift error the compiler gives
+// when its words and its code disagree, and the lines of each generated copy that carry the same fact.
+const rule = (() => {
+  const file = "rules/layoffs.shi";
+  const src = read(file);
+  const ok = JSON.parse(wasm.rule(src, file));
+  if (!ok.ok) throw new Error(`sync: ${file} no longer holds under the wasm build. run npm run wasm`);
+  const record = read("rules/layoffs/RULE.md");
+  if (!record.includes(ok.hash) || !record.includes(ok.code_hash)) throw new Error("sync: rules/layoffs/RULE.md is stale against the wasm build. regenerate it (docs/rules.md)");
+  const SAID = "The week ends Saturday.";
+  const DRIFT = "The week ends Friday.";
+  const drifted = src.replace(SAID, DRIFT);
+  const bad = JSON.parse(wasm.rule(drifted, "layoffs.shi"));
+  const d = bad.diags[0];
+  if (bad.ok || !d || d.code !== "SHI009") throw new Error("sync: the drifted rule is not refused with SHI009 by the wasm build");
+  const rendered = d.rendered.split("\n");
+  const at = rendered.find((l) => l.trim().startsWith("-->"));
+  const help = rendered.find((l) => l.trim().startsWith("= help:"));
+  // Source lines by what they say, numbered as in the file. A long string shows its two ends.
+  const lines = src.split("\n");
+  const pick = (text, start) => {
+    const i = lines.findIndex((l, j) => j >= (start ?? 0) && l.trim().startsWith(text));
+    if (i < 0) throw new Error(`sync: no line starting "${text}" in ${file}`);
+    return { n: i + 1, text: lines[i] };
+  };
+  const elide = (l, keep) => {
+    const m = l.text.match(/^(\s*\w+ ")(.*)(";)$/);
+    return m ? { ...l, text: `${m[1]}${m[2].split(" ").slice(0, 4).join(" ")} … ${keep}${m[3]}` } : l;
+  };
+  const readAt = pick("read csv").n - 1;
+  const block = [pick("read csv"), pick("one_row_per", readAt), pick("period", readAt), pick("value", readAt), pick("}", readAt), pick("sum over")];
+  const counts = pick("counts");
+  if (!counts.text.includes(SAID)) throw new Error(`sync: ${file}'s counts line no longer ends "${SAID}"`);
+  const head = [pick("no_cap"), pick("version")];
+  const hero = [...head, { ...elide(counts, DRIFT), hit: DRIFT }, ...block];
+  // The generated copies, each line checked to be in its file.
+  const line = (f, text) => {
+    if (!read(f).split("\n").some((l) => l.trim() === text || l.trim().endsWith(text))) throw new Error(`sync: ${f} has no line "${text}"`);
+    return text;
+  };
+  const copies = [
+    { tag: "RULE", file: "rules/layoffs/RULE.md", text: line("rules/layoffs/RULE.md", "summed across 53 jurisdictions. The week ends Saturday. No rounding.").replace(/^/, "… "), link: true },
+    { tag: "TS", file: "rules/layoffs/count.ts", text: line("rules/layoffs/count.ts", "const ENDS_ON = 6;"), link: true },
+    { tag: "TS", file: "rules/layoffs/count.ts", text: line("rules/layoffs/count.ts", "const ALL_IN = 53;") },
+    { tag: "RS", file: "examples/trenches/programs/layoffs_settle/src/lib.rs", text: line("examples/trenches/programs/layoffs_settle/src/lib.rs", "require!(d[20..52] == RULE_HASH, SettleError::RuleChanged);") },
+  ];
+  return {
+    file, ticker: ok.ticker, hash: ok.hash, codeHash: ok.code_hash,
+    drift: { lines: hero, said: SAID, drift: DRIFT, message: `error[${d.code}]: ${d.message}`, at: at.trim().replace("-->", "-->"), help: help.trim() },
+    source: block.map((l) => ({ ...l, link: l.text.trim().startsWith("period") })),
+    copies,
+  };
+})();
+
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(
   out,
-  JSON.stringify({ version, stack, roadmap, banned, bannedTry, fixedErrors, escalation, fud, examples, phrasebook, keywordPairs, keywords, confessions, cope, editor, tour, exploits, exploitTotal, checkTitles }, null, 1) + "\n",
+  JSON.stringify({ version, stack, roadmap, banned, bannedTry, fixedErrors, escalation, fud, examples, phrasebook, keywordPairs, keywords, confessions, cope, editor, tour, exploits, exploitTotal, checkTitles, rule }, null, 1) + "\n",
 );
 // --- the compiler's URL, content-addressed ------------------------------------------------------
 // A new build is a new URL, so browsers can keep the compiler forever and a deploy never runs an old
