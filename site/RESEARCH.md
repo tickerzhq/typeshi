@@ -80,3 +80,59 @@ third of the first screen on Deno, Convex, Mojo and Biome: none of that.
   where typeshi loses, then the closing band.
 - Choose the display face on purpose. Geist alone is Vercel's look; either use it at an extreme or pick a face with a
   point of view, tested beside the `fn` tile.
+
+# How they are built: read from source and from the live builds
+
+Source read on Dec 9 2026 from public repos: tailwindlabs/tailwindcss.com, reactjs/react.dev, Effect-TS/website,
+sveltejs/svelte.dev, gleam-lang/website, rust-lang/www.rust-lang.org, biomejs/website (lean-lang.org's repo is only a
+redirect). Live numbers are from one load at 1280 px in headless Chromium, so read them as orders of magnitude.
+
+## Stacks
+
+| site | stack | code highlighting | playground |
+|---|---|---|---|
+| tailwindcss.com | Next 16 App Router, Tailwind 4.3, Headless UI, motion 12 | Shiki at build in a server component, theme colors are CSS variables, `// [!code ++]` notation transformers | none |
+| react.dev | Next 15 Pages Router, React Compiler, Tailwind 3 | Lezer `highlightTree` at runtime, lazy, `<pre>` fallback; numbered "steps" in fence meta | Sandpack |
+| effect.website | Astro 7, React islands, Tailwind 4, Base UI | Expressive Code at build, "Open in Playground" on every block, doc snippets run as tests | Monaco + WebContainer + xterm |
+| svelte.dev | SvelteKit 3, Svelte 5 | build-time with twoslash type hovers, cached on disk, JS/TS toggle | Rollup in a worker, CodeMirror 6, sandboxed iframe |
+| biomejs.dev | Astro + Starlight | static | the Rust tool as wasm in a worker, CodeMirror 6, state in the URL, axe tests |
+| gleam.run | a Gleam program (Lustre), no SSG | build-time, zero JS | the Rust compiler as wasm in a worker (separate repo) |
+| rust-lang.org | Rust + Handlebars + Sass, Fluent i18n in 15 locales | highlight.js 10 (2020) | none on the site |
+
+## Live builds
+
+| site | JS | fonts | LCP | CLS | CSS variables | reduced-motion rules | view transitions |
+|---|---|---|---|---|---|---|---|
+| typeshi | 1,098 KB | 64 KB | 400 ms | 0 | 239 | 2 | yes |
+| astro.build | 14 KB | 191 KB | 736 ms | 0 | 190 | 4 | yes |
+| svelte.dev | 292 KB | 69 KB | 576 ms | 0 | 100 | 1 | no |
+| bun.sh | 660 KB | 37 KB | 880 ms | 0 | 197 | 12 | yes |
+| nextjs.org | 1,839 KB | 91 KB | 456 ms | 0 | 704 | 5 | yes |
+| effect.website | 2,011 KB | 230 KB | 888 ms | 0.096 | 288 | 6 | yes |
+| linear.app | 4,110 KB | 501 KB | 2,508 ms | 0 | 772 | 52 | yes |
+
+typeshi's site is already fast (best LCP here, no shift, the smallest font payload but Bun's). The gap is design, not
+engineering.
+
+## Techniques worth taking, and where they live
+
+1. **The hero runs the real thing.** Effect's operator tabs are a typed catalog (`features/visual-effect/catalog`),
+   each example's code runs in the browser and lights up the span executing. typeshi already ships its compiler as
+   wasm: the hero's tabs should run it and highlight the line it refuses or the Rust it writes.
+2. **Hover a line, see what it became.** react.dev's `useCodeHover` measures the matching element in the preview and
+   draws an overlay. For typeshi: hover a `.shi` line, light the Anchor Rust it compiled to.
+3. **Build-time highlighting with a CSS-variable theme and notation.** Tailwind's Shiki theme uses CSS variables and
+   `[!code ++]` transformers. typeshi already has a TextMate grammar (`editors/vscode`) that Shiki can load directly.
+4. **Every code block opens in the playground, and every example is a test.** Effect's expressive-code plugin and
+   doctest; Biome's docs generated from the tool's source with asserted diagnostics. typeshi's `sync.mjs` already fails
+   the build on stale output; extend it to every snippet on the site.
+5. **Tutorial: start and solution, checked live, with a solve toggle; on a phone, two panes that slide.** svelte.dev's
+   `app-a`/`app-b` and `ScreenToggle`. typeshi has `start.shi`/`solution.shi` already.
+6. **An engineered frame.** Tailwind's full-bleed hairlines (`grid-container.tsx`, pseudo-elements 200vw wide) and
+   hatched gutters, from a few lines of CSS.
+7. **A mark with moods.** Gleam's Lucy has 33 SVG variants (error, happy, sleep) and turns on hover. typeshi's `fn`
+   tile can have a few: idle, compiling, refused, passed, used in the playground, the 404 and the favicon.
+8. **Agents as readers.** react.dev serves any page as Markdown on `Accept: text/markdown`; svelte.dev generates
+   `llms-full.txt`. typeshi has `llms.txt`; add the Markdown route and a copy-the-prompt install.
+9. **Motion with a brake.** Effect checks reduced motion in about 47 files and disables every hero keyframe under it.
+   Tailwind and react.dev never check it. typeshi already does; keep it on every new animation.
