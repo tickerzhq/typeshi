@@ -68,18 +68,28 @@ export function targets() {
 
 /** Which comparison tools exist on the machine that ran the bench. Absent tools are shown, not hidden. */
 export function tools() {
+  // [lang, command or null, args, binary status, source]. Binary names were checked against each project's own
+  // docs on 2026-12-09. "candidate" means a likely project but a weak fit; null command means nothing to probe.
   const probes = [
-    ["typeshi", [typeshiBin(), ["--help"]]], ["rust", ["rustc", ["--version"]]], ["typescript", ["tsc", ["--version"]]],
-    ["solidity", ["solc", ["--version"]]], ["lean", ["lean", ["--version"]]], ["dafny", ["dafny", ["--version"]]],
-    ["verus", ["verus", ["--version"]]], ["moonbit", ["moon", ["version"]]],
-    ["mage", ["mage", ["--version"]]], ["zi", ["zi", ["--version"]]], ["djinnlang", ["djinn", ["--version"]]], ["zero", ["zero", ["--version"]]],
+    ["typeshi", typeshiBin(), ["--help"], "confirmed", "this repo"],
+    ["rust", "rustc", ["--version"], "confirmed", "rust-lang.org"],
+    ["typescript", "tsc", ["--version"], "confirmed", "typescriptlang.org"],
+    ["solidity", "solc", ["--version"], "confirmed", "soliditylang.org"],
+    ["lean", "lean", ["--version"], "confirmed", "lean-lang.org"],
+    ["dafny", "dafny", ["--version"], "confirmed", "dafny.org"],
+    ["verus", "verus", ["--version"], "confirmed", "github.com/verus-lang/verus"],
+    ["moonbit", "moon", ["version"], "confirmed", "moonbitlang.com/download"],
+    ["zero", "zero", ["--version"], "confirmed", "github.com/vercel-labs/zerolang"],
+    ["mage", "mage-parse", [], "candidate", "github.com/nervosys/MachineGenetics (prototype parser; weak fit)"],
+    ["djinnlang", null, [], "no public tool", "arXiv 2609.23954 links no code"],
+    ["zi", null, [], "unconfirmed", "no language by this name found"],
   ];
   return {
     mode: "real",
-    tools: probes.map(([lang, [cmd, args]]) => {
+    tools: probes.map(([lang, cmd, args, binary, source]) => {
+      if (!cmd) return { lang, present: false, version: null, binary, source };
       const r = sh(cmd, args, { timeout: 10000 });
-      return { lang, present: !r.missing, version: r.missing ? null : (r.out || r.err).split("\n")[0].slice(0, 80) };
+      return { lang, present: !r.missing, version: r.missing ? null : (r.out || r.err).split("\n")[0].slice(0, 80), binary, source };
     }),
-    note: "mage, zi, djinnlang and zero are probed by guessed binary names; set the real ones in bench/lib/langs.mjs once confirmed",
   };
 }

@@ -40,7 +40,8 @@ On 2026-12-09 no key was provisioned in this environment, so every model suite h
 | agent success, AlgoVeri | harness ready: the 77 tasks for each of Dafny, Verus and Lean are fetched from the [published dataset](https://huggingface.co/datasets/zzzzzhy/algoveri) into `bench/data/` (gitignored). Needs a key and the verifiers |
 | VerifyThisBench, test plus judge | harness ready (`attempt()` with `judge: true`). No public dataset URL was found; set `BENCH_VERIFYTHIS` to a JSONL file. Best published result: 21 of 1,078 tool-task pairs |
 | Rust, TypeScript, Solidity, Lean, Dafny, Verus | `tools` reports which are installed. Only rustc and tsc were found here |
-| MAGE, Zi, Djinnlang, MoonBit, Zero | probed by guessed binary names. None were found. Confirm the real tool names before any comparison |
+| MoonBit, Zero | CLI names confirmed from their own docs (`moon version`, `zero --version`). Neither was installed here |
+| MAGE, Djinnlang, Zi | MAGE: weak match (`mage-parse`, nervosys/MachineGenetics). Djinnlang: a paper (arXiv 2609.23954) with no tool published. Zi: no language by that name found. Shown on the page as such |
 
 ## The syntax evolution loop
 

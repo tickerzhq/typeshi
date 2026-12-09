@@ -44,7 +44,7 @@ export default function ScoreboardPage() {
   const rt = S.roundtrip as (Run & { views: { view: string; programs: number; lossless: boolean }[] }) | null;
   const sp = S.speed as (Run & { check: { target: string; runs: number; medianMs: number }[]; sourceSize: { note: string; rows: { example: string; shiTokens: number; rustTokens: number; tokenRatio: number }[] }; unmeasured: { metric: string; reason: string }[] }) | null;
   const tg = S.targets as (Run & { rules: { source: string; outputs: Record<string, number | null>; produced: number; total: number }[] }) | null;
-  const tl = S.tools as (Run & { tools: { lang: string; present: boolean; version: string | null }[] }) | null;
+  const tl = S.tools as (Run & { tools: { lang: string; present: boolean; version: string | null; binary?: string; source?: string }[] }) | null;
   const fx = S.fixrate;
   const vf = S.verify;
   const ev = S.evolve;
@@ -152,11 +152,11 @@ export default function ScoreboardPage() {
           {tl ? (
             <>
               <Stamp run={tl} />
-              <p>Toolchains on the machine that ran the bench. A missing one is a comparison not made, not a win.</p>
+              <p>Toolchains on the machine that ran the bench. A missing one is a comparison not made, not a win. Tool names were checked against each project&apos;s own docs; MAGE is a weak match, Djinnlang has published no tool, and no language called Zi was found.</p>
               <div className={s.scroll}>
                 <table className={s.table}>
-                  <thead><tr><th>language</th><th>tool found</th><th>version</th></tr></thead>
-                  <tbody>{tl.tools.map((t) => <tr key={t.lang}><td>{t.lang}</td><td>{yes(t.present)}</td><td>{t.version ?? ""}</td></tr>)}</tbody>
+                  <thead><tr><th>language</th><th>name checked</th><th>tool found</th><th>version</th></tr></thead>
+                  <tbody>{tl.tools.map((t) => <tr key={t.lang}><td>{t.lang}</td><td>{t.binary ?? ""}</td><td>{yes(t.present)}</td><td>{t.version ?? ""}</td></tr>)}</tbody>
                 </table>
               </div>
             </>
