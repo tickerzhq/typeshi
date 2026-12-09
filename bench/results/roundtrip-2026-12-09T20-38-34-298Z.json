@@ -1,0 +1,154 @@
+{
+  "suite": "roundtrip",
+  "date": "2026-12-09T20:38:34.298Z",
+  "commit": "acfa9e869dd0da083840f7de3b7b36ab49bd366a",
+  "dirty": false,
+  "node": "v22.23.5",
+  "mode": "real",
+  "summary": {
+    "views": 3,
+    "allLossless": true,
+    "crossViewFailures": 0,
+    "programs": 13,
+    "goodPass": 6,
+    "good": 6,
+    "badRefused": 7,
+    "bad": 7,
+    "checkerAgrees": true
+  },
+  "views": [
+    {
+      "view": "code/v0",
+      "programs": 13,
+      "lossless": true,
+      "failures": []
+    },
+    {
+      "view": "english/v0",
+      "programs": 13,
+      "lossless": true,
+      "failures": []
+    },
+    {
+      "view": "machine/v0",
+      "programs": 13,
+      "lossless": true,
+      "failures": []
+    }
+  ],
+  "crossViewFailures": [],
+  "checker": {
+    "good": [
+      {
+        "tree": "vault",
+        "passes": true,
+        "codes": []
+      },
+      {
+        "tree": "lend",
+        "passes": true,
+        "codes": []
+      },
+      {
+        "tree": "feed",
+        "passes": true,
+        "codes": []
+      },
+      {
+        "tree": "tip_jar",
+        "passes": true,
+        "codes": []
+      },
+      {
+        "tree": "rewards",
+        "passes": true,
+        "codes": []
+      },
+      {
+        "tree": "split",
+        "passes": true,
+        "codes": []
+      }
+    ],
+    "bad": [
+      {
+        "tree": "open_jar",
+        "property": "owners",
+        "expect": "SHI001",
+        "why": "anyone can collect the jar: no has_one ties jar.cabal to the signer",
+        "refused": true,
+        "codes": [
+          "SHI001"
+        ],
+        "matched": true
+      },
+      {
+        "tree": "mixed_units",
+        "property": "units",
+        "expect": "SHI002",
+        "why": "SOL is credited to a USDC balance",
+        "refused": true,
+        "codes": [
+          "SHI006",
+          "SHI002"
+        ],
+        "matched": true
+      },
+      {
+        "tree": "wrong_pair",
+        "property": "units",
+        "expect": "SHI002",
+        "why": "an ETH/USDC price is written where a SOL/USDC price belongs (Moonwell)",
+        "refused": true,
+        "codes": [
+          "SHI002"
+        ],
+        "matched": true
+      },
+      {
+        "tree": "bad_shift",
+        "property": "units",
+        "expect": "SHI007",
+        "why": "collateral is priced over 10^9 instead of 10^11 (Morpho PAXG)",
+        "refused": true,
+        "codes": [
+          "SHI007"
+        ],
+        "matched": true
+      },
+      {
+        "tree": "free_money",
+        "property": "conservation",
+        "expect": "SHI006",
+        "why": "a deposit credits a balance and takes nothing in (Qubit)",
+        "refused": true,
+        "codes": [
+          "SHI006"
+        ],
+        "matched": true
+      },
+      {
+        "tree": "leaky_vault",
+        "property": "conservation",
+        "expect": "SHI006",
+        "why": "a payout lowers no balance",
+        "refused": true,
+        "codes": [
+          "SHI006"
+        ],
+        "matched": true
+      },
+      {
+        "tree": "silent_mint",
+        "property": "conservation",
+        "expect": "SHI006",
+        "why": "points are minted by a function not marked to mint",
+        "refused": true,
+        "codes": [
+          "SHI006"
+        ],
+        "matched": true
+      }
+    ]
+  }
+}

@@ -2,8 +2,8 @@
   "generated": "bench/publish.mjs",
   "suites": {
     "exploits": {
-      "date": "2026-12-09T20:37:25.820Z",
-      "commit": "a7108d69da51779e46f005e6143efb672c1748e3",
+      "date": "2026-12-09T20:38:34.141Z",
+      "commit": "acfa9e869dd0da083840f7de3b7b36ab49bd366a",
       "mode": "real",
       "summary": {
         "refused": 8,
@@ -103,8 +103,8 @@
       ]
     },
     "roundtrip": {
-      "date": "2026-12-09T20:37:25.967Z",
-      "commit": "a7108d69da51779e46f005e6143efb672c1748e3",
+      "date": "2026-12-09T20:38:34.298Z",
+      "commit": "acfa9e869dd0da083840f7de3b7b36ab49bd366a",
       "mode": "real",
       "summary": {
         "views": 3,
@@ -233,7 +233,7 @@
             "tree": "silent_mint",
             "property": "conservation",
             "expect": "SHI006",
-            "why": "points are minted without #[printer_go_brrr]",
+            "why": "points are minted by a function not marked to mint",
             "refused": true,
             "codes": [
               "SHI006"
@@ -244,31 +244,31 @@
       }
     },
     "speed": {
-      "date": "2026-12-09T20:37:26.555Z",
-      "commit": "a7108d69da51779e46f005e6143efb672c1748e3",
+      "date": "2026-12-09T20:38:34.816Z",
+      "commit": "acfa9e869dd0da083840f7de3b7b36ab49bd366a",
       "mode": "real",
       "summary": null,
       "check": [
         {
           "target": "examples/trenches",
           "runs": 15,
-          "medianMs": 22.7,
-          "minMs": 17.3,
-          "maxMs": 29.7
+          "medianMs": 19.5,
+          "minMs": 17.4,
+          "maxMs": 26.3
         },
         {
           "target": "docs/exploits",
           "runs": 15,
-          "medianMs": 5.3,
+          "medianMs": 4.8,
           "minMs": 3.9,
-          "maxMs": 11.5
+          "maxMs": 7.6
         },
         {
           "target": "tests/fixtures",
           "runs": 15,
-          "medianMs": 6.1,
-          "minMs": 5,
-          "maxMs": 9.8
+          "medianMs": 5.2,
+          "minMs": 4.7,
+          "maxMs": 7.3
         }
       ],
       "sourceSize": {
@@ -322,8 +322,8 @@
       ]
     },
     "targets": {
-      "date": "2026-12-09T20:37:26.669Z",
-      "commit": "a7108d69da51779e46f005e6143efb672c1748e3",
+      "date": "2026-12-09T20:38:34.912Z",
+      "commit": "acfa9e869dd0da083840f7de3b7b36ab49bd366a",
       "mode": "real",
       "summary": null,
       "rules": [
@@ -349,8 +349,8 @@
       }
     },
     "tools": {
-      "date": "2026-12-09T20:37:37.186Z",
-      "commit": "a7108d69da51779e46f005e6143efb672c1748e3",
+      "date": "2026-12-09T20:38:45.099Z",
+      "commit": "acfa9e869dd0da083840f7de3b7b36ab49bd366a",
       "mode": "real",
       "summary": null,
       "tools": [
@@ -384,8 +384,9 @@
         },
         {
           "lang": "lean",
-          "present": true,
-          "version": "warning: could not canonicalize path: '/root/.elan/toolchains'",
+          "present": false,
+          "version": null,
+          "note": "warning: could not check for elan self-update: failed to fetch https://github.co",
           "binary": "confirmed",
           "source": "lean-lang.org"
         },

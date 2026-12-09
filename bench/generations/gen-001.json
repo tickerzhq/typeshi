@@ -1,0 +1,717 @@
+{
+  "generation": 1,
+  "date": "2026-12-09T20:37:37.259Z",
+  "commit": "a7108d69da51779e46f005e6143efb672c1748e3",
+  "dirty": false,
+  "node": "v22.23.5",
+  "mode": "dry",
+  "seed": 1,
+  "views": {
+    "code": {
+      "incumbent": {
+        "id": "code/v0",
+        "score": null,
+        "passRate": null,
+        "promptTokensPerTask": 1315
+      },
+      "candidates": [
+        {
+          "id": "code/g1",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "gm!(\"7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj\");\n\nstealth_launch vault {\n    ticker USDC = 6;\n\n    term_sheet Position {\n        owner: Pubkey,\n        usdc: USDC,\n    }\n\n    cap_table Deposit {\n        #[account(mut, has_one = owner)]\n        position: Account<Position>,\n        #[account(mut)]\n        from: Account<anchor_spl::token::TokenAccount>,\n        #[account(mut, constraint = vault_tokens.owner == vault.key())]\n        vault_tokens: Account<anchor_spl::token::TokenAccount>,\n        /// CHECK: the program's signer, a PDA that holds no data\n        #[account(seeds = [b\"vault\"], bump)]\n        vault: UncheckedAccount,\n        owner: Signer,\n        token_program,\n    }\n\n    // not financial advice\n    lock_in fn deposit(ctx, amount: USDC) -> W {\n        send_it!(from => vault_tokens, amount, owner);\n        number_go_up!(position.usdc, amount);\n        were_so_back!()\n    }\n\n    cap_table Withdraw {\n        #[account(mut, has_one = owner)]\n        position: Account<Position>,\n        #[account(mut)]\n        to: Account<anchor_spl::token::TokenAccount>,\n        #[account(mut, constraint = vault_tokens.owner == vault.key())]\n        vault_tokens: Account<anchor_spl::token::TokenAccount>,\n        /// CHECK: the program's signer, a PDA that holds no data\n        #[account(seeds = [b\"vault\"], bump)]\n        vault: UncheckedAccount,\n        owner: Signer,\n        token_program,\n    }\n\n    // not financial advice\n    lock_in fn withdraw(ctx, amount: USDC) -> W {\n        mark_to_market!(position.usdc = per_my_last_email!(position.usdc) - amount);\n        send_it!(vault_tokens => to, amount, vault);\n        were_so_back!()\n    }\n}\n",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 1310,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 1440,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 1287,
+                "tout": null
+              },
+              {
+                "task": "tip_jar",
+                "correct": null,
+                "tin": 1309,
+                "tout": null
+              },
+              {
+                "task": "rewards",
+                "correct": null,
+                "tin": 1257,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 1294,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 1316,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "code/g1",
+            "kind": "code",
+            "kw": {
+              "frame": "term_sheet",
+              "ret": "W",
+              "add": "number_go_up"
+            },
+            "lay": {
+              "indent": 4,
+              "inlineFields": false,
+              "blank": true,
+              "signerFirst": false,
+              "cuz": true
+            }
+          }
+        },
+        {
+          "id": "code/g2",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "gm!(\"7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj\");\n\nstealth_launch vault {\n    ticker USDC = 6;\n\n    frame Position { owner: Pubkey, usdc: USDC }\n\n    cap_table Deposit {\n        #[account(mut, has_one = owner)]\n        position: Account<Position>,\n        #[account(mut)]\n        from: Account<anchor_spl::token::TokenAccount>,\n        #[account(mut, constraint = vault_tokens.owner == vault.key())]\n        vault_tokens: Account<anchor_spl::token::TokenAccount>,\n        /// CHECK: the program's signer, a PDA that holds no data\n        #[account(seeds = [b\"vault\"], bump)]\n        vault: UncheckedAccount,\n        owner: Signer,\n        token_program,\n    }\n\n    // not financial advice\n    lock_in fn deposit(ctx, amount: USDC) -> W {\n        send_it!(from => vault_tokens, amount, owner);\n        number_go_up!(position.usdc, amount);\n        were_so_back!()\n    }\n\n    cap_table Withdraw {\n        #[account(mut, has_one = owner)]\n        position: Account<Position>,\n        #[account(mut)]\n        to: Account<anchor_spl::token::TokenAccount>,\n        #[account(mut, constraint = vault_tokens.owner == vault.key())]\n        vault_tokens: Account<anchor_spl::token::TokenAccount>,\n        /// CHECK: the program's signer, a PDA that holds no data\n        #[account(seeds = [b\"vault\"], bump)]\n        vault: UncheckedAccount,\n        owner: Signer,\n        token_program,\n    }\n\n    // not financial advice\n    lock_in fn withdraw(ctx, amount: USDC) -> W {\n        mark_to_market!(position.usdc = per_my_last_email!(position.usdc) - amount);\n        send_it!(vault_tokens => to, amount, vault);\n        were_so_back!()\n    }\n}\n",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 1306,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 1436,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 1283,
+                "tout": null
+              },
+              {
+                "task": "tip_jar",
+                "correct": null,
+                "tin": 1305,
+                "tout": null
+              },
+              {
+                "task": "rewards",
+                "correct": null,
+                "tin": 1253,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 1290,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 1312,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "code/g2",
+            "kind": "code",
+            "kw": {
+              "frame": "frame",
+              "ret": "W",
+              "add": "number_go_up"
+            },
+            "lay": {
+              "indent": 4,
+              "inlineFields": true,
+              "blank": true,
+              "signerFirst": false,
+              "cuz": false
+            }
+          }
+        },
+        {
+          "id": "code/g3",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "gm!(\"7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj\");\n\nstealth_launch vault {\n    ticker USDC = 6;\n\n    frame Position {\n        owner: Pubkey,\n        usdc: USDC,\n    }\n\n    cap_table Deposit {\n        #[account(mut, has_one = owner)]\n        position: Account<Position>,\n        #[account(mut)]\n        from: Account<anchor_spl::token::TokenAccount>,\n        #[account(mut, constraint = vault_tokens.owner == vault.key())]\n        vault_tokens: Account<anchor_spl::token::TokenAccount>,\n        /// CHECK: the program's signer, a PDA that holds no data\n        #[account(seeds = [b\"vault\"], bump)]\n        vault: UncheckedAccount,\n        owner: Signer,\n        token_program,\n    }\n\n    // not financial advice\n    lock_in fn deposit(ctx, amount: USDC) -> W {\n        send_it!(from => vault_tokens, amount, owner);\n        number_go_up!(position.usdc, amount);\n        were_so_back!()\n    }\n\n    cap_table Withdraw {\n        #[account(mut, has_one = owner)]\n        position: Account<Position>,\n        #[account(mut)]\n        to: Account<anchor_spl::token::TokenAccount>,\n        #[account(mut, constraint = vault_tokens.owner == vault.key())]\n        vault_tokens: Account<anchor_spl::token::TokenAccount>,\n        /// CHECK: the program's signer, a PDA that holds no data\n        #[account(seeds = [b\"vault\"], bump)]\n        vault: UncheckedAccount,\n        owner: Signer,\n        token_program,\n    }\n\n    // not financial advice\n    lock_in fn withdraw(ctx, amount: USDC) -> W {\n        mark_to_market!(position.usdc = per_my_last_email!(position.usdc) - amount);\n        send_it!(vault_tokens => to, amount, vault);\n        were_so_back!()\n    }\n}\n",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 1309,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 1439,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 1286,
+                "tout": null
+              },
+              {
+                "task": "tip_jar",
+                "correct": null,
+                "tin": 1308,
+                "tout": null
+              },
+              {
+                "task": "rewards",
+                "correct": null,
+                "tin": 1256,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 1293,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 1315,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "code/g3",
+            "kind": "code",
+            "kw": {
+              "frame": "frame",
+              "ret": "W",
+              "add": "number_go_up"
+            },
+            "lay": {
+              "indent": 4,
+              "inlineFields": false,
+              "blank": true,
+              "signerFirst": false,
+              "cuz": false
+            }
+          }
+        }
+      ],
+      "ships": null,
+      "reason": "dry run: nothing is scored, so nothing ships"
+    },
+    "english": {
+      "incumbent": {
+        "id": "english/v0",
+        "score": null,
+        "passRate": null,
+        "promptTokensPerTask": 1100
+      },
+      "candidates": [
+        {
+          "id": "english/g4",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "Program vault.\nUSDC is money with 6 decimals.\nRecord Position holds owner as Pubkey and usdc as USDC.\nFunction deposit, signed by owner, takes amount as USDC.\n  It writes position, a Position its signer owns.\n  amount comes in from the signer.\n  Then add amount to position.usdc.\nFunction withdraw, signed by owner, takes amount as USDC.\n  It writes position, a Position its signer owns.\n  Then subtract amount from position.usdc.\n  amount goes out of the vault.\n",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 1094,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 1224,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 1071,
+                "tout": null
+              },
+              {
+                "task": "tip_jar",
+                "correct": null,
+                "tin": 1093,
+                "tout": null
+              },
+              {
+                "task": "rewards",
+                "correct": null,
+                "tin": 1041,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 1078,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 1100,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "english/g4",
+            "kind": "english",
+            "t": {
+              "program": "Program {name}.",
+              "ticker": "{name} is money with {decimals} decimals.",
+              "price": "{name} is a price with {decimals} decimals of {quote} per {base}.",
+              "frame": "Record {name} holds {fields}.",
+              "iou": "{frame}.{field} is money owed to the program.",
+              "fn": "Function {name} takes {params}.",
+              "fnSigned": "Function {name}, signed by {signer}, takes {params}.",
+              "mints": "It mints on purpose.",
+              "writeTied": "It writes {name}, a {frame} its signer owns.",
+              "writePublic": "It writes {name}, a {frame} anyone may write.",
+              "writeOpen": "It writes {name}, a {frame} nobody is checked against.",
+              "read": "It reads {name}, a {frame}.",
+              "in": "{arg} comes in from the signer.",
+              "out": "{arg} goes out of the vault.",
+              "add": "Then add {arg} to {target}.",
+              "sub": "Then subtract {arg} from {target}.",
+              "set": "Then set {target} to {arg}.",
+              "within": "Check {arg} is covered by {target} at {price} over ten to the {shift}."
+            },
+            "item": "{n} as {t}",
+            "sep": " and ",
+            "indent": "  ",
+            "none": "nothing"
+          }
+        },
+        {
+          "id": "english/g5",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "The program is called vault.\nUSDC is money with 6 decimals.\nRecord Position holds owner as Pubkey and usdc as USDC.\nFunction deposit, signed by owner, takes amount as USDC.\n  It writes position, a Position its signer owns.\n  amount comes in from the signer.\n  Then add amount to position.usdc.\nFunction withdraw, signed by owner, takes amount as USDC.\n  It writes position, a Position its signer owns.\n  Then subtract amount from position.usdc.\n  amount goes out of the vault.\n",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 1096,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 1226,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 1073,
+                "tout": null
+              },
+              {
+                "task": "tip_jar",
+                "correct": null,
+                "tin": 1095,
+                "tout": null
+              },
+              {
+                "task": "rewards",
+                "correct": null,
+                "tin": 1043,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 1080,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 1102,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "english/g5",
+            "kind": "english",
+            "t": {
+              "program": "The program is called {name}.",
+              "ticker": "{name} is money with {decimals} decimals.",
+              "price": "{name} is a price with {decimals} decimals of {quote} per {base}.",
+              "frame": "Record {name} holds {fields}.",
+              "iou": "{frame}.{field} is money owed to the program.",
+              "fn": "Function {name} takes {params}.",
+              "fnSigned": "Function {name}, signed by {signer}, takes {params}.",
+              "mints": "It mints on purpose.",
+              "writeTied": "It writes {name}, a {frame} its signer owns.",
+              "writePublic": "{name} is a {frame} anyone may write.",
+              "writeOpen": "It writes {name}, a {frame} nobody is checked against.",
+              "read": "It reads {name}, a {frame}.",
+              "in": "{arg} comes in from the signer.",
+              "out": "{arg} goes out of the vault.",
+              "add": "Then add {arg} to {target}.",
+              "sub": "Then subtract {arg} from {target}.",
+              "set": "Then set {target} to {arg}.",
+              "within": "Check {arg} is covered by {target} at {price} over ten to the {shift}."
+            },
+            "item": "{n} as {t}",
+            "sep": " and ",
+            "indent": "  ",
+            "none": "nothing"
+          }
+        },
+        {
+          "id": "english/g6",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "Program vault.\nUSDC is money with 6 decimals.\nRecord Position holds owner as Pubkey and usdc as USDC.\nFunction deposit, signed by owner, takes amount as USDC.\n  It writes position, a Position its signer owns.\n  amount comes in from the signer.\n  Then add amount to position.usdc.\nFunction withdraw, signed by owner, takes amount as USDC.\n  It writes position, a Position its signer owns.\n  Then subtract amount from position.usdc.\n  amount goes out of the vault.\n",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 1084,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 1214,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 1061,
+                "tout": null
+              },
+              {
+                "task": "tip_jar",
+                "correct": null,
+                "tin": 1083,
+                "tout": null
+              },
+              {
+                "task": "rewards",
+                "correct": null,
+                "tin": 1031,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 1068,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 1090,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "english/g6",
+            "kind": "english",
+            "t": {
+              "program": "Program {name}.",
+              "ticker": "{name} is money with {decimals} decimals.",
+              "price": "{name} prices {base} in {quote} with {decimals} decimals.",
+              "frame": "Record {name} holds {fields}.",
+              "iou": "{frame}.{field} is money owed to the program.",
+              "fn": "Function {name} takes {params}.",
+              "fnSigned": "Function {name}, signed by {signer}, takes {params}.",
+              "mints": "It mints on purpose.",
+              "writeTied": "It writes {name}, a {frame} its signer owns.",
+              "writePublic": "{name} is a {frame} anyone may write.",
+              "writeOpen": "It writes {name}, a {frame} nobody is checked against.",
+              "read": "It reads {name}, a {frame}.",
+              "in": "{arg} comes in from the signer.",
+              "out": "{arg} goes out of the vault.",
+              "add": "Then add {arg} to {target}.",
+              "sub": "Then subtract {arg} from {target}.",
+              "set": "Then set {target} to {arg}.",
+              "within": "Check {arg} is covered by {target} at {price} over ten to the {shift}."
+            },
+            "item": "{n} as {t}",
+            "sep": " and ",
+            "indent": "  ",
+            "none": "nothing"
+          }
+        }
+      ],
+      "ships": null,
+      "reason": "dry run: nothing is scored, so nothing ships"
+    },
+    "machine": {
+      "incumbent": {
+        "id": "machine/v0",
+        "score": null,
+        "passRate": null,
+        "promptTokensPerTask": 1516
+      },
+      "candidates": [
+        {
+          "id": "machine/g7",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "{\"n\":\"vault\",\"k\":[{\"n\":\"USDC\",\"d\":6,\"p\":null}],\"r\":[{\"n\":\"Position\",\"f\":[[\"owner\",\"Pubkey\"],[\"usdc\",\"USDC\"]],\"o\":[]}],\"g\":[{\"n\":\"deposit\",\"a\":[[\"amount\",\"USDC\"]],\"s\":\"owner\",\"m\":false,\"c\":[{\"n\":\"position\",\"fr\":\"Position\",\"w\":true,\"t\":\"has_one\"}],\"st\":[{\"op\":\"in\",\"x\":\"amount\"},{\"op\":\"add\",\"tg\":\"position.usdc\",\"x\":\"amount\"}]},{\"n\":\"withdraw\",\"a\":[[\"amount\",\"USDC\"]],\"s\":\"owner\",\"m\":false,\"c\":[{\"n\":\"position\",\"fr\":\"Position\",\"w\":true,\"t\":\"has_one\"}],\"st\":[{\"op\":\"sub\",\"tg\":\"position.usdc\",\"x\":\"amount\"},{\"op\":\"out\",\"x\":\"amount\"}]}]}",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 1510,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 1640,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 1487,
+                "tout": null
+              },
+              {
+                "task": "tip_jar",
+                "correct": null,
+                "tin": 1509,
+                "tout": null
+              },
+              {
+                "task": "rewards",
+                "correct": null,
+                "tin": 1457,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 1494,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 1516,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "machine/g7",
+            "kind": "machine",
+            "keys": {
+              "name": "n",
+              "tickers": "k",
+              "decimals": "d",
+              "price": "p",
+              "frames": "r",
+              "fields": "f",
+              "iou": "o",
+              "fns": "g",
+              "params": "a",
+              "signer": "s",
+              "mints": "m",
+              "accounts": "c",
+              "frame": "fr",
+              "write": "w",
+              "tie": "t",
+              "steps": "st",
+              "op": "op",
+              "target": "tg",
+              "arg": "x",
+              "shift": "sh"
+            }
+          }
+        },
+        {
+          "id": "machine/g8",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "{\"n\":\"vault\",\"k\":[{\"n\":\"USDC\",\"d\":6,\"p\":null}],\"r\":[{\"n\":\"Position\",\"f\":[[\"owner\",\"Pubkey\"],[\"usdc\",\"USDC\"]],\"o\":[]}],\"g\":[{\"n\":\"deposit\",\"a\":[[\"amount\",\"USDC\"]],\"s\":\"owner\",\"m\":false,\"c\":[{\"n\":\"position\",\"fr\":\"Position\",\"w\":true,\"t\":\"has_one\"}],\"st\":[{\"op\":\"in\",\"x\":\"amount\"},{\"op\":\"add\",\"tg\":\"position.usdc\",\"x\":\"amount\"}]},{\"n\":\"withdraw\",\"a\":[[\"amount\",\"USDC\"]],\"s\":\"owner\",\"m\":false,\"c\":[{\"n\":\"position\",\"fr\":\"Position\",\"w\":true,\"t\":\"has_one\"}],\"st\":[{\"op\":\"sub\",\"tg\":\"position.usdc\",\"x\":\"amount\"},{\"op\":\"out\",\"x\":\"amount\"}]}]}",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 1510,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 1640,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 1487,
+                "tout": null
+              },
+              {
+                "task": "tip_jar",
+                "correct": null,
+                "tin": 1509,
+                "tout": null
+              },
+              {
+                "task": "rewards",
+                "correct": null,
+                "tin": 1457,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 1494,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 1516,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "machine/g8",
+            "kind": "machine",
+            "keys": {
+              "name": "n",
+              "tickers": "k",
+              "decimals": "d",
+              "price": "p",
+              "frames": "r",
+              "fields": "f",
+              "iou": "o",
+              "fns": "g",
+              "params": "a",
+              "signer": "s",
+              "mints": "m",
+              "accounts": "c",
+              "frame": "fr",
+              "write": "w",
+              "tie": "t",
+              "steps": "st",
+              "op": "op",
+              "target": "tg",
+              "arg": "x",
+              "shift": "sh"
+            }
+          }
+        },
+        {
+          "id": "machine/g9",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "{\"name\":\"vault\",\"tickers\":[{\"name\":\"USDC\",\"decimals\":6,\"price\":null}],\"frames\":[{\"name\":\"Position\",\"fields\":[[\"owner\",\"Pubkey\"],[\"usdc\",\"USDC\"]],\"iou\":[]}],\"fns\":[{\"name\":\"deposit\",\"params\":[[\"amount\",\"USDC\"]],\"signer\":\"owner\",\"mints\":false,\"accounts\":[{\"name\":\"position\",\"frame\":\"Position\",\"write\":true,\"tie\":\"has_one\"}],\"steps\":[{\"op\":\"in\",\"arg\":\"amount\"},{\"op\":\"add\",\"target\":\"position.usdc\",\"arg\":\"amount\"}]},{\"name\":\"withdraw\",\"params\":[[\"amount\",\"USDC\"]],\"signer\":\"owner\",\"mints\":false,\"accounts\":[{\"name\":\"position\",\"frame\":\"Position\",\"write\":true,\"tie\":\"has_one\"}],\"steps\":[{\"op\":\"sub\",\"target\":\"position.usdc\",\"arg\":\"amount\"},{\"op\":\"out\",\"arg\":\"amount\"}]}]}",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 1510,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 1640,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 1487,
+                "tout": null
+              },
+              {
+                "task": "tip_jar",
+                "correct": null,
+                "tin": 1509,
+                "tout": null
+              },
+              {
+                "task": "rewards",
+                "correct": null,
+                "tin": 1457,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 1494,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 1516,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "machine/g9",
+            "kind": "machine",
+            "keys": {
+              "name": "name",
+              "tickers": "tickers",
+              "decimals": "decimals",
+              "price": "price",
+              "frames": "frames",
+              "fields": "fields",
+              "iou": "iou",
+              "fns": "fns",
+              "params": "params",
+              "signer": "signer",
+              "mints": "mints",
+              "accounts": "accounts",
+              "frame": "frame",
+              "write": "write",
+              "tie": "tie",
+              "steps": "steps",
+              "op": "op",
+              "target": "target",
+              "arg": "arg",
+              "shift": "shift"
+            }
+          }
+        }
+      ],
+      "ships": null,
+      "reason": "dry run: nothing is scored, so nothing ships"
+    }
+  },
+  "spend": {
+    "mode": "dry",
+    "model": "none",
+    "provider": null,
+    "budgetUsd": 1,
+    "spentUsd": 0,
+    "calls": 0,
+    "inTokens": 0,
+    "outTokens": 0
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "suite": "speed",
+  "date": "2026-12-09T20:38:34.816Z",
+  "commit": "acfa9e869dd0da083840f7de3b7b36ab49bd366a",
+  "dirty": false,
+  "node": "v22.23.5",
+  "mode": "real",
+  "check": [
+    {
+      "target": "examples/trenches",
+      "runs": 15,
+      "medianMs": 19.5,
+      "minMs": 17.4,
+      "maxMs": 26.3
+    },
+    {
+      "target": "docs/exploits",
+      "runs": 15,
+      "medianMs": 4.8,
+      "minMs": 3.9,
+      "maxMs": 7.6
+    },
+    {
+      "target": "tests/fixtures",
+      "runs": 15,
+      "medianMs": 5.2,
+      "minMs": 4.7,
+      "maxMs": 7.3
+    }
+  ],
+  "sourceSize": {
+    "note": "typeshi source against the Rust it emits (a stand-in for hand-written Rust, which is not in the repo). Lexical tokens, not model tokens.",
+    "rows": [
+      {
+        "example": "examples/trenches/programs/degen_desk/src/lib.shi",
+        "shiTokens": 1342,
+        "rustTokens": 3390,
+        "shiBytes": 5881,
+        "rustBytes": 13755,
+        "tokenRatio": 0.396
+      },
+      {
+        "example": "examples/trenches/programs/lend/src/lib.shi",
+        "shiTokens": 1140,
+        "rustTokens": 2068,
+        "shiBytes": 4699,
+        "rustBytes": 8113,
+        "tokenRatio": 0.551
+      },
+      {
+        "example": "examples/trenches/programs/print_feed/src/lib.shi",
+        "shiTokens": 1070,
+        "rustTokens": 1809,
+        "shiBytes": 4514,
+        "rustBytes": 6947,
+        "tokenRatio": 0.591
+      },
+      {
+        "example": "examples/trenches/programs/vault/src/lib.shi",
+        "shiTokens": 1184,
+        "rustTokens": 2150,
+        "shiBytes": 5010,
+        "rustBytes": 8801,
+        "tokenRatio": 0.551
+      }
+    ]
+  },
+  "unmeasured": [
+    {
+      "metric": "runtime against hand-written Rust",
+      "status": "not measured",
+      "reason": "typeshi emits plain Rust, so runtime equals the emitted Rust by construction; no hand-written twin exists to time"
+    },
+    {
+      "metric": "cargo check of emitted Rust",
+      "status": "not measured",
+      "reason": "needs the Anchor crates; CI job `anchor (1.2)` does this, this script does not time it"
+    }
+  ]
+}
