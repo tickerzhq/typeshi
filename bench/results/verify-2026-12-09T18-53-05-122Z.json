@@ -1,0 +1,54 @@
+{
+  "suite": "verify",
+  "date": "2026-12-09T18:53:05.122Z",
+  "commit": "57a5bd24ec164a0e280826d1f9d0f5a50a973445",
+  "dirty": false,
+  "node": "v22.23.5",
+  "mode": "dry",
+  "model": "none",
+  "algoveri": {
+    "dafny": {
+      "tasks": 77,
+      "status": "not run",
+      "reason": "dafny is not installed here"
+    },
+    "verus": {
+      "tasks": 77,
+      "status": "not run",
+      "reason": "verus is not installed here"
+    },
+    "lean": {
+      "tasks": 77,
+      "status": "not run",
+      "reason": "lean is not installed here"
+    }
+  },
+  "verifythis": {
+    "status": "not run",
+    "reason": "no public VerifyThisBench dataset URL found; set BENCH_VERIFYTHIS to a JSONL of {id, lang, nl_desc, spec, tests}"
+  },
+  "tools": {
+    "dafny": false,
+    "verus": false,
+    "lean": false
+  },
+  "spend": {
+    "mode": "dry",
+    "model": "none",
+    "provider": null,
+    "budgetUsd": 1,
+    "spentUsd": 0,
+    "calls": 0,
+    "inTokens": 0,
+    "outTokens": 0
+  },
+  "summary": {
+    "algoveriTasks": {
+      "dafny": 77,
+      "verus": 77,
+      "lean": 77
+    },
+    "verifiersPresent": 0,
+    "endToEnd": 0
+  }
+}
