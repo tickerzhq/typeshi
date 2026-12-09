@@ -1,4 +1,4 @@
-// node --test bench/test
+// node --test bench/test/*.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
 import { BASE, CORPUS, render, parse, roundTrips, machineRoundTrips, makeView, intent } from "../evolve/tree.mjs";
