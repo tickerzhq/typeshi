@@ -1,1 +1,17 @@
-{"attribution": {"commit": "", "pr": ""}}
+{
+  "attribution": { "commit": "", "pr": "" },
+  "permissions": {
+    "allow": [
+      "Bash(cargo build *)", "Bash(cargo build)", "Bash(cargo test *)", "Bash(cargo test)",
+      "Bash(cargo run *)", "Bash(cargo fmt *)", "Bash(cargo fmt)", "Bash(cargo clippy *)", "Bash(cargo check *)",
+      "Bash(npm ci *)", "Bash(npm ci)", "Bash(npm install)", "Bash(npm test *)", "Bash(npm test)",
+      "Bash(npm run *)", "Bash(npx tsc --noEmit *)", "Bash(npx playwright *)",
+      "Bash(lake build *)", "Bash(lake build)", "Bash(lake check *)", "Bash(lean *)",
+      "Bash(git status *)", "Bash(git diff *)", "Bash(git log *)", "Bash(git add *)", "Bash(git commit *)",
+      "Bash(git fetch *)", "Bash(git checkout -b claude/*)", "Bash(git switch -c claude/*)",
+      "Bash(git push -u origin claude/*)", "Bash(git push origin claude/*)",
+      "Bash(gh pr view *)", "Bash(gh pr list *)", "Bash(gh pr diff *)", "Bash(gh pr checks *)",
+      "Bash(gh run list *)", "Bash(gh run view *)"
+    ]
+  }
+}
