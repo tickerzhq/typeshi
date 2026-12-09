@@ -1565,5 +1565,13 @@
     "text": "require!(d[20..52] == RULE_HASH, SettleError::RuleChanged);"
    }
   ]
- }
+ },
+ "preview": [
+  "error: not on our watch, anon",
+  "  --> rug.shi:13:9",
+  "   |",
+  "13 |         rug!(pool);",
+  "   |         ^^^^ `rug!` is a banned move",
+  "ngmi"
+ ]
 }

@@ -5,35 +5,27 @@ For the brand (the `fn` mark, the compiler's own output, the voice) see [`brand/
 
 ## The idea
 
-typeshi is proven to do what you meant: one rule file, and every copy of it (the words, the counter, the recount,
-the contract) refuses to say something else. The site shows that with typeshi's own identity, not a borrowed one:
-the lime `fn` tile, a near-black ground, Geist headlines heavy and tight (weight 600 at -0.055em on the claim),
-Geist Mono for what you type or what the compiler prints, and the compiler's real output as the hero. Lime means it
-worked and is the one action; red means it didn't; amber is a warning or where typeshi loses today. Every number,
-error, hash and code line on the site comes from the real compiler or the repo (`scripts/sync.mjs`), never typed.
-The public voice is plain and lowercase; the slang lives in the language's keywords, the tour and `/opinions`.
+typeshi is a joke language that really works. The slang is the joke; the compiler is serious, and it is precise
+about what went wrong. The site is the README header (brand/README.md) at the size of a screen: `lock in fn.` in
+Geist heavy and tight with `fn` in Geist Mono lime (the mark is that word), one real roast from the compiler with
+`ngmi` in red, and one lime button. Lime means it worked and is the one action; red means it didn't; amber is a
+warning. Every error, hash and line of code on the site comes from the real compiler or the repo
+(`scripts/sync.mjs`), never typed. Words on the page are lowercase where they are the brand speaking
+(`lock in fn.`, `it's a joke. it compiles.`), and plain and exact where they explain.
 
 ## The home
 
-In the order the best language sites use (`RESEARCH.md`), on the 12-column frame described under "Structure".
+1. **Hero.** `lock in fn.` across the frame. Under it, on columns 1 to 5: `proven to do what you meant.` and one
+   line on what typeshi is, the lime button to the playground, the tour, the install. On 6 to 12: the README's
+   terminal, `brand/preview.txt` (what `typeshi check` says to `rug!`), which sync checks against the wasm.
+2. **it's a joke. it compiles.** gm_counter's slang beside the Rust the wasm writes for each line, large.
+3. **exploits.** Amount, name, and the first line of the error that refuses it.
+4. **the words can't lie about the code.** The live `$LAYOFFS` rule with its sentence changed: the SHI009 the
+   wasm prints, and the rule hash every copy carries.
+5. **playground** and **tour**, each heading a link to its page.
 
-1. **Hero, split.** The claim on columns 1 to 6, the proof on 7 to 12. `proven to do what you meant.` with `meant.`
-   in lime; what typeshi does today in one paragraph; the install with a copy button; the tour (lime) and the
-   playground (outline); a line for agents that copies a prompt or points at `/llms.txt`.
-2. **The proof card** (`HeroProof`): tabs for the rule, an exploit, units and Anchor. The first tab is the live
-   `$LAYOFFS` rule with its sentence changed to Friday, numbered as in `rules/layoffs.shi`, and the SHI009 the wasm
-   prints for it. A long string shows its two ends with an ellipsis; the rest is verbatim.
-3. **The words and the code can't drift apart.** The rule's `read csv` block beside the lines of `RULE.md`,
-   `count.ts` and the settlement program that carry the same fact, the shared line tinted lime, the four copies
-   named, and the full rule hash as the wasm computes it, linked to `RULE.md`. sync fails if any line is gone.
-4. **Exploits**, a ledger: amount, name, the check that refuses it, the year. Two columns from 1100px.
-5. **Where typeshi stands**: a table against Anchor, Solidity and Lean. Amber marks where typeshi loses today
-   (no proofs yet, one target). No claim on it that the repo can't back.
-6. **Playground** and **Tour**, each heading a link to its page.
-7. **The band**: the one place lime goes edge to edge (bun.sh's closing band), with the install and the tour.
-
-`tests/site.spec.ts` holds the home under 5,000 px at desktop and 6,400 px on a phone, so each block stays short.
-`/roadmap` renders `ROADMAP.md` from the repo root, each section with its label, target or projection.
+No tabs, no feature cards, no comparison grid: one idea per section, the compiler's output as the picture.
+`tests/site.spec.ts` holds the home under 5,000 px at desktop and 6,400 px on a phone.
 
 ## Structure
 
@@ -305,7 +297,7 @@ Nothing is colored for decoration. A new color needs a job first.
 
 ## Components and states
 
-- `PageHead` (the top of `/tour`, `/opinions`, `/keywords` and the 404), `SecHead`, `HeroProof`, `Icon`, `SiteHeader`, `ReadingFrame`, `Footer` (every reading page; not the playground or a lesson,
+- `PageHead` (the top of `/tour`, `/opinions`, `/keywords` and the 404), `SecHead`, `Icon`, `SiteHeader`, `ReadingFrame`, `Footer` (every reading page; not the playground or a lesson,
   which fill the screen) and the global `.button` (the brand-lime pill, the primary action, and `data-quiet` for a second
   way in).
 - One tabs primitive (`src/components/Tabs.tsx`) for the playground and the lesson, after the WAI-ARIA

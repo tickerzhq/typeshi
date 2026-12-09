@@ -104,6 +104,10 @@ const phrasebook = [
   [`probably_nothing!("gm. we're live.");`, `msg!("gm. we're live.");`],
   ["were_so_back!()", "Ok(())"],
 ];
+// The README header's roast: brand/preview.txt, which tests/brand.rs keeps equal to what `typeshi check` prints.
+const preview = read("brand/preview.txt").trimEnd().split("\n");
+if (!compile(read("tests/fixtures/rug.shi")).diags.some((d) => d.rendered.split("\n")[0] === preview[0]))
+  throw new Error("sync: brand/preview.txt no longer starts with what the wasm says about tests/fixtures/rug.shi. run npm run wasm");
 // The keywords page's share card shows other words of the same program the same way.
 const keywordPairs = [
   ["stealth_launch gm_counter {", "pub mod gm_counter {"],
@@ -428,7 +432,7 @@ const rule = (() => {
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(
   out,
-  JSON.stringify({ version, stack, roadmap, banned, bannedTry, fixedErrors, escalation, fud, examples, phrasebook, keywordPairs, keywords, confessions, cope, editor, tour, exploits, exploitTotal, checkTitles, rule }, null, 1) + "\n",
+  JSON.stringify({ version, stack, roadmap, banned, bannedTry, fixedErrors, escalation, fud, examples, phrasebook, keywordPairs, keywords, confessions, cope, editor, tour, exploits, exploitTotal, checkTitles, rule, preview }, null, 1) + "\n",
 );
 // --- the compiler's URL, content-addressed ------------------------------------------------------
 // A new build is a new URL, so browsers can keep the compiler forever and a deploy never runs an old

@@ -134,29 +134,18 @@ test("every banned move's try-it link opens a program the compiler refuses", asy
 
 test("the home's proofs are the compiler's own output", async ({ page }) => {
   await page.goto("/");
-  const tabs = page.getByRole("tablist", { name: "what the compiler does" });
-  // each panel by the tab that names it: during the indicator's slide the old panel can still be on screen
-  const panel = (name: string) => tabs.locator("..").getByRole("tabpanel", { name });
-  // the first tab is the live rule with its words changed, refused with SHI009 by the wasm build
-  await expect(panel("The rule")).toContainText(content.rule.drift.message);
-  await expect(panel("The rule")).toContainText(content.rule.drift.drift);
-  // the drift section shows the hash the wasm computed, which sync checked against rules/layoffs/RULE.md
-  await expect(page.locator("#drift")).toContainText(content.rule.hash);
-  await tabs.getByRole("tab", { name: "Exploits" }).click();
-  // then the biggest exploit in docs/exploits, refused with its check
-  const top = content.exploits[0];
-  await expect(panel("Exploits")).toContainText(`error[${top.check}]`);
-  await expect(panel("Exploits")).toContainText(top.rendered.split("\n")[0]);
-  await tabs.getByRole("tab", { name: "Anchor" }).click();
-  for (const [shi, rs] of content.phrasebook) {
-    await expect(panel("Anchor")).toContainText(shi);
-    await expect(panel("Anchor")).toContainText(rs);
+  // the hero's roast is brand/preview.txt, which sync checked against what the wasm says about tests/fixtures/rug.shi
+  for (const line of content.preview) await expect(page.locator("#roast")).toContainText(line.trim());
+  // the slang beside the Rust the compiler writes for it
+  for (const [shi, rs] of [...content.phrasebook, ...content.keywordPairs]) {
+    await expect(page.locator("#slang")).toContainText(shi);
+    await expect(page.locator("#slang")).toContainText(rs);
   }
-  // arrow keys move between tabs
-  await page.keyboard.press("ArrowLeft");
-  await expect(tabs.getByRole("tab", { name: "Units" })).toHaveAttribute("aria-selected", "true");
-  const units = content.exploits.find((e) => e.check === "SHI002")!;
-  await expect(panel("Units")).toContainText(units.rendered.split("\n")[0]);
+  // every exploit with the first line of the error that refuses it
+  for (const e of content.exploits) await expect(page.locator("#exploits")).toContainText(e.rendered.split("\n")[0]);
+  // the live rule with its words changed, refused with SHI009, and the hash the wasm computed (sync checks it against RULE.md)
+  await expect(page.locator("#rules")).toContainText(content.rule.drift.message);
+  await expect(page.locator("#rules")).toContainText(content.rule.hash);
   // a banned move really fails, twice, out loud: the escalation lives in the playground now, not on the home
   await page.goto(`/play#code=${content.bannedTry.rug}`);
   await expect(term(page)).toContainText("ngmi", { timeout: 15_000 });
