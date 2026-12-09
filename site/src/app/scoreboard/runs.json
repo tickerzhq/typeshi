@@ -1,11 +1,308 @@
 {
   "generated": "bench/publish.mjs",
   "suites": {
-    "exploits": null,
-    "roundtrip": null,
-    "speed": null,
-    "targets": null,
-    "tools": null,
+    "exploits": {
+      "date": "2026-12-09T18:53:04.007Z",
+      "commit": "57a5bd24ec164a0e280826d1f9d0f5a50a973445",
+      "mode": "real",
+      "summary": {
+        "refused": 8,
+        "matched": 8,
+        "total": 8,
+        "falsePositiveControl": "examples/trenches passes"
+      },
+      "cases": [
+        {
+          "exploit": "Metaplex Candy Machine v1",
+          "lost": "3,470 machines drained, 1,027 SOL cashed out",
+          "expected": "SHI005",
+          "refused": true,
+          "matched": true
+        },
+        {
+          "exploit": "Cashio",
+          "lost": "$52.8M",
+          "expected": "SHI001",
+          "refused": true,
+          "matched": true
+        },
+        {
+          "exploit": "Crema Finance",
+          "lost": "about $8.8M",
+          "expected": "SHI003",
+          "refused": true,
+          "matched": true
+        },
+        {
+          "exploit": "Loopscale",
+          "lost": "about $5.8M (later recovered)",
+          "expected": "SHI004",
+          "refused": true,
+          "matched": true
+        },
+        {
+          "exploit": "Moonwell (on Base, in Solidity; the same mistake, written in typeshi)",
+          "lost": "$1.78M of bad debt",
+          "expected": "SHI002",
+          "refused": true,
+          "matched": true
+        },
+        {
+          "exploit": "Morpho PAXG/USDC market (on Ethereum, an oracle setting; the same mistake, written in typeshi)",
+          "lost": "about $230K borrowed against $350 of PAXG",
+          "expected": "SHI007",
+          "refused": true,
+          "matched": true
+        },
+        {
+          "exploit": "Qubit QBridge (Ethereum to BNB Chain, in Solidity; the same mistake, written in typeshi)",
+          "lost": "about $80M",
+          "expected": "SHI006",
+          "refused": true,
+          "matched": true
+        },
+        {
+          "exploit": "Wormhole",
+          "lost": "120,000 wETH, about $320M",
+          "expected": "SHI003",
+          "refused": true,
+          "matched": true
+        }
+      ],
+      "comparators": [
+        {
+          "lang": "rust",
+          "status": "not run",
+          "reason": "the cases exist only in typeshi; no port to compare against yet"
+        },
+        {
+          "lang": "typescript",
+          "status": "not run",
+          "reason": "the cases exist only in typeshi; no port to compare against yet"
+        },
+        {
+          "lang": "solidity",
+          "status": "not run",
+          "reason": "the cases exist only in typeshi; no port to compare against yet"
+        },
+        {
+          "lang": "lean",
+          "status": "not run",
+          "reason": "the cases exist only in typeshi; no port to compare against yet"
+        },
+        {
+          "lang": "dafny",
+          "status": "not run",
+          "reason": "the cases exist only in typeshi; no port to compare against yet"
+        },
+        {
+          "lang": "verus",
+          "status": "not run",
+          "reason": "the cases exist only in typeshi; no port to compare against yet"
+        }
+      ]
+    },
+    "roundtrip": {
+      "date": "2026-12-09T18:53:04.055Z",
+      "commit": "57a5bd24ec164a0e280826d1f9d0f5a50a973445",
+      "mode": "real",
+      "summary": {
+        "views": 3,
+        "allLossless": true,
+        "crossViewFailures": 0,
+        "programs": 6
+      },
+      "views": [
+        {
+          "view": "code/v0",
+          "programs": 6,
+          "lossless": true
+        },
+        {
+          "view": "english/v0",
+          "programs": 6,
+          "lossless": true
+        },
+        {
+          "view": "machine/v0",
+          "programs": 6,
+          "lossless": true
+        }
+      ]
+    },
+    "speed": {
+      "date": "2026-12-09T18:53:04.566Z",
+      "commit": "57a5bd24ec164a0e280826d1f9d0f5a50a973445",
+      "mode": "real",
+      "summary": null,
+      "check": [
+        {
+          "target": "examples/trenches",
+          "runs": 15,
+          "medianMs": 21.5,
+          "minMs": 18.5,
+          "maxMs": 23.9
+        },
+        {
+          "target": "docs/exploits",
+          "runs": 15,
+          "medianMs": 4.5,
+          "minMs": 3.4,
+          "maxMs": 5.1
+        },
+        {
+          "target": "tests/fixtures",
+          "runs": 15,
+          "medianMs": 5.1,
+          "minMs": 3.9,
+          "maxMs": 7.1
+        }
+      ],
+      "sourceSize": {
+        "note": "typeshi source against the Rust it emits (a stand-in for hand-written Rust, which is not in the repo). Lexical tokens, not model tokens.",
+        "rows": [
+          {
+            "example": "examples/trenches/programs/degen_desk/src/lib.shi",
+            "shiTokens": 1342,
+            "rustTokens": 3390,
+            "shiBytes": 5881,
+            "rustBytes": 13755,
+            "tokenRatio": 0.396
+          },
+          {
+            "example": "examples/trenches/programs/lend/src/lib.shi",
+            "shiTokens": 1140,
+            "rustTokens": 2068,
+            "shiBytes": 4699,
+            "rustBytes": 8113,
+            "tokenRatio": 0.551
+          },
+          {
+            "example": "examples/trenches/programs/print_feed/src/lib.shi",
+            "shiTokens": 1070,
+            "rustTokens": 1809,
+            "shiBytes": 4514,
+            "rustBytes": 6947,
+            "tokenRatio": 0.591
+          },
+          {
+            "example": "examples/trenches/programs/vault/src/lib.shi",
+            "shiTokens": 1184,
+            "rustTokens": 2150,
+            "shiBytes": 5010,
+            "rustBytes": 8801,
+            "tokenRatio": 0.551
+          }
+        ]
+      },
+      "unmeasured": [
+        {
+          "metric": "runtime against hand-written Rust",
+          "status": "not measured",
+          "reason": "typeshi emits plain Rust, so runtime equals the emitted Rust by construction; no hand-written twin exists to time"
+        },
+        {
+          "metric": "cargo check of emitted Rust",
+          "status": "not measured",
+          "reason": "needs the Anchor crates; CI job `anchor (1.2)` does this, this script does not time it"
+        }
+      ]
+    },
+    "targets": {
+      "date": "2026-12-09T18:53:04.648Z",
+      "commit": "57a5bd24ec164a0e280826d1f9d0f5a50a973445",
+      "mode": "real",
+      "summary": null,
+      "rules": [
+        {
+          "source": "rules/layoffs.shi",
+          "outputs": {
+            "text": 533,
+            "json": 427,
+            "hash": 1,
+            "bindings": 101,
+            "code-hash": 1,
+            "ts": 2731,
+            "anchor": 2330,
+            "manifest": 187
+          },
+          "produced": 8,
+          "total": 8
+        }
+      ],
+      "solanaProgram": {
+        "source": "examples/trenches/programs/vault/src/lib.shi",
+        "rustExpanded": true
+      }
+    },
+    "tools": {
+      "date": "2026-12-09T18:53:04.849Z",
+      "commit": "57a5bd24ec164a0e280826d1f9d0f5a50a973445",
+      "mode": "real",
+      "summary": null,
+      "tools": [
+        {
+          "lang": "typeshi",
+          "present": true,
+          "version": "typeshi: lock in fn."
+        },
+        {
+          "lang": "rust",
+          "present": true,
+          "version": "rustc 1.97.0 (2d8144b78 2026-07-07)"
+        },
+        {
+          "lang": "typescript",
+          "present": true,
+          "version": "Version 6.0.2"
+        },
+        {
+          "lang": "solidity",
+          "present": false,
+          "version": null
+        },
+        {
+          "lang": "lean",
+          "present": false,
+          "version": null
+        },
+        {
+          "lang": "dafny",
+          "present": false,
+          "version": null
+        },
+        {
+          "lang": "verus",
+          "present": false,
+          "version": null
+        },
+        {
+          "lang": "moonbit",
+          "present": false,
+          "version": null
+        },
+        {
+          "lang": "mage",
+          "present": false,
+          "version": null
+        },
+        {
+          "lang": "zi",
+          "present": false,
+          "version": null
+        },
+        {
+          "lang": "djinnlang",
+          "present": false,
+          "version": null
+        },
+        {
+          "lang": "zero",
+          "present": false,
+          "version": null
+        }
+      ]
+    },
     "fixrate": null,
     "verify": null,
     "evolve": null

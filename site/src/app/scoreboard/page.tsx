@@ -88,7 +88,7 @@ export default function ScoreboardPage() {
                 </table>
               </div>
               <p className={s.note}>
-                Control: {String(ex.summary?.falsePositiveControl)}. Not compared yet: {ex.comparators.map((c) => c.lang).join(", ")}. {ex.comparators[0]?.reason}.
+                Control: {String(ex.summary?.falsePositiveControl)}. Not compared yet: {ex.comparators.map((c) => c.lang).join(", ")}. {(ex.comparators[0]?.reason ?? "").replace(/^./, (c) => c.toUpperCase())}.
               </p>
             </>
           ) : <NotRun what="The exploit run" needs="a clean run of node bench/run.mjs exploits" />}

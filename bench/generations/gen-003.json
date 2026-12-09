@@ -1,0 +1,651 @@
+{
+  "generation": 3,
+  "date": "2026-12-09T18:53:05.221Z",
+  "commit": "57a5bd24ec164a0e280826d1f9d0f5a50a973445",
+  "dirty": false,
+  "node": "v22.23.5",
+  "mode": "dry",
+  "seed": 1,
+  "views": {
+    "code": {
+      "incumbent": {
+        "id": "code/v0",
+        "score": null,
+        "passRate": null,
+        "promptTokensPerTask": 195
+      },
+      "candidates": [
+        {
+          "id": "code/g19",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "stealth_launch vault\nframe Vault authority:Pubkey, balance:u64\nlock_in fn withdraw(amount:u64) ser authority\n  number_go_down vault.balance amount\n",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 181,
+                "tout": null
+              },
+              {
+                "task": "counter",
+                "correct": null,
+                "tin": 166,
+                "tout": null
+              },
+              {
+                "task": "deposit_box",
+                "correct": null,
+                "tin": 219,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 199,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 190,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 214,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 195,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "code/g19",
+            "kind": "code",
+            "t": {
+              "program": "stealth_launch {name}",
+              "frame": "frame {name} {fields}",
+              "fn": "lock_in fn {name}({params})",
+              "fnSigned": "lock_in fn {name}({params}) ser {signer}",
+              "add": "up {target} {arg}",
+              "sub": "number_go_down {target} {arg}",
+              "set": "mark_to_market {target} {arg}"
+            },
+            "item": "{n}:{t}",
+            "sep": ", ",
+            "indent": "  "
+          }
+        },
+        {
+          "id": "code/g20",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "stealth_launch vault\nframe Vault authority:Pubkey, balance:u64\nlock_in fn withdraw(amount:u64) ser authority\n  number_go_down vault.balance amount\n",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 181,
+                "tout": null
+              },
+              {
+                "task": "counter",
+                "correct": null,
+                "tin": 166,
+                "tout": null
+              },
+              {
+                "task": "deposit_box",
+                "correct": null,
+                "tin": 219,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 199,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 190,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 214,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 195,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "code/g20",
+            "kind": "code",
+            "t": {
+              "program": "stealth_launch {name}",
+              "frame": "frame {name} {fields}",
+              "fn": "lock_in fn {name}({params})",
+              "fnSigned": "lock_in fn {name}({params}) ser {signer}",
+              "add": "number_go_up {target} {arg}",
+              "sub": "number_go_down {target} {arg}",
+              "set": "mark_to_market {target} {arg}"
+            },
+            "item": "{n}:{t}",
+            "sep": ", ",
+            "indent": "  "
+          }
+        },
+        {
+          "id": "code/g21",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "stealth_launch vault\nVault = Pubkey authority, u64 balance\nplay withdraw(u64 amount) only authority\n  number_go_down vault.balance amount\n",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 179,
+                "tout": null
+              },
+              {
+                "task": "counter",
+                "correct": null,
+                "tin": 164,
+                "tout": null
+              },
+              {
+                "task": "deposit_box",
+                "correct": null,
+                "tin": 217,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 197,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 188,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 212,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 193,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "code/g21",
+            "kind": "code",
+            "t": {
+              "program": "stealth_launch {name}",
+              "frame": "{name} = {fields}",
+              "fn": "lock_in fn {name}({params})",
+              "fnSigned": "play {name}({params}) only {signer}",
+              "add": "number_go_up {target} {arg}",
+              "sub": "number_go_down {target} {arg}",
+              "set": "mark_to_market {target} {arg}"
+            },
+            "item": "{t} {n}",
+            "sep": ", ",
+            "indent": "  "
+          }
+        }
+      ],
+      "ships": null,
+      "reason": "dry run: nothing is scored, so nothing ships"
+    },
+    "english": {
+      "incumbent": {
+        "id": "english/v0",
+        "score": null,
+        "passRate": null,
+        "promptTokensPerTask": 208
+      },
+      "candidates": [
+        {
+          "id": "english/g22",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "Program vault.\nRecord Vault holds authority as Pubkey and balance as u64.\nFunction withdraw, signed by authority, takes amount as u64.\n  Then subtract amount from vault.balance.\n",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 194,
+                "tout": null
+              },
+              {
+                "task": "counter",
+                "correct": null,
+                "tin": 179,
+                "tout": null
+              },
+              {
+                "task": "deposit_box",
+                "correct": null,
+                "tin": 232,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 212,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 203,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 227,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 208,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "english/g22",
+            "kind": "english",
+            "t": {
+              "program": "Program {name}.",
+              "frame": "Record {name} holds {fields}.",
+              "fn": "Function {name} takes {params}.",
+              "fnSigned": "Function {name}, signed by {signer}, takes {params}.",
+              "add": "Then add {arg} to {target}.",
+              "sub": "Then subtract {arg} from {target}.",
+              "set": "Then set {target} to {arg}."
+            },
+            "item": "{n} as {t}",
+            "sep": " and ",
+            "indent": "  "
+          }
+        },
+        {
+          "id": "english/g23",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "Program vault.\nRecord Vault holds authority as Pubkey and balance as u64.\nFunction withdraw, signed by authority, takes amount as u64.\n  Then subtract amount from vault.balance.\n",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 192,
+                "tout": null
+              },
+              {
+                "task": "counter",
+                "correct": null,
+                "tin": 177,
+                "tout": null
+              },
+              {
+                "task": "deposit_box",
+                "correct": null,
+                "tin": 230,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 210,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 201,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 225,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 206,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "english/g23",
+            "kind": "english",
+            "t": {
+              "program": "Program {name}.",
+              "frame": "Record {name} holds {fields}.",
+              "fn": "Function {name} takes {params}.",
+              "fnSigned": "Function {name}, signed by {signer}, takes {params}.",
+              "add": "Then add {arg} to {target}.",
+              "sub": "Then subtract {arg} from {target}.",
+              "set": "{target} becomes {arg}."
+            },
+            "item": "{n} as {t}",
+            "sep": " and ",
+            "indent": "  "
+          }
+        },
+        {
+          "id": "english/g24",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "Program vault.\nRecord Vault holds authority as Pubkey and balance as u64.\nFunction withdraw, signed by authority, takes amount as u64.\n  Then subtract amount from vault.balance.\n",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 194,
+                "tout": null
+              },
+              {
+                "task": "counter",
+                "correct": null,
+                "tin": 179,
+                "tout": null
+              },
+              {
+                "task": "deposit_box",
+                "correct": null,
+                "tin": 232,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 212,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 203,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 227,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 208,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "english/g24",
+            "kind": "english",
+            "t": {
+              "program": "Program {name}.",
+              "frame": "Record {name} holds {fields}.",
+              "fn": "Function {name} takes {params}.",
+              "fnSigned": "Function {name}, signed by {signer}, takes {params}.",
+              "add": "Then add {arg} to {target}.",
+              "sub": "Then subtract {arg} from {target}.",
+              "set": "Then set {target} to {arg}."
+            },
+            "item": "{n} as {t}",
+            "sep": " and ",
+            "indent": "  "
+          }
+        }
+      ],
+      "ships": null,
+      "reason": "dry run: nothing is scored, so nothing ships"
+    },
+    "machine": {
+      "incumbent": {
+        "id": "machine/v0",
+        "score": null,
+        "passRate": null,
+        "promptTokensPerTask": 140
+      },
+      "candidates": [
+        {
+          "id": "machine/g25",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "{\"n\":\"vault\",\"f\":[{\"n\":\"Vault\",\"fl\":[[\"authority\",\"Pubkey\"],[\"balance\",\"u64\"]]}],\"g\":[{\"n\":\"withdraw\",\"p\":[[\"amount\",\"u64\"]],\"s\":\"authority\",\"st\":[{\"o\":\"sub\",\"t\":\"vault.balance\",\"a\":\"amount\"}]}]}",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 126,
+                "tout": null
+              },
+              {
+                "task": "counter",
+                "correct": null,
+                "tin": 111,
+                "tout": null
+              },
+              {
+                "task": "deposit_box",
+                "correct": null,
+                "tin": 164,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 144,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 135,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 159,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 140,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "machine/g25",
+            "kind": "machine",
+            "keys": {
+              "name": "n",
+              "frames": "f",
+              "fields": "fl",
+              "fns": "g",
+              "params": "p",
+              "signer": "s",
+              "steps": "st",
+              "op": "o",
+              "target": "t",
+              "arg": "a"
+            }
+          }
+        },
+        {
+          "id": "machine/g26",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "{\"n\":\"vault\",\"f\":[{\"n\":\"Vault\",\"fl\":[[\"authority\",\"Pubkey\"],[\"balance\",\"u64\"]]}],\"g\":[{\"n\":\"withdraw\",\"p\":[[\"amount\",\"u64\"]],\"s\":\"authority\",\"st\":[{\"o\":\"sub\",\"t\":\"vault.balance\",\"a\":\"amount\"}]}]}",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 126,
+                "tout": null
+              },
+              {
+                "task": "counter",
+                "correct": null,
+                "tin": 111,
+                "tout": null
+              },
+              {
+                "task": "deposit_box",
+                "correct": null,
+                "tin": 164,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 144,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 135,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 159,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 140,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "machine/g26",
+            "kind": "machine",
+            "keys": {
+              "name": "n",
+              "frames": "f",
+              "fields": "fl",
+              "fns": "g",
+              "params": "p",
+              "signer": "s",
+              "steps": "st",
+              "op": "o",
+              "target": "t",
+              "arg": "a"
+            }
+          }
+        },
+        {
+          "id": "machine/g27",
+          "roundTrip": true,
+          "failures": [],
+          "sample": "{\"n\":\"vault\",\"f\":[{\"n\":\"Vault\",\"fl\":[[\"authority\",\"Pubkey\"],[\"balance\",\"u64\"]]}],\"g\":[{\"n\":\"withdraw\",\"p\":[[\"amount\",\"u64\"]],\"s\":\"authority\",\"st\":[{\"o\":\"sub\",\"t\":\"vault.balance\",\"a\":\"amount\"}]}]}",
+          "result": {
+            "rows": [
+              {
+                "task": "vault",
+                "correct": null,
+                "tin": 126,
+                "tout": null
+              },
+              {
+                "task": "counter",
+                "correct": null,
+                "tin": 111,
+                "tout": null
+              },
+              {
+                "task": "deposit_box",
+                "correct": null,
+                "tin": 164,
+                "tout": null
+              },
+              {
+                "task": "feed",
+                "correct": null,
+                "tin": 144,
+                "tout": null
+              },
+              {
+                "task": "split",
+                "correct": null,
+                "tin": 135,
+                "tout": null
+              },
+              {
+                "task": "lend",
+                "correct": null,
+                "tin": 159,
+                "tout": null
+              }
+            ],
+            "promptTokensPerTask": 140,
+            "passRate": null,
+            "meanTokens": null,
+            "score": null
+          },
+          "template": {
+            "id": "machine/g27",
+            "kind": "machine",
+            "keys": {
+              "name": "n",
+              "frames": "f",
+              "fields": "fl",
+              "fns": "g",
+              "params": "p",
+              "signer": "s",
+              "steps": "st",
+              "op": "o",
+              "target": "t",
+              "arg": "a"
+            }
+          }
+        }
+      ],
+      "ships": null,
+      "reason": "dry run: nothing is scored, so nothing ships"
+    }
+  },
+  "spend": {
+    "mode": "dry",
+    "model": "none",
+    "provider": null,
+    "budgetUsd": 1,
+    "spentUsd": 0,
+    "calls": 0,
+    "inTokens": 0,
+    "outTokens": 0
+  }
+}
