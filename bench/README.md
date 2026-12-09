@@ -14,7 +14,7 @@ node bench/run.mjs fixrate  [--live] [--budget 1]   # one-try fixes from the err
 node bench/run.mjs verify   [--live] [--budget 1]   # AlgoVeri and VerifyThisBench
 node bench/run.mjs evolve   [--live] [--budget 1]   # the syntax evolution loop
 node bench/publish.mjs          # newest publishable run of each suite to site/src/app/scoreboard/runs.json
-node --test bench/test          # the harness's own tests
+node --test bench/test/*.test.mjs   # the harness's own tests
 ```
 
 Each run is written to `bench/results/<suite>-<date>.json` with the commit and whether the tree was dirty. `publish.mjs` takes only measured runs (`mode: "real"`) and live model runs (`mode: "live"`) from a clean tree. To put a new number on the site: commit the code, run the suite, commit the result, run `publish.mjs`, commit `runs.json`.
