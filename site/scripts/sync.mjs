@@ -350,10 +350,30 @@ const stack = {
   },
 };
 
+// --- ROADMAP.md, as sections of bullets ------------------------------------------------------------
+// `## heading (target)` and `## heading (projection)` carry their label; the page shows it, so nothing past
+// a year can read as a promise. One source: the file in the repo root.
+const roadmap = (() => {
+  const text = read("ROADMAP.md");
+  const intro = [];
+  const sections = [];
+  let cur = null;
+  for (const line of text.split("\n").slice(1)) {
+    const h = line.match(/^## (.+?)(?: \((target[^)]*|projection)\))?$/);
+    if (h) {
+      cur = { title: h[1], label: h[2] ? h[2].split(",")[0] : "", note: h[2] && h[2].includes(",") ? h[2].split(",").slice(1).join(",").trim() : "", paragraphs: [], items: [] };
+      sections.push(cur);
+    } else if (line.startsWith("- ") && cur) cur.items.push(line.slice(2).trim());
+    else if (line.trim()) (cur ? cur.paragraphs : intro).push(line.trim());
+  }
+  for (const section of sections) if (/[\u2013\u2014!]/.test(JSON.stringify(section))) throw new Error(`sync: ROADMAP.md "${section.title}" has a dash or an exclamation mark`);
+  return { intro, sections };
+})();
+
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(
   out,
-  JSON.stringify({ version, stack, banned, bannedTry, fixedErrors, escalation, fud, examples, phrasebook, keywordPairs, keywords, confessions, cope, editor, tour, exploits, exploitTotal, checkTitles }, null, 1) + "\n",
+  JSON.stringify({ version, stack, roadmap, banned, bannedTry, fixedErrors, escalation, fud, examples, phrasebook, keywordPairs, keywords, confessions, cope, editor, tour, exploits, exploitTotal, checkTitles }, null, 1) + "\n",
 );
 // --- the compiler's URL, content-addressed ------------------------------------------------------
 // A new build is a new URL, so browsers can keep the compiler forever and a deploy never runs an old

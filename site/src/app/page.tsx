@@ -1,22 +1,20 @@
 import Link from "next/link";
-import { ArrowRight, Ban, Code, Scale, ShieldX, type LucideIcon } from "lucide-react";
+import { ArrowRight, FileText, Code, Scale, type LucideIcon } from "lucide-react";
 import CopyButton from "@/components/CopyButton";
 import Footer from "@/components/Footer";
 import HeroProof, { type Proof } from "@/components/HeroProof";
 import Playground from "@/components/Playground";
+import Shape from "@/components/Shape";
 import Section, { Arrow } from "@/components/SecHead";
 import content from "@/generated/content.json";
 import type { EditorWords, Example, Exploit } from "@/lib/types";
 
 const INSTALL = "cargo install --git https://github.com/tickerzhq/typeshi";
-const CHECKS = "https://github.com/tickerzhq/typeshi/blob/main/docs/checks";
 const examples = content.examples as Example[];
 const exploits = content.exploits as Exploit[];
 const total = content.exploitTotal;
-const checks = Object.entries(content.checkTitles as Record<string, string>);
 // The first exploit refused for mixing money units, for the units tab and reason.
 const units = exploits.find((e) => e.check === "SHI002")!;
-const STRIKES = ["1st", "2nd", "3rd", "4th", "5th+"];
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 const chapters = [...new Set(content.tour.map((l) => l.chapter))].map((name) => {
   const lessons = content.tour.filter((l) => l.chapter === name);
@@ -39,25 +37,10 @@ const proofs: Proof[] = [
       { text: "wagmi", tone: "good" },
     ],
   },
-  {
-    tab: "Opinions",
-    caption: "$ typeshi build, failing in a row",
-    lines: content.escalation.map((text, i) => ({
-      text: `${STRIKES[i].padEnd(5)}${text}`,
-      tone: i < 4 ? ("warn" as const) : ("err" as const),
-    })),
-  },
 ];
 
 // Four reasons, one line each, after rust-lang.org's "Why Rust?" and typescriptlang.org's columns.
 const REASONS: { title: string; line: string; href: string; more: string; icon: LucideIcon }[] = [
-  {
-    title: "Exploits don't compile",
-    line: `${exploits.length} real exploits, about $${total.usdM}M, rewritten. Every one is refused.`,
-    href: "/exploits",
-    more: "See the exploits",
-    icon: ShieldX,
-  },
   {
     title: "Money has units",
     line: `USDC plus lamports is a compile error, not a ${units.amount} bug.`,
@@ -73,11 +56,11 @@ const REASONS: { title: string; line: string; href: string; more: string; icon: 
     icon: Code,
   },
   {
-    title: "It has opinions",
-    line: `${content.banned.length} banned moves. Fail twice and it gets personal.`,
-    href: `/play#code=${content.bannedTry.rug}`,
-    more: "Fail on purpose",
-    icon: Ban,
+    title: "Rules you can read",
+    line: "One rule file emits the plain-english words, their hash, the counter and the contract.",
+    href: "https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md",
+    more: "See how a rule compiles",
+    icon: FileText,
   },
 ];
 
@@ -97,10 +80,11 @@ export default function Home() {
       <section aria-labelledby="hero-h" className="frame grid-page gap-y-12 pt-10 lg:items-center lg:pt-22">
         <div className="col-span-full min-w-0 lg:col-span-6">
           <h1 id="hero-h" className="m-0 text-display font-normal leading-[1.02] tracking-[-0.03em]">
-            lock in <code className="font-mono text-[0.94em] tracking-[-0.06em] text-brand-text">fn</code>.
+            proven to do what you <span className="text-brand-text">meant</span>.
           </h1>
-          <p className="mb-0 mt-5 max-w-[26em] text-lede leading-[1.45] text-ink-2">
-            Slang over Rust for Solana programs. The bugs behind ${total.usdM}M of exploits don&apos;t compile.
+          <p className="mb-0 mt-5 max-w-[28em] text-lede leading-[1.45] text-ink-2">
+            Write the rule in plain english. typeshi compiles it to the code, the counter and the contract, and refuses the bugs behind ${total.usdM}M
+            of exploits. Today that is money on Solana. Lean proofs and more targets are next.
           </p>
           <div className="mt-8 flex h-12 max-w-[34rem] items-stretch overflow-hidden rounded-card border border-line-strong bg-sunk">
             <code className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap px-4 font-mono text-code [scrollbar-width:none]">
@@ -118,9 +102,9 @@ export default function Home() {
             <Link href="/tour" className={`${BUTTON} bg-brand text-on-brand hover:bg-brand-hover`}>
               Take the tour <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
             </Link>
-            <a href="#play" className={`${BUTTON} border border-line-strong text-ink hover:bg-hover`}>
-              Try it here
-            </a>
+            <Link href="/roadmap" className={`${BUTTON} border border-line-strong text-ink hover:bg-hover`}>
+              Read the roadmap
+            </Link>
           </div>
         </div>
         <div className="col-span-full min-w-0 lg:col-span-6">
@@ -128,8 +112,47 @@ export default function Home() {
         </div>
       </section>
 
+      <Section
+        id="gap"
+        title="A proof is not the point. Meaning is."
+        sub="A verifier shows code matches a spec. It cannot show the spec is what you meant."
+      >
+        <div className="grid gap-x-4 gap-y-10 md:grid-cols-2">
+          <div className="min-w-0">
+            <p className="m-0 text-subhead font-normal leading-none tracking-[-0.02em] tabular-nums">213 and 21</p>
+            <p className="mb-0 mt-4 text-body text-ink-2">
+              On VerifyThisBench (NeurIPS 2026), the strongest of six models, GPT-5.4, had 213 of 1,078 tool-task pairs accepted by the verifier.
+              Only 21 did what the task asked. Six models together: 42.{" "}
+              <a href="https://www.eecg.utoronto.ca/~veneris/NeurIPS26.pdf" className="text-ink underline underline-offset-4">
+                The paper
+              </a>
+              .
+            </p>
+          </div>
+          <div className="min-w-0">
+            <p className="m-0 text-subhead font-normal leading-none tracking-[-0.02em]">the intent gap</p>
+            <p className="mb-0 mt-4 text-body text-ink-2">
+              Microsoft Research calls turning intent into checkable specifications a grand challenge for reliable coding in the age of AI agents
+              (Lahiri, March 2026).{" "}
+              <a href="https://arxiv.org/abs/2603.17150" className="text-ink underline underline-offset-4">
+                arXiv 2603.17150
+              </a>
+              .
+            </p>
+          </div>
+        </div>
+        <p className="mb-0 mt-10 max-w-[40rem] text-body text-ink-2">
+          typeshi&apos;s answer: a person approves the plain-english rule, bound by hash to the code that counts and the contract that pays. That runs
+          today for counting rules like the live $LAYOFFS. Proving code against the rule in Lean is next, and not built yet.
+        </p>
+      </Section>
+
+      <Section id="shape" title="How it fits together" href="/roadmap" sub="Each part, and where it stands today.">
+        <Shape />
+      </Section>
+
       <Section id="why" title="Why typeshi">
-        <ul className="m-0 grid list-none gap-x-4 gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="m-0 grid list-none gap-x-4 gap-y-10 p-0 sm:grid-cols-3">
           {REASONS.map((r) => (
             <li key={r.title} className="flex min-w-0 flex-col">
               <span className="grid size-11 place-items-center rounded-control border border-line-strong bg-raised text-brand-text">
@@ -174,24 +197,6 @@ export default function Home() {
                   {e.amount}
                 </span>
               </Link>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section id="checks" title="The checks" href={CHECKS.replace("/blob/", "/tree/")} sub="What each catches, the fix, and what it misses.">
-        <ul className="m-0 list-none border-t border-line p-0">
-          {checks.map(([code, title]) => (
-            <li key={code} className="border-b border-line">
-              <a href={`${CHECKS}/${code}.md`} className={`group ${ROW}`}>
-                <span className="grid min-w-0 gap-1 sm:grid-cols-[8ch_minmax(0,1fr)] sm:items-baseline sm:gap-4">
-                  <code className="font-mono text-small text-error">{code}</code>
-                  <span className="text-lede leading-[1.3]">{cap(title)}</span>
-                </span>
-                <span className={GO}>
-                  <Arrow className="size-3" />
-                </span>
-              </a>
             </li>
           ))}
         </ul>

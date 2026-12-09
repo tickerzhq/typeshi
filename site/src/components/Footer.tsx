@@ -24,7 +24,7 @@ export default function Footer() {
       </nav>
       <div className="mt-10 flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-line pt-4 font-mono text-label tracking-wide text-ink-2">
         <span className="font-bold text-ink">
-          typeshi <span className="ml-2 font-normal text-ink-3">lock in fn.</span>
+          typeshi <span className="ml-2 font-normal text-ink-3">proven to do what you meant.</span>
         </span>
         <span>MIT</span>
         <span>Not affiliated with TypeScript or Microsoft</span>
@@ -36,7 +36,7 @@ export default function Footer() {
           </a>{" "}
           project
         </span>
-        <span className="text-ink-3 md:ml-auto">wen moon? soon™</span>
+        <span className="text-ink-3 md:ml-auto"><a href="/roadmap" className="text-ink-3 no-underline hover:text-ink">roadmap</a></span>
       </div>
     </footer>
   );

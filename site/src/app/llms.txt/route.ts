@@ -14,7 +14,7 @@ export function GET() {
   const lines = [
     "# typeshi",
     "",
-    "> lock in fn. A language for code that moves money: slang over Rust that compiles to real Solana programs (Anchor 1.2). The bugs that drain programs are compile errors, and so is `rug!()`.",
+    "> proven to do what you meant. A language where the plain-english rule is the artifact a person approves: it compiles to real Solana programs (Anchor 1.2) and counting rules, and refuses the bugs that drain money, including `rug!()`.",
     "",
     `typeshi ${content.version} is a source-to-source compiler: it reads \`.shi\` files as Rust tokens, rewrites the slang into plain Anchor Rust, and writes the \`.rs\` next to it. The generated Rust is ordinary Anchor you can read and audit. Errors keep the file, line and column of the \`.shi\` you wrote. Install: \`cargo install --git https://github.com/tickerzhq/typeshi\`, then \`typeshi new gm_counter && cd gm_counter && typeshi check\`.`,
     "",
@@ -23,6 +23,7 @@ export function GET() {
     `- [The tour](${base}/tour): ${content.tour.length} short lessons, each checked by the real compiler in the browser`,
     `- [Playground](${base}/play): write typeshi and see the Rust it becomes`,
     `- [Exploits](${base}/exploits): ${content.exploits.length} real exploits rewritten in typeshi, each refused by the compiler`,
+    `- [Roadmap](${base}/roadmap): what exists today, the measured targets, and labeled projections`,
     `- [How it's built](${base}/built): the compiler, the wasm build, the site, the design tokens and the checks`,
     "- [README](https://github.com/tickerzhq/typeshi#readme): commands, flags, editor support",
     `- [Design tokens](${base}/tokens/typeshi.resolver.json): the site's colors, type, space and motion (DTCG 2025.10)`,

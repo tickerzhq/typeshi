@@ -18,22 +18,25 @@ code sample on the site comes from the real compiler or the repo (`scripts/sync.
 ## The home
 
 Short on purpose, in the order the best language sites use, on tickerz.com's structure (see "Structure" below).
+Rewritten Dec 9 2026 to the direction in `ROADMAP.md`: lowercase names, no slang on the home (it lives on in the
+tour, the keywords and `/opinions`, which is no longer in the bar), and nothing drawn as done that isn't.
 
 1. **Hero, split.** On the 12 columns from 1100px: the claim on columns 1 to 6, the proof on 7 to 12
-   (typescriptlang.org's editor beside its claim, bun.sh's benchmark beside its own). `lock in fn.` in Geist at
-   weight 400 and -0.03em, `fn` set as code in the brand teal. One line under it: what it is and the number
-   (about $469M, added up by `sync.mjs` from `docs/exploits`). The install command with a copy button in the hero
-   (bun.sh), then two pills: the tour and the playground. Stacked full width under 600px.
-2. **The proof card** (`HeroProof`): one terminal card with tabs along the top (typescriptlang.org's "Editor
-   Checks, Auto-complete, Interfaces, JSX"): the biggest exploit refused, the units exploit refused, gm_counter's
-   lines beside the Rust they become, and the escalation. Every line is the compiler's output at build time.
-3. **Why typeshi.** Four reasons, one line each, with an icon tile (rust-lang.org's "Why Rust?", typescriptlang.org's
-   three columns): exploits don't compile, money has units, plain Anchor out, it has opinions.
-4. **Playground**, then **Exploits** (cards), **The checks** and **Tour** (hairline rows), each section's heading a
-   link to its page. No closing section: the install is already in the hero.
+   (typescriptlang.org's editor beside its claim, bun.sh's benchmark beside its own). `proven to do what you meant.`
+   in Geist at weight 400 and -0.03em, `meant` in the brand teal. Under it, what typeshi does today and what is next,
+   in plain words, then the install command with a copy button and two pills: the tour and the roadmap.
+2. **The proof card** (`HeroProof`): one terminal card with tabs: the biggest exploit refused, the units exploit
+   refused, and gm_counter's lines beside the Rust they become. Every line is the compiler's output at build time.
+3. **The gap.** Two sourced numbers, each linked to its paper (VerifyThisBench, NeurIPS 2026; Lahiri, Microsoft
+   Research, March 2026), and one paragraph on typeshi's answer that says plainly what is not built yet.
+4. **How it fits together** (`Shape`): the structure as one diagram, read from the bottom up, each part labeled
+   live, building or planned. On a phone only the names and labels show; the roadmap has the detail.
+5. **Why typeshi**: three reasons with an icon tile. Then **Playground**, **Exploits** (cards) and **Tour** (rows),
+   each section's heading a link to its page. The checks list moved off the home to keep it short (`tests/site.spec.ts`
+   holds the home under 5,000 px at 1440 and 6,400 px on a phone).
 
-The home is held to about 500 words of prose (rust-lang.org 516, ziglang.org 430, gleam.run 575, measured live Nov
-24 2026); the playground's code is the rest.
+`/roadmap` renders `ROADMAP.md` from the repo root (`scripts/sync.mjs` parses it into `content.json`): each section
+with its label, target or projection, so nothing past a year reads as a promise.
 
 ## Structure
 

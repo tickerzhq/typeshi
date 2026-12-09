@@ -147,11 +147,12 @@ test("the home's proofs are the compiler's own output", async ({ page }) => {
     await expect(panel("Anchor")).toContainText(rs);
   }
   // arrow keys move between tabs
-  await page.keyboard.press("ArrowRight");
-  await expect(tabs.getByRole("tab", { name: "Opinions" })).toHaveAttribute("aria-selected", "true");
-  for (const line of content.escalation) await expect(panel("Opinions")).toContainText(line);
-  // the escalation's try-it link really fails, twice, out loud
-  await page.getByRole("link", { name: /fail on purpose/i }).click();
+  await page.keyboard.press("ArrowLeft");
+  await expect(tabs.getByRole("tab", { name: "Units" })).toHaveAttribute("aria-selected", "true");
+  const units = content.exploits.find((e) => e.check === "SHI002")!;
+  await expect(panel("Units")).toContainText(units.rendered.split("\n")[0]);
+  // a banned move really fails, twice, out loud: the escalation lives in the playground now, not on the home
+  await page.goto(`/play#code=${content.bannedTry.rug}`);
   await expect(term(page)).toContainText("ngmi", { timeout: 15_000 });
   const build = page.getByRole("button", { name: /^build/ });
   await build.click();
