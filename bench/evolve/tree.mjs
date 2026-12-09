@@ -405,7 +405,7 @@ export const NEGATIVES = [
   { property: "units", expect: "SHI007", why: "collateral is priced over 10^9 instead of 10^11 (Morpho PAXG)", tree: { ...lend(borrowWith(9)), name: "bad_shift" } },
   { property: "conservation", expect: "SHI006", why: "a deposit credits a balance and takes nothing in (Qubit)", tree: { ...vault(fnOf("deposit", [["amount", "USDC"]], "owner", [acct("position", "Position")], [st("add", "position.usdc", "amount")])), name: "free_money" } },
   { property: "conservation", expect: "SHI006", why: "a payout lowers no balance", tree: { ...vault(goodDeposit), name: "leaky_vault", fns: [goodDeposit, fnOf("withdraw", [["amount", "USDC"]], "owner", [acct("position", "Position")], [io("out", "amount")])] } },
-  { property: "conservation", expect: "SHI006", why: "points are minted without #[printer_go_brrr]", tree: { ...rewards(false), name: "silent_mint" } },
+  { property: "conservation", expect: "SHI006", why: "points are minted by a function not marked to mint", tree: { ...rewards(false), name: "silent_mint" } },
 ];
 
 /** The task's intent in plain prose, independent of any view. The model must write this in a view's syntax. */
