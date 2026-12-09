@@ -66,6 +66,33 @@ pub fn transpile(src: &str, strip_logs: bool) -> String {
     }
 }
 
+/// Check a `no_cap` rule file. Returns JSON:
+/// `{ ok, ticker, hash, code_hash, text, diags: [...] }`: the plain words and both hashes when it holds,
+/// the compiler's diagnostics when it doesn't (SHI009 when the words and the code disagree).
+#[wasm_bindgen]
+pub fn rule(src: &str, file: &str) -> String {
+    match typeshi::rule::from_source(src) {
+        Ok(rules) if rules.len() == 1 => {
+            let r = &rules[0];
+            format!(
+                "{{\"ok\":true,\"ticker\":{},\"hash\":{},\"code_hash\":{},\"text\":{},\"diags\":[]}}",
+                esc(&r.ticker),
+                esc(&r.hash()),
+                esc(&r.code_hash()),
+                esc(&typeshi::rule::text(r, file)),
+            )
+        }
+        Ok(_) => "{\"ok\":false,\"ticker\":null,\"hash\":null,\"code_hash\":null,\"text\":\"\",\"diags\":[]}".into(),
+        Err(diags) => {
+            let diags: Vec<String> = diags.iter().map(|d| diag_json(d, src, file)).collect();
+            format!(
+                "{{\"ok\":false,\"ticker\":null,\"hash\":null,\"code_hash\":null,\"text\":\"\",\"diags\":[{}]}}",
+                diags.join(",")
+            )
+        }
+    }
+}
+
 /// The escalating verdict after `streak` failed builds in a row.
 #[wasm_bindgen]
 pub fn escalation(streak: u32) -> String {

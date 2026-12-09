@@ -1,4 +1,4 @@
-import { Ban, BookOpen, Code, ShieldX, SquareTerminal, type LucideIcon } from "lucide-react";
+import { BookOpen, Code, Map, ShieldX, SquareTerminal, type LucideIcon } from "lucide-react";
 import content from "@/generated/content.json";
 
 /**
@@ -30,10 +30,10 @@ export const PAGES: Page[] = [
     icon: ShieldX,
   },
   {
-    href: "/opinions",
-    label: "Opinions",
-    line: `${content.banned.length} banned moves, and what it says when you fail`,
-    icon: Ban,
+    href: "/roadmap",
+    label: "Roadmap",
+    line: "What exists today, the targets, and labeled projections",
+    icon: Map,
   },
   {
     href: "/keywords",
@@ -60,7 +60,6 @@ export const GROUPS: { label: string; links: [string, string][] }[] = [
     label: "Reference",
     links: [
       ["/exploits", "Exploits"],
-      ["/opinions", "Opinions"],
       ["/keywords", "Keywords"],
       ["https://github.com/tickerzhq/typeshi/tree/main/docs/checks", "The checks"],
     ],
@@ -77,6 +76,7 @@ export const GROUPS: { label: string; links: [string, string][] }[] = [
   {
     label: "Project",
     links: [
+      ["/roadmap", "Roadmap"],
       ["https://github.com/tickerzhq/typeshi", "GitHub"],
       ["https://github.com/tickerzhq/typeshi/blob/main/CHANGELOG.md", "Changelog"],
       ["https://tickerz.com", "Tickerz"],

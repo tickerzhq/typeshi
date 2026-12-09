@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export default function CopyButton({ text, className }: { text: string; className?: string }) {
+export default function CopyButton({ text, className, label = "install command" }: { text: string; className?: string; label?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
@@ -17,7 +17,7 @@ export default function CopyButton({ text, className }: { text: string; classNam
       }}
     >
       <span aria-live="polite">{done ? "copied" : "copy"}</span>
-      <span className="visually-hidden"> install command</span>
+      <span className="visually-hidden"> {label}</span>
     </button>
   );
 }

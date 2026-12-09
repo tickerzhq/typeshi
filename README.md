@@ -23,6 +23,9 @@
 </p>
 <p align="center"><i>The playground: the real compiler, built to WebAssembly, turning typeshi into Anchor Rust as you type.</i></p>
 
+
+Where it is going, with what is true today kept apart from targets and projections: [ROADMAP.md](ROADMAP.md).
+
 ## Install
 
 ```sh

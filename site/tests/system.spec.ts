@@ -147,12 +147,12 @@ test("the playground loads the compiler by its content hash, and the bare URL is
 
 test("llms.txt and the design tokens are public", async ({ request }) => {
   const llms = await (await request.get("/llms.txt")).text();
-  expect(llms).toMatch(/^# typeshi\n\n> lock in fn\./);
+  expect(llms).toMatch(/^# typeshi\n\n> proven to do what you meant\./);
   for (const part of ["## Keywords", "`rug!`", "0x1", "## The tour"]) expect(llms).toContain(part);
   const resolver = await (await request.get("/tokens/typeshi.resolver.json")).json();
   expect(Object.keys(resolver.modifiers)).toEqual(["theme", "contrast"]);
   const base = await (await request.get("/tokens/tokens.json")).json();
-  expect(base.color.accent.fill.$value).toBe("{palette.petrol.brand}");
+  expect(base.color.accent.fill.$value).toBe("{palette.lime.110}");
 });
 
 test("the 404 is the site's own page, in the site's colors, whatever the system says", async ({ browser }) => {

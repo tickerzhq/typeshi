@@ -5,35 +5,27 @@ For the brand (the `fn` mark, the compiler's own output, the voice) see [`brand/
 
 ## The idea
 
-The compiler is the hero, and typeshi is a Tickerz project, so the page around it wears Tickerz's live
-system: Petrol (the teal-black ground, its text tones and lines, one teal accent, its down red), Geist
-for words and Geist Mono for what you would type or what the compiler prints, headlines light (weight
-400 at -0.03em), pill buttons, 12 px cards, a solid bar with a hairline, and no glows, gradients or
-blur. The values are read from tickerz.com's own tokens (`palette.petrol` and `palette.paper` in
-`tokens/tokens.json` say which variable each came from), not redrawn. What stays typeshi's is the
-register: the slang, the `fn` mark, and the compiler's colors, each with a job: teal means it worked
-(wagmi) and is the one action, red means it didn't (ngmi), amber is a warning. Every number, error and
-code sample on the site comes from the real compiler or the repo (`scripts/sync.mjs`), never typed.
+typeshi is a joke language that really works. The slang is the joke; the compiler is serious, and it is precise
+about what went wrong. The site is the README header (brand/README.md) at the size of a screen: `lock in fn.` in
+Geist heavy and tight with `fn` in Geist Mono lime (the mark is that word), one real roast from the compiler with
+`ngmi` in red, and one lime button. Lime means it worked and is the one action; red means it didn't; amber is a
+warning. Every error, hash and line of code on the site comes from the real compiler or the repo
+(`scripts/sync.mjs`), never typed. Words on the page are lowercase where they are the brand speaking
+(`lock in fn.`, `it's a joke. it compiles.`), and plain and exact where they explain.
 
 ## The home
 
-Short on purpose, in the order the best language sites use, on tickerz.com's structure (see "Structure" below).
+1. **Hero.** `lock in fn.` across the frame. Under it, on columns 1 to 5: `proven to do what you meant.` and one
+   line on what typeshi is, the lime button to the playground, the tour, the install. On 6 to 12: the README's
+   terminal, `brand/preview.txt` (what `typeshi check` says to `rug!`), which sync checks against the wasm.
+2. **it's a joke. it compiles.** gm_counter's slang beside the Rust the wasm writes for each line, large.
+3. **exploits.** Amount, name, and the first line of the error that refuses it.
+4. **the words can't lie about the code.** The live `$LAYOFFS` rule with its sentence changed: the SHI009 the
+   wasm prints, and the rule hash every copy carries.
+5. **playground** and **tour**, each heading a link to its page.
 
-1. **Hero, split.** On the 12 columns from 1100px: the claim on columns 1 to 6, the proof on 7 to 12
-   (typescriptlang.org's editor beside its claim, bun.sh's benchmark beside its own). `lock in fn.` in Geist at
-   weight 400 and -0.03em, `fn` set as code in the brand teal. One line under it: what it is and the number
-   (about $469M, added up by `sync.mjs` from `docs/exploits`). The install command with a copy button in the hero
-   (bun.sh), then two pills: the tour and the playground. Stacked full width under 600px.
-2. **The proof card** (`HeroProof`): one terminal card with tabs along the top (typescriptlang.org's "Editor
-   Checks, Auto-complete, Interfaces, JSX"): the biggest exploit refused, the units exploit refused, gm_counter's
-   lines beside the Rust they become, and the escalation. Every line is the compiler's output at build time.
-3. **Why typeshi.** Four reasons, one line each, with an icon tile (rust-lang.org's "Why Rust?", typescriptlang.org's
-   three columns): exploits don't compile, money has units, plain Anchor out, it has opinions.
-4. **Playground**, then **Exploits** (cards), **The checks** and **Tour** (hairline rows), each section's heading a
-   link to its page. No closing section: the install is already in the hero.
-
-The home is held to about 500 words of prose (rust-lang.org 516, ziglang.org 430, gleam.run 575, measured live Nov
-24 2026); the playground's code is the rest.
+No tabs, no feature cards, no comparison grid: one idea per section, the compiler's output as the picture.
+`tests/site.spec.ts` holds the home under 5,000 px at desktop and 6,400 px on a phone.
 
 ## Structure
 
@@ -66,7 +58,7 @@ from its source: Tailwind 4.3.5, Base UI 1.9.0 and lucide-react 1.78.0, at the s
 - **Reading pages** (`ReadingFrame`): from 1100px the site's groups on columns 1 to 3, the page on 4 to 9,
   "On this page" on 10 to 12, both sides held in view. Below 1100px the page alone.
 - **Footer**: a hairline, the groups under 12px mono labels (four across, two on a phone), the legal line.
-- **Icons**: lucide-react (ISC), 1.5 stroke at 20px, in the text's color or the brand teal on a tile.
+- **Icons**: lucide-react (ISC), 1.5 stroke at 20px, in the text's color or the brand lime on a tile.
 
 Before Nov 22 2026 the home also held every banned move, three error transcripts, the escalation, the
 error codes, the confessions, the keyword table and how it works: 5,879 px at 1440 and 8,412 px on a
@@ -77,7 +69,7 @@ tailwindcss.com, Geist and linear.app, is in the pull request that made the chan
 
 ## The mark
 
-The mark is the header's `fn` tile: `fn` in Geist Mono Bold, dark (`text-on-accent`) on a brand-teal tile
+The mark is the header's `fn` tile: `fn` in Geist Mono Bold, dark (`text-on-accent`) on a brand-lime tile
 (`accent-fill`) with corners a sixth of its side, before the mono name (`.tile` in `SiteHeader.module.css`).
 Every site in the research leads with a mark the eye can find. Since Nov 22 2026 it is also every icon
 and the corner of every share card (below), so a tab, a home screen and a link preview all show the
@@ -98,7 +90,7 @@ added them.
 
 | file | size | made by | why |
 |---|---|---|---|
-| `src/app/icon.svg` | any | icons | the tab. Linear's filled tile: it holds on a dark or a light tab bar. With a light scheme it gets a hairline in the light theme's dark teal, because teal on white has about 1.5:1 of edge. The hairline is a detail of the tab, not of the mark, so the kit's own `web/icon.svg` is the same tile without it |
+| `src/app/icon.svg` | any | icons | the tab. Linear's filled tile: it holds on a dark or a light tab bar. With a light scheme it gets a hairline in the light theme's dark green, because lime on white has little edge. The hairline is a detail of the tab, not of the mark, so the kit's own `web/icon.svg` is the same tile without it |
 | `src/app/favicon.ico` | 16, 32, 48 | kit | for crawlers, feed readers and anything that asks for `/favicon.ico` without reading the page. The tab's tile, no hairline |
 | `src/app/apple-icon.png` | 180 | kit | iOS reads neither SVG nor the manifest. Full bleed and opaque: iOS rounds the corners and paints transparent ones black |
 | `public/icons/icon-192.png`, `icon-512.png` | 192, 512 | kit | the manifest (`src/app/manifest.ts`), full bleed like the apple icon |
@@ -191,8 +183,8 @@ build on the same values.
 - **Light** is the brand's light palette (the README header's light colors), for reading in daylight. The
   half-filled circle in the header turns it on and the choice is remembered (`localStorage`
   `typeshi:theme`). A script in `<head>` applies it before the first paint, so there is no flash.
-  Light is Tickerz's paper ground; accent text turns its dark teal (`palette.paper.brand`), because the
-  bright teal fails contrast as text on paper; the bright teal stays as the button fill.
+  Accent text turns a dark green (`palette.lime.480`), because the bright lime fails contrast as text on a
+  light ground; the bright lime stays as the button fill and the tile.
 - **More contrast** follows the system (`prefers-contrast: more`): secondary and tertiary text move to
   near-primary, borders darken, the error red lightens.
 - **Display P3**: `red-290` (ngmi) is mapped into sRGB as its token value; screens with P3 get its full
@@ -295,18 +287,18 @@ Vercel Web Analytics and Speed Insights, on Vercel only (no cookies, nothing to 
 
 | color | token | means | where |
 |---|---|---|---|
-| teal (Tickerz's brand) | `accent-*` | wagmi: it worked, and go | the one button per page, `fn` in the headline, passes, the slang in the editor, the tour's door |
-| red (Tickerz's down) | `state-error` | ngmi: it didn't | errors, banned moves, `rug!()` in the lede, the opinions door |
-| amber | `state-warning` | a warning | warnings, the first strike of the escalation |
+| lime (typeshi's own) | `accent-*` | wagmi: it worked, and go | the one button per page, `meant.` in the headline, passes, the shared line of a rule, the closing band |
+| red | `state-error` | ngmi: it didn't | errors, banned moves, `rug!()` in the lede, the opinions door |
+| amber | `state-warning` | a warning, or where typeshi loses | warnings, the first strike of the escalation, the amber cells of the comparison |
 | amber to red | `color-mix` of the two | it's getting worse | the escalation on the home, one step per failure |
-| plain text | `syntax-keyword` | a Rust keyword | keywords stay plain so the slang carries the color. No violet: Tickerz has no purple (Nov 6 2026) |
+| plain text | `syntax-keyword` | a Rust keyword | keywords stay plain so the slang carries the color. violet stays in the editor's palette for Rust keywords only |
 
 Nothing is colored for decoration. A new color needs a job first.
 
 ## Components and states
 
-- `PageHead` (the top of `/tour`, `/opinions`, `/keywords` and the 404), `SecHead`, `HeroProof`, `Icon`, `SiteHeader`, `ReadingFrame`, `Footer` (every reading page; not the playground or a lesson,
-  which fill the screen) and the global `.button` (the brand-teal pill, the primary action, and `data-quiet` for a second
+- `PageHead` (the top of `/tour`, `/opinions`, `/keywords` and the 404), `SecHead`, `Icon`, `SiteHeader`, `ReadingFrame`, `Footer` (every reading page; not the playground or a lesson,
+  which fill the screen) and the global `.button` (the brand-lime pill, the primary action, and `data-quiet` for a second
   way in).
 - One tabs primitive (`src/components/Tabs.tsx`) for the playground and the lesson, after the WAI-ARIA
   tabs pattern: one tab in the tab order, arrow keys and Home and End move, each tab names its panel.
@@ -350,6 +342,13 @@ Rust it becomes, the banned moves, the fixed error codes, a whole program and th
   the picker keep their sizes.
 
 ## Changes
+
+- **Dec 9 2026, typeshi's own identity**: the Tickerz look (Nov 24) is reverted for color and headline weight.
+  The lime `fn` tile, the near-black ground and the old gray, lime and violet palettes are back in the tokens
+  (from before #37), and the icons and brand kit are redrawn from them; the semantic token names, the grid and
+  the type scale stay. Headlines are heavy and tight again. The home is rebuilt around the rule: SHI009 in the
+  hero, the drift section with the real hash, an exploit ledger, an honest comparison and a lime closing band.
+  The wasm gained `rule()` so the site computes all of it at build time.
 
 - **Nov 30 2026, the brand kit**: `favicon.ico`, the apple icon and the manifest's icons come from
   `scripts/brand-kit.mjs`, with a full kit in `public/brand/kit`. The favicon and the apple icon look as before.

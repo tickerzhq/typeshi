@@ -4,48 +4,48 @@
   "color": {
     "surface": {
       "page": {
-        "$value": "{palette.paper.ground}"
+        "$value": "{palette.gray.0}"
       },
       "raised": {
-        "$value": "{palette.paper.panel}"
+        "$value": "{palette.gray.15}"
       },
       "sunk": {
-        "$value": "{palette.paper.sunk}"
+        "$value": "{palette.gray.25}"
       },
       "terminal": {
-        "$value": "{palette.paper.panel-2}"
+        "$value": "{palette.gray.35}"
       }
     },
     "text": {
       "primary": {
-        "$value": "{palette.paper.text}"
+        "$value": "{palette.gray.780}"
       },
       "secondary": {
-        "$value": "{palette.paper.text-2}"
+        "$value": "{palette.gray.560}"
       },
       "tertiary": {
-        "$value": "{palette.paper.mute}"
+        "$value": "{palette.gray.470}"
       }
     },
     "border": {
       "default": {
-        "$value": "{palette.paper.line}"
+        "$value": "{palette.gray.80}"
       },
       "strong": {
-        "$value": "{palette.paper.line-strong}"
+        "$value": "{palette.gray.140}"
       }
     },
     "accent": {
       "text": {
-        "$value": "{palette.paper.brand}"
+        "$value": "{palette.lime.480}"
       },
       "selection": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.4818,
-            0.082,
-            197.0
+            0.52,
+            0.15,
+            135
           ],
           "alpha": 0.2
         }
@@ -53,7 +53,7 @@
     },
     "state": {
       "error": {
-        "$value": "{palette.paper.down}"
+        "$value": "{palette.red.460}"
       },
       "warning": {
         "$value": "{palette.amber.470}"
@@ -61,7 +61,7 @@
     },
     "syntax": {
       "keyword": {
-        "$value": "{color.text.primary}"
+        "$value": "{palette.violet.500}"
       },
       "string": {
         "$value": "{palette.sand.500}"
@@ -127,13 +127,13 @@
     },
     "contrast": {
       "text": {
-        "$value": "{palette.paper.text}"
+        "$value": "{palette.gray.670}"
       },
       "border": {
-        "$value": "{palette.paper.mute}"
+        "$value": "{palette.gray.470}"
       },
       "error": {
-        "$value": "{palette.paper.down}"
+        "$value": "{palette.red.460}"
       }
     }
   }
