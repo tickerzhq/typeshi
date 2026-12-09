@@ -27,7 +27,7 @@ usage:
   typeshi explain [code]   what a check catches, the exploit behind it, the fix (e.g. SHI001)
   typeshi allowance <file> an agent's pocket_money as wallet policy JSON: Coinbase CDP, Turnkey, Privy
   typeshi rule <file>      a no_cap counting rule in plain English, with its hash (--emit for the rest)
-  typeshi count <file> <csv>  count a source file under a no_cap rule: one line per closed period
+  typeshi count <file> <data> count a CSV or JSON source file under a no_cap rule: one line per closed period
   typeshi fud [dir]        a roast of your code (also: typeshi --fud)
   typeshi wen moon         answers the question
 

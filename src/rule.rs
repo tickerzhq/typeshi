@@ -92,6 +92,11 @@ pub struct Rule {
     pub rights_clause: String,
     pub rights_checked: String,
     pub file: String,
+    /// The file is a JSON document, not a CSV: the columns are object fields, found by exact name.
+    pub json: bool,
+    /// Where the array of row objects sits in a JSON document: one object key per step. Empty means the
+    /// document is the array.
+    pub rows_at: Vec<String>,
     pub row: Column,
     pub period: Column,
     pub cadence: Cadence,
@@ -225,6 +230,8 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
         rights_clause: String::new(),
         rights_checked: String::new(),
         file: String::new(),
+        json: false,
+        rows_at: vec![],
         row: Column {
             label: String::new(),
             name: String::new(),
@@ -373,40 +380,56 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
             }
             "read" => {
                 match (ws.get(1), string_of(s.get(2)), s.get(3)) {
-                    (Some(&"csv"), Some(url), Some(TokenTree::Group(g))) if g.delimiter() == Delimiter::Brace => {
+                    (Some(&fmt), Some(url), Some(TokenTree::Group(g)))
+                        if (fmt == "csv" || fmt == "json") && g.delimiter() == Delimiter::Brace =>
+                    {
                         r.file = url;
+                        r.json = fmt == "json";
+                        // A column is named by a bare word or, for a field with a dash or a capital, a string.
+                        let col = |t: Option<&TokenTree>| ident_of(t).or_else(|| string_of(t));
                         for i in statements(g) {
                             let iw = words(&i);
                             let iws: Vec<&str> = iw.iter().map(|x| x.as_str()).collect();
                             match iws.first().copied() {
-                                Some("one_row_per") => match (string_of(i.get(1)), is_punct(i.get(2), '='), ident_of(i.get(3))) {
+                                Some("rows") if r.json => match (ident_of(i.get(1)).as_deref(), string_of(i.get(2)), i.len()) {
+                                    (Some("at"), Some(path), 3) if !path.is_empty() && path.split('.').all(|k| !k.is_empty()) => {
+                                        r.rows_at = path.split('.').map(str::to_string).collect();
+                                    }
+                                    _ => bad(&i, "write `rows at \"data.items\";`: object keys joined by dots, down to the array of rows. Leave the line out when the document is the array", &mut diags),
+                                },
+                                Some("one_row_per") => match (string_of(i.get(1)), is_punct(i.get(2), '='), col(i.get(3))) {
                                     (Some(l), true, Some(c)) => r.row = Column { label: l, name: c },
                                     _ => bad(&i, "write `one_row_per \"state\" = st;`", &mut diags),
                                 },
-                                Some("value") => match (string_of(i.get(1)), is_punct(i.get(2), '='), ident_of(i.get(3))) {
+                                Some("value") => match (string_of(i.get(1)), is_punct(i.get(2), '='), col(i.get(3))) {
                                     (Some(l), true, Some(c)) => r.value = Column { label: l, name: c },
                                     _ => bad(&i, "write `value \"initial claims\" = c3;`", &mut diags),
                                 },
                                 Some("period") => match iws.as_slice() {
-                                    ["period", "week", "ending", day, "=", col] if DAYS.contains(day) => {
+                                    ["period", "week", "ending", day, "=", c] if DAYS.contains(day) => {
                                         r.cadence = Cadence::Week(DAYS.iter().position(|d| d == day).unwrap_or(6) as u8);
-                                        r.period = Column { label: "week".into(), name: col.to_string() };
+                                        r.period = Column { label: "week".into(), name: col(i.get(5)).unwrap_or_else(|| c.to_string()) };
                                     }
-                                    ["period", "day", "=", col] => {
+                                    ["period", "day", "=", c] => {
                                         r.cadence = Cadence::Day;
-                                        r.period = Column { label: "day".into(), name: col.to_string() };
+                                        r.period = Column { label: "day".into(), name: col(i.get(3)).unwrap_or_else(|| c.to_string()) };
                                     }
-                                    ["period", "month", "=", col] => {
+                                    ["period", "month", "=", c] => {
                                         r.cadence = Cadence::Month;
-                                        r.period = Column { label: "month".into(), name: col.to_string() };
+                                        r.period = Column { label: "month".into(), name: col(i.get(3)).unwrap_or_else(|| c.to_string()) };
                                     }
                                     _ => bad(&i, "write `period week ending saturday = rptdate;` (or `period day = col;`, `period month = col;`)", &mut diags),
                                 },
+                                _ if r.json => bad(&i, "a json read holds `rows at`, `one_row_per`, `period` and `value`", &mut diags),
                                 _ => bad(&i, "a csv read holds `one_row_per`, `period` and `value`", &mut diags),
                             }
                         }
                     }
-                    _ => bad(&s, "write `read csv \"https://...\" { ... }`", &mut diags),
+                    _ => bad(
+                        &s,
+                        "write `read csv \"https://...\" { ... }` (or `read json`)",
+                        &mut diags,
+                    ),
                 }
                 "read"
             }
@@ -526,7 +549,10 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
             "rights",
             "rights clean { terms_page \"...\"; clause \"...\"; read_on \"...\"; }",
         ),
-        ("read", "read csv \"...\" { one_row_per ...; period ...; value ...; }"),
+        (
+            "read",
+            "read csv \"...\" { one_row_per ...; period ...; value ...; } (or read json)",
+        ),
         ("sum", "sum over 53 \"jurisdictions\";"),
         ("seasonal", "not seasonally_adjusted; (or seasonally_adjusted;)"),
         ("rounding", "no rounding;"),
@@ -564,7 +590,7 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
         diags.push(err(
             kw,
             6,
-            "a csv read needs `one_row_per`, `period` and `value`.",
+            "a read needs `one_row_per`, `period` and `value`.",
             "say which column is which",
         ));
     }
@@ -710,6 +736,17 @@ impl Rule {
             Cadence::Day => "day".into(),
             Cadence::Month => "month".into(),
         };
+        if self.json {
+            let at = if self.rows_at.is_empty() {
+                "the document".to_string()
+            } else {
+                format!("`{}`", self.rows_at.join("."))
+            };
+            return format!(
+                "{} rows, {} ({}), {}, JSON objects in the array at {}",
+                self.row.label, self.value.label, self.value.name, when, at
+            );
+        }
         format!(
             "{} rows, {} ({}), {}",
             self.row.label, self.value.label, self.value.name, when
@@ -806,13 +843,21 @@ impl Rule {
     /// value is bound to, and the numbers that decide when a period closes. Canonical JSON.
     pub fn bindings_json(&self) -> String {
         let s = |v: &str| Json::Str(v.to_string());
-        Json::Obj(vec![
+        // A CSV header is matched without regard to case; a JSON field is matched exactly.
+        let name = |c: &Column| {
+            if self.json {
+                c.name.clone()
+            } else {
+                c.name.to_lowercase()
+            }
+        };
+        let mut kv = vec![
             ("schema".to_string(), s("typeshi-bindings/1")),
             ("rule_hash".to_string(), s(&self.hash())),
             ("file".to_string(), s(&self.file)),
-            ("row".to_string(), s(&self.row.name.to_lowercase())),
-            ("period".to_string(), s(&self.period.name.to_lowercase())),
-            ("value".to_string(), s(&self.value.name.to_lowercase())),
+            ("row".to_string(), s(&name(&self.row))),
+            ("period".to_string(), s(&name(&self.period))),
+            ("value".to_string(), s(&name(&self.value))),
             ("all_in".to_string(), Json::Int(self.all_in as i64)),
             ("cadence".to_string(), s(self.cadence_name())),
             (
@@ -824,8 +869,12 @@ impl Rule {
             ),
             ("decimals".to_string(), Json::Int(self.decimals as i64)),
             ("still_filling".to_string(), Json::Int(self.still_filling as i64)),
-        ])
-        .canonical()
+        ];
+        if self.json {
+            kv.push(("format".to_string(), s("json")));
+            kv.push(("rows_at".to_string(), s(&self.rows_at.join("."))));
+        }
+        Json::Obj(kv).canonical()
     }
 
     /// sha256 of `bindings_json`, which itself names the rule hash: one hash that changes when the
@@ -1143,32 +1192,18 @@ pub fn civil_from_days(z: i64) -> String {
 /// `today`, as the scaled integer a print carries (value times 10^decimals).
 pub fn count(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<String, i64>, String> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
-    let mut lines = text.lines();
-    let head: Vec<String> = csv_fields(lines.next().unwrap_or(""))
-        .into_iter()
-        .map(|h| h.to_lowercase())
-        .collect();
-    let col = |c: &Column| head.iter().position(|h| *h == c.name.to_lowercase());
-    let (Some(i_row), Some(i_period), Some(i_value)) = (col(&r.row), col(&r.period), col(&r.value)) else {
-        return Err(format!(
-            "the file has no `{}`, `{}` or `{}` column: the source changed its shape, so nothing is counted",
-            r.row.name, r.period.name, r.value.name
-        ));
+    let rows = if r.json {
+        json_rows(r, text)?
+    } else {
+        csv_rows(r, text)?
     };
     struct P {
         by: BTreeMap<String, i128>,
         conflict: bool,
     }
     let mut periods: BTreeMap<String, P> = BTreeMap::new();
-    for line in lines {
-        if line.is_empty() {
-            continue;
-        }
-        let f = csv_fields(line);
-        let period: String = f
-            .get(i_period)
-            .map(|s| s.chars().take(10).collect())
-            .unwrap_or_default();
+    for (period, key, value) in rows {
+        let period: String = period.chars().take(10).collect();
         let Some(day) = days_from_civil(&period) else { continue };
         if period.as_str() < since {
             continue;
@@ -1183,8 +1218,8 @@ pub fn count(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<
         if matches!(r.cadence, Cadence::Month) && &period[8..10] != "01" {
             continue;
         }
-        let key = f.get(i_row).map(|s| s.to_uppercase()).unwrap_or_default();
-        let Some(v) = f.get(i_value).and_then(|s| exact(s)) else {
+        let key = key.to_uppercase();
+        let Some(v) = exact(&value) else {
             continue;
         };
         if key.is_empty() {
@@ -1224,6 +1259,330 @@ pub fn count(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<
         }
     }
     Ok(out)
+}
+
+/// The rows of a CSV file as (period, member, value) text, columns found by header name.
+fn csv_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, String> {
+    let mut lines = text.lines();
+    let head: Vec<String> = csv_fields(lines.next().unwrap_or(""))
+        .into_iter()
+        .map(|h| h.to_lowercase())
+        .collect();
+    let col = |c: &Column| head.iter().position(|h| *h == c.name.to_lowercase());
+    let (Some(i_row), Some(i_period), Some(i_value)) = (col(&r.row), col(&r.period), col(&r.value)) else {
+        return Err(format!(
+            "the file has no `{}`, `{}` or `{}` column: the source changed its shape, so nothing is counted",
+            r.row.name, r.period.name, r.value.name
+        ));
+    };
+    let mut out = vec![];
+    for line in lines {
+        if line.is_empty() {
+            continue;
+        }
+        let f = csv_fields(line);
+        let at = |i: usize| f.get(i).cloned().unwrap_or_default();
+        out.push((at(i_period), at(i_row), at(i_value)));
+    }
+    Ok(out)
+}
+
+/// The rows of a JSON document as (period, member, value) text: the objects in the array at
+/// `rows_at`, fields found by exact name. A period and a member are JSON strings (a member may also
+/// be a whole number); a value is a JSON string holding a plain number, or a whole number a double
+/// holds exactly. Anything else makes that row unreadable and it is skipped, as a CSV cell that is not
+/// a number is. A document that is not JSON, has no array there, or whose rows never carry the three
+/// fields is a source that changed shape: nothing is counted.
+fn json_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, String> {
+    let shape = |why: &str| format!("the document {why}: the source changed its shape, so nothing is counted");
+    let doc = Doc::parse(text).map_err(|e| shape(&format!("is not JSON ({e})")))?;
+    let mut node = &doc;
+    for step in &r.rows_at {
+        node = match node {
+            Doc::Obj(kv) => match kv.iter().rev().find(|(k, _)| k == step) {
+                Some((_, v)) => v,
+                None => return Err(shape(&format!("has no `{step}` where the rows should be"))),
+            },
+            _ => return Err(shape(&format!("has no `{step}` where the rows should be"))),
+        };
+    }
+    let Doc::Arr(rows) = node else {
+        return Err(shape("has no array of rows there"));
+    };
+    let mut out = vec![];
+    let mut carried = false;
+    for row in rows {
+        let Doc::Obj(kv) = row else { continue };
+        let get = |name: &str| kv.iter().rev().find(|(k, _)| k == name).map(|(_, v)| v);
+        let (Some(p), Some(k), Some(v)) = (get(&r.period.name), get(&r.row.name), get(&r.value.name)) else {
+            continue;
+        };
+        carried = true;
+        let (Doc::Str(p), Some(k), Some(v)) = (p, k.as_member(), v.as_figure()) else {
+            continue;
+        };
+        out.push((p.clone(), k, v));
+    }
+    if !rows.is_empty() && !carried {
+        return Err(shape(&format!(
+            "has rows without `{}`, `{}` and `{}`",
+            r.row.name, r.period.name, r.value.name
+        )));
+    }
+    Ok(out)
+}
+
+/// The largest whole number a double holds exactly, 2^53 - 1: what `Number.isSafeInteger` accepts.
+const SAFE_INT: f64 = 9_007_199_254_740_991.0;
+
+/// A parsed JSON document. Numbers keep their text: the counters read them as text too.
+#[derive(Debug)]
+enum Doc {
+    Null,
+    Bool,
+    Num(String),
+    Str(String),
+    Arr(Vec<Doc>),
+    Obj(Vec<(String, Doc)>),
+}
+
+impl Doc {
+    /// RFC 8259, strictly: what `JSON.parse` accepts, so the Rust counter and the TypeScript one
+    /// read the same documents. A key repeated in an object keeps its last value, as `JSON.parse`
+    /// does. Nesting deeper than 1000 is refused.
+    fn parse(text: &str) -> Result<Doc, String> {
+        let mut p = Parser {
+            b: text.as_bytes(),
+            i: 0,
+        };
+        p.ws();
+        let d = p.value(0)?;
+        p.ws();
+        if p.i != p.b.len() {
+            return Err(format!("stray text at byte {}", p.i));
+        }
+        Ok(d)
+    }
+
+    /// A member of a period: a string, or a whole number written out.
+    fn as_member(&self) -> Option<String> {
+        match self {
+            Doc::Str(s) => Some(s.clone()),
+            Doc::Num(_) => self.as_figure(),
+            _ => None,
+        }
+    }
+
+    /// A figure the counter can sum: a string (checked later, as a CSV cell is), or a number that
+    /// is a whole number a double holds exactly, written without a fraction or exponent.
+    fn as_figure(&self) -> Option<String> {
+        match self {
+            Doc::Str(s) => Some(s.clone()),
+            Doc::Num(t) => {
+                let v: f64 = t.parse().ok()?;
+                (v.is_finite() && v.fract() == 0.0 && v.abs() <= SAFE_INT).then(|| (v as i64).to_string())
+            }
+            _ => None,
+        }
+    }
+}
+
+struct Parser<'a> {
+    b: &'a [u8],
+    i: usize,
+}
+
+impl Parser<'_> {
+    fn ws(&mut self) {
+        while matches!(self.b.get(self.i), Some(b' ' | b'\t' | b'\n' | b'\r')) {
+            self.i += 1;
+        }
+    }
+
+    fn eat(&mut self, lit: &str, d: Doc) -> Result<Doc, String> {
+        if self.b[self.i..].starts_with(lit.as_bytes()) {
+            self.i += lit.len();
+            Ok(d)
+        } else {
+            Err(format!("unexpected text at byte {}", self.i))
+        }
+    }
+
+    fn value(&mut self, depth: usize) -> Result<Doc, String> {
+        if depth > 1000 {
+            return Err("nested too deep".into());
+        }
+        match self.b.get(self.i) {
+            Some(b'{') => {
+                self.i += 1;
+                let mut kv = vec![];
+                self.ws();
+                if self.b.get(self.i) == Some(&b'}') {
+                    self.i += 1;
+                    return Ok(Doc::Obj(kv));
+                }
+                loop {
+                    self.ws();
+                    if self.b.get(self.i) != Some(&b'"') {
+                        return Err(format!("expected a key at byte {}", self.i));
+                    }
+                    let k = self.string()?;
+                    self.ws();
+                    if self.b.get(self.i) != Some(&b':') {
+                        return Err(format!("expected `:` at byte {}", self.i));
+                    }
+                    self.i += 1;
+                    self.ws();
+                    kv.push((k, self.value(depth + 1)?));
+                    self.ws();
+                    match self.b.get(self.i) {
+                        Some(b',') => self.i += 1,
+                        Some(b'}') => {
+                            self.i += 1;
+                            return Ok(Doc::Obj(kv));
+                        }
+                        _ => return Err(format!("expected `,` or `}}` at byte {}", self.i)),
+                    }
+                }
+            }
+            Some(b'[') => {
+                self.i += 1;
+                let mut v = vec![];
+                self.ws();
+                if self.b.get(self.i) == Some(&b']') {
+                    self.i += 1;
+                    return Ok(Doc::Arr(v));
+                }
+                loop {
+                    self.ws();
+                    v.push(self.value(depth + 1)?);
+                    self.ws();
+                    match self.b.get(self.i) {
+                        Some(b',') => self.i += 1,
+                        Some(b']') => {
+                            self.i += 1;
+                            return Ok(Doc::Arr(v));
+                        }
+                        _ => return Err(format!("expected `,` or `]` at byte {}", self.i)),
+                    }
+                }
+            }
+            Some(b'"') => Ok(Doc::Str(self.string()?)),
+            Some(b't') => self.eat("true", Doc::Bool),
+            Some(b'f') => self.eat("false", Doc::Bool),
+            Some(b'n') => self.eat("null", Doc::Null),
+            Some(b'-' | b'0'..=b'9') => self.number(),
+            _ => Err(format!("unexpected text at byte {}", self.i)),
+        }
+    }
+
+    fn number(&mut self) -> Result<Doc, String> {
+        let start = self.i;
+        let digits = |p: &mut Self| {
+            let s = p.i;
+            while matches!(p.b.get(p.i), Some(b'0'..=b'9')) {
+                p.i += 1;
+            }
+            p.i - s
+        };
+        if self.b.get(self.i) == Some(&b'-') {
+            self.i += 1;
+        }
+        match self.b.get(self.i) {
+            Some(b'0') => self.i += 1,
+            Some(b'1'..=b'9') => {
+                digits(self);
+            }
+            _ => return Err(format!("bad number at byte {start}")),
+        }
+        if self.b.get(self.i) == Some(&b'.') {
+            self.i += 1;
+            if digits(self) == 0 {
+                return Err(format!("bad number at byte {start}"));
+            }
+        }
+        if matches!(self.b.get(self.i), Some(b'e' | b'E')) {
+            self.i += 1;
+            if matches!(self.b.get(self.i), Some(b'+' | b'-')) {
+                self.i += 1;
+            }
+            if digits(self) == 0 {
+                return Err(format!("bad number at byte {start}"));
+            }
+        }
+        Ok(Doc::Num(String::from_utf8_lossy(&self.b[start..self.i]).into_owned()))
+    }
+
+    fn hex4(&mut self) -> Result<u32, String> {
+        let h = self
+            .b
+            .get(self.i..self.i + 4)
+            .and_then(|h| std::str::from_utf8(h).ok())
+            .filter(|h| h.bytes().all(|c| c.is_ascii_hexdigit()))
+            .ok_or_else(|| format!("bad \\u escape at byte {}", self.i))?;
+        self.i += 4;
+        u32::from_str_radix(h, 16).map_err(|e| e.to_string())
+    }
+
+    fn string(&mut self) -> Result<String, String> {
+        self.i += 1;
+        let mut out = String::new();
+        loop {
+            let start = self.i;
+            while let Some(&c) = self.b.get(self.i) {
+                if c == b'"' || c == b'\\' || c < 0x20 {
+                    break;
+                }
+                self.i += 1;
+            }
+            // The input is a &str, and the run stops only at ASCII bytes, so it is whole characters.
+            out.push_str(&String::from_utf8_lossy(&self.b[start..self.i]));
+            match self.b.get(self.i) {
+                Some(b'"') => {
+                    self.i += 1;
+                    return Ok(out);
+                }
+                Some(b'\\') => {
+                    self.i += 1;
+                    let e = self.b.get(self.i).copied();
+                    self.i += 1;
+                    match e {
+                        Some(b'"') => out.push('"'),
+                        Some(b'\\') => out.push('\\'),
+                        Some(b'/') => out.push('/'),
+                        Some(b'b') => out.push('\u{8}'),
+                        Some(b'f') => out.push('\u{c}'),
+                        Some(b'n') => out.push('\n'),
+                        Some(b'r') => out.push('\r'),
+                        Some(b't') => out.push('\t'),
+                        Some(b'u') => {
+                            let hi = self.hex4()?;
+                            if (0xD800..0xDC00).contains(&hi) && self.b[self.i..].starts_with(b"\\u") {
+                                let save = self.i;
+                                self.i += 2;
+                                let lo = self.hex4()?;
+                                if (0xDC00..0xE000).contains(&lo) {
+                                    let c = 0x10000 + ((hi - 0xD800) << 10) + (lo - 0xDC00);
+                                    out.push(char::from_u32(c).unwrap_or('\u{FFFD}'));
+                                    continue;
+                                }
+                                self.i = save;
+                            }
+                            // A lone surrogate is not a character: keep it distinct, spelled out.
+                            match char::from_u32(hi) {
+                                Some(c) => out.push(c),
+                                None => {
+                                    let _ = write!(out, "\u{FFFD}{hi:04x}");
+                                }
+                            }
+                        }
+                        _ => return Err(format!("bad escape at byte {}", self.i - 1)),
+                    }
+                }
+                _ => return Err(format!("unterminated or bad string at byte {}", self.i)),
+            }
+        }
+    }
 }
 
 /// Whether a period is over on `today`. A day or a week is keyed by its last day, so it is over
@@ -1308,11 +1667,24 @@ pub fn text(r: &Rule, from_file: &str) -> String {
         Cadence::Day => format!("the day is in column `{}`", r.period.name),
         Cadence::Month => format!("the month is in column `{}`", r.period.name),
     };
-    let _ = writeln!(
-        s,
-        "The counter reads the file {}. Columns are found by their header, never by position: one row per {} in column `{}`, {} in column `{}`, and {}. A figure that is not a plain number is not counted. A {} listed twice with two different figures makes the period unreadable, so it is not counted at all.",
-        r.file, r.row.label, r.row.name, r.value.label, r.value.name, when, r.row.label
-    );
+    if r.json {
+        let at = if r.rows_at.is_empty() {
+            "The document is the array of rows.".to_string()
+        } else {
+            format!("The rows are the array at `{}` in the document.", r.rows_at.join("."))
+        };
+        let _ = writeln!(
+            s,
+            "The counter reads the JSON document {}. {at} Fields are found by their exact name, never by position: one row per {} in field `{}`, {} in field `{}`, and {} in field `{}`. A period and a {} are text (a {} may also be a whole number); a figure is text holding a plain number, or a whole number. Anything else makes that row unreadable, and it is not counted. A {} listed twice with two different figures makes the period unreadable, so it is not counted at all.",
+            r.file, r.row.label, r.row.name, r.value.label, r.value.name, r.cadence_name(), r.period.name, r.row.label, r.row.label, r.row.label
+        );
+    } else {
+        let _ = writeln!(
+            s,
+            "The counter reads the file {}. Columns are found by their header, never by position: one row per {} in column `{}`, {} in column `{}`, and {}. A figure that is not a plain number is not counted. A {} listed twice with two different figures makes the period unreadable, so it is not counted at all.",
+            r.file, r.row.label, r.row.name, r.value.label, r.value.name, when, r.row.label
+        );
+    }
     let _ = writeln!(s);
     let _ = writeln!(s, "## How it is counted");
     let _ = writeln!(s);
@@ -1359,11 +1731,84 @@ pub fn text(r: &Rule, from_file: &str) -> String {
     s
 }
 
+/// The TypeScript for reading a JSON document into rows, written next to the counter. Plain text,
+/// not a format string: it is the second reader of the rule `json_rows` is the first of.
+const JSON_READER: &str = r#"/** Whole numbers a double holds exactly (what Number.isSafeInteger accepts) are read as the digits they are. */
+function whole(v: unknown): string | null {
+  return typeof v === "number" && Number.isSafeInteger(v) ? String(v) : null;
+}
+
+/**
+ * The rows of the JSON document: the objects in the array at ROWS_AT, fields found by exact name. A period is a
+ * string; a member is a string or a whole number; a value is a string or a whole number. A row that does not fit is
+ * skipped. A document that is not JSON, has no array there, or whose rows never carry the three fields is a source
+ * that changed shape.
+ */
+function jsonRows(text: string): { period: string; key: string; value: string }[] {
+  let node: unknown;
+  try { node = JSON.parse(text.replace(/^\uFEFF/, "")); } catch { throw new Error("source_changed_shape"); }
+  for (const step of ROWS_AT) {
+    if (node === null || typeof node !== "object" || Array.isArray(node) || !Object.prototype.hasOwnProperty.call(node, step)) throw new Error("source_changed_shape");
+    node = (node as Record<string, unknown>)[step];
+  }
+  if (!Array.isArray(node)) throw new Error("source_changed_shape");
+  const out: { period: string; key: string; value: string }[] = [];
+  let carried = false;
+  for (const o of node) {
+    if (o === null || typeof o !== "object" || Array.isArray(o)) continue;
+    const has = (k: string) => Object.prototype.hasOwnProperty.call(o, k);
+    if (!has(PERIOD) || !has(ROW) || !has(VALUE)) continue;
+    carried = true;
+    const rec = o as Record<string, unknown>;
+    const p = rec[PERIOD], k = rec[ROW], v = rec[VALUE];
+    const key = typeof k === "string" ? k : whole(k);
+    const value = typeof v === "string" ? v : whole(v);
+    if (typeof p !== "string" || key === null || value === null) continue;
+    out.push({ period: p, key, value });
+  }
+  if (node.length > 0 && !carried) throw new Error("source_changed_shape");
+  return out;
+}
+
+"#;
+
 /// The counter as a TypeScript module with no imports.
 pub fn typescript(r: &Rule, from_file: &str) -> String {
     let end = match r.cadence {
         Cadence::Week(d) => d as i64,
         _ => -1,
+    };
+    // A CSV header is matched without regard to case; a JSON field is matched exactly.
+    let name = |c: &Column| if r.json { c.name.clone() } else { c.name.to_lowercase() };
+    let rows_at_decl = if r.json {
+        let steps: Vec<String> = r.rows_at.iter().map(|k| json_string(k)).collect();
+        format!("\n/** Where the array of row objects sits: one object key per step; none means the document is the array. */\nconst ROWS_AT: string[] = [{}];", steps.join(", "))
+    } else {
+        String::new()
+    };
+    let json_reader = if r.json { JSON_READER } else { "" };
+    let (read_head, read_kv) = if r.json {
+        (
+            r#"  const periods = new Map<string, { by: Map<string, bigint>; conflict: boolean }>();
+  for (const o of jsonRows(text)) {
+    const period = o.period.slice(0, 10);"#,
+            r#"    const key = o.key.toUpperCase();
+    const raw = o.value;"#,
+        )
+    } else {
+        (
+            r#"  const lines = text.replace(/^﻿/, "").split(/\r?\n/);
+  const head = fields(lines[0] ?? "").map((h) => h.toLowerCase());
+  const iRow = head.indexOf(ROW), iPeriod = head.indexOf(PERIOD), iValue = head.indexOf(VALUE);
+  if (iRow < 0 || iPeriod < 0 || iValue < 0) throw new Error("source_changed_shape");
+  const periods = new Map<string, { by: Map<string, bigint>; conflict: boolean }>();
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i]) continue;
+    const f = fields(lines[i]);
+    const period = (f[iPeriod] ?? "").slice(0, 10);"#,
+            r#"    const key = (f[iRow] ?? "").toUpperCase();
+    const raw = f[iValue] ?? "";"#,
+        )
     };
     format!(
         r#"// Generated by typeshi from {from_file}. Do not edit: change the rule and run `typeshi rule {from_file} --emit ts`.
@@ -1382,7 +1827,7 @@ export const RULE_JSON = {json_lit};
 export const FILE = {file};
 const ROW = {row};
 const PERIOD = {period};
-const VALUE = {value};
+const VALUE = {value};{rows_at_decl}
 /** A period closes only with all of them in. */
 const ALL_IN = {all_in};
 /** The weekday a week ends on, 0 Sunday to 6 Saturday; -1 when the rule is not weekly. */
@@ -1449,29 +1894,20 @@ export function fields(line: string): string[] {{
   return out;
 }}
 
-/**
+{json_reader}/**
  * Count the file under the rule: every closed, complete period from `since` up to (not including) `today`, keyed by
  * the period, as the number a print carries.
  */
 export function count(text: string, opts: {{ since?: string; today?: string }} = {{}}): Map<string, number> {{
   const since = opts.since ?? "0000-00-00";
   const today = opts.today ?? new Date().toISOString().slice(0, 10);
-  const lines = text.replace(/^﻿/, "").split(/\r?\n/);
-  const head = fields(lines[0] ?? "").map((h) => h.toLowerCase());
-  const iRow = head.indexOf(ROW), iPeriod = head.indexOf(PERIOD), iValue = head.indexOf(VALUE);
-  if (iRow < 0 || iPeriod < 0 || iValue < 0) throw new Error("source_changed_shape");
-  const periods = new Map<string, {{ by: Map<string, bigint>; conflict: boolean }}>();
-  for (let i = 1; i < lines.length; i++) {{
-    if (!lines[i]) continue;
-    const f = fields(lines[i]);
-    const period = (f[iPeriod] ?? "").slice(0, 10);
+{read_head}
     if (!/^\d{{4}}-\d{{2}}-\d{{2}}$/.test(period) || period < since) continue;
     if (!isDay(period)) continue;
     const t = Date.parse(period + "T00:00:00Z");
     if (ENDS_ON >= 0 && new Date(t).getUTCDay() !== ENDS_ON) continue;
     if (MONTHLY && period.slice(8, 10) !== "01") continue;
-    const key = (f[iRow] ?? "").toUpperCase();
-    const raw = f[iValue] ?? "";
+{read_kv}
     if (!key || !PLAIN_NUMBER.test(raw)) continue;
     const v = exact(raw);
     if (v === null) continue;
@@ -1508,9 +1944,13 @@ export function count(text: string, opts: {{ since?: string; today?: string }} =
         bindings_lit = json_string(&r.bindings_json()),
         json_lit = json_string(&r.json()),
         file = json_string(&r.file),
-        row = json_string(&r.row.name.to_lowercase()),
-        period = json_string(&r.period.name.to_lowercase()),
-        value = json_string(&r.value.name.to_lowercase()),
+        row = json_string(&name(&r.row)),
+        period = json_string(&name(&r.period)),
+        value = json_string(&name(&r.value)),
+        rows_at_decl = rows_at_decl,
+        json_reader = json_reader,
+        read_head = read_head,
+        read_kv = read_kv,
         all_in = r.all_in,
         decimals = r.decimals,
         still = r.still_filling,

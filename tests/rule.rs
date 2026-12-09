@@ -342,6 +342,11 @@ fn a_monthly_market_opens_only_on_the_first() {
 
 /// Run the TypeScript counter typeshi writes for `r` on `csv`, with Node, and return what it counts.
 fn ts_count(r: &Rule, csv: &str, since: &str, today: &str) -> Vec<(String, f64)> {
+    ts_run(r, csv, since, today).unwrap_or_else(|e| panic!("{e}"))
+}
+
+/// The same, and the error the counter threw when it counted nothing.
+fn ts_run(r: &Rule, csv: &str, since: &str, today: &str) -> Result<Vec<(String, f64)>, String> {
     // One directory per call: the tests run in parallel, so a shared one would mix their files.
     static RUN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let n = RUN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
@@ -362,7 +367,9 @@ fn ts_count(r: &Rule, csv: &str, since: &str, today: &str) -> Vec<(String, f64)>
         .output()
         .expect("node 22 or later runs the generated TypeScript counter");
     let _ = std::fs::remove_dir_all(&dir);
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    if !out.status.success() {
+        return Err(String::from_utf8_lossy(&out.stderr).into_owned());
+    }
     let pairs: Vec<(String, f64)> = String::from_utf8(out.stdout)
         .unwrap()
         .trim()
@@ -376,7 +383,7 @@ fn ts_count(r: &Rule, csv: &str, since: &str, today: &str) -> Vec<(String, f64)>
             (k.trim_matches('"').to_string(), v.parse().unwrap())
         })
         .collect();
-    pairs
+    Ok(pairs)
 }
 
 fn one_member(src: &str) -> String {
@@ -459,4 +466,203 @@ fn a_month_is_keyed_by_its_first_day_only() {
         ts_count(&r, csv, "2026-01-01", "2026-12-07"),
         vec![("2026-11-01".to_string(), 5.0)]
     );
+}
+
+// ---------------------------------------------------------------------------------------------
+// `read json`: a source that is a JSON document, not a CSV file
+// ---------------------------------------------------------------------------------------------
+
+const EVICTIONS: &str = r#"
+no_cap EVICTIONS {
+    version 1 from "2026-12-09";
+    rulebook "Rulebook v0.2, 2026-10-04";
+    counts "Eviction filings logged in the day, added across the five boroughs.";
+    unit "filing" "filings";
+    decimals 0;
+    grade candidate;
+    source "City court filings" { page "https://data.example.gov/evictions"; terms "Open data, CC0."; }
+    rights clean { terms_page "https://data.example.gov/terms"; clause "Open data."; read_on "2026-12-09"; }
+    read json "https://data.example.gov/api/evictions.json" {
+        rows at "data.items";
+        one_row_per "borough" = Borough;
+        period day = "filed-on";
+        value "filings" = n;
+    }
+    sum over 5 "boroughs";
+    not seasonally_adjusted;
+    no rounding;
+    still_filling 0;
+    close {
+        lands about 2 days after "the court's daily file";
+        open until all 5 in;
+        never lands => void;
+        corrections append;
+    }
+}
+"#;
+
+fn evictions() -> Rule {
+    rule::from_source(EVICTIONS)
+        .unwrap_or_else(|d| panic!("{d:?}"))
+        .remove(0)
+}
+
+fn day_doc(rows: &[&str]) -> String {
+    format!(r#"{{"meta":{{"n":1}},"data":{{"items":[{}]}}}}"#, rows.join(","))
+}
+
+#[test]
+fn a_json_rule_says_it_reads_json_and_where() {
+    let r = evictions();
+    assert!(r.json);
+    assert_eq!(r.rows_at, ["data", "items"]);
+    // The words a reader sees name the format and the place; the CSV words are untouched.
+    assert!(
+        r.json().contains("JSON objects in the array at `data.items`"),
+        "{}",
+        r.json()
+    );
+    assert!(rule::text(&r, "rules/e.shi").contains("The rows are the array at `data.items`"));
+    assert!(r.bindings_json().contains("\"format\":\"json\""));
+    // Field names are matched exactly in JSON, so the bindings keep their case.
+    assert!(r.bindings_json().contains("\"row\":\"Borough\""));
+    assert_ne!(r.hash(), layoffs().hash());
+}
+
+#[test]
+fn the_json_columns_move_the_code_hash() {
+    let a = evictions();
+    let b = rule::from_source(&EVICTIONS.replace("= Borough;", "= borough;"))
+        .unwrap()
+        .remove(0);
+    // Same words but a different field to read: the rule hash is the same, the code hash is not.
+    assert_ne!(a.json(), b.json().replace("borough", "Borough"));
+    assert_ne!(a.code_hash(), b.code_hash());
+}
+
+#[test]
+fn both_counters_read_a_json_document_the_same_way() {
+    let r = evictions();
+    let ok = |b: &str, d: &str, n: &str| format!(r#"{{"Borough":"{b}","filed-on":"{d}","n":{n}}}"#);
+    let rows: Vec<String> = vec![
+        // 2026-12-01: five boroughs, one of them a number written as a string and one as a whole number.
+        ok("BX", "2026-12-01", "10"),
+        ok("BK", "2026-12-01", r#""20""#),
+        ok("MN", "2026-12-01", "30.0"),
+        ok("QN", "2026-12-01", "40"),
+        ok("SI", "2026-12-01", "5"),
+        // 2026-12-02: a fraction is no whole number, so that row is unreadable and the day is short.
+        ok("BX", "2026-12-02", "1.5"),
+        ok("BK", "2026-12-02", "2"),
+        ok("MN", "2026-12-02", "3"),
+        ok("QN", "2026-12-02", "4"),
+        ok("SI", "2026-12-02", "5"),
+        // 2026-12-03: complete, with a repeated row that agrees, a null row, a row that is not an object, and a
+        // boroughs in lower case that counts as the same one.
+        ok("BX", "2026-12-03", "1"),
+        ok("bx", "2026-12-03", "1"),
+        ok("BK", "2026-12-03", "2"),
+        ok("MN", "2026-12-03", "3"),
+        ok("QN", "2026-12-03", "4"),
+        ok("SI", "2026-12-03", "5"),
+        "null".to_string(),
+        "7".to_string(),
+        r#"{"Borough":null,"filed-on":"2026-12-03","n":99}"#.to_string(),
+        // 2026-12-04: the same borough twice with two figures: the day is unreadable.
+        ok("BX", "2026-12-04", "1"),
+        ok("BX", "2026-12-04", "2"),
+        ok("BK", "2026-12-04", "2"),
+        ok("MN", "2026-12-04", "3"),
+        ok("QN", "2026-12-04", "4"),
+        ok("SI", "2026-12-04", "5"),
+        // 2026-12-05: a repeated key in one object keeps the last figure, as JSON.parse does; an escaped key is the
+        // same field.
+        r#"{"Borough":"BX","filed-on":"2026-12-05","n":999,"n":1}"#.to_string(),
+        r#"{"Borough":"BK","filed-on":"2026-12-05","n":2}"#.to_string(),
+        r#"{"Borough":"MN","filed-on":"2026-12-05","n":3}"#.to_string(),
+        r#"{"Borough":"QN","filed-on":"2026-12-05","n":4}"#.to_string(),
+        r#"{"Boro\u0075gh":"SI","filed-on":"2026-12-05","n":5}"#.to_string(),
+        // a day that does not exist, and a day not over yet
+        ok("BX", "2026-02-30", "1"),
+        ok("BX", "2026-12-09", "1"),
+    ];
+    let doc = day_doc(&rows.iter().map(String::as_str).collect::<Vec<_>>());
+    let want = vec![
+        ("2026-12-01".to_string(), 105),
+        ("2026-12-03".to_string(), 15),
+        ("2026-12-05".to_string(), 15),
+    ];
+    let rust = rule::count(&r, &doc, "2026-01-01", "2026-12-09").unwrap();
+    assert_eq!(rust.into_iter().collect::<Vec<_>>(), want);
+    let ts = ts_count(&r, &doc, "2026-01-01", "2026-12-09");
+    assert_eq!(ts, want.iter().map(|(k, v)| (k.clone(), *v as f64)).collect::<Vec<_>>());
+    // A byte order mark in front is ignored by both.
+    let bom = format!("\u{feff}{doc}");
+    assert_eq!(rule::count(&r, &bom, "2026-01-01", "2026-12-09").unwrap().len(), 3);
+    assert_eq!(ts_count(&r, &bom, "2026-01-01", "2026-12-09").len(), 3);
+}
+
+#[test]
+fn a_json_source_that_changed_shape_counts_nothing_in_both() {
+    let r = evictions();
+    let rows = r#"{"Borough":"BX","filed-on":"2026-12-01","n":1}"#;
+    for (why, doc) in [
+        ("not json", "Borough,filed-on,n\nBX,2026-12-01,1".to_string()),
+        ("trailing comma", r#"{"data":{"items":[],}}"#.to_string()),
+        ("no data key", format!(r#"{{"items":[{rows}]}}"#)),
+        ("no array", r#"{"data":{"items":{"a":1}}}"#.to_string()),
+        (
+            "a different field",
+            r#"{"data":{"items":[{"Borough":"BX","day":"2026-12-01","n":1}]}}"#.to_string(),
+        ),
+    ] {
+        assert!(
+            rule::count(&r, &doc, "2026-01-01", "2026-12-09").is_err(),
+            "rust: {why}"
+        );
+        assert!(ts_run(&r, &doc, "2026-01-01", "2026-12-09").is_err(), "ts: {why}");
+    }
+    // An empty array is a quiet period, not a changed shape.
+    let empty = day_doc(&[]);
+    assert!(rule::count(&r, &empty, "2026-01-01", "2026-12-09").unwrap().is_empty());
+    assert!(ts_count(&r, &empty, "2026-01-01", "2026-12-09").is_empty());
+}
+
+#[test]
+fn a_json_document_may_be_the_array_itself() {
+    let src = EVICTIONS.replace("        rows at \"data.items\";\n", "");
+    let r = rule::from_source(&src).unwrap().remove(0);
+    assert!(r.rows_at.is_empty());
+    let rows = ["BX", "BK", "MN", "QN", "SI"]
+        .iter()
+        .map(|b| format!(r#"{{"Borough":"{b}","filed-on":"2026-12-01","n":2}}"#))
+        .collect::<Vec<_>>()
+        .join(",");
+    let doc = format!("[{rows}]");
+    let want = vec![("2026-12-01".to_string(), 10)];
+    assert_eq!(
+        rule::count(&r, &doc, "2026-01-01", "2026-12-09")
+            .unwrap()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        want
+    );
+    assert_eq!(
+        ts_count(&r, &doc, "2026-01-01", "2026-12-09"),
+        vec![("2026-12-01".to_string(), 10.0)]
+    );
+}
+
+#[test]
+fn a_json_read_is_refused_when_it_is_malformed() {
+    let bad = |from: &str, to: &str| {
+        let err = rule::from_source(&EVICTIONS.replace(from, to)).unwrap_err();
+        err.iter().map(|d| d.msg.clone()).collect::<Vec<_>>().join(" | ")
+    };
+    assert!(bad("rows at \"data.items\";", "rows at \"data..items\";").contains("rows at"));
+    assert!(bad("rows at \"data.items\";", "rows \"data\";").contains("rows \"data\""));
+    assert!(bad("one_row_per \"borough\" = Borough;", "").contains("needs `one_row_per`"));
+    // `rows at` belongs to a json read, not a csv one.
+    let csv = EVICTIONS.replace("read json", "read csv");
+    assert!(rule::from_source(&csv).is_err());
 }

@@ -207,7 +207,7 @@ That is real rustc output against Anchor 1.2, kept in [`tests/fixtures/rustc`](t
 | `typeshi expand <file>` | print the Rust a `.shi` turns into |
 | `typeshi allowance <file>` | every `pocket_money` in the file as wallet policy JSON. `--to cdp`, `turnkey` or `privy` for one |
 | `typeshi rule <file>` | a `no_cap` counting rule in plain English with its hash. `--emit json`, `hash`, `ts`, `anchor` or `manifest` for the other targets |
-| `typeshi count <file> <csv>` | count a source file under a `no_cap` rule: one line per closed period. `--since`, `--today`, `--json` |
+| `typeshi count <file> <data>` | count a CSV or JSON source file under a `no_cap` rule: one line per closed period. `--since`, `--today`, `--json` |
 | `typeshi fud [dir]` | a roast of your code |
 | `typeshi wen moon` | soon™ |
 
