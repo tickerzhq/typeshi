@@ -1,0 +1,13 @@
+{
+  "generated": "bench/publish.mjs",
+  "suites": {
+    "exploits": null,
+    "roundtrip": null,
+    "speed": null,
+    "targets": null,
+    "tools": null,
+    "fixrate": null,
+    "verify": null,
+    "evolve": null
+  }
+}

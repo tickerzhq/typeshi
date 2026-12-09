@@ -1,0 +1,52 @@
+/* The scoreboard: plain hairline tables, the run stamp under each heading. */
+.section {
+  margin: 0 0 var(--space-2xl);
+}
+.h2 {
+  margin: 0 0 var(--space-2xs);
+  font: var(--weight-bold) var(--step-section) / var(--leading-heading) var(--font-sans);
+}
+.h3 {
+  margin: var(--space-l) 0 var(--space-2xs);
+  font: var(--weight-bold) var(--step-lede) / var(--leading-snug) var(--font-sans);
+}
+.stamp {
+  margin: 0 0 var(--space-s);
+  font: var(--weight-regular) var(--step-small) / var(--leading-body) var(--font-mono);
+  color: var(--text-tertiary);
+}
+.big {
+  font: var(--weight-bold) var(--step-lede) / var(--leading-snug) var(--font-sans);
+}
+.note {
+  font-size: var(--step-small);
+  color: var(--text-secondary);
+}
+.notrun {
+  margin: 0 0 var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  border-left: 2px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+/* Wide tables scroll inside themselves, never the page. */
+.scroll {
+  overflow-x: auto;
+  margin: 0 0 var(--space-m);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step-small);
+  font-variant-numeric: tabular-nums;
+}
+.table th,
+.table td {
+  padding: var(--space-2xs) var(--space-xs) var(--space-2xs) 0;
+  border-bottom: 1px solid var(--border-default);
+  text-align: left;
+  vertical-align: baseline;
+}
+.table th {
+  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+}
