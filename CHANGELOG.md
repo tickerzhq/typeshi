@@ -6,6 +6,7 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 ### Counting rules
 
+- `count rows;` in a `no_cap` rule: the number is how many rows a period has, for event logs with no member list and no figure (`open until the day is over;` closes it). Works on CSV and JSON, in both counters.
 - `read json "url" { rows at "a.b"; one_row_per ...; period ...; value ...; }`: a `no_cap` rule can read a JSON document (a Socrata-style array of row objects) as well as a CSV file. The Rust recount and the generated TypeScript counter read it the same way, and a test runs both on the same documents. Existing CSV rules, hashes and generated files are byte for byte the same.
 
 ## [0.1.0] - 2026-11-24

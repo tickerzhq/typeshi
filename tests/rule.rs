@@ -666,3 +666,112 @@ fn a_json_read_is_refused_when_it_is_malformed() {
     let csv = EVICTIONS.replace("read json", "read csv");
     assert!(rule::from_source(&csv).is_err());
 }
+
+// ---------------------------------------------------------------------------------------------
+// `count rows`: the number is how many rows a period has
+// ---------------------------------------------------------------------------------------------
+
+fn filings(format: &str) -> String {
+    let mut s = EVICTIONS
+        .replace("EVICTIONS", "FILINGS")
+        .replace("        one_row_per \"borough\" = Borough;\n", "")
+        .replace("        value \"filings\" = n;\n", "")
+        .replace("sum over 5 \"boroughs\";", "count rows;")
+        .replace("open until all 5 in;", "open until the day is over;")
+        .replace("added across the five boroughs", "one per row of the court's file");
+    if format == "csv" {
+        s = s
+            .replace("read json", "read csv")
+            .replace("        rows at \"data.items\";\n", "");
+    }
+    s
+}
+
+#[test]
+fn a_rule_can_count_rows_in_json_and_csv() {
+    let r = rule::from_source(&filings("json"))
+        .unwrap_or_else(|d| panic!("{d:?}"))
+        .remove(0);
+    assert!(r.count_rows);
+    assert!(r.json().contains("count of the rows in the day"), "{}", r.json());
+    assert!(r.json().contains("counted from every row in the day"));
+    assert!(rule::text(&r, "rules/f.shi").contains("Every row with a real day there counts once"));
+    assert!(r.bindings_json().contains("\"count\":\"rows\""));
+    let doc = day_doc(&[
+        r#"{"filed-on":"2026-12-01","x":1}"#,
+        r#"{"filed-on":"2026-12-01"}"#,
+        r#"{"filed-on":"2026-12-01T09:30:00"}"#,
+        r#"{"filed-on":"2026-12-01"}"#, // a row listed twice counts twice: rows are events
+        r#"{"filed-on":"2026-12-02"}"#,
+        r#"{"filed-on":"2026-02-30"}"#, // no such day
+        r#"{"filed-on":12}"#,           // a period is text
+        r#"{"other":"2026-12-02"}"#,    // no period: not a row of this rule
+        r#"{"filed-on":"2026-12-09"}"#, // not over yet
+    ]);
+    let want = vec![("2026-12-01".to_string(), 4), ("2026-12-02".to_string(), 1)];
+    assert_eq!(
+        rule::count(&r, &doc, "2026-01-01", "2026-12-09")
+            .unwrap()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        want
+    );
+    assert_eq!(
+        ts_count(&r, &doc, "2026-01-01", "2026-12-09"),
+        want.iter().map(|(k, v)| (k.clone(), *v as f64)).collect::<Vec<_>>()
+    );
+    // A different shape counts nothing, in both.
+    for bad in [r#"{"data":{"items":[{"day":"2026-12-01"}]}}"#, "not json"] {
+        assert!(rule::count(&r, bad, "2026-01-01", "2026-12-09").is_err());
+        assert!(ts_run(&r, bad, "2026-01-01", "2026-12-09").is_err());
+    }
+
+    let c = rule::from_source(&filings("csv"))
+        .unwrap_or_else(|d| panic!("{d:?}"))
+        .remove(0);
+    let csv = "Filed-On,Court\n2026-12-01,a\n2026-12-01,a\n2026-12-01,b\n2026-12-02,a\n2026-12-09,a\n\n";
+    let want = vec![("2026-12-01".to_string(), 3), ("2026-12-02".to_string(), 1)];
+    assert_eq!(
+        rule::count(&c, csv, "2026-01-01", "2026-12-09")
+            .unwrap()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        want
+    );
+    assert_eq!(
+        ts_count(&c, csv, "2026-01-01", "2026-12-09"),
+        want.iter().map(|(k, v)| (k.clone(), *v as f64)).collect::<Vec<_>>()
+    );
+    assert!(rule::count(&c, "Court\na\n", "2026-01-01", "2026-12-09").is_err());
+    assert!(ts_run(&c, "Court\na\n", "2026-01-01", "2026-12-09").is_err());
+}
+
+#[test]
+fn a_count_of_rows_and_a_sum_do_not_mix() {
+    let msgs = |src: String| -> String {
+        rule::from_source(&src)
+            .unwrap_err()
+            .iter()
+            .map(|d| d.msg.clone())
+            .collect::<Vec<_>>()
+            .join(" | ")
+    };
+    // counting rows with a member and a figure
+    let both = filings("json").replace(
+        "        period day",
+        "        one_row_per \"court\" = Court;\n        period day",
+    );
+    assert!(msgs(both).contains("reads no member and no figure"));
+    // counting rows but waiting for members
+    let wait = filings("json").replace("open until the day is over;", "open until all 5 in;");
+    assert!(msgs(wait).contains("no member list to wait for"));
+    // a period that is not the read's
+    let other = filings("json").replace("open until the day is over;", "open until the month is over;");
+    assert!(msgs(other).contains("but its period is a day"));
+    // fractions
+    let frac = filings("json").replace("decimals 0;", "decimals 2;");
+    assert!(msgs(frac).contains("whole number"));
+    // a sum that says it closes when the day is over
+    let sum = EVICTIONS.replace("open until all 5 in;", "open until the day is over;");
+    assert!(msgs(sum).contains("is for a rule that counts rows"));
+}
