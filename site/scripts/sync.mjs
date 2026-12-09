@@ -419,7 +419,7 @@ const rule = (() => {
   ];
   return {
     file, ticker: ok.ticker, hash: ok.hash, codeHash: ok.code_hash,
-    drift: { lines: hero, said: SAID, drift: DRIFT, message: `error[${d.code}]: ${d.message}`, at: at.trim().replace("-->", "-->"), help: help.trim() },
+    drift: { lines: hero, said: SAID, drift: DRIFT, message: `error[${d.code}]: ${d.message}`, at: at.trim(), help: help.trim() },
     source: block.map((l) => ({ ...l, link: l.text.trim().startsWith("period") })),
     copies,
   };
