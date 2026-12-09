@@ -4,6 +4,10 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Counting rules
+
+- `read json "url" { rows at "a.b"; one_row_per ...; period ...; value ...; }`: a `no_cap` rule can read a JSON document (a Socrata-style array of row objects) as well as a CSV file. The Rust recount and the generated TypeScript counter read it the same way, and a test runs both on the same documents. Existing CSV rules, hashes and generated files are byte for byte the same.
+
 ## [0.1.0] - 2026-11-24
 
 The first release. Binaries for Linux x86_64, macOS (Apple silicon and Intel) and Windows x86_64, with SHA256 checksums, are on the release page.

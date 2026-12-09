@@ -9,7 +9,7 @@ compiles it to every place the rule has to be the same:
 | the rule as data | `typeshi rule r.shi --emit json` | `tickerz-rule/1` canonical JSON, byte for byte what tickerz.com serves |
 | the rule in words | `typeshi rule r.shi` | plain English for an auditor or a venue's rulebook, every sentence generated from what the counter does |
 | the counter | `typeshi rule r.shi --emit ts` | a TypeScript module with no imports: the site reads with it, the public recount runs it |
-| the recount | `typeshi count r.shi source.csv` | the compiler runs the rule itself: a second counter, written apart from the TypeScript one |
+| the recount | `typeshi count r.shi source.csv` | the compiler runs the rule itself: a second counter, written apart from the TypeScript one. The source is the CSV or JSON file the rule reads |
 | the contract | `typeshi rule r.shi --emit anchor` | an Anchor 1.2 program that settles a market on the feed, only on a final print, only while the feed's rule hash is this one |
 
 So the rule, the code, the recount and the contract cannot drift apart: they are one file. And
@@ -81,6 +81,7 @@ Every statement ends with `;` or a `{ ... }` block. Each is said once. All are r
 | `source "name" { page "..."; terms "..."; }` | where a reader checks the source, and its terms | `source` |
 | `rights clean\|consent_needed\|blocked { terms_page; clause; read_on; }` | the source's terms, quoted word for word, and the day read. Rights are quoted, never assumed | `rights` |
 | `read csv "url" { one_row_per "label" = col; period ... = col; value "label" = col; }` | the file and its columns, found by header name, any case, never by position | `query` |
+| `read json "url" { rows at "a.b"; one_row_per "label" = field; period ... = field; value "label" = field; }` | a JSON document: the array of row objects at `a.b` (leave `rows at` out when the document is the array), fields found by exact name. A name with a dash or a capital is written as a string | `query` |
 | `period week ending <day> = col;` / `period day = col;` / `period month = col;` | the period column and cadence. A week is keyed by the day it ends on; a row keyed by any other day is not a week | `cadence`, `query.rows` |
 | `sum over N "group";` | the number is the sum of the value over N members | `aggregation`, `precision` |
 | `not seasonally_adjusted;` / `seasonally_adjusted;` | whether the figure is adjusted | `precision` |
@@ -108,6 +109,26 @@ The TypeScript counter and `typeshi count` do the same thing, and CI runs both o
    counters give the same digits. A total too big for the signed 64-bit integer a print carries
    is not counted by either.
 6. The newest `still_filling` periods are left out.
+
+## Reading JSON
+
+`read json` is the same rule over a different file. The rows are the objects in the array at `rows at`
+(object keys joined by dots; no line means the document is the array). A row is read like a CSV row, with
+these differences, which both counters share:
+
+- Fields are found by exact name. `"filed-on"` and a bare `Borough` are both fine; `borough` is another field.
+- A period is a JSON string whose first 10 characters are the day. A member is a string or a whole number.
+- A figure is a string holding a plain number (`"1.5"`, `"2e3"`), or a JSON number that is a whole number a
+  double holds exactly (up to 2^53 - 1). A JSON number with a fraction (`1.5`) is unreadable, never rounded:
+  write the source's figure as a string if it needs a fraction. A row that does not fit is skipped, as a CSV
+  cell that is not a number is.
+- A repeated key in one object keeps its last value, as `JSON.parse` does.
+- A document that is not JSON, has no array at the path, or whose rows never carry the three fields is a
+  source that changed shape: nothing is counted, in both counters.
+
+The rule JSON says which format it reads and where (`query.rows` ends `JSON objects in the array at
+`data.items``), so the format is part of the hash. The code hash covers the exact field names, the path and
+the format.
 
 ## The settlement program
 
@@ -150,8 +171,9 @@ bindings into the published hash itself is a new rule version, and goes through 
 
 ## Not yet
 
-- Sources other than one CSV file: JSON APIs (BLS, Socrata), several files summed, a chain's own
-  records. `$JOBS` and `$CPI` need a JSON read and a `change` and `percent change` transform.
+- Sources other than one CSV file or one JSON document: several files summed, a chain's own records,
+  a period spread over two fields (BLS writes a year and `M01`). `$JOBS` and `$CPI` need that and a
+  `change` and `percent change` transform.
 - Transforms other than none, and aggregations other than a sum over a fixed set.
 - Verifying the publisher's Ed25519 signature on the report inside the settlement program; it
   trusts the oracle program's account, which only the publisher can write.
