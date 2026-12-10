@@ -12,8 +12,6 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use typeshi::banter;
 use typeshi::remap::{Generated, Remap};
 
-mod proof;
-
 const WAGMI: i32 = 0;
 const NGMI: i32 = 1;
 
@@ -1118,7 +1116,6 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
             return NGMI;
         }
     };
-    let text = String::from_utf8_lossy(&bytes);
     let today = flags.today.clone().unwrap_or_else(|| {
         let secs = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -1127,19 +1124,20 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
         typeshi::rule::civil_from_days((secs / 86_400) as i64)
     });
     let since = flags.since.as_deref().unwrap_or("0000-01-01");
-    match typeshi::rule::count(&r, &text, since, &today) {
-        Ok(periods) if flags.emit.as_deref() == Some("lean") => {
-            match proof::daily_rows(&r, &bytes, &text, since, &today, &periods) {
-                Ok(lean) => {
-                    print!("{lean}");
-                    WAGMI
-                }
-                Err(error) => {
-                    eprintln!("error: {error}");
-                    NGMI
-                }
+    if flags.emit.as_deref() == Some("lean") {
+        return match typeshi::proof::daily_rows(&r, &bytes, since, &today) {
+            Ok(replay) => {
+                print!("{}", replay.proof);
+                WAGMI
             }
-        }
+            Err(error) => {
+                eprintln!("error: {error}");
+                NGMI
+            }
+        };
+    }
+    let text = String::from_utf8_lossy(&bytes);
+    match typeshi::rule::count(&r, &text, since, &today) {
         Ok(periods) => {
             for (p, v) in &periods {
                 if flags.json {

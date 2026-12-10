@@ -93,6 +93,53 @@ pub fn rule(src: &str, file: &str) -> String {
     }
 }
 
+fn replay_error(error: &str, diags: &[String]) -> String {
+    format!(
+        "{{\"ok\":false,\"error\":{},\"diags\":[{}]}}",
+        esc(error),
+        diags.join(",")
+    )
+}
+
+/// Export a Lean file and the readings for a daily CSV row-count rule. No code is executed by the exporter.
+#[wasm_bindgen]
+pub fn lean_replay(src: &str, csv: &str, since: &str, today: &str) -> String {
+    if src.len() > 64 * 1024 {
+        return replay_error("the rule exceeds 64 KiB", &[]);
+    }
+    if csv.len() > 1024 * 1024 {
+        return replay_error("the CSV exceeds 1 MiB", &[]);
+    }
+    let rules = match typeshi::rule::from_source(src) {
+        Ok(rules) if rules.len() == 1 => rules,
+        Ok(_) => return replay_error("add exactly one no_cap rule", &[]),
+        Err(diags) => {
+            let rendered: Vec<String> = diags.iter().map(|d| diag_json(d, src, "rule.shi")).collect();
+            return replay_error("the counting rule did not compile", &rendered);
+        }
+    };
+    let rule = &rules[0];
+    match typeshi::proof::daily_rows(rule, csv.as_bytes(), since, today) {
+        Ok(replay) => {
+            let readings: Vec<String> = replay
+                .readings
+                .iter()
+                .map(|(period, value)| format!("{{\"period\":{},\"value\":\"{value}\"}}", esc(period)))
+                .collect();
+            format!(
+                "{{\"ok\":true,\"ticker\":{},\"proof\":{},\"readings\":[{}],\"rule_hash\":{},\"code_hash\":{},\"source_hash\":{},\"diags\":[]}}",
+                esc(&rule.ticker),
+                esc(&replay.proof),
+                readings.join(","),
+                esc(&replay.rule_hash),
+                esc(&replay.code_hash),
+                esc(&replay.source_hash),
+            )
+        }
+        Err(error) => replay_error(&error, &[]),
+    }
+}
+
 /// The escalating verdict after `streak` failed builds in a row.
 #[wasm_bindgen]
 pub fn escalation(streak: u32) -> String {

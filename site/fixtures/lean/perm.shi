@@ -1,0 +1,36 @@
+// perm.shi: written by the index factory from the series data.nola.gov/rcm3-fn58. Do not edit by hand: the factory writes it again.
+no_cap PERM {
+    version 1 from "2026-12-09";
+    rulebook "Rulebook v0.2, 2026-10-04";
+    counts "Rows of Permits (data.nola.gov, dataset rcm3-fn58) dated on the day in filingdate, one per row of the file, as the publisher dates them. Rows dated before 2026-01-01 are not read.";
+    unit "row" "rows";
+    decimals 0;
+    grade display;
+
+    source "data.nola.gov, dataset rcm3-fn58, Permits" {
+        page "https://data.nola.gov/d/rcm3-fn58";
+        terms "Open data, CC0 1.0 Universal.";
+    }
+
+    rights clean {
+        terms_page "http://creativecommons.org/publicdomain/zero/1.0/legalcode";
+        clause "Affirmer hereby overtly, fully, permanently, irrevocably and unconditionally waives, abandons, and surrenders all of Affirmer's Copyright and Related Rights and associated claims and causes of action, whether now known or unknown (including existing as well as future claims and causes of action), in the Work (i) in all territories worldwide, (ii) for the maximum duration provided by applicable law or treaty (including future time extensions), (iii) in any current or future medium and for any number of copies, and (iv) for any purpose whatsoever, including without limitation commercial, advertising or promotional purposes";
+        read_on "2026-12-09";
+    }
+
+    read csv "https://data.nola.gov/resource/rcm3-fn58.csv?$select=filingdate&$where=filingdate%20%3E%3D%20'2026-01-01T00%3A00%3A00'&$order=filingdate%20DESC&$limit=50000" {
+        period day = filingdate;
+    }
+
+    count rows;
+    not seasonally_adjusted;
+    no rounding;
+    still_filling 0;
+
+    close {
+        lands about 2 days after "the publisher's file";
+        open until the day is over;
+        never lands => void;
+        corrections append;
+    }
+}

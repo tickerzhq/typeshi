@@ -1,6 +1,6 @@
 // One compiler per page. Prefers a Web Worker; falls back to the main thread if the
 // browser won't start one (some privacy modes, old Safari).
-import type { CompileResult } from "./types";
+import type { CompileResult, LeanReplayRequest, LeanReplayResult } from "./types";
 import { WASM_URL } from "@/generated/wasm";
 
 type Pending = { resolve: (v: unknown) => void; reject: (e: Error) => void };
@@ -77,6 +77,19 @@ class Compiler {
       }
     }
     return (await this.mainThread()).escalation(streak);
+  }
+
+  async leanReplay(request: LeanReplayRequest): Promise<LeanReplayResult> {
+    if (this.worker) {
+      try {
+        return await this.ask<LeanReplayResult>({ kind: "leanReplay", ...request });
+      } catch {
+        this.fallBack();
+      }
+    }
+    const { src, csv, since, today } = request;
+    const m = await this.mainThread();
+    return JSON.parse(m.lean_replay(src, csv, since, today)) as LeanReplayResult;
   }
 }
 

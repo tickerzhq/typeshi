@@ -247,6 +247,7 @@ export default function Playground({
                 </option>
               ))}
             </select>
+            {full && <Link className={s.btn} href="/play/lean">Lean replay</Link>}
           </div>
           <div className={s.right}>
             <button
