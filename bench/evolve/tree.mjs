@@ -143,8 +143,17 @@ export function parseCode(text, v) {
           eat("#[", "account", "(");
           while (peek() !== ")") {
             if (peek() === "has_one") { eat("has_one", "="); attrs.push(["has_one", id()]); }
-            else if (peek() === "constraint" || peek() === "seeds") { attrs.push([T[i]]); let d = 0; while (!(d === 0 && (peek() === "," || peek() === ")"))) { if ("([".includes(T[i])) d++; if (")]".includes(T[i])) d--; i++; } }
-            else attrs.push([id()]);
+            else if (peek() === "constraint" || peek() === "seeds") {
+              attrs.push([peek()]);
+              let depth = 0;
+              while (!(depth === 0 && (peek() === "," || peek() === ")"))) {
+                const token = peek();
+                if (token === undefined) fail("the end of an account attribute");
+                if ("([".includes(token)) depth++;
+                if (")]".includes(token)) depth--;
+                i++;
+              }
+            } else attrs.push([id()]);
             if (peek() === ",") eat(",");
           }
           eat(")", "]");
