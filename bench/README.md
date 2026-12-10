@@ -36,6 +36,7 @@ On 2026-12-09 no key was provisioned in this environment, so every model suite h
 | runtime against hand-written Rust | not measured: typeshi emits plain Rust, and no hand-written twin exists to time |
 | source size | measured: typeshi source against the Rust it emits (a stand-in for hand-written Rust), in lexical tokens |
 | targets from one source | measured: `typeshi rule --emit` on every `rules/*.shi` |
+| owners, units, conservation | measured: 6 sound bench programs pass `typeshi check`, 7 broken ones are refused with the expected code |
 | one-try fix rate | harness ready: 14 tasks, with the grader checked against reference fixes. Needs a key |
 | agent success, AlgoVeri | harness ready: the 77 tasks for each of Dafny, Verus and Lean are fetched from the [published dataset](https://huggingface.co/datasets/zzzzzhy/algoveri) into `bench/data/` (gitignored). Needs a key and the verifiers |
 | VerifyThisBench, test plus judge | harness ready (`attempt()` with `judge: true`). No public dataset URL was found; set `BENCH_VERIFYTHIS` to a JSONL file. Best published result: 21 of 1,078 tool-task pairs |
@@ -45,14 +46,24 @@ On 2026-12-09 no key was provisioned in this environment, so every model suite h
 
 ## The syntax evolution loop
 
-`evolve/tree.mjs` holds one canonical typed program tree and three views of it: English, code and machine (JSON). A view is a set of line templates. `parse(render(tree))` must give back the same tree for every program in the corpus, and no line may match two templates. The test suite proves that an ambiguous view and a lossy view are both rejected.
+`evolve/tree.mjs` holds one canonical money tree and three views of it: code (real typeshi), English and machine (JSON). The tree holds what typeshi checks and nothing else:
+
+- **units**: tickers with their decimals, and prices with their quote and base (`ticker USDC = 6;`, `ticker SOL_USDC = 8 USDC / SOL;`);
+- **owners**: for each function, its signer and the accounts it reads or writes, each tied to the signer (`has_one`), `public`, or neither;
+- **conservation**: money in and out (`send_it!`), balance steps (add, subtract, set), a priced cover check, `#[printer_go_brrr]` for a function that mints on purpose, and `#[iou]` for money owed.
+
+The code view writes `gm!(...)`, `stealth_launch`, `frame`, one `cap_table` per function and `lock_in fn f(ctx, ...) -> W { ... were_so_back!() }`, and parses that typeshi back to the tree. `node bench/run.mjs roundtrip` checks, with no model:
+
+1. every view reads back to the same tree, on every program;
+2. English to tree to code to tree to JSON to tree gives the same tree;
+3. the code view and the compiler agree: each sound program (`CORPUS`) passes `typeshi check`, and each broken one (`NEGATIVES`) is refused with the code for what it breaks: owners `SHI001`, units `SHI002` and `SHI007`, conservation `SHI006`.
 
 Each generation (`evolve/evolve.mjs`):
 
-1. mutates the current view of each kind into candidates,
-2. drops any candidate that does not round-trip losslessly,
-3. has the model write every corpus task, given as prose intent, in the candidate's syntax,
-4. scores correct answers per thousand tokens (prompt, syntax spec and reply). An answer counts only if it parses to the exact tree,
+1. mutates the current view of each kind into candidates. Code views change only keywords the compiler accepts and layout (`CODE_CHOICES`: `frame` or `term_sheet`, `W` or `ebitda`, `number_go_up!` or `aura_farm!`, indent, inline fields, blank lines, signer first, `cuz` messages),
+2. drops any candidate that does not round-trip losslessly, and any code candidate the checker disagrees with,
+3. has the model write every corpus task, given as prose intent, in the candidate's syntax, shown one reference program that is not in the corpus,
+4. scores correct answers per thousand tokens (prompt, syntax spec and reply). An answer counts only if it parses to the exact tree, and a code answer only if `typeshi check` also passes it,
 5. ships a candidate only if its score is strictly higher than the current view's.
 
 Every generation is logged to `bench/generations/gen-NNN.json`, dry or live, with its mode, seed, commit and spend.

@@ -1,0 +1,69 @@
+{
+  "suite": "evolve",
+  "date": "2026-12-09T20:37:38.326Z",
+  "commit": "a7108d69da51779e46f005e6143efb672c1748e3",
+  "dirty": false,
+  "node": "v22.23.5",
+  "mode": "dry",
+  "spend": {
+    "mode": "dry",
+    "model": "none",
+    "provider": null,
+    "budgetUsd": 1,
+    "spentUsd": 0,
+    "calls": 0,
+    "inTokens": 0,
+    "outTokens": 0
+  },
+  "summary": {
+    "generationsRun": 3,
+    "shipped": [
+      {
+        "code": null,
+        "english": null,
+        "machine": null
+      },
+      {
+        "code": null,
+        "english": null,
+        "machine": null
+      },
+      {
+        "code": null,
+        "english": null,
+        "machine": null
+      }
+    ],
+    "current": {
+      "code": "code/v0",
+      "english": "english/v0",
+      "machine": "machine/v0"
+    }
+  },
+  "log": [
+    {
+      "generation": 1,
+      "shipped": {
+        "code": null,
+        "english": null,
+        "machine": null
+      }
+    },
+    {
+      "generation": 2,
+      "shipped": {
+        "code": null,
+        "english": null,
+        "machine": null
+      }
+    },
+    {
+      "generation": 3,
+      "shipped": {
+        "code": null,
+        "english": null,
+        "machine": null
+      }
+    }
+  ]
+}

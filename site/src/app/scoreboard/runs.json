@@ -2,8 +2,8 @@
   "generated": "bench/publish.mjs",
   "suites": {
     "exploits": {
-      "date": "2026-12-09T18:53:04.007Z",
-      "commit": "57a5bd24ec164a0e280826d1f9d0f5a50a973445",
+      "date": "2026-12-09T20:38:34.141Z",
+      "commit": "acfa9e869dd0da083840f7de3b7b36ab49bd366a",
       "mode": "real",
       "summary": {
         "refused": 8,
@@ -103,59 +103,172 @@
       ]
     },
     "roundtrip": {
-      "date": "2026-12-09T18:53:04.055Z",
-      "commit": "57a5bd24ec164a0e280826d1f9d0f5a50a973445",
+      "date": "2026-12-09T20:38:34.298Z",
+      "commit": "acfa9e869dd0da083840f7de3b7b36ab49bd366a",
       "mode": "real",
       "summary": {
         "views": 3,
         "allLossless": true,
         "crossViewFailures": 0,
-        "programs": 6
+        "programs": 13,
+        "goodPass": 6,
+        "good": 6,
+        "badRefused": 7,
+        "bad": 7,
+        "checkerAgrees": true
       },
       "views": [
         {
           "view": "code/v0",
-          "programs": 6,
+          "programs": 13,
           "lossless": true
         },
         {
           "view": "english/v0",
-          "programs": 6,
+          "programs": 13,
           "lossless": true
         },
         {
           "view": "machine/v0",
-          "programs": 6,
+          "programs": 13,
           "lossless": true
         }
-      ]
+      ],
+      "checker": {
+        "good": [
+          {
+            "tree": "vault",
+            "passes": true
+          },
+          {
+            "tree": "lend",
+            "passes": true
+          },
+          {
+            "tree": "feed",
+            "passes": true
+          },
+          {
+            "tree": "tip_jar",
+            "passes": true
+          },
+          {
+            "tree": "rewards",
+            "passes": true
+          },
+          {
+            "tree": "split",
+            "passes": true
+          }
+        ],
+        "bad": [
+          {
+            "tree": "open_jar",
+            "property": "owners",
+            "expect": "SHI001",
+            "why": "anyone can collect the jar: no has_one ties jar.cabal to the signer",
+            "refused": true,
+            "codes": [
+              "SHI001"
+            ],
+            "matched": true
+          },
+          {
+            "tree": "mixed_units",
+            "property": "units",
+            "expect": "SHI002",
+            "why": "SOL is credited to a USDC balance",
+            "refused": true,
+            "codes": [
+              "SHI006",
+              "SHI002"
+            ],
+            "matched": true
+          },
+          {
+            "tree": "wrong_pair",
+            "property": "units",
+            "expect": "SHI002",
+            "why": "an ETH/USDC price is written where a SOL/USDC price belongs (Moonwell)",
+            "refused": true,
+            "codes": [
+              "SHI002"
+            ],
+            "matched": true
+          },
+          {
+            "tree": "bad_shift",
+            "property": "units",
+            "expect": "SHI007",
+            "why": "collateral is priced over 10^9 instead of 10^11 (Morpho PAXG)",
+            "refused": true,
+            "codes": [
+              "SHI007"
+            ],
+            "matched": true
+          },
+          {
+            "tree": "free_money",
+            "property": "conservation",
+            "expect": "SHI006",
+            "why": "a deposit credits a balance and takes nothing in (Qubit)",
+            "refused": true,
+            "codes": [
+              "SHI006"
+            ],
+            "matched": true
+          },
+          {
+            "tree": "leaky_vault",
+            "property": "conservation",
+            "expect": "SHI006",
+            "why": "a payout lowers no balance",
+            "refused": true,
+            "codes": [
+              "SHI006"
+            ],
+            "matched": true
+          },
+          {
+            "tree": "silent_mint",
+            "property": "conservation",
+            "expect": "SHI006",
+            "why": "points are minted by a function not marked to mint",
+            "refused": true,
+            "codes": [
+              "SHI006"
+            ],
+            "matched": true
+          }
+        ]
+      }
     },
     "speed": {
-      "date": "2026-12-09T18:53:04.566Z",
-      "commit": "57a5bd24ec164a0e280826d1f9d0f5a50a973445",
+      "date": "2026-12-09T20:38:34.816Z",
+      "commit": "acfa9e869dd0da083840f7de3b7b36ab49bd366a",
       "mode": "real",
       "summary": null,
       "check": [
         {
           "target": "examples/trenches",
           "runs": 15,
-          "medianMs": 21.5,
-          "minMs": 18.5,
-          "maxMs": 23.9
+          "medianMs": 19.5,
+          "minMs": 17.4,
+          "maxMs": 26.3
         },
         {
           "target": "docs/exploits",
           "runs": 15,
-          "medianMs": 4.5,
-          "minMs": 3.4,
-          "maxMs": 5.1
+          "medianMs": 4.8,
+          "minMs": 3.9,
+          "maxMs": 7.6
         },
         {
           "target": "tests/fixtures",
           "runs": 15,
-          "medianMs": 5.1,
-          "minMs": 3.9,
-          "maxMs": 7.1
+          "medianMs": 5.2,
+          "minMs": 4.7,
+          "maxMs": 7.3
         }
       ],
       "sourceSize": {
@@ -209,8 +322,8 @@
       ]
     },
     "targets": {
-      "date": "2026-12-09T18:53:04.648Z",
-      "commit": "57a5bd24ec164a0e280826d1f9d0f5a50a973445",
+      "date": "2026-12-09T20:38:34.912Z",
+      "commit": "acfa9e869dd0da083840f7de3b7b36ab49bd366a",
       "mode": "real",
       "summary": null,
       "rules": [
@@ -236,8 +349,8 @@
       }
     },
     "tools": {
-      "date": "2026-12-09T19:06:40.500Z",
-      "commit": "62eed108f3588a7e7b54a9b367d97ee51dd506eb",
+      "date": "2026-12-09T20:38:45.099Z",
+      "commit": "acfa9e869dd0da083840f7de3b7b36ab49bd366a",
       "mode": "real",
       "summary": null,
       "tools": [
@@ -273,6 +386,7 @@
           "lang": "lean",
           "present": false,
           "version": null,
+          "note": "warning: could not check for elan self-update: failed to fetch https://github.co",
           "binary": "confirmed",
           "source": "lean-lang.org"
         },

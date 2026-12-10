@@ -15,7 +15,7 @@ const REPO = "https://github.com/tickerzhq/typeshi";
 export const metadata: Metadata = pageMeta({
   path: "/scoreboard",
   title: "scoreboard",
-  description: "typeshi measured against itself and other languages, by scripts in the repo. Each number has its run date and commit. Losses and runs not made yet are shown.",
+  description: "typeshi is the type system for money: owners, units and conservation, measured by scripts in the repo. Each number has its run date and commit. Losses and runs not made yet are shown.",
 });
 
 function Stamp({ run }: { run: Run }) {
@@ -39,9 +39,20 @@ function NotRun({ what, needs }: { what: string; needs: string }) {
 
 const yes = (b: unknown) => (b ? "yes" : "no");
 
+// Which of the three properties each check guards.
+const PROPERTY: Record<string, string> = {
+  SHI001: "owners", SHI003: "owners", SHI004: "owners", SHI005: "owners",
+  SHI002: "units", SHI007: "units",
+  SHI006: "conservation",
+};
+const PROPERTIES = ["owners", "units", "conservation"] as const;
+
 export default function ScoreboardPage() {
   const ex = S.exploits as (Run & { cases: { exploit: string; lost: string; expected: string; refused: boolean; matched: boolean }[]; comparators: { lang: string; status: string; reason: string }[] }) | null;
-  const rt = S.roundtrip as (Run & { views: { view: string; programs: number; lossless: boolean }[] }) | null;
+  const rt = S.roundtrip as (Run & {
+    views: { view: string; programs: number; lossless: boolean }[];
+    checker?: { good: { tree: string; passes: boolean }[]; bad: { tree: string; property: string; expect: string; why: string; refused: boolean; codes: string[]; matched: boolean }[] } | null;
+  }) | null;
   const sp = S.speed as (Run & { check: { target: string; runs: number; medianMs: number }[]; sourceSize: { note: string; rows: { example: string; shiTokens: number; rustTokens: number; tokenRatio: number }[] }; unmeasured: { metric: string; reason: string }[] }) | null;
   const tg = S.targets as (Run & { rules: { source: string; outputs: Record<string, number | null>; produced: number; total: number }[] }) | null;
   const tl = S.tools as (Run & { tools: { lang: string; present: boolean; version: string | null; binary?: string; source?: string }[] }) | null;
@@ -55,6 +66,7 @@ export default function ScoreboardPage() {
         here="/scoreboard"
         toc={[
           ["exploits-h", "Exploits refused"],
+          ["checks-h", "Owners, units, conservation"],
           ["views-h", "Lossless views"],
           ["speed-h", "Check time and size"],
           ["targets-h", "Targets from one source"],
@@ -63,8 +75,9 @@ export default function ScoreboardPage() {
         ]}
       >
         <PageHead title="the scoreboard">
-          Every number here comes from a script in{" "}
-          <a href={`${REPO}/tree/main/bench`}>bench/</a>, with the date it ran and the commit it ran on. Where typeshi
+          typeshi is the type system for money. Its compiler knows three things: who owns every account, what unit every
+          amount is in, and that every instruction&apos;s money adds up. This page measures those three, with scripts in{" "}
+          <a href={`${REPO}/tree/main/bench`}>bench/</a>, each with the date it ran and the commit it ran on. Where typeshi
           loses, or where a comparison has not been run, it says so.
         </PageHead>
 
@@ -79,10 +92,10 @@ export default function ScoreboardPage() {
               </p>
               <div className={s.scroll}>
                 <table className={s.table}>
-                  <thead><tr><th>exploit</th><th>lost</th><th>check</th><th>refused</th></tr></thead>
+                  <thead><tr><th>property</th><th>exploit</th><th>lost</th><th>check</th><th>refused</th></tr></thead>
                   <tbody>
-                    {ex.cases.map((c) => (
-                      <tr key={c.exploit}><td>{c.exploit}</td><td>{c.lost}</td><td><code>{c.expected}</code></td><td>{c.matched ? "yes" : c.refused ? "other check" : "no"}</td></tr>
+                    {[...ex.cases].sort((a, b) => PROPERTIES.indexOf(PROPERTY[a.expected] as never) - PROPERTIES.indexOf(PROPERTY[b.expected] as never)).map((c) => (
+                      <tr key={c.exploit}><td>{PROPERTY[c.expected] ?? ""}</td><td>{c.exploit}</td><td>{c.lost}</td><td><code>{c.expected}</code></td><td>{c.matched ? "yes" : c.refused ? "other check" : "no"}</td></tr>
                     ))}
                   </tbody>
                 </table>
@@ -94,12 +107,46 @@ export default function ScoreboardPage() {
           ) : <NotRun what="The exploit run" needs="a clean run of node bench/run.mjs exploits" />}
         </section>
 
+        <section aria-labelledby="checks-h" className={s.section}>
+          <h2 id="checks-h" className={s.h2}>owners, units, conservation</h2>
+          {rt?.checker ? (
+            <>
+              <Stamp run={rt} />
+              <p className={s.big}>
+                {rt.checker.good.filter((g) => g.passes).length} of {rt.checker.good.length} sound programs pass;{" "}
+                {rt.checker.bad.filter((b) => b.matched).length} of {rt.checker.bad.length} broken ones are refused with the
+                check for what they break.
+              </p>
+              <p>
+                Each bench program is a money tree: its units and prices, who owns each account, and how money moves in, out
+                and between balances. The tree is written out as real typeshi and run through <code>typeshi check</code>. Each
+                broken program changes one thing in a sound one.
+              </p>
+              <div className={s.scroll}>
+                <table className={s.table}>
+                  <thead><tr><th>property</th><th>broken program</th><th>what it breaks</th><th>expected</th><th>refused</th></tr></thead>
+                  <tbody>
+                    {PROPERTIES.flatMap((p) => rt.checker!.bad.filter((b) => b.property === p)).map((b) => (
+                      <tr key={b.tree}><td>{b.property}</td><td><code>{b.tree}</code></td><td>{b.why}</td><td><code>{b.expect}</code></td><td>{b.matched ? "yes" : b.refused ? `other check (${b.codes.join(", ")})` : "no"}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className={s.note}>Sound programs: {rt.checker.good.map((g) => g.tree).join(", ")}.</p>
+            </>
+          ) : <NotRun what="The checker run" needs="a clean run of node bench/run.mjs roundtrip" />}
+        </section>
+
         <section aria-labelledby="views-h" className={s.section}>
           <h2 id="views-h" className={s.h2}>lossless views</h2>
           {rt ? (
             <>
               <Stamp run={rt} />
-              <p>One typed tree, three ways to read it. A view ships only if every program reads back to the same tree.</p>
+              <p>
+                One money tree, three ways to read it: typeshi, English and JSON. A view ships only if every program, sound or
+                broken, reads back to the same tree. The syntax evolution loop changes only keywords the compiler accepts and
+                layout, and a variant ships only if it stays lossless and models write it correctly in fewer tokens.
+              </p>
               <div className={s.scroll}>
                 <table className={s.table}>
                   <thead><tr><th>view</th><th>programs</th><th>lossless</th></tr></thead>

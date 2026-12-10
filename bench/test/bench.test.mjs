@@ -1,8 +1,10 @@
 // node --test bench/test/*.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BASE, CORPUS, render, parse, roundTrips, machineRoundTrips, makeView, intent } from "../evolve/tree.mjs";
-import { mutate, evolve } from "../evolve/evolve.mjs";
+import { BASE, CORPUS, NEGATIVES, SPEC_TREE, CODE_CHOICES, render, parse, renderCode, parseCode, roundTrips, machineRoundTrips, makeView, codeView, intent, same } from "../evolve/tree.mjs";
+import { mutate, lossless, specOf } from "../evolve/evolve.mjs";
+import { checkSource, checkerAgrees } from "../evolve/check.mjs";
+import { typeshiBin } from "../lib/common.mjs";
 import { pairReport } from "../evolve/pair.mjs";
 import { createClient, keyStatus } from "../lib/model.mjs";
 import { grade, tasks } from "../suites/fixrate.mjs";
@@ -10,24 +12,85 @@ import { readFileSync } from "node:fs";
 import { ROOT } from "../lib/common.mjs";
 import { join } from "node:path";
 
-test("shipped views are lossless on the corpus", () => {
-  assert.ok(roundTrips(BASE.code, CORPUS).ok);
-  assert.ok(roundTrips(BASE.english, CORPUS).ok);
-  assert.ok(machineRoundTrips(BASE.machine, CORPUS).ok);
+const ALL = [...CORPUS, ...NEGATIVES.map((n) => n.tree), SPEC_TREE];
+let BIN = null;
+try { BIN = typeshiBin(); } catch { /* the checker tests skip, and say why */ }
+const needsBin = { skip: BIN ? false : "no typeshi binary: run cargo build --release" };
+
+test("shipped views are lossless on good, bad and reference trees", () => {
+  for (const v of Object.values(BASE)) assert.ok(roundTrips(v, ALL).ok, v.id);
+  assert.ok(machineRoundTrips(BASE.machine, ALL).ok);
 });
 
-test("an ambiguous view is rejected", () => {
-  const bad = makeView("bad", "code", { ...BASE.code.t, add: "do {target} {arg}", sub: "do {target} {arg}" });
+test("the code view is real typeshi: gm!, stealth_launch, frame, cap_table, lock_in fn, were_so_back!", () => {
+  for (const t of CORPUS) {
+    const src = renderCode(t, BASE.code);
+    for (const kw of [/^gm!\("\w+"\);$/m, /^stealth_launch \w+ \{$/m, /^ {4}frame \w+ \{$/m, /^ {4}cap_table \w+ \{$/m, /^ {4}lock_in fn \w+\(ctx[^)]*\) -> W \{$/m, /^ {8}were_so_back!\(\)$/m]) assert.match(src, kw, t.name);
+    assert.doesNotMatch(src, /number_go_down|^\s*frame \w+ \w+:/m, t.name);
+  }
+});
+
+test("every corpus tree renders to typeshi that `typeshi check` passes, and reads back to the same tree", needsBin, () => {
+  for (const t of CORPUS) {
+    const src = renderCode(t, BASE.code);
+    const r = checkSource(src, BIN);
+    assert.ok(r.ok, `${t.name}: ${r.out}`);
+    assert.ok(same(parseCode(src, BASE.code), t), t.name);
+  }
+});
+
+test("every negative tree is refused with the code for the property it breaks", needsBin, () => {
+  const props = new Set();
+  for (const n of NEGATIVES) {
+    const r = checkSource(renderCode(n.tree, BASE.code), BIN);
+    assert.equal(r.ok, false, n.tree.name);
+    assert.ok(r.codes.includes(n.expect), `${n.tree.name}: expected ${n.expect}, got ${r.codes}`);
+    props.add(n.property);
+  }
+  assert.deepEqual([...props].sort(), ["conservation", "owners", "units"]);
+  assert.deepEqual([...new Set(NEGATIVES.map((n) => n.expect))].sort(), ["SHI001", "SHI002", "SHI006", "SHI007"]);
+});
+
+test("each negative differs from a passing program in the one property it breaks", () => {
+  for (const n of NEGATIVES) assert.ok(!CORPUS.some((t) => same(t, n.tree)), n.tree.name);
+});
+
+test("every keyword and layout choice the evolve loop may draw is accepted by the compiler", needsBin, () => {
+  for (const [g, axes] of Object.entries(CODE_CHOICES)) for (const [k, opts] of Object.entries(axes)) for (const o of opts) {
+    const v = codeView(`t/${k}`, g === "kw" ? { [k]: o } : {}, g === "lay" ? { [k]: o } : {});
+    assert.ok(roundTrips(v, ALL).ok, v.id);
+    assert.ok(checkerAgrees(v, BIN).ok, `${k}=${o}`);
+  }
+});
+
+test("a code view with a keyword the compiler does not know is rejected by the gate", needsBin, () => {
+  const fake = codeView("fake", { frame: "struct" });
+  assert.ok(roundTrips(fake, CORPUS).ok, "it round-trips, so only the checker can catch it");
+  assert.equal(lossless(fake).ok, false);
+});
+
+test("an ambiguous English view is rejected", () => {
+  const bad = makeView("bad", "english", { ...BASE.english.t, add: "Do {arg} to {target}.", sub: "Do {arg} to {target}." });
   assert.equal(roundTrips(bad, CORPUS).ok, false);
 });
 
-test("a lossy view is rejected", () => {
-  const bad = makeView("bad", "code", BASE.code.t, "{n}", ", "); // drops types
+test("a lossy English view is rejected", () => {
+  const bad = makeView("bad", "english", BASE.english.t, "{n}", " and "); // drops types
   assert.equal(roundTrips(bad, CORPUS).ok, false);
 });
 
-test("intent mentions every function", () => {
-  for (const t of CORPUS) for (const f of t.fns) assert.ok(intent(t).includes(f.name));
+test("intent names every unit, record, function and owner tie", () => {
+  for (const t of [...CORPUS, ...NEGATIVES.map((n) => n.tree)]) {
+    const s = intent(t);
+    for (const k of t.tickers) assert.ok(s.includes(k.name), k.name);
+    for (const f of t.frames) assert.ok(s.includes(f.name), f.name);
+    for (const f of t.fns) { assert.ok(s.includes(f.name), f.name); if (f.mints) assert.match(s, /mints on purpose/); }
+  }
+  assert.match(intent(NEGATIVES.find((n) => n.expect === "SHI001").tree), /no owner check/);
+});
+
+test("the spec shown to a model never contains a corpus program", () => {
+  for (const v of Object.values(BASE)) { const spec = specOf(v); for (const t of CORPUS) assert.ok(!spec.includes(`stealth_launch ${t.name} `) && !spec.includes(`Program ${t.name}.`), `${v.id} leaks ${t.name}`); }
 });
 
 test("dry run spends nothing, scores nothing, ships nothing", async () => {
@@ -50,10 +113,15 @@ test("the budget is enforced before a call is sent", async () => {
   await assert.rejects(() => c.complete("hello"), /budget/);
 });
 
-test("mutations are deterministic for a seed", () => {
+test("mutations are deterministic for a seed, and code mutations stay inside the compiler's choices", () => {
   const rng = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const a = mutate(BASE.code, rng(7), 1), b = mutate(BASE.code, rng(7), 1);
   assert.deepEqual(a, b);
+  const r = rng(3);
+  for (let i = 0; i < 50; i++) {
+    const m = mutate(BASE.code, r, i);
+    for (const [g, axes] of Object.entries(CODE_CHOICES)) for (const [k, opts] of Object.entries(axes)) assert.ok(opts.includes(m[g][k]), `${k}=${m[g][k]}`);
+  }
 });
 
 test("the grader rejects the broken original, an empty file, and accepts a reference fix", () => {
