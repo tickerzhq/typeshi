@@ -2,30 +2,39 @@ import Lean
 
 namespace TypeshiDailyRows
 
-/-- Count each normalized event on the requested day once, including duplicates. -/
-def rowCount (day : Int) : List Int → Nat
-  | [] => 0
-  | date :: dates => (if date == day then 1 else 0) + rowCount day dates
+/-- Check that adjacent dates are nondecreasing. Equal dates remain separate rows. -/
+def orderedFrom (day : Int) : List Int → Bool
+  | [] => true
+  | date :: dates => decide (day ≤ date) && orderedFrom date dates
 
-theorem rowCount_eq_filter_length (day : Int) (dates : List Int) :
-    rowCount day dates = (dates.filter fun date => date == day).length := by
-  induction dates with
-  | nil => rfl
-  | cons date dates ih =>
-    cases h : (date == day) <;> simp [rowCount, List.filter, h, ih, Nat.add_comm]
+def ordered : List Int → Bool
+  | [] => true
+  | day :: dates => orderedFrom day dates
 
-/-- Insert a unique day into a sorted list of reporting days. -/
-def insertDay (day : Int) : List Int → List Int
-  | [] => [day]
+/-- Group consecutive equal dates in one pass. -/
+def tally (day : Int) (count : Nat) : List Int → List (Int × Nat)
+  | [] => [(day, count)]
   | date :: dates =>
-    if day < date then day :: date :: dates
-    else if day == date then date :: dates
-    else date :: insertDay day dates
+    if date == day then tally day (count + 1) dates
+    else (day, count) :: tally date 1 dates
+
+def total : List (Int × Nat) → Nat
+  | [] => 0
+  | (_, count) :: dates => count + total dates
+
+theorem tally_conserves_rows (day : Int) (count : Nat) (dates : List Int) :
+    total (tally day count dates) = count + dates.length := by
+  induction dates generalizing day count with
+  | nil => simp [tally, total]
+  | cons date dates ih =>
+    by_cases same : (date == day) = true
+    · simp [tally, same, ih, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+    · simp [tally, same, total, ih, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
 
 /-- Replay all reported days from `since` up to but excluding `today`. -/
 def replay (since today : Int) (datedRows : List Int) : List (Int × Nat) :=
-  let closed := datedRows.filter fun day => decide (since ≤ day ∧ day < today)
-  let days := closed.foldl (fun days day => insertDay day days) []
-  days.map fun day => (day, rowCount day closed)
+  match datedRows.filter fun day => decide (since ≤ day ∧ day < today) with
+  | [] => []
+  | day :: days => tally day 1 days
 
 end TypeshiDailyRows

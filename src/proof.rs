@@ -27,7 +27,7 @@ pub(super) fn daily_rows(
         .iter()
         .position(|name| name.to_lowercase() == period_column)
         .ok_or("CSV period column is missing")?;
-    let days: Vec<i64> = lines
+    let mut days: Vec<i64> = lines
         .filter_map(|line| {
             let column = csv_fields(line).into_iter().nth(column)?;
             days_from_civil(&column.chars().take(10).collect::<String>())
@@ -39,6 +39,7 @@ pub(super) fn daily_rows(
             "Lean replay supports at most {MAX_DATED_ROWS} dated rows per source file"
         ));
     }
+    days.sort_unstable();
 
     let mut out = MODEL.to_owned();
     let rule_hash = rule.hash();
@@ -67,7 +68,8 @@ pub(super) fn daily_rows(
         out,
         "]\n\nset_option maxRecDepth 20000 in\n\
          set_option maxHeartbeats 5000000 in\n\
-         theorem readingsAgree : TypeshiDailyRows.replay ({since}) ({today}) datedRows = reported := by\n  decide\n\n\
+         theorem readingsAgree : TypeshiDailyRows.ordered datedRows = true ∧\n\
+         \x20   TypeshiDailyRows.replay ({since}) ({today}) datedRows = reported := by\n  decide\n\n\
          end TypeshiReplay"
     );
     Ok(out)
