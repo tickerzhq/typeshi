@@ -28,7 +28,8 @@ test("exports a Lean replay for the real example from the playground", async ({ 
   await page.getByRole("textbox", { name: /TypeShi rule/ }).fill("invalid rule");
   await expect(page.getByRole("button", { name: "Download .lean" })).toHaveCount(0);
   await page.getByRole("button", { name: "Generate Lean proof" }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  const replay = page.getByRole("region", { name: "Daily row-count replay" });
+  await expect(replay.getByRole("alert")).toContainText("no no_cap rule here");
   await page.getByRole("button", { name: "Reset example" }).click();
   await expect(page.getByRole("textbox", { name: /TypeShi rule/ })).toHaveValue(/no_cap PERM/);
 });
