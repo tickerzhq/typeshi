@@ -82,18 +82,23 @@ Every statement ends with `;` or a `{ ... }` block. Each is said once. All are r
 | `rights clean\|consent_needed\|blocked { terms_page; clause; read_on; }` | the source's terms, quoted word for word, and the day read. Rights are quoted, never assumed | `rights` |
 | `read csv "url" { one_row_per "label" = col; period ... = col; value "label" = col; }` | the file and its columns, found by header name, any case, never by position | `query` |
 | `read json "url" { rows at "a.b"; one_row_per "label" = field; period ... = field; value "label" = field; }` | a JSON document: the array of row objects at `a.b` (leave `rows at` out when the document is the array), fields found by exact name. A name with a dash or a capital is written as a string | `query` |
+| `row_limit N;` inside `read` | optionally refuse a source response that reaches the publisher's row limit | `query.row_limit` when declared |
 | `period week ending <day> = col;` / `period day = col;` / `period month = col;` | the period column and cadence. A week is keyed by the day it ends on; a row keyed by any other day is not a week | `cadence`, `query.rows` |
 | `sum over N "group";` | the number is the sum of the value over N members | `aggregation`, `precision` |
 | `count rows;` | instead of `sum over`: the number is how many rows a period has. Each row counts once, a row listed twice counts twice, and the read names only the `period` (no `one_row_per`, no `value`). Needs `decimals 0;` | `aggregation`, `precision` |
 | `not seasonally_adjusted;` / `seasonally_adjusted;` | whether the figure is adjusted | `precision` |
 | `no rounding;` | the sum is not rounded beyond the decimals | `precision` |
 | `still_filling N;` | the newest N closed periods are left out as still filling in | `trailing_partial` |
-| `close { lands about N days after "who"; open until all N in; never lands => void; corrections append; }` (a rule that counts rows writes `open until the day is over;`, or the week, or the month) | when the data lands, when a period is complete, what happens if it never lands, how corrections work | `revision_policy` |
+| `close { lands about N days after "who"; open until all N in; never lands => void; corrections append; }` (use `lands about 1 day after` for one day. A rule that counts rows writes `open until the day is over;`, or the week, or the month) | when the data lands, when a period is complete, what happens if it never lands, how corrections work | `revision_policy` |
 | `settle on solana "<oracle program>" when final;` | a market settles on the oracle's feed for this ticker, on a final or corrected print. SHI009 refuses this statement unless the rule has clean rights and reference grade | `settleable` is true when rights are clean and grade is reference |
 
 ## What the counter does
 
 The TypeScript counter and `typeshi count` do the same thing, and CI runs both on the same file:
+
+When the read declares a `row_limit`, a response at or above it returns `source_row_limit_reached`.
+Both counters check the selected JSON array length or the nonempty CSV rows after the header before
+filtering by date, checking fields or combining members. This catches a response the publisher may have truncated.
 
 1. Find the three columns by header name. A file without them is refused, never read as zero.
 2. Read each row: the period (the first 10 characters, a real `YYYY-MM-DD` day: `2025-02-29` is

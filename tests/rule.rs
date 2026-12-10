@@ -688,6 +688,71 @@ fn filings(format: &str) -> String {
 }
 
 #[test]
+fn a_source_row_limit_is_hashed_and_checks_the_response_before_row_filtering() {
+    let first = r#"{"filed-on":"2026-12-01"}"#;
+    let outside = r#"{"filed-on":"2026-11-01"}"#;
+    let malformed = r#"{"other":"2026-12-01"}"#;
+    let json = [
+        day_doc(&[first]),
+        day_doc(&[first, outside]),
+        day_doc(&[first, outside, malformed]),
+        day_doc(&[first, outside, malformed, first]),
+    ];
+    let csv = [
+        "filed-on,info\r\n2026-12-01,a\r\n".to_string(),
+        "filed-on,info\r\n2026-12-01,a\r\n\r\n2026-11-01,b\r\n".to_string(),
+        "filed-on,info\n2026-12-01,a\n2026-11-01,b\ninvalid,c\n".to_string(),
+        "filed-on,info\n2026-12-01,a\n2026-11-01,b\ninvalid,c\n2026-12-01,a\n".to_string(),
+    ];
+    for (format, responses) in [("json", json), ("csv", csv)] {
+        let uncapped = filings(format);
+        let capped = uncapped.replace("        period day", "        row_limit 3;\n        period day");
+        let base = rule::from_source(&uncapped).unwrap().remove(0);
+        let r = rule::from_source(&capped).unwrap().remove(0);
+        assert!(!base.json().contains("row_limit"));
+        assert_eq!(r.row_limit, Some(3));
+        assert!(r.json().contains("\"row_limit\":3"));
+        assert!(r.bindings_json().contains("\"row_limit\":3"));
+        assert_ne!(r.hash(), base.hash());
+        assert_ne!(r.code_hash(), base.code_hash());
+        assert!(rule::text(&r, "rules/f.shi").contains("row limit of 3"));
+        for response in &responses[..2] {
+            assert_eq!(
+                rule::count(&r, response, "2026-12-01", "2026-12-09").unwrap()["2026-12-01"],
+                1
+            );
+            assert_eq!(
+                ts_count(&r, response, "2026-12-01", "2026-12-09"),
+                [("2026-12-01".to_string(), 1.0)]
+            );
+        }
+        for response in &responses[2..] {
+            let native = rule::count(&r, response, "2026-12-01", "2026-12-09").unwrap_err();
+            let generated = ts_run(&r, response, "2026-12-01", "2026-12-09").unwrap_err();
+            assert_eq!(native, "source_row_limit_reached");
+            assert!(generated.contains(&native));
+        }
+        assert!(rule::from_source(&capped.replace("row_limit 3;", "row_limit 0;")).is_err());
+        assert!(rule::from_source(&capped.replace("row_limit 3;", "row_limit 3; row_limit 4;")).is_err());
+    }
+}
+
+#[test]
+fn lands_accepts_one_day_and_preserves_older_plural_rules() {
+    for source in [EVICTIONS.to_string(), filings("json")] {
+        let singular = source.replace("lands about 2 days", "lands about 1 day");
+        let plural = singular.replace("lands about 1 day", "lands about 1 days");
+        let r = rule::from_source(&singular).unwrap().remove(0);
+        let old = rule::from_source(&plural).unwrap().remove(0);
+        assert_eq!(r.lands_days, 1);
+        assert!(r.revision_text().contains("lands about one day after"));
+        assert!(old.json().contains("lands about one days after"));
+        assert_eq!(old.json().replace("one days after", "one day after"), r.json());
+        assert!(rule::from_source(&singular.replace("lands about 1 day", "lands about 2 day")).is_err());
+    }
+}
+
+#[test]
 fn a_rule_can_count_rows_in_json_and_csv() {
     let r = rule::from_source(&filings("json"))
         .unwrap_or_else(|d| panic!("{d:?}"))
