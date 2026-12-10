@@ -1,4 +1,5 @@
 import content from "@/generated/content.json";
+import { WASM_URL } from "@/generated/wasm";
 import { siteUrl } from "@/lib/site";
 
 // llms.txt (llmstxt.org): what typeshi is and every keyword, for an AI agent asked to write it.
@@ -14,14 +15,17 @@ export function GET() {
   const lines = [
     "# typeshi",
     "",
-    "> proven to do what you meant. A language where the plain-english rule is the artifact a person approves: it compiles to real Solana programs (Anchor 1.2) and counting rules, and refuses the bugs that drain money, including `rug!()`.",
+    "> lock in fn. TypeShi compiles Solana programs to plain Anchor Rust and exports Lean proofs for supported daily CSV row counts.",
     "",
     `typeshi ${content.version} is a source-to-source compiler: it reads \`.shi\` files as Rust tokens, rewrites the slang into plain Anchor Rust, and writes the \`.rs\` next to it. The generated Rust is ordinary Anchor you can read and audit. Errors keep the file, line and column of the \`.shi\` you wrote. Install: \`cargo install --git https://github.com/tickerzhq/typeshi\`, then \`typeshi new gm_counter && cd gm_counter && typeshi check\`.`,
+    `Browser compiler: ${base}${WASM_URL}`,
     "",
     "## Docs",
     "",
     `- [The tour](${base}/tour): ${content.tour.length} short lessons, each checked by the real compiler in the browser`,
     `- [Playground](${base}/play): write typeshi and see the Rust it becomes`,
+    `- [Lean replay](${base}/play/lean): export a daily count proof and check it independently in Lean`,
+    `- [Scoreboard](${base}/scoreboard): dated results and comparisons that are still unmeasured`,
     `- [Exploits](${base}/exploits): ${content.exploits.length} real exploits rewritten in typeshi, each refused by the compiler`,
     `- [Roadmap](${base}/roadmap): what exists today, the measured targets, and labeled projections`,
     `- [How it's built](${base}/built): the compiler, the wasm build, the site, the design tokens and the checks`,
@@ -33,6 +37,7 @@ export function GET() {
     "",
     "A `no_cap` rule file is the plain-english rule and its counter in one. `typeshi rule <file>` prints the words a person approves and the rule hash, or refuses the file when its words and its code disagree (SHI009). `--emit ts` writes the counter, `--emit anchor` the settlement program, and `typeshi count <file> <data>` recounts a CSV or JSON file under it.",
     `The live ${content.rule.ticker} rule, rule hash ${content.rule.hash}: https://github.com/tickerzhq/typeshi/blob/main/${content.rule.file}. Syntax: https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md`,
+    "`typeshi count <rule> <csv> --since <date> --today <date> --emit lean` exports a proof of the daily tally over up to 512 normalized dated rows. Lean checks the tally over those supplied dates. Source authenticity and CSV decoding are outside the proof scope.",
     "",
     "## Keywords",
     "",

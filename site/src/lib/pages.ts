@@ -1,4 +1,4 @@
-import { BookOpen, Code, Map, ShieldX, SquareTerminal, type LucideIcon } from "lucide-react";
+import { Ban, BookOpen, Code, ShieldX, SquareTerminal, type LucideIcon } from "lucide-react";
 import content from "@/generated/content.json";
 
 /**
@@ -30,10 +30,10 @@ export const PAGES: Page[] = [
     icon: ShieldX,
   },
   {
-    href: "/roadmap",
-    label: "Roadmap",
-    line: "What exists today, the targets, and labeled projections",
-    icon: Map,
+    href: "/opinions",
+    label: "Opinions",
+    line: `${content.banned.length} banned moves, and what it says when you fail`,
+    icon: Ban,
   },
   {
     href: "/keywords",
@@ -45,6 +45,9 @@ export const PAGES: Page[] = [
 
 /** The rest, in the menu's two columns. */
 export const MORE: [string, string][] = [
+  ["/play/lean", "Lean replay"],
+  ["/scoreboard", "Scoreboard"],
+  ["/roadmap", "Roadmap"],
   ["/built", "How it's built"],
   ["https://github.com/tickerzhq/typeshi/tree/main/docs/checks", "The checks"],
   ["/llms.txt", "llms.txt"],
@@ -55,11 +58,12 @@ export const MORE: [string, string][] = [
 
 /** The side list of a reading page and the footer's columns: every page, grouped. */
 export const GROUPS: { label: string; links: [string, string][] }[] = [
-  { label: "Learn", links: [["/tour", "Tour"], ["/play", "Playground"]] },
+  { label: "Learn", links: [["/tour", "Tour"], ["/play", "Playground"], ["/play/lean", "Lean replay"]] },
   {
     label: "Reference",
     links: [
       ["/exploits", "Exploits"],
+      ["/opinions", "Opinions"],
       ["/keywords", "Keywords"],
       ["https://github.com/tickerzhq/typeshi/tree/main/docs/checks", "The checks"],
     ],
@@ -76,6 +80,7 @@ export const GROUPS: { label: string; links: [string, string][] }[] = [
   {
     label: "Project",
     links: [
+      ["/scoreboard", "Scoreboard"],
       ["/roadmap", "Roadmap"],
       ["https://github.com/tickerzhq/typeshi", "GitHub"],
       ["https://github.com/tickerzhq/typeshi/blob/main/CHANGELOG.md", "Changelog"],

@@ -26,7 +26,7 @@ What is true today is listed first and is checked by the test suite. Everything 
 
 Each target is a number on a page, rerun by a script in the repo, shown even where typeshi loses. Nothing is claimed until a run produced it.
 
-- intent: the most human-verified intent-aligned solutions on VerifyThisBench, against the same models used raw. In the paper that introduced it, the best of six models produced 21 of 1,078.
+- intent: measure independently verified VerifyThisBench solutions against the same models used raw. The TypeShi pass rate is unmeasured.
 - speed: native output within a stated margin of hand-written Rust, with fast check times.
 - math: Lean interop both ways, so a mathlib theorem can be cited in a rule.
 - web: one rule file generates the API endpoint, the MCP tool, a TypeScript front end and the on-chain program, proven together (the typeshi framework).

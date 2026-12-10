@@ -20,9 +20,9 @@ export function pageMeta({ path, title, description }: { path: string; title: st
 
 /** The home's, which is also every page's fallback. */
 export const homeMeta = {
-  title: "typeshi: proven to do what you meant.",
+  title: "typeshi: lock in fn.",
   description:
-    "Write the rule in plain english. typeshi compiles it to the code, the counter and the contract, and refuses the bugs behind real exploits. Today it targets Solana (Anchor 1.2). Try the real compiler in your browser.",
-  social: "Write the rule in plain english. The code, the counter and the contract follow it, and the bugs that drain money don't compile.",
+    "A language for code that moves money: slang over Rust that compiles to real Solana programs (Anchor 1.2). The bugs behind real exploits are compile errors, and so is rug!(). Try the real compiler in your browser.",
+  social: "Slang over Rust that compiles to real Solana programs. The bugs that drain them don't compile.",
   alternates: LLMS,
 };
