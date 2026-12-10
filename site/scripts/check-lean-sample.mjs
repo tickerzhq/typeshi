@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { initSync, lean_replay } from "../src/wasm/typeshi_wasm.js";
+
+const wasm = readFileSync(new URL("../public/typeshi.wasm", import.meta.url));
+const source = readFileSync(new URL("../fixtures/lean/perm.shi", import.meta.url), "utf8");
+const csv = readFileSync(new URL("../fixtures/lean/perm.csv", import.meta.url), "utf8");
+initSync({ module: wasm });
+
+const result = JSON.parse(lean_replay(source, csv, "2026-12-05", "2026-12-08"));
+assert.equal(result.ok, true, result.error);
+assert.equal(result.ticker, "PERM");
+assert.equal(result.source_hash, createHash("sha256").update(csv).digest("hex"));
+assert.deepEqual(result.readings, [
+  { period: "2026-12-05", value: "9" },
+  { period: "2026-12-07", value: "23" },
+]);
+
+const lean = process.env.TYPESHI_LEAN;
+assert(lean, "TYPESHI_LEAN must point to the pinned Lean executable");
+const dir = mkdtempSync(join(tmpdir(), "typeshi-lean-sample-"));
+try {
+  const proof = join(dir, "Replay.lean");
+  writeFileSync(proof, result.proof);
+  execFileSync(lean, [proof], { stdio: "inherit", timeout: 30_000 });
+  console.log("Lean checked both readings in the proof emitted by the browser compiler");
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+}

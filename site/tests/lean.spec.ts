@@ -1,0 +1,34 @@
+import { readFile } from "node:fs/promises";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+test("exports a Lean replay for the real example from the playground", async ({ page }) => {
+  await page.goto("/play");
+  await page.getByRole("link", { name: "Lean replay" }).click();
+  await expect(page.getByRole("heading", { name: "Lean replay" })).toBeVisible();
+  await page.getByRole("button", { name: "Generate Lean proof" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Generated replay" })).toContainText("$PERM with 2 daily readings");
+  const readings = page.getByRole("table");
+  await expect(readings.getByRole("row").nth(1).getByRole("cell").allTextContents()).resolves.toEqual(["2026-12-05", "9"]);
+  await expect(readings.getByRole("row").nth(2).getByRole("cell").allTextContents()).resolves.toEqual(["2026-12-07", "23"]);
+  const proof = await page.getByLabel("Generated Lean source").textContent();
+  expect(proof).toContain("theorem readingsAgree");
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download .lean" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("replay.lean");
+  expect(await readFile(await download.path(), "utf8")).toEqual(proof);
+  await page.getByText("Replay hashes", { exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  const axe = await new AxeBuilder({ page }).include("[aria-label='Daily row-count replay']").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(axe.violations).toEqual([]);
+
+  await page.getByRole("textbox", { name: /TypeShi rule/ }).fill("invalid rule");
+  await expect(page.getByRole("button", { name: "Download .lean" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Generate Lean proof" }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await page.getByRole("button", { name: "Reset example" }).click();
+  await expect(page.getByRole("textbox", { name: /TypeShi rule/ })).toHaveValue(/no_cap PERM/);
+});

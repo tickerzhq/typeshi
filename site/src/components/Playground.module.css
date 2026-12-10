@@ -272,10 +272,9 @@
   .left {
     flex-basis: 100%;
   }
-  .select {
-    flex: 1;
-    height: var(--size-target);
-  }
+  .select { flex: 1; }
+  .select,
+  .left > a { height: var(--size-target); }
   .right {
     flex-basis: 100%;
     flex-wrap: wrap;

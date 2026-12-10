@@ -23,6 +23,12 @@ export type CompileResult = {
   ms: number;
 };
 
+export type LeanReplayRequest = { src: string; csv: string; since: string; today: string };
+
+export type LeanReplayResult =
+  | { ok: true; ticker: string; proof: string; readings: { period: string; value: string }[]; rule_hash: string; code_hash: string; source_hash: string }
+  | { ok: false; error: string; diags: Diag[] };
+
 export type Example = {
   id: string;
   title: string;

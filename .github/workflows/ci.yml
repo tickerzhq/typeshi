@@ -50,6 +50,9 @@ jobs:
         with:
           toolchain: stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
       - run: |
           cd "$RUNNER_TEMP"
           curl --fail --silent --show-error --location --retry 3 --max-time 120 \
@@ -58,8 +61,9 @@ jobs:
           echo 'c1c6b8c431e0358de4ee75be3a1ced682fb6cedcef63c153adf268d267711a20  lean.tar.zst' | sha256sum --check
           tar --zstd -xf lean.tar.zst
       - run: |
-          TYPESHI_LEAN="$RUNNER_TEMP/lean-4.8.0-linux/bin/lean" \
-            cargo test --locked --test rule lean_replay_checks_every_closed_period
+          export TYPESHI_LEAN="$RUNNER_TEMP/lean-4.8.0-linux/bin/lean"
+          cargo test --locked --test rule lean_replay_checks_every_closed_period
+          node site/scripts/check-lean-sample.mjs
 
   msrv:
     name: msrv (1.85)
