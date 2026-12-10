@@ -32,7 +32,7 @@ function Stamp({ run }: { run: Run }) {
 function NotRun({ what, needs }: { what: string; needs: string }) {
   return (
     <p className={s.notrun}>
-      No live run yet. {what} Needs {needs}; the harness runs dry without it and a dry run never reaches this page.
+      <strong>Unmeasured.</strong> {what} Needs {needs}.
     </p>
   );
 }
@@ -168,7 +168,7 @@ export default function ScoreboardPage() {
           <h3 className={s.h3}>fixed in one try from the error alone</h3>
           {fx ? (<><Stamp run={fx} /><p>{JSON.stringify(fx.summary)}</p></>) : <NotRun what="14 tasks are ready: 6 fixtures and the 8 exploits, with a grader checked against reference fixes." needs="AI_GATEWAY_API_KEY or ANTHROPIC_API_KEY" />}
           <h3 className={s.h3}>AlgoVeri and VerifyThisBench</h3>
-          {vf ? (<><Stamp run={vf} /><p>{JSON.stringify(vf.summary)}</p></>) : <NotRun what="AlgoVeri's 77 tasks per language are fetched; Dafny, Verus and Lean were not installed, and no public VerifyThisBench dataset was found. Best published VerifyThisBench result: 21 of 1,078." needs="a key and the verifiers" />}
+          {vf ? (<><Stamp run={vf} /><p>{JSON.stringify(vf.summary)}</p></>) : <NotRun what="AlgoVeri and VerifyThisBench have no published TypeShi pass rate. The VerifyThisBench adapter currently counts input rows." needs="a model key, pinned verifiers and a complete benchmark adapter" />}
           <h3 className={s.h3}>syntax evolution</h3>
           {ev ? (<><Stamp run={ev} /><p>{JSON.stringify(ev.summary)}</p></>) : <NotRun what="The loop and its generation log run, but nothing is scored or shipped without a model." needs="AI_GATEWAY_API_KEY or ANTHROPIC_API_KEY" />}
         </section>

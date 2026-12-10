@@ -44,7 +44,7 @@ const TONE: Record<Tone, string> = {
   code: c["text-primary"],
 };
 
-/** The header's mark: fn on a brand-lime tile, the corner 1/6 of the side (DESIGN.md, "The mark"). */
+/** The header's mark: fn on a brand-teal tile, the corner 1/6 of the side (DESIGN.md, "The mark"). */
 function Mark() {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
@@ -215,7 +215,7 @@ export function pairLines(pairs: string[][]): Line[] {
   }));
 }
 
-/** The home's headline: lock in, then fn as code in the brand lime, as in the hero. */
+/** The home's headline: lock in, then fn as code in the brand teal, as in the hero. */
 export function LockInFn() {
   return (
     <>

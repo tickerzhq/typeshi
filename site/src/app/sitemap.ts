@@ -10,6 +10,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/tour", 0.9),
     page("/play", 0.8),
     page("/play/lean", 0.8),
+    page("/scoreboard", 0.8),
+    page("/roadmap", 0.6),
     page("/exploits", 0.8),
     page("/opinions", 0.6),
     page("/keywords", 0.6),

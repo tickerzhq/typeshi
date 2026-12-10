@@ -147,12 +147,23 @@ test("the playground loads the compiler by its content hash, and the bare URL is
 
 test("llms.txt and the design tokens are public", async ({ request }) => {
   const llms = await (await request.get("/llms.txt")).text();
-  expect(llms).toMatch(/^# typeshi\n\n> proven to do what you meant\./);
-  for (const part of ["## Keywords", "`rug!`", "0x1", "## The tour"]) expect(llms).toContain(part);
+  expect(llms).toMatch(/^# typeshi\n\n> lock in fn\./);
+  for (const part of ["## Keywords", "`rug!`", "0x1", "## The tour", "SHI009", WASM_URL, "/play/lean)", "/scoreboard)", "/roadmap)"]) expect(llms).toContain(part);
   const resolver = await (await request.get("/tokens/typeshi.resolver.json")).json();
   expect(Object.keys(resolver.modifiers)).toEqual(["theme", "contrast"]);
   const base = await (await request.get("/tokens/tokens.json")).json();
-  expect(base.color.accent.fill.$value).toBe("{palette.lime.110}");
+  expect(base.color.accent.fill.$value).toBe("{palette.petrol.brand}");
+});
+
+test("the proof and evidence routes stay public and appear in the sitemap", async ({ page, request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const path of ["/play/lean", "/scoreboard", "/roadmap"]) {
+    expect(sitemap).toContain(`${path}</loc>`);
+    expect((await request.get(path)).status(), path).toBe(200);
+  }
+  await page.goto("/scoreboard");
+  await expect(page.getByText("Unmeasured.", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/8 of 8 refused/)).toBeVisible();
 });
 
 test("the 404 is the site's own page, in the site's colors, whatever the system says", async ({ browser }) => {

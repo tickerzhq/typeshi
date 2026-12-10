@@ -47,10 +47,10 @@ for (const width of WIDTHS) {
       expect(e.right, `${e.what} stays inside the frame`).toBeLessThanOrEqual(grid.right + 1);
     }
 
-    // 2. From 1100px the hero's terminal starts on column 6.
+    // 2. From 1100px the proof card starts on column 7.
     if (width >= 1100) {
-      const card = await page.locator("#roast").evaluate((el) => el.getBoundingClientRect().left);
-      expect(Math.abs(card - grid.starts[5]), "the terminal starts on column 6").toBeLessThan(1);
+      const card = await page.getByRole("tablist", { name: "what the compiler does" }).evaluate((el) => el.parentElement!.getBoundingClientRect().left);
+      expect(Math.abs(card - grid.starts[6]), "the proof card starts on column 7").toBeLessThan(1);
     }
 
     // 3. Every section is spaced the same: the space from the end of one section to the next hairline is one value.

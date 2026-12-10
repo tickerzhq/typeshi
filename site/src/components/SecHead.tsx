@@ -41,7 +41,7 @@ export default function Section({
   return (
     <section id={id} aria-labelledby={`${id}-h`} data-sec="" className={`frame pt-12 md:pt-20 ${className}`}>
       <div className="border-t border-line pt-6 md:pt-8">
-        <h2 id={`${id}-h`} className="m-0 text-section font-bold leading-[1.05] tracking-[-0.035em]">
+        <h2 id={`${id}-h`} className="m-0 text-section font-[450] leading-[1.1] tracking-[-0.01em]">
           {word}
         </h2>
         {sub ? <p className="mb-0 mt-3 max-w-(--span-6) text-body text-ink-2">{sub}</p> : null}
