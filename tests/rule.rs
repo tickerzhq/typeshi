@@ -688,6 +688,53 @@ fn filings(format: &str) -> String {
 }
 
 #[test]
+fn lean_replay_checks_every_closed_period() {
+    let temp = common::scratch("lean-row-replay");
+    let csv = "filed-on\n2026-12-02\n2026-12-01T05:00:00\n2026-11-30\n2026-12-01\ninvalid\n2026-12-03\n";
+    std::fs::write(temp.join("rule.shi"), filings("csv")).unwrap();
+    let emit = |csv: &str, since: &str, today: &str| {
+        std::fs::write(temp.join("data.csv"), csv).unwrap();
+        let out = std::process::Command::new(env!("CARGO_BIN_EXE_typeshi"))
+            .current_dir(&temp)
+            .args([
+                "count", "rule.shi", "data.csv", "--since", since, "--today", today, "--emit", "lean",
+            ])
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        String::from_utf8(out.stdout).unwrap()
+    };
+    let proof = emit(csv, "2026-12-01", "2026-12-03");
+    let first = rule::days_from_civil("2026-12-01").unwrap();
+    let second = rule::days_from_civil("2026-12-02").unwrap();
+    let report = format!("def reported : List (Int × Nat) := [({first}, 2), ({second}, 1)]");
+    assert!(proof.contains(&report));
+    assert!(proof.contains(&rule::hex(&rule::sha256(csv.as_bytes()))));
+
+    // The Lean CI job supplies its pinned compiler. The CLI assertions also run on Rust-only machines.
+    if let Some(lean) = std::env::var_os("TYPESHI_LEAN") {
+        let file = temp.join("Replay.lean");
+        let check = |proof: &str| {
+            std::fs::write(&file, proof).unwrap();
+            std::process::Command::new(&lean).arg(&file).output().unwrap()
+        };
+        let ok = check(&proof);
+        assert!(ok.status.success(), "{}", String::from_utf8_lossy(&ok.stdout));
+        let tampered = proof.replace(&report, &format!("def reported : List (Int × Nat) := [({first}, 2)]"));
+        let wrong = check(&tampered);
+        assert!(!wrong.status.success());
+        assert!(String::from_utf8_lossy(&wrong.stdout).contains("is false"));
+
+        // The supported limit also has to work when every row becomes its own reported period.
+        let start = rule::days_from_civil("2024-01-01").unwrap();
+        let dates: Vec<_> = (start..start + 512).rev().map(rule::civil_from_days).collect();
+        let csv = format!("filed-on\n{}\n", dates.join("\n"));
+        let ok = check(&emit(&csv, "2024-01-01", "2026-12-10"));
+        assert!(ok.status.success(), "{}", String::from_utf8_lossy(&ok.stdout));
+    }
+}
+
+#[test]
 fn a_source_row_limit_is_hashed_and_checks_the_response_before_row_filtering() {
     let first = r#"{"filed-on":"2026-12-01"}"#;
     let outside = r#"{"filed-on":"2026-11-01"}"#;

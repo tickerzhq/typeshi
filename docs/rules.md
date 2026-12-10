@@ -21,6 +21,26 @@ Its JSON and hash are byte for byte the ones tickerz.com serves
 (`366fbd01...429018f`), and its counter reproduces every published week from the Labor
 Department's own file (`tests/rule.rs`, `tests/rules/count.test.mts`).
 
+## Lean replay for daily row counts
+
+The native CLI can export a Lean 4.8.0 proof for a daily `count rows` rule that reads CSV,
+uses `decimals 0`, and sets `still_filling 0`. The input may contain up to 512 validly dated rows.
+Use a bounded publisher export for a larger series.
+
+```bash
+typeshi count rule.shi data.csv --since 2026-12-01 --today 2026-12-10 --emit lean > Replay.lean
+lean Replay.lean
+```
+
+Lean checks that the exported normalized dates are sorted, independently groups the dates from
+`since` up to `today`, exclusive, and checks the entire result against the CLI's reported readings.
+The grouping theorem establishes that the sum of the counts equals the number of input rows.
+The artifact records the rule and column-binding hashes and the SHA-256
+of the supplied CSV.
+Regenerate it from the original inputs to check that those hashes and the normalized dates agree.
+The scope begins at the normalized dates and ends at the reported counts. Source completeness,
+CSV decoding, the TypeScript emitter and Anchor settlement lie outside this proof.
+
 ## A whole rule
 
 ```text

@@ -39,6 +39,28 @@ jobs:
       - run: cargo test --locked
       - run: node --experimental-strip-types tests/rules/count.test.mts
 
+  lean-replay:
+    name: lean row replay
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master (2026-11-14)
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            https://github.com/leanprover/lean4/releases/download/v4.8.0/lean-4.8.0-linux.tar.zst \
+            -o lean.tar.zst
+          echo 'c1c6b8c431e0358de4ee75be3a1ced682fb6cedcef63c153adf268d267711a20  lean.tar.zst' | sha256sum --check
+          tar --zstd -xf lean.tar.zst
+      - run: |
+          TYPESHI_LEAN="$RUNNER_TEMP/lean-4.8.0-linux/bin/lean" \
+            cargo test --locked --test rule lean_replay_checks_every_closed_period
+
   msrv:
     name: msrv (1.85)
     runs-on: ubuntu-latest

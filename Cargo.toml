@@ -18,6 +18,7 @@ include = [
     "docs/checks/**",
     "docs/exploits/**",
     "docs/rules.md",
+    "lean/DailyRows.lean",
     "rules/**",
     "editors/vscode/**",
     "hooks/commit-msg",

@@ -12,6 +12,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use typeshi::banter;
 use typeshi::remap::{Generated, Remap};
 
+mod proof;
+
 const WAGMI: i32 = 0;
 const NGMI: i32 = 1;
 
@@ -47,6 +49,7 @@ count flags:
   --since <YYYY-MM-DD>     periods from this day
   --today <YYYY-MM-DD>     count as if on this day: later periods are not closed yet (default: today, UTC)
   --json                   one JSON object per period
+  --emit lean              a Lean replay proof for daily CSV row counts (check with `lean Proof.lean`)
 
 build flags:
   --emit-only              write the .rs files and stop
@@ -167,13 +170,15 @@ fn run() -> i32 {
                 Some(t)
                     if matches!(
                         t.as_str(),
-                        "text" | "json" | "hash" | "bindings" | "code-hash" | "ts" | "anchor" | "manifest"
+                        "text" | "json" | "hash" | "bindings" | "code-hash" | "ts" | "anchor" | "manifest" | "lean"
                     ) =>
                 {
                     flags.emit = Some(t)
                 }
                 _ => {
-                    eprintln!("error: --emit takes text, json, hash, bindings, code-hash, ts, anchor or manifest");
+                    eprintln!(
+                        "error: --emit takes text, json, hash, bindings, code-hash, ts, anchor, manifest or lean"
+                    );
                     return NGMI;
                 }
             },
@@ -228,6 +233,10 @@ fn run() -> i32 {
         return cmd_fud(&out, pos.get(1).or(pos.first()).map(|s| s.as_str()).unwrap_or("."));
     }
     let cmd = pos.first().map(|s| s.as_str()).unwrap_or("help");
+    if flags.emit.as_deref() == Some("lean") && (cmd != "count" || flags.json) {
+        eprintln!("error: use --emit lean with count and without --json");
+        return NGMI;
+    }
     let dir = PathBuf::from(pos.get(1).map(|s| s.as_str()).unwrap_or("."));
     match cmd {
         "build" => {
@@ -1102,13 +1111,14 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
         Ok(r) => r,
         Err(c) => return c,
     };
-    let text = match fs::read(data) {
-        Ok(b) => String::from_utf8_lossy(&b).into_owned(),
+    let bytes = match fs::read(data) {
+        Ok(b) => b,
         Err(e) => {
             eprintln!("error: can't read {}: {e}", data.display());
             return NGMI;
         }
     };
+    let text = String::from_utf8_lossy(&bytes);
     let today = flags.today.clone().unwrap_or_else(|| {
         let secs = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -1116,8 +1126,20 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
             .unwrap_or(0);
         typeshi::rule::civil_from_days((secs / 86_400) as i64)
     });
-    let since = flags.since.clone().unwrap_or_else(|| "0000-00-00".into());
-    match typeshi::rule::count(&r, &text, &since, &today) {
+    let since = flags.since.as_deref().unwrap_or("0000-01-01");
+    match typeshi::rule::count(&r, &text, since, &today) {
+        Ok(periods) if flags.emit.as_deref() == Some("lean") => {
+            match proof::daily_rows(&r, &bytes, &text, since, &today, &periods) {
+                Ok(lean) => {
+                    print!("{lean}");
+                    WAGMI
+                }
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    NGMI
+                }
+            }
+        }
         Ok(periods) => {
             for (p, v) in &periods {
                 if flags.json {
