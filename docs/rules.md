@@ -77,7 +77,7 @@ Every statement ends with `;` or a `{ ... }` block. Each is said once. All are r
 | `counts "...";` | what the number counts, in the author's words. SHI009 checks the facts in it the code also decides | `counts` |
 | `unit "one" "many";` | the unit, singular then plural | `unit` (plural) |
 | `decimals N;` | decimals of the scaled integer a print carries (at most 12) | `decimals` |
-| `grade reference\|candidate\|display;` | how far a market may lean on it; display is never settled | `grade` |
+| `grade reference\|candidate\|display;` | only reference grade is eligible for settlement. All three grades can be counted | `grade` |
 | `source "name" { page "..."; terms "..."; }` | where a reader checks the source, and its terms | `source` |
 | `rights clean\|consent_needed\|blocked { terms_page; clause; read_on; }` | the source's terms, quoted word for word, and the day read. Rights are quoted, never assumed | `rights` |
 | `read csv "url" { one_row_per "label" = col; period ... = col; value "label" = col; }` | the file and its columns, found by header name, any case, never by position | `query` |
@@ -89,7 +89,7 @@ Every statement ends with `;` or a `{ ... }` block. Each is said once. All are r
 | `no rounding;` | the sum is not rounded beyond the decimals | `precision` |
 | `still_filling N;` | the newest N closed periods are left out as still filling in | `trailing_partial` |
 | `close { lands about N days after "who"; open until all N in; never lands => void; corrections append; }` (a rule that counts rows writes `open until the day is over;`, or the week, or the month) | when the data lands, when a period is complete, what happens if it never lands, how corrections work | `revision_policy` |
-| `settle on solana "<oracle program>" when final;` | a market settles on the oracle's feed for this ticker, on a final or corrected print. Refused (SHI009) when rights or grade say no market may | `settleable` is computed: rights clean and grade not display |
+| `settle on solana "<oracle program>" when final;` | a market settles on the oracle's feed for this ticker, on a final or corrected print. SHI009 refuses this statement unless the rule has clean rights and reference grade | `settleable` is true when rights are clean and grade is reference |
 
 ## What the counter does
 
