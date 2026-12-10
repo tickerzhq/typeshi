@@ -145,6 +145,8 @@ no_cap LAYOFFS {
 
 `typeshi rule` writes the rule in plain English, its canonical JSON and sha256, a TypeScript counter, and an Anchor program that settles a market only on a final print and only while the oracle feed's rule hash is this rule's. `typeshi count` runs it on the source file. [`rules/layoffs.shi`](rules/layoffs.shi) is the live Tickerz `$LAYOFFS` rule: it compiles to the exact bytes and hash tickerz.com serves, and both counters reproduce all 18 published weeks since August 2026 from the Labor Department's own file. Words that disagree with the code (the week ends Friday in the sentence, Saturday in the code) fail with [`SHI009`](docs/checks/SHI009.md). The grammar: [`docs/rules.md`](docs/rules.md).
 
+For a capped source, put `row_limit N;` inside `read` to refuse responses that reach the publisher's limit. [Counting rules](docs/rules.md)
+
 ## The compiler has opinions
 
 ```text

@@ -48,6 +48,7 @@ fn grammar_knows_the_slang() {
         "stealth_launch",
         "pocket_money",
         "no_cap",
+        "row_limit",
         "frame",
         "term_sheet",
         "cap_table",

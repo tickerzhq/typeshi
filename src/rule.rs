@@ -47,6 +47,7 @@ pub const TICKERZ_ORACLE: &str = "838cdWMpb2WeAT4stt7rgaBcwEcJh5ziS9P9RKLeTw7o";
 /// The sentence every Tickerz rule ends its revision policy with.
 const NEVER_EDITED: &str =
     "A print is never edited: a correction is a new signed report that names the one it corrects.";
+const ROW_LIMIT_ERROR: &str = "source_row_limit_reached";
 
 const DAYS: [&str; 7] = [
     "sunday",
@@ -97,6 +98,8 @@ pub struct Rule {
     /// Where the array of row objects sits in a JSON document: one object key per step. Empty means the
     /// document is the array.
     pub rows_at: Vec<String>,
+    /// Refuse a response containing this many rows or more because it may be capped.
+    pub row_limit: Option<u32>,
     pub row: Column,
     pub period: Column,
     pub cadence: Cadence,
@@ -109,6 +112,8 @@ pub struct Rule {
     pub seasonally_adjusted: bool,
     pub still_filling: u32,
     pub lands_days: u32,
+    /// Preserve the declared word in the canonical revision text, including older `1 days` rules.
+    pub lands_singular: bool,
     pub publisher: String,
     pub all_in: u32,
     /// The oracle program a market settles through, when the rule says how a market settles.
@@ -234,6 +239,7 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
         file: String::new(),
         json: false,
         rows_at: vec![],
+        row_limit: None,
         row: Column {
             label: String::new(),
             name: String::new(),
@@ -253,6 +259,7 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
         seasonally_adjusted: true,
         still_filling: 0,
         lands_days: 0,
+        lands_singular: false,
         publisher: String::new(),
         all_in: 0,
         settle_on: None,
@@ -401,6 +408,11 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
                                     }
                                     _ => bad(&i, "write `rows at \"data.items\";`: object keys joined by dots, down to the array of rows. Leave the line out when the document is the array", &mut diags),
                                 },
+                                Some("row_limit") => match (int_of(i.get(1)), i.len(), r.row_limit) {
+                                    (Some(limit), 2, None) if limit > 0 => r.row_limit = Some(limit),
+                                    (_, _, Some(_)) => bad(&i, "write `row_limit` only once", &mut diags),
+                                    _ => bad(&i, "write `row_limit 1000;` with a positive whole number", &mut diags),
+                                },
                                 Some("one_row_per") => match (string_of(i.get(1)), is_punct(i.get(2), '='), col(i.get(3))) {
                                     (Some(l), true, Some(c)) => r.row = Column { label: l, name: c },
                                     _ => bad(&i, "write `one_row_per \"state\" = st;`", &mut diags),
@@ -424,8 +436,8 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
                                     }
                                     _ => bad(&i, "write `period week ending saturday = rptdate;` (or `period day = col;`, `period month = col;`)", &mut diags),
                                 },
-                                _ if r.json => bad(&i, "a json read holds `rows at`, `one_row_per`, `period` and `value`", &mut diags),
-                                _ => bad(&i, "a csv read holds `one_row_per`, `period` and `value`", &mut diags),
+                                _ if r.json => bad(&i, "a json read holds `rows at`, `row_limit`, `one_row_per`, `period` and `value`", &mut diags),
+                                _ => bad(&i, "a csv read holds `row_limit`, `one_row_per`, `period` and `value`", &mut diags),
                             }
                         }
                     }
@@ -487,13 +499,14 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
                             let iw = words(&i);
                             let iws: Vec<&str> = iw.iter().map(|x| x.as_str()).collect();
                             match iws.as_slice() {
-                                ["lands", "about", n, "days", "after", _] => match (n.parse::<u32>(), string_of(i.get(5))) {
-                                    (Ok(n), Some(p)) => {
+                                ["lands", "about", n, unit @ ("day" | "days"), "after", _] => match (n.parse::<u32>(), string_of(i.get(5))) {
+                                    (Ok(n), Some(p)) if *unit == "days" || n == 1 => {
                                         r.lands_days = n;
+                                        r.lands_singular = *unit == "day";
                                         r.publisher = p;
                                         parts |= 1;
                                     }
-                                    _ => bad(&i, "write `lands about 10 days after \"the states' file\";`", &mut diags),
+                                    _ => bad(&i, "write `lands about 1 day after \"...\";` or `lands about 10 days after \"...\";`", &mut diags),
                                 },
                                 ["open", "until", "all", n, "in"] => match n.parse::<u32>() {
                                     Ok(n) => {
@@ -874,15 +887,16 @@ impl Rule {
 
     pub fn revision_text(&self) -> String {
         let p = self.cadence_name();
+        let unit = if self.lands_singular { "day" } else { "days" };
         if self.count_rows {
             return format!(
-                "{} lands about {} days after the {p} ends. The {p} stays open until it is over. A {p} that never lands is void. {NEVER_EDITED}",
+                "{} lands about {} {unit} after the {p} ends. The {p} stays open until it is over. A {p} that never lands is void. {NEVER_EDITED}",
                 cap(&self.publisher),
                 number_word(self.lands_days),
             );
         }
         format!(
-            "{} lands about {} days after the {p} ends. Until all {} {} are in it, the {p} stays open. A {p} that never lands is void. {NEVER_EDITED}",
+            "{} lands about {} {unit} after the {p} ends. Until all {} {} are in it, the {p} stays open. A {p} that never lands is void. {NEVER_EDITED}",
             cap(&self.publisher),
             number_word(self.lands_days),
             self.all_in,
@@ -894,6 +908,10 @@ impl Rule {
     pub fn json(&self) -> String {
         let s = |x: &str| Json::Str(x.to_string());
         let obj = |kv: Vec<(&str, Json)>| Json::Obj(kv.into_iter().map(|(k, v)| (k.to_string(), v)).collect());
+        let mut query = vec![("file", s(&self.file)), ("rows", s(&self.rows_text()))];
+        if let Some(limit) = self.row_limit {
+            query.push(("row_limit", Json::Int(i64::from(limit))));
+        }
         obj(vec![
             ("schema", s("tickerz-rule/1")),
             ("ticker", s(&self.ticker)),
@@ -908,10 +926,7 @@ impl Rule {
                     ("terms", s(&self.source_terms)),
                 ]),
             ),
-            (
-                "query",
-                obj(vec![("file", s(&self.file)), ("rows", s(&self.rows_text()))]),
-            ),
+            ("query", obj(query)),
             ("transform", s("none")),
             ("aggregation", s(&self.aggregation_text())),
             ("cadence", s(self.cadence_name())),
@@ -972,6 +987,9 @@ impl Rule {
         ];
         if self.count_rows {
             kv.push(("count".to_string(), s("rows")));
+        }
+        if let Some(limit) = self.row_limit {
+            kv.push(("row_limit".to_string(), Json::Int(i64::from(limit))));
         }
         if self.json {
             kv.push(("format".to_string(), s("json")));
@@ -1368,10 +1386,13 @@ pub fn count(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<
 /// The rows of a CSV file as (period, member, value) text, columns found by header name.
 fn csv_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, String> {
     let mut lines = text.lines();
-    let head: Vec<String> = csv_fields(lines.next().unwrap_or(""))
-        .into_iter()
-        .map(|h| h.to_lowercase())
-        .collect();
+    let header = lines.next().unwrap_or("");
+    if let Some(limit) = r.row_limit.map(|limit| limit as usize) {
+        if lines.clone().filter(|line| !line.is_empty()).take(limit).count() == limit {
+            return Err(ROW_LIMIT_ERROR.to_string());
+        }
+    }
+    let head: Vec<String> = csv_fields(header).into_iter().map(|h| h.to_lowercase()).collect();
     let col = |c: &Column| head.iter().position(|h| *h == c.name.to_lowercase());
     if r.count_rows {
         let Some(i_period) = col(&r.period) else {
@@ -1433,6 +1454,9 @@ fn json_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, Stri
     let Doc::Arr(rows) = node else {
         return Err(shape("has no array of rows there"));
     };
+    if r.row_limit.is_some_and(|limit| rows.len() >= limit as usize) {
+        return Err(ROW_LIMIT_ERROR.to_string());
+    }
     let mut out = vec![];
     let mut carried = false;
     for row in rows {
@@ -1839,6 +1863,12 @@ pub fn text(r: &Rule, from_file: &str) -> String {
             r.file, r.row.label, r.row.name, r.value.label, r.value.name, when, r.row.label
         );
     }
+    if let Some(limit) = r.row_limit {
+        let _ = writeln!(
+            s,
+            "Both counters refuse the response if it reaches the row limit of {limit}."
+        );
+    }
     let _ = writeln!(s);
     let _ = writeln!(s, "## How it is counted");
     let _ = writeln!(s);
@@ -1906,7 +1936,7 @@ function jsonRows(text: string): { period: string; key: string; value: string }[
     if (node === null || typeof node !== "object" || Array.isArray(node) || !Object.prototype.hasOwnProperty.call(node, step)) throw new Error("source_changed_shape");
     node = (node as Record<string, unknown>)[step];
   }
-  if (!Array.isArray(node)) throw new Error("source_changed_shape");
+  if (!Array.isArray(node)) throw new Error("source_changed_shape");{row_limit_check}
   const out: { period: string; key: string; value: string }[] = [];
   let carried = false;
   for (const o of node) {
@@ -1945,7 +1975,21 @@ pub fn typescript(r: &Rule, from_file: &str) -> String {
     } else {
         String::new()
     };
-    let json_reader = if r.json { JSON_READER } else { "" };
+    let row_limit_check = |count| {
+        r.row_limit
+            .map(|limit| format!("\n  if ({count} >= {limit}) throw new Error(\"{ROW_LIMIT_ERROR}\");"))
+            .unwrap_or_default()
+    };
+    let (json_reader, csv_lines) = if r.json {
+        (
+            JSON_READER.replace("{row_limit_check}", &row_limit_check("node.length")),
+            String::new(),
+        )
+    } else {
+        let lines = r#"  const lines = text.replace(/^﻿/, "").split(/\r?\n/);"#;
+        let limit = row_limit_check("lines.slice(1).filter(Boolean).length");
+        (String::new(), format!("{lines}{limit}\n"))
+    };
     let size_check = if r.count_rows { "" } else { "p.by.size !== ALL_IN || " };
     let (read_head, read_kv) = if r.json {
         (
@@ -1957,8 +2001,7 @@ pub fn typescript(r: &Rule, from_file: &str) -> String {
         )
     } else if r.count_rows {
         (
-            r#"  const lines = text.replace(/^﻿/, "").split(/\r?\n/);
-  const head = fields(lines[0] ?? "").map((h) => h.toLowerCase());
+            r#"  const head = fields(lines[0] ?? "").map((h) => h.toLowerCase());
   const iPeriod = head.indexOf(PERIOD);
   if (iPeriod < 0) throw new Error("source_changed_shape");
   const periods = new Map<string, { by: Map<string, bigint>; conflict: boolean }>();
@@ -1971,8 +2014,7 @@ pub fn typescript(r: &Rule, from_file: &str) -> String {
         )
     } else {
         (
-            r#"  const lines = text.replace(/^﻿/, "").split(/\r?\n/);
-  const head = fields(lines[0] ?? "").map((h) => h.toLowerCase());
+            r#"  const head = fields(lines[0] ?? "").map((h) => h.toLowerCase());
   const iRow = head.indexOf(ROW), iPeriod = head.indexOf(PERIOD), iValue = head.indexOf(VALUE);
   if (iRow < 0 || iPeriod < 0 || iValue < 0) throw new Error("source_changed_shape");
   const periods = new Map<string, { by: Map<string, bigint>; conflict: boolean }>();
@@ -2075,7 +2117,7 @@ export function fields(line: string): string[] {{
 export function count(text: string, opts: {{ since?: string; today?: string }} = {{}}): Map<string, number> {{
   const since = opts.since ?? "0000-00-00";
   const today = opts.today ?? new Date().toISOString().slice(0, 10);
-{read_head}
+{csv_lines}{read_head}
     if (!/^\d{{4}}-\d{{2}}-\d{{2}}$/.test(period) || period < since) continue;
     if (!isDay(period)) continue;
     const t = Date.parse(period + "T00:00:00Z");
@@ -2123,6 +2165,7 @@ export function count(text: string, opts: {{ since?: string; today?: string }} =
         value = json_string(&name(&r.value)),
         rows_at_decl = rows_at_decl,
         json_reader = json_reader,
+        csv_lines = csv_lines,
         read_head = read_head,
         read_kv = read_kv,
         size_check = size_check,
