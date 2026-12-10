@@ -2,10 +2,11 @@ import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("exports a Lean replay for the real example from the playground", async ({ page }) => {
+test("exports a Lean replay for the real example from the playground", async ({ page }, info) => {
   await page.goto("/play");
   await page.getByRole("link", { name: "Lean replay" }).click();
   await expect(page.getByRole("heading", { name: "Lean replay" })).toBeVisible();
+  const replay = page.getByRole("region", { name: "Daily row-count replay" });
   await page.getByRole("button", { name: "Generate Lean proof" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Generated replay" })).toContainText("$PERM with 2 daily readings");
   const readings = page.getByRole("table");
@@ -22,13 +23,16 @@ test("exports a Lean replay for the real example from the playground", async ({ 
   expect(await readFile(await download.path(), "utf8")).toEqual(proof);
   await page.getByText("Replay hashes", { exact: true }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  if (info.project.name === "phone") {
+    const heights = await replay.locator("button, input, summary").evaluateAll((controls) => controls.map((control) => control.getBoundingClientRect().height));
+    expect(heights.every((height) => height >= 44)).toBe(true);
+  }
   const axe = await new AxeBuilder({ page }).include("[aria-label='Daily row-count replay']").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(axe.violations).toEqual([]);
 
   await page.getByRole("textbox", { name: /TypeShi rule/ }).fill("invalid rule");
   await expect(page.getByRole("button", { name: "Download .lean" })).toHaveCount(0);
   await page.getByRole("button", { name: "Generate Lean proof" }).click();
-  const replay = page.getByRole("region", { name: "Daily row-count replay" });
   await expect(replay.getByRole("alert")).toContainText("no no_cap rule here");
   await page.getByRole("button", { name: "Reset example" }).click();
   await expect(page.getByRole("textbox", { name: /TypeShi rule/ })).toHaveValue(/no_cap PERM/);

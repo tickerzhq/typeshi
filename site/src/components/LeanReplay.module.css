@@ -141,4 +141,7 @@
 }
 @media (pointer: coarse) {
   .pane textarea { font-size: var(--step-input); }
+  .controls input,
+  .actions button,
+  .details summary { min-height: var(--size-target); }
 }
