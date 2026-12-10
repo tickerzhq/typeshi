@@ -147,6 +147,8 @@ no_cap LAYOFFS {
 
 For a capped source, put `row_limit N;` inside `read` to refuse responses that reach the publisher's limit. [Counting rules](docs/rules.md)
 
+For a daily CSV `count rows` rule, `typeshi count rule.shi data.csv --emit lean` exports a replay that Lean checks against the CLI's readings. [Lean replay scope and commands](docs/rules.md#lean-replay-for-daily-row-counts)
+
 ## The compiler has opinions
 
 ```text
@@ -212,7 +214,7 @@ That is real rustc output against Anchor 1.2, kept in [`tests/fixtures/rustc`](t
 | `typeshi expand <file>` | print the Rust a `.shi` turns into |
 | `typeshi allowance <file>` | every `pocket_money` in the file as wallet policy JSON. `--to cdp`, `turnkey` or `privy` for one |
 | `typeshi rule <file>` | a `no_cap` counting rule in plain English with its hash. `--emit json`, `hash`, `ts`, `anchor` or `manifest` for the other targets |
-| `typeshi count <file> <data>` | count a CSV or JSON source file under a `no_cap` rule: one line per closed period. `--since`, `--today`, `--json` |
+| `typeshi count <file> <data>` | count a CSV or JSON source file under a `no_cap` rule: one line per closed period. `--since`, `--today`, `--json`, `--emit lean` for daily CSV row counts |
 | `typeshi fud [dir]` | a roast of your code |
 | `typeshi wen moon` | soon™ |
 

@@ -10,8 +10,9 @@ What is true today is listed first and is checked by the test suite. Everything 
 - Nine compile-time checks for the bugs that drain money (`SHI001` to `SHI009`): owners, units, unchecked accounts, conservation, off-by-power-of-ten prices, blank-check agent allowances, and a rule whose words disagree with its code.
 - Eight real exploits, about $469M, rewritten in typeshi. The build fails if the compiler ever accepts one.
 - `no_cap` counting rules: one file emits the plain-english rule and its hash, a TypeScript counter, a second counter in the compiler for the public recount, and the Anchor program a market settles through. It reads CSV files and JSON documents, and it counts rows. The live `$LAYOFFS` rule on tickerz is one of these.
+- Native `typeshi count --emit lean` exports a replay of daily CSV row counts that Lean can check, from normalized dates to the entire list of reported readings.
 - `pocket_money`: one agent allowance compiled to Coinbase CDP, Turnkey and Privy policies.
-- Not yet: Lean proofs, `typeshi check`, any target other than Solana, a package registry. These are the work below.
+- Planned work includes contract proofs, checks for existing codebases, targets beyond Solana and a package registry.
 
 ## next (target)
 
