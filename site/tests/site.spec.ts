@@ -36,6 +36,13 @@ test("copies Rust for the current program", async ({ page, context }) => {
   await copy.click();
   await expect(page.getByRole("button", { name: "copied generated Rust", exact: true })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("pub mod print_feed");
+
+  await page.reload();
+  await expect(term(page)).toContainText("wagmi");
+  await showRust(page);
+  await copy.click();
+  await expect(page.getByRole("button", { name: "copied generated Rust", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("pub mod print_feed");
 });
 
 test("a banned move refuses to compile, with the joke and the line", async ({ page }) => {

@@ -64,7 +64,7 @@ export default function Playground({
 
   const initial = examples.find((e) => e.id === initialId) ?? examples[0];
   const opening = initialSource ?? initial.source;
-  const [exampleId, setExampleId] = useState(initialSource ? "" : initialId);
+  const [exampleId, setExampleId] = useState(initialSource === undefined ? initialId : "");
   const [ready, setReady] = useState(false);
   const [result, setResult] = useState<CompileResult | null>(null);
   const [lines, setLines] = useState<Line[]>([{ kind: "dim", text: "loading the compiler…" }]);
@@ -147,16 +147,21 @@ export default function Playground({
   // Mount both editors once, after CodeMirror loads.
   useEffect(() => {
     let cancelled = false;
-    source.current = opening;
-    // Start the compiler while CodeMirror downloads; neither waits for the other.
-    void check(opening, "check");
+    // Start the worker while CodeMirror and the selected source load.
+    compiler();
     (async () => {
-      const ed = await import("./editor");
+      // A shared program (/p/...) wins over an old #code= link, a local draft and the example.
+      const code = initialSource === undefined ? codeFromHash(location.hash) : null;
+      const [ed, shared] = await Promise.all([import("./editor"), code ? decode(code) : null]);
       if (cancelled || !srcEl.current || !outEl.current) return;
+      const draft = initialSource === undefined && full ? store.get(DRAFT_KEY) : null;
+      const start = initialSource ?? shared ?? draft ?? initial.source;
+      source.current = start;
+      if (start !== initial.source) setExampleId("");
       cm.current = ed;
       srcView.current = ed.sourceEditor({
         parent: srcEl.current,
-        doc: source.current,
+        doc: start,
         words,
         onChange: (doc) => {
           source.current = doc;
@@ -170,28 +175,12 @@ export default function Playground({
       });
       outView.current = ed.outputEditor(outEl.current);
       setReady(true);
-
-      // A shared program (/p/...) opens as it is. Otherwise an old #code= link wins, then (on /play)
-      // your last draft, then the example.
-      if (initialSource) {
-        void check(source.current, "check");
-        return;
-      }
-      const code = codeFromHash(location.hash);
-      const shared = code ? await decode(code) : null;
-      const draft = full ? store.get(DRAFT_KEY) : null;
-      const start = shared ?? draft;
-      if (cancelled) return;
-      if (start && start !== initial.source) {
-        source.current = start;
-        ed.replaceDoc(srcView.current, start);
-        setExampleId("");
-      }
-      void check(source.current, "check");
+      void check(start, "check");
     })();
 
     return () => {
       cancelled = true;
+      seq.current += 1;
       if (timer.current) clearTimeout(timer.current);
       srcView.current?.destroy();
       outView.current?.destroy();
