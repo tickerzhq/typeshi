@@ -8,14 +8,13 @@ import { track } from "@vercel/analytics";
 import { codeFromHash, decode, encode } from "@/lib/share";
 import type { CompileResult, EditorWords, Example } from "@/lib/types";
 import BootCode from "./BootCode";
+import CopyButton from "./CopyButton";
 import s from "./Playground.module.css";
 import { useTabs } from "./Tabs";
 
 type Editor = typeof import("./editor");
 
 const DRAFT_KEY = "typeshi:draft";
-const VESTING = "your build is vesting. 6-month cliff. come back later.";
-const VESTING_ANYWAY = "(jk. building anyway.)";
 const FILES = ["shi", "rs"] as const;
 
 type Line = { kind: "cmd" | "out" | "err" | "warn" | "good" | "bad" | "dim"; text: string };
@@ -34,10 +33,6 @@ const store = {
     } catch {}
   },
 };
-
-function fmtCap(n: number) {
-  return n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`;
-}
 
 export default function Playground({
   examples,
@@ -62,7 +57,6 @@ export default function Playground({
   const source = useRef("");
   const seq = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const firstKey = useRef<number | null>(null);
   const streak = useRef(0);
   const strip = useRef(false);
   /** True until the current program has compiled once; its output pane shouldn't show another program's Rust. */
@@ -117,7 +111,6 @@ export default function Playground({
     if (mode === "build") {
       track("build", { ok: r.ok });
       out.push({ kind: "cmd", text: `$ typeshi build${strip.current ? " --gigamaxx" : ""}` });
-      out.push({ kind: "out", text: VESTING }, { kind: "out", text: VESTING_ANYWAY });
     } else {
       out.push({ kind: "cmd", text: "$ typeshi check" });
     }
@@ -126,15 +119,10 @@ export default function Playground({
     if (r.ok) {
       if (mode === "build") {
         streak.current = 0;
-        const since = firstKey.current ? (Date.now() - firstKey.current) / 1000 : 0;
-        const start = 6_900_000;
-        const cap = start * Math.exp(-since / 900) * (0.985 + Math.random() * 0.01);
-        const down = ((1 - cap / start) * 100).toFixed(1);
         out.push({
           kind: "dim",
-          text: `wrote lib.rs: ${r.rust.split("\n").length} lines${r.program ? `, program ${r.program}` : ""}`,
+          text: `generated lib.rs: ${r.rust.split("\n").length} lines${r.program ? `, program ${r.program}` : ""}`,
         });
-        out.push({ kind: "dim", text: `mcap ${fmtCap(cap)} (-${down}% since you started typing)` });
       } else if (warnings) {
         out.push({ kind: "dim", text: `${warnings} warning${warnings > 1 ? "s" : ""}. compiles anyway.` });
       }
@@ -148,7 +136,7 @@ export default function Playground({
       }
       out.push({ kind: "bad", text: "ngmi" });
     }
-    setLines(out);
+    if (my === seq.current) setLines(out);
   }, []);
 
   const build = useCallback(() => {
@@ -172,7 +160,8 @@ export default function Playground({
         words,
         onChange: (doc) => {
           source.current = doc;
-          firstKey.current ??= Date.now();
+          seq.current += 1;
+          setResult(null);
           if (full) store.set(DRAFT_KEY, doc);
           if (timer.current) clearTimeout(timer.current);
           timer.current = setTimeout(() => void check(doc, "check"), 110);
@@ -184,7 +173,10 @@ export default function Playground({
 
       // A shared program (/p/...) opens as it is. Otherwise an old #code= link wins, then (on /play)
       // your last draft, then the example.
-      if (initialSource) return;
+      if (initialSource) {
+        void check(source.current, "check");
+        return;
+      }
       const code = codeFromHash(location.hash);
       const shared = code ? await decode(code) : null;
       const draft = full ? store.get(DRAFT_KEY) : null;
@@ -236,6 +228,7 @@ export default function Playground({
   const toggleGigamaxx = () => {
     strip.current = !strip.current;
     setGigamaxx(strip.current);
+    setResult(null);
     void check(source.current, "check");
   };
 
@@ -304,17 +297,20 @@ export default function Playground({
             {!ready && <BootCode code={opening} className={s.boot} />}
           </div>
           <div className={s.pane} data-show={tab === "rs"} {...tabs.panel("rs")}>
-            <div className={s.head}>
+            <div className={`${s.head} ${s.outputHead}`}>
               <span>lib.rs</span>
-              <span className={s.muted}>
-                {result == null
-                  ? "…"
-                  : result.ok
-                    ? `${result.rust.split("\n").length} lines · ${result.ms.toFixed(1)} ms`
-                    : fresh.current
-                      ? "doesn't compile"
-                      : "last good build"}
-              </span>
+              <div className={s.outputActions}>
+                <span className={s.muted}>
+                  {result == null
+                    ? "checking…"
+                    : result.ok
+                      ? `${result.rust.split("\n").length} lines · ${result.ms.toFixed(1)} ms`
+                      : fresh.current
+                        ? "doesn't compile"
+                        : "last good build"}
+                </span>
+                {result?.ok && <CopyButton text={result.rust} className={s.btn} label="generated Rust" />}
+              </div>
             </div>
             <div ref={outEl} className={`${s.editor} ${result && !result.ok ? s.stale : ""}`} />
           </div>

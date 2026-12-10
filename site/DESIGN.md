@@ -27,6 +27,10 @@ warning. Every error, hash and line of code on the site comes from the real comp
 No tabs, no feature cards, no comparison grid: one idea per section, the compiler's output as the picture.
 `tests/site.spec.ts` holds the home under 5,000 px at desktop and 6,400 px on a phone.
 
+The playground puts a copy control beside the generated Rust once the current source compiles.
+During a check or after an error, the last valid output is unavailable to the copy control.
+Build output names the generated file and line count.
+
 ## Structure
 
 The site mirrors tickerz.com's information system, measured live at 390 and 1440 (Nov 24 2026), and its stack, read
