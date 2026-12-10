@@ -24,6 +24,38 @@ fn transpile(src: &str) -> typeshi::Output {
 }
 
 #[test]
+fn a_candidate_rule_is_countable_but_cannot_settle() {
+    let tmp = scratch("candidate-rule");
+    let candidate = include_str!("../rules/layoffs.shi").replace("grade reference;", "grade candidate;");
+    std::fs::write(tmp.join("rule.shi"), &candidate).unwrap();
+    let o = typeshi(&tmp, &["rule", "rule.shi", "--emit", "json"]);
+    assert!(!o.status.success());
+    assert!(text(&o.stderr).contains("error[SHI009]"), "{}", text(&o.stderr));
+
+    let count_only = candidate
+        .lines()
+        .filter(|line| !line.trim_start().starts_with("settle on "))
+        .collect::<Vec<_>>()
+        .join("\n");
+    std::fs::write(tmp.join("rule.shi"), count_only).unwrap();
+    let o = typeshi(&tmp, &["rule", "rule.shi", "--emit", "json"]);
+    assert!(o.status.success(), "{}", text(&o.stderr));
+    let json: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    assert_eq!(json["grade"], "candidate");
+    assert_eq!(json["settleable"], false);
+    std::fs::write(tmp.join("claims.csv"), fixture("rules/ar539-from-2026-08-01.csv")).unwrap();
+    let o = typeshi(&tmp, &["count", "rule.shi", "claims.csv", "--today", "2026-12-07"]);
+    assert!(o.status.success(), "{}", text(&o.stderr));
+    assert!(text(&o.stdout).lines().any(|line| line == "2026-08-01 172053"));
+    for emit in ["anchor", "manifest"] {
+        let o = typeshi(&tmp, &["rule", "rule.shi", "--emit", emit]);
+        assert!(!o.status.success());
+        assert!(o.stdout.is_empty());
+        assert!(text(&o.stderr).contains("`grade reference`"), "{}", text(&o.stderr));
+    }
+}
+
+#[test]
 fn new_scaffolds_a_project_that_checks_out() {
     let tmp = scratch("new");
     let o = typeshi(&tmp, &["new", "gm-app"]);

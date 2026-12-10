@@ -736,7 +736,7 @@ fn drift_checks(r: &Rule, spans: &BTreeMap<&'static str, Span>, kw: Span) -> Vec
             6,
             "a market can't settle on this rule: its own terms or grade say no.",
             format!("rights {}, grade {}", r.rights_status, r.grade),
-            "settlement needs `rights clean` and a grade that isn't display; otherwise drop the `settle` line",
+            "settlement needs `rights clean` and `grade reference`. Drop the `settle` line to keep counting",
         ));
     }
     d
@@ -780,7 +780,7 @@ fn number_word(n: u32) -> String {
 }
 
 pub fn settleable(r: &Rule) -> bool {
-    r.rights_status == "clean" && r.grade != "display"
+    r.rights_status == "clean" && r.grade == "reference"
 }
 
 impl Rule {
@@ -1872,7 +1872,7 @@ pub fn text(r: &Rule, from_file: &str) -> String {
     if settleable(r) {
         let _ = writeln!(s, "A market may settle on it.");
     } else {
-        let _ = writeln!(s, "A market may not settle on it: it is published for display only.");
+        let _ = writeln!(s, "Settlement requires reference grade and clean rights.");
     }
     if let Some(o) = &r.settle_on {
         let _ = writeln!(
@@ -2148,9 +2148,11 @@ pub fn program_name(r: &Rule) -> String {
     format!("{}_settle", r.ticker.to_lowercase().replace('.', "_"))
 }
 
-/// An Anchor 1.2 program that settles a market on the rule's Solana feed. None when the rule
-/// says nothing about settlement.
+/// An Anchor 1.2 program for a settlement-eligible rule that names its Solana feed.
 pub fn anchor(r: &Rule, from_file: &str) -> Option<String> {
+    if !settleable(r) {
+        return None;
+    }
     let oracle = r.settle_on.as_ref()?;
     let name = program_name(r);
     let id = base58(&sha256(format!("typeshi:settle:{}", r.ticker).as_bytes()));

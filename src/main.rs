@@ -1073,6 +1073,10 @@ fn cmd_rule(file: &Path, flags: &Flags) -> i32 {
         "code-hash" => println!("{}", r.code_hash()),
         "ts" => print!("{}", typeshi::rule::typescript(&r, &from)),
         "anchor" | "manifest" => {
+            if !typeshi::rule::settleable(&r) {
+                eprintln!("error: settlement requires `rights clean` and `grade reference` in {from}");
+                return NGMI;
+            }
             let out = if flags.emit.as_deref() == Some("anchor") {
                 typeshi::rule::anchor(&r, &from)
             } else {

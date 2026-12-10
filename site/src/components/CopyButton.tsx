@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 export default function CopyButton({ text, className, label = "install command" }: { text: string; className?: string; label?: string }) {
-  const [done, setDone] = useState(false);
+  const [status, setStatus] = useState("copy");
   return (
     <button
       type="button"
@@ -11,12 +11,14 @@ export default function CopyButton({ text, className, label = "install command" 
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
-          setDone(true);
-          setTimeout(() => setDone(false), 1600);
-        } catch {}
+          setStatus("copied");
+        } catch {
+          setStatus("copy failed");
+        }
+        setTimeout(() => setStatus("copy"), 1600);
       }}
     >
-      <span aria-live="polite">{done ? "copied" : "copy"}</span>
+      <span aria-live="polite">{status}</span>
       <span className="visually-hidden"> {label}</span>
     </button>
   );

@@ -21,6 +21,30 @@ test("the real compiler loads and compiles the starter program", async ({ page }
   await expect(page.getByText("compiles", { exact: true })).toBeVisible();
 });
 
+test("copies Rust for the current program", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/play");
+  await expect(term(page)).toContainText("wagmi", { timeout: 15_000 });
+  await showRust(page);
+  const copy = page.getByRole("button", { name: "copy generated Rust", exact: true });
+  await copy.click();
+  await expect(page.getByRole("button", { name: "copied generated Rust", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("pub mod gm_counter");
+
+  await page.getByLabel("example program").selectOption("print_feed");
+  await expect(page.getByRole("textbox", { name: /generated Anchor Rust/ })).toContainText("pub struct Feed");
+  await copy.click();
+  await expect(page.getByRole("button", { name: "copied generated Rust", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("pub mod print_feed");
+
+  await page.reload();
+  await expect(term(page)).toContainText("wagmi");
+  await showRust(page);
+  await copy.click();
+  await expect(page.getByRole("button", { name: "copied generated Rust", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("pub mod print_feed");
+});
+
 test("a banned move refuses to compile, with the joke and the line", async ({ page }) => {
   await page.goto("/");
   await expect(term(page)).toContainText("wagmi", { timeout: 15_000 });
@@ -43,7 +67,7 @@ test("build escalates on repeat failures", async ({ page }) => {
   await page.getByLabel("example program").selectOption("rug");
   const build = page.getByRole("button", { name: /^build/ });
   await build.click();
-  await expect(term(page)).toContainText("your build is vesting");
+  await expect(term(page)).toContainText("$ typeshi build");
   await expect(term(page)).toContainText("skill issue.");
   await build.click();
   await expect(term(page)).toContainText("have you tried turning your strategy off.");
