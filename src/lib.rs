@@ -30,6 +30,7 @@ pub mod banter;
 pub mod diag;
 pub mod guard;
 pub mod policy;
+pub mod proof;
 pub mod remap;
 pub mod rule;
 pub mod scaffold;

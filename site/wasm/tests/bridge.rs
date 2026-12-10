@@ -94,3 +94,71 @@ fn words_that_disagree_with_the_code_are_shi009() {
     assert_eq!(v["diags"][0]["code"], "SHI009");
     assert!(v["diags"][0]["message"].as_str().unwrap().contains("ends Friday"));
 }
+
+const DAILY_FILINGS: &str = r#"
+no_cap FILES {
+    version 1 from "2026-01-01";
+    rulebook "Daily filings fixture";
+    counts "Records filed each day, one per row.";
+    unit "filing" "filings";
+    decimals 0;
+    grade display;
+    source "Sample date-only file" {
+        page "https://example.com/filings";
+        terms "Test fixture.";
+    }
+    rights clean {
+        terms_page "https://example.com/terms";
+        clause "Test fixture.";
+        read_on "2026-01-01";
+    }
+    read csv "https://example.com/filings.csv" {
+        period day = filing_date;
+    }
+    count rows;
+    not seasonally_adjusted;
+    no rounding;
+    still_filling 0;
+    close {
+        lands about 1 day after "the test file";
+        open until the day is over;
+        never lands => void;
+        corrections append;
+    }
+}
+"#;
+
+#[test]
+fn lean_replay_exports_the_native_proof_and_closed_counts() {
+    let csv = "filing_date\n2026-12-08\n2026-12-06\n2026-12-07\n2026-12-07\n2026-12-09\n";
+    let from = "2026-12-07";
+    let today = "2026-12-09";
+    let result = parse(&typeshi_wasm::lean_replay(DAILY_FILINGS, csv, from, today));
+    assert_eq!(result["ok"], true);
+    assert_eq!(result["ticker"], "FILES");
+    assert_eq!(
+        result["readings"],
+        serde_json::json!([{"period":"2026-12-07", "value":"2"}, {"period":"2026-12-08", "value":"1"}])
+    );
+    let rule = typeshi::rule::from_source(DAILY_FILINGS).unwrap().remove(0);
+    let native = typeshi::proof::daily_rows(&rule, csv.as_bytes(), from, today).unwrap();
+    assert_eq!(result["proof"], native.proof);
+    assert_eq!(result["rule_hash"], native.rule_hash);
+    assert_eq!(result["code_hash"], native.code_hash);
+    assert_eq!(result["source_hash"], native.source_hash);
+}
+
+#[test]
+fn lean_replay_reports_unsupported_rules_and_oversize_inputs() {
+    let cases = [
+        (LAYOFFS, "", "daily CSV"),
+        (DAILY_FILINGS, "wrong_header\n2026-12-07\n", "column is missing"),
+        (DAILY_FILINGS, &"x".repeat(1024 * 1024 + 1), "exceeds 1 MiB"),
+    ];
+    for (rule, csv, error) in cases {
+        let result = parse(&typeshi_wasm::lean_replay(rule, csv, "2026-12-07", "2026-12-09"));
+        assert_eq!(result["ok"], false);
+        assert!(result["error"].as_str().unwrap().contains(error), "{result}");
+        assert!(result.get("proof").is_none());
+    }
+}
