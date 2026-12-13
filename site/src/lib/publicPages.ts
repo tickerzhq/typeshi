@@ -1,5 +1,5 @@
-import content from "@/generated/content.json";
-import web from "@/generated/web.json";
+import content from "@/generated/content.json" with { type: "json" };
+import web from "@/generated/web.json" with { type: "json" };
 
 // The only parameterized public pages are lessons. Shared programs stay out of the index.
 export const publicPages = web.pages

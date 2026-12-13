@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import web from "@/generated/web.json";
+import { TEXT_GUIDES } from "./site";
+import web from "@/generated/web.json" with { type: "json" };
 
-const LLMS = { "text/plain": "/llms.txt" };
+const LLMS = { "text/plain": TEXT_GUIDES };
 
 /**
  * A page's title, description, canonical address and link preview text. Next merges metadata one level
