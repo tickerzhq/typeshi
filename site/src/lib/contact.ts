@@ -62,3 +62,10 @@ export function score(seed: number, map: string): Score {
     route: { hits: ab.route + ba.route, total: total * demonstrated.length, baseline: plainAB.route + plainBA.route },
   };
 }
+
+// One concrete exchange, always the first member of each population.
+// Take copies so no caller can alter the cached simulation.
+export function examplePair(seed: number) {
+  const { a, b } = beforeContact(seed);
+  return { send: a[0].send.slice(), read: b[0].read.slice() };
+}

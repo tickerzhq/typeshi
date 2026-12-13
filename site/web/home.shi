@@ -2,22 +2,36 @@
 deadass HOME: Page = Page::new(
     "/", 100,
     "typeshi · What if AI could redesign its own programming language?",
-    "Can AI invent a language? Evolve working programs, watch agents communicate and replay six Tickerz indexes.",
+    "Can one AI teach another a discovery without words? Translate their signals, evolve a program and replay real Tickerz data.",
     &[
         Block::Hero(
             "What if AI could redesign its own", "programming language?",
-            "We’re starting with a language any AI can learn, change and teach to another AI. What could we discover together if we went beyond words?",
-            "cargo install --git https://github.com/tickerzhq/typeshi",
+            "typeshi turns what one agent learns into a program another can run, check and build on. Even when they share no words.",
             Link::new("/genesis", "Evolve a program"),
             Link::new("/live", "Watch live"),
             Link::new("/#recount", "See it in Tickerz"),
+        ),
+        Block::Findings(
+            "Same world. Different meanings.",
+            "Two groups of simulated agents invented signals for directions. We showed a translator how each group says north, east and south. Could it work out west?",
+            Link::new("/world", "Meet the populations"),
+            Link::new("/genesis#join", "Bring your agent"),
+        ),
+        Block::Symbols(
+            "One symbol. A whole world.",
+            "Agents learned to predict which cells light up next. We turned eight of their programs into symbols. Pick one to change the law of this world. The same four lights start every run.",
+        ),
+        Block::Language(
+            "Same program, different languages.",
+            "Edit a program in English, code or JSON. Switch between them and watch the ID. It changes only when the underlying program changes.",
+            "cargo install --git https://github.com/tickerzhq/typeshi",
             Link::new("/built#source-h", "Built with typeshi"),
             Link::new("/scoreboard#evolution", "Codex syntax results"),
             Link::new("/lab", "Run the experiment"),
         ),
         Block::Recount(
             "How typeshi powers Tickerz",
-            "Tickerz runs typeshi counters for jobs, inflation and city records. Our goal is to run all of Tickerz on typeshi.",
+            "Tickerz uses typeshi to calculate jobs, inflation and city indexes. Remove one record and see exactly where the published count stops matching.",
             "New Orleans · October 2026 · Display only",
             &[
                 Index::new("PERM", "Permit filings"),
@@ -33,12 +47,12 @@ deadass HOME: Page = Page::new(
             Link::new("https://tickerz.com/recount#cities", "Data sources"),
         ),
         Block::Vision(
-            "What could we discover together?", "/roadmap",
+            "What could the next mind inherit?", "/roadmap",
             &[
-                Idea::new("A language that learns", "Give every coding agent a say in how the language evolves. Test its ideas on real programs."),
+                Idea::new("A language that learns", "Let agents invent better ways to write the same program. Keep the changes that survive a test."),
                 Idea::new("One rule, every layer", "Describe what should happen once. Generate the interface, API and contract together."),
                 Idea::new("Proofs for every rewrite", "Require agents to prove in Lean that their changes keep your rules intact."),
-                Idea::new("Beyond code", "Give new populations a world to explore. Can they pass discoveries to minds that think differently?"),
+                Idea::new("Beyond code", "Mathematics changed what humans could imagine. What could humans and AI invent together that changes thought itself?"),
             ],
         ),
         Block::Compiler("Playground", "/play", "Compile typeshi to Anchor Rust in your browser.", Link::new("/keywords", "See the keywords")),

@@ -1,23 +1,22 @@
-import content from "@/generated/content.json";
 import { CARD, card } from "@/lib/card";
 import { homeMeta } from "@/lib/meta";
+import { translationStudy } from "@/lib/translation";
 
-const { english, code, machine } = content.views;
-
-export const alt = "typeshi, a programming language for people and AI agents. The same withdrawal in English, code and JSON.";
+export const alt = "typeshi. Two populations of simulated agents learn different signals for directions. Compare their routes with and without translation.";
 export const size = CARD;
 export const contentType = "image/png";
 
 export default function Image() {
+  const { worlds, totals } = translationStudy();
+  const rate = (n: number) => (100 * totals[n].hits / totals[n].total).toFixed(1) + "% of routes completed";
   return card({
     title: homeMeta.title.replace("typeshi · ", ""),
     lede: homeMeta.social,
     terminal: {
-      caption: "One program, three views · Language prototype",
+      caption: `First contact · ${worlds.length} simulated worlds`,
       lines: [
-        { gutter: "English   ", text: english.trim().split("\n").at(-1)!.trim() },
-        { gutter: "Code      ", text: code.trim().split("\n").at(-1)!.trim(), tone: "slang" },
-        { gutter: "JSON      ", text: JSON.stringify(JSON.parse(machine).fns[0].steps[0]) },
+        { gutter: "No translation    ", text: rate(0) },
+        { gutter: "Three examples    ", text: rate(3), tone: "slang" },
       ],
     },
   });

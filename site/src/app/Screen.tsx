@@ -1,6 +1,11 @@
+import Dictionary from "@/components/Dictionary";
+import { lexicon } from "@/lib/symbols";
 import Link from "next/link";
 import Glyph from "@/components/ui/Glyph";
 import CopyButton from "@/components/CopyButton";
+import { cache } from "react";
+import ContactDemo, { Results } from "@/components/ContactDemo";
+import { translationStudy } from "@/lib/translation";
 import Economy from "@/components/Economy";
 import Footer from "@/components/Footer";
 import HeroProof, { RuleDemo } from "@/components/HeroProof";
@@ -120,48 +125,88 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return <>{children}<Footer /></>;
 }
 
-export function Hero({ title, accent, description, install, world, primary, secondary, source, trial, lab }: {
-  title: string; accent: string; description: string; install: string;
-  world: Action; primary: Action; secondary: Action; source: Action; trial: Action; lab: Action;
+const study = cache(translationStudy);
+const split = "col-span-full min-w-0 md:col-span-4 lg:col-span-6";
+const smallLink = "inline-flex min-h-11 items-center gap-1 text-small text-ink-2 no-underline hover:text-ink hover:underline";
+
+export function Hero({ title, accent, description, world, primary, secondary }: {
+  title: string; accent: string; description: string;
+  world: Action; primary: Action; secondary: Action;
 }) {
   return (
-    <section aria-labelledby="hero-h" className="frame grid-page gap-y-6 pt-8 sm:pt-10 md:pt-16">
-      <div className="@container col-span-full min-w-0 md:col-span-4 md:self-end lg:col-span-6">
-        <h1 id="hero-h" className="m-0 text-[length:clamp(var(--step-section),8.65cqi,var(--step-heading))] font-normal leading-[1.08] tracking-[-0.035em]">
+    <section aria-labelledby="hero-h" className="frame grid-page items-center gap-y-6 pt-8 sm:pt-10 md:pt-16">
+      <div className={`@container ${split} md:pr-4`}>
+        <h1 id="hero-h" className="m-0 text-[length:clamp(var(--step-section),9.5cqi,var(--step-heading))] font-normal leading-[1.04] tracking-[-0.045em]">
           <span className="block text-balance">{title}</span>{" "}<span className="block text-balance text-brand-text">{accent}</span>
         </h1>
-        <p className="mb-0 mt-4 max-w-[28em] text-pretty text-lede leading-[1.45] text-ink-2">
-          {description}
-        </p>
-        <div className="mt-5 flex flex-wrap gap-2">
+        <p className="mb-0 mt-5 max-w-[44ch] text-pretty text-lede leading-[1.45] text-ink-2">{description}</p>
+        <div className="mt-6 flex flex-wrap gap-2">
           <Link href={world.href} className={`${BUTTON} bg-brand text-on-brand hover:bg-brand-hover`}>
             {world.label} <Glyph name="next" />
           </Link>
           <Link href={primary.href} className={`${BUTTON} border border-line-strong text-ink hover:bg-hover`}>
             <Glyph name="play" /> {primary.label}
           </Link>
-          <a href={secondary.href} className="inline-flex min-h-11 items-center gap-1 px-1 text-small text-ink-2 no-underline hover:text-ink hover:underline sm:px-2">
+          <a href={secondary.href} className={`hidden min-h-11 items-center gap-1 px-2 text-small text-ink-2 no-underline hover:text-ink hover:underline sm:inline-flex`}>
             {secondary.label} <Glyph name="next" />
           </a>
         </div>
       </div>
-      <div id="views" className="col-span-full min-w-0 md:col-span-4 md:row-span-2 md:self-center lg:col-span-6">
-        <ProgramViews trials={content.syntaxTrials} />
-      </div>
-      <div className="col-span-full min-w-0 md:col-span-4 md:self-start lg:col-span-6">
-        <div className="flex min-h-12 max-w-[36rem] items-stretch overflow-hidden rounded-card border border-line-strong bg-sunk">
-          <code className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1 font-mono text-label [overflow-wrap:anywhere] sm:text-code">
-            <span aria-hidden="true" className="hidden select-none text-ink-3 sm:inline">$</span>
-            <span>{install}</span>
-          </code>
-          <CopyButton text={install} className="min-w-18 shrink-0 cursor-pointer border-0 border-l border-line-strong bg-raised px-3 text-small font-medium text-ink transition-colors hover:bg-hover" />
+      <div className={split}><ContactDemo worlds={study().worlds} /></div>
+    </section>
+  );
+}
+
+export function Findings({title,description,explore,guest}: {title:string; description:string; explore:Action; guest:Action}) {
+  const { worlds, ...report } = study();
+  return (
+    <section id="findings" aria-labelledby="findings-h" data-sec="" className="frame pt-12 md:pt-20">
+      <div className="grid-page gap-y-5 border-t border-line pt-6 md:pt-8">
+        <div className={split}>
+          <h2 id="findings-h" className="m-0 text-section font-medium leading-tight tracking-tight">{title}</h2>
+          <p className="mt-3 mb-2 max-w-[43ch] text-lede text-ink-2">{description}</p>
+          <div className="flex flex-wrap gap-x-5">
+            {[explore, guest].map(action => <Link key={action.href} className={smallLink} href={action.href}>{action.label} <Glyph name="next" /></Link>)}
+          </div>
         </div>
-        <div className="mt-1 flex flex-wrap gap-x-5">
-          {[lab, trial, source].map(link => (
-            <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center gap-1 text-small text-ink-2 no-underline hover:text-ink hover:underline">
-              {link.label} <Glyph name="out" />
-            </Link>
-          ))}
+        <div className={split}><Results study={{...report, count:worlds.length}} /></div>
+      </div>
+    </section>
+  );
+}
+
+export function Symbols(props: {title:string; description:string}) {
+  return <Dictionary {...props} data={lexicon()} />;
+}
+
+export function Language({title, description, install, source, trial, lab}: {
+  title:string; description:string; install:string; source:Action; trial:Action; lab:Action;
+}) {
+  return (
+    <section id="language" aria-labelledby="language-h" data-sec="" className="frame pt-12 md:pt-20">
+      <div className="grid-page gap-y-5 border-t border-line pt-6 md:pt-8">
+        <div className={split}>
+          <h2 id="language-h" className="m-0 max-w-[24ch] text-section font-medium leading-tight tracking-tight">{title}</h2>
+          <p className="mt-3 mb-0 max-w-[42ch] text-lede text-ink-2">{description}</p>
+        </div>
+        <div id="views" className={`${split} md:row-span-2`}>
+          <ProgramViews trials={content.syntaxTrials} />
+        </div>
+        <div className={split}>
+          <div className="flex min-h-12 max-w-[36rem] items-stretch overflow-hidden rounded-card border border-line-strong bg-sunk">
+            <code className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1 font-mono text-label [overflow-wrap:anywhere] sm:text-code">
+              <span aria-hidden="true" className="hidden select-none text-ink-3 sm:inline">$</span>
+              <span>{install}</span>
+            </code>
+            <CopyButton text={install} className="min-w-18 shrink-0 cursor-pointer border-0 border-l border-line-strong bg-raised px-3 text-small font-medium text-ink transition-colors hover:bg-hover" />
+          </div>
+          <div className="mt-1 flex flex-wrap gap-x-5">
+            {[lab, trial, source].map(link => (
+              <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center gap-1 text-small text-ink-2 no-underline hover:text-ink hover:underline">
+                {link.label} <Glyph name="out" />
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>

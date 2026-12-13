@@ -1,0 +1,91 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import type { Study } from "@/lib/translation";
+import { handoff } from "@/lib/handoff";
+import Glyph from "./ui/Glyph";
+import ContactArt from "./ContactArt";
+
+const names = ["north", "east", "south", "west"];
+const arrow = "grid size-11 cursor-pointer place-items-center rounded-full border-none bg-transparent text-ink-2 hover:bg-hover hover:text-ink";
+const rate = ({hits,total}: {hits:number;total:number}) => (100 * hits/total).toFixed(1) + "%";
+
+export default function ContactDemo({ worlds }: Pick<Study, "worlds">) {
+  const [index, setIndex] = useState(0);
+  const [translated, setTranslated] = useState(false);
+  const world = worlds[index];
+  const round = world.rounds[translated ? 3 : 0];
+  const {source,proof} = handoff(round.map);
+  const sent = [world.send[3], world.send[0]];
+  const received = sent.map(s => Number(round.map[s]));
+  const path = received.map(s => world.read[s]);
+  const match = path[0] === 3 && path[1] === 0;
+  return (
+    <div id="contact" className="min-w-0 overflow-hidden rounded-card border border-line-strong bg-terminal [overflow-wrap:anywhere]">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 border-b border-line pr-1 pl-4 sm:pl-6">
+        <Link href={`/world?seed=${world.seed}&g=120`} className="inline-flex min-h-11 items-center gap-1 text-small font-medium no-underline hover:text-brand-text">First contact <Glyph name="out" /></Link>
+        <div className="ml-auto flex max-w-full items-center font-mono text-label text-ink-2">
+          <button className={arrow} aria-label="Previous world" onClick={() => setIndex((index+worlds.length-1)%worlds.length)}><Glyph name="back" /></button>
+          World {world.seed} / {worlds.length}
+          <button className={arrow} aria-label="Next world" onClick={() => setIndex((index+1)%worlds.length)}><Glyph name="next" /></button>
+        </div>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <div className="pt-3 sm:pt-5">
+          <ContactArt key={world.seed + round.map} path={path} seed={world.seed} sent={sent} received={received} />
+          <div className="grid grid-cols-2 gap-y-1 px-1 pb-5 text-center text-small sm:pb-6">
+            <div><span className="block text-ink-2">Agent A sends</span><span className="text-brand-text">West, then north</span></div>
+            <div><span className="block text-ink-2">Agent B reads</span><span className={match ? "text-brand-text" : "text-warn"}>{names[path[0]][0].toUpperCase()+names[path[0]].slice(1)}, then {names[path[1]]}</span></div>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-raised px-4 py-3 sm:px-6 sm:py-4">
+          <div>
+            <div className="flex items-center gap-2 text-section leading-tight tracking-tight tabular-nums">
+              {translated && <><span className="text-ink-3">{rate(world.rounds[0])}</span><Glyph name="next" className="text-ink-3" /></>}
+              <span className={translated ? "text-brand-text" : ""}>{rate(round)}</span>
+            </div>
+            <p className="m-0 text-small text-ink-2"><a href="#findings">Routes completed</a></p>
+          </div>
+          <button onClick={() => setTranslated(!translated)} className="inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-line-strong bg-page px-4 text-small font-medium text-ink hover:border-brand-text">
+            <Glyph name={translated ? "reset" : "shuffle"} /> {translated ? "Undo translation" : "Translate signals"}
+          </button>
+        </div>
+      </div>
+      {translated && (
+        <div className="border-t border-line px-4 py-3 text-small text-ink-2 sm:px-6">
+          <p className="m-0">Another agent can use this translator without seeing the examples. Lean checks that all four signals survive a round trip.</p>
+          <div className="flex flex-wrap gap-x-5">
+            {[["shi", source], ["lean", proof]].map(([extension, data]) =>
+              <a key={extension} className="inline-flex min-h-11 items-center gap-1 text-brand-text no-underline hover:underline"
+                href={"data:text/plain;charset=utf-8,"+encodeURIComponent(data)} download={"translator-"+world.seed+"."+extension}>
+                <Glyph name="upload" /> translator.{extension}
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Results({ study }: {study: Omit<Study,"worlds"> & { count: number }}) {
+  const { totals, improved, count, worse } = study;
+  return (
+    <div className="min-w-0">
+      <div className="mb-3 flex flex-wrap justify-between gap-1 text-small text-ink-2"><span>Shared examples</span><span>Routes completed</span></div>
+      {totals.map((round, n) => <div key={n} className="grid min-h-10 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 font-mono text-code">
+        <span>{n}</span>
+        <span className="block h-3 bg-raised"><span className={n === 3 ? "block h-full bg-brand" : "block h-full bg-ink-3"} style={{width:rate(round)}} /></span>
+        <span className={`min-w-[6ch] text-right ${n===3 ? "text-brand-text" : ""}`}>{rate(round)}</span>
+      </div>)}
+      <details className="mt-3 border-t border-line text-small text-ink-2">
+        <summary className="min-h-11 cursor-pointer py-3 text-ink">How we tested {count} worlds</summary>
+        <p>Two groups of 80 simulated agents evolved apart for 120 generations. We matched their most common signals for north, east and south, in that order. We kept west hidden.</p>
+        <p>Each route starts west, then takes one other direction. Both steps must work for the same pair. The picture shows the first pair. The chart counts all {totals[0].total.toLocaleString("en-US")} routes in both directions.</p>
+        <p>Three examples helped in {improved} worlds, tied in {count-improved-worse} and hurt in {worse}. The translator tries all 24 ways to pair four signals and picks the first best fit. This tests a small, fixed vocabulary.</p>
+        <p><a href="/api/contact/results">All results (JSON)</a> · <a href="/api/contact">Try your own translator</a> · <a href="https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/translation.ts">Source</a></p>
+      </details>
+    </div>
+  );
+}

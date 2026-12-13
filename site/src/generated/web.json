@@ -1,8 +1,8 @@
 {
-  "sourceHash": "105546de4d463ba2493a9a3b5de839d2d7eb2db8583b4bf258e73c6d6d5ab716",
+  "sourceHash": "01c9b792c8b3df60a57366d477aff9cca655a42af6923e786aabb5f86b7ec704",
   "home": {
     "title": "typeshi · What if AI could redesign its own programming language?",
-    "description": "Can AI invent a language? Evolve working programs, watch agents communicate and replay six Tickerz indexes."
+    "description": "Can one AI teach another a discovery without words? Translate their signals, evolve a program and replay real Tickerz data."
   },
   "pages": [
     {
@@ -127,6 +127,10 @@
         "label": "First contact"
       },
       {
+        "href": "/#symbols",
+        "label": "Symbols"
+      },
+      {
         "href": "/#vision",
         "label": "Vision"
       },
@@ -178,6 +182,10 @@
           {
             "href": "/world",
             "label": "First contact"
+          },
+          {
+            "href": "/#symbols",
+            "label": "Symbols"
           },
           {
             "href": "/live",
