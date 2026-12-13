@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Inline from "./Inline";
@@ -17,7 +18,8 @@ export default function TourIndex({ lessons }: { lessons: Item[] }) {
     <>
       <div className={`cluster ${s.start}`}>
         <Link href={`/tour/${firstOpen.slug}`} className={s.cta}>
-          {done.size === 0 ? "start the tour" : done.size === lessons.length ? "start over" : "keep going"} →
+          {done.size === 0 ? "start the tour" : done.size === lessons.length ? "start over" : "keep going"}
+          <Glyph name="next" className="ml-2" />
         </Link>
         <span className={s.progress} aria-live="polite">
           {done.size} of {lessons.length} done
@@ -45,7 +47,11 @@ export default function TourIndex({ lessons }: { lessons: Item[] }) {
               {inChapter.map((l) => (
                 <li key={l.slug}>
                   <Link href={`/tour/${l.slug}`} className={s.item} data-done={done.has(l.slug)}>
-                    <span className={s.n}>{done.has(l.slug) ? "✓" : String(l.n).padStart(2, "0")}</span>
+                    <span className={s.n}>
+                      {done.has(l.slug) ? (
+                        <><Glyph name="done" fill /><span className="visually-hidden">Completed </span></>
+                      ) : String(l.n).padStart(2, "0")}
+                    </span>
                     <span className={s.body}>
                       <span className={s.title}>{wbr(l.title)}</span>
                       <span className={s.blurb}>

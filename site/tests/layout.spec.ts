@@ -9,7 +9,7 @@ import content from "../src/generated/content.json" with { type: "json" };
 // Lists what sticks out when it fails.
 const shared = deflateRawSync(readFileSync("../tests/fixtures/friday.shi")).toString("base64url");
 const pages = [
-  "/", "/play", "/tour", ...content.tour.map((l) => `/tour/${l.slug}`),
+  "/", "/play", "/play/lean", "/roadmap", "/scoreboard", "/tour", ...content.tour.map((l) => `/tour/${l.slug}`),
   "/exploits", "/opinions", "/keywords", "/built", "/tokens", `/p/${shared}`, "/not-a-page",
 ];
 const runs: [number, number][] = [

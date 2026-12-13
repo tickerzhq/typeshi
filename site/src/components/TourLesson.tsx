@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { track } from "@vercel/analytics";
 import type { EditorView } from "@codemirror/view";
 import Link from "next/link";
@@ -209,7 +210,7 @@ export default function TourLesson({
         <nav className={s.pager} aria-label="lessons">
           {prev ? (
             <a href={`/tour/${prev.slug}`} className={s.prev} onClick={slide("nav-back")}>
-              <span>← back</span>
+              <span><Glyph name="back" /> back</span>
               {wbr(prev.title)}
             </a>
           ) : (
@@ -217,12 +218,12 @@ export default function TourLesson({
           )}
           {next ? (
             <a href={`/tour/${next.slug}`} className={`${s.next} ${passed ? s.ready : ""}`} onClick={slide("nav-forward")}>
-              <span>next →</span>
+              <span>next <Glyph name="next" /></span>
               {wbr(next.title)}
             </a>
           ) : (
             <Link href="/play" className={`${s.next} ${passed ? s.ready : ""}`}>
-              <span>done →</span>
+              <span>done <Glyph name="next" /></span>
               open the playground
             </Link>
           )}

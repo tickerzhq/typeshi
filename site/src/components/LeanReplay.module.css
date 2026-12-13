@@ -1,6 +1,16 @@
 .replay {
   padding-block-end: var(--space-2xl);
   min-width: 0;
+  overflow-wrap: anywhere;
+}
+.replay button {
+  max-width: 100%;
+  min-height: var(--size-target);
+  height: auto;
+  padding-block: var(--space-2xs);
+  justify-content: center;
+  white-space: normal;
+  line-height: var(--leading-body);
 }
 .note {
   margin-block: 0 var(--space-m);
@@ -53,6 +63,8 @@
 }
 .controls label {
   display: grid;
+  min-width: 0;
+  max-width: 100%;
   gap: var(--space-2xs);
   color: var(--text-secondary);
   font-size: var(--step-small);
@@ -64,6 +76,8 @@
 }
 .actions {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   flex-wrap: wrap;
   gap: var(--space-2xs);
 }

@@ -1,7 +1,7 @@
-import { PAGES, wasmGzipKB } from "@/lib/built";
+import { PAGES } from "@/lib/built";
 import { CARD, card } from "@/lib/card";
 
-export const alt = `How typeshi is built: lib.shi to lib.rs to typeshi.wasm (${wasmGzipKB} KB gzipped) to ${PAGES.length} static pages.`;
+export const alt = `How typeshi and a site-specific web adapter generate ${PAGES.length} public pages for this site.`;
 export const size = CARD;
 export const contentType = "image/png";
 
@@ -11,24 +11,22 @@ export default function Image() {
   return card({
     path: "/built",
     title: "how it's built.",
-    lede: "one Rust crate, compiled twice: for your terminal and for the browser.",
+    lede: `typeshi defines the routes and sections for all ${PAGES.length} public pages on this site.`,
     terminal: {
-      caption: "from .shi to your screen",
+      caption: "This page · from typeshi to Next.js",
       lines: [
         {
           text: [
-            { text: "lib.shi", tone: "slang" },
+            { text: "web/built.shi", tone: "slang" },
             arrow,
-            { text: "lib.rs" },
+            { text: "Rust" },
             arrow,
-            { text: "typeshi.wasm " },
-            { text: `${wasmGzipKB} KB gzipped`, tone: "muted" },
+            { text: "site adapter" },
             arrow,
-            { text: `${PAGES.length} pages` },
+            { text: "built/page.tsx" },
           ],
         },
       ],
-      size: 24,
     },
   });
 }

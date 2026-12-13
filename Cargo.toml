@@ -3,12 +3,12 @@ name = "typeshi"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.85"
-description = "lock in fn. A joke language that really works: slang over Rust that compiles to Solana programs (Anchor 1.2). Made by Tickerz."
+description = "A programming language for checkable rules. Compile counters, Solana programs and agent policies, and export Lean proofs of daily row counts."
 license = "MIT"
 repository = "https://github.com/tickerzhq/typeshi"
 homepage = "https://typeshi.tickerz.com"
 readme = "README.md"
-keywords = ["solana", "anchor", "transpiler", "oracle", "joke"]
+keywords = ["language", "compiler", "lean", "solana", "oracle"]
 categories = ["development-tools", "compilers", "command-line-utilities"]
 autoexamples = false
 include = [
@@ -19,6 +19,8 @@ include = [
     "docs/exploits/**",
     "docs/rules.md",
     "lean/DailyRows.lean",
+    "site/fixtures/lean/perm.shi",
+    "site/fixtures/lean/perm.csv",
     "rules/**",
     "editors/vscode/**",
     "hooks/commit-msg",

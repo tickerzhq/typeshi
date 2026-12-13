@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import PageHead from "@/components/PageHead";
-import { Arrow } from "@/components/SecHead";
+import Glyph from "@/components/ui/Glyph";
 import { PAGES } from "@/lib/pages";
 import s from "./not-found.module.css";
 
@@ -25,7 +25,7 @@ export default function NotFound() {
         </PageHead>
         <div className={s.actions}>
           <Link href="/" className="button">
-            Back home <span aria-hidden="true">→</span>
+            Back home <Glyph name="next" />
           </Link>
         </div>
         <nav aria-label="or try one of these">
@@ -38,7 +38,7 @@ export default function NotFound() {
                     <small className="text-small text-ink-2">{p.line}</small>
                   </span>
                   <span className="grid size-7 place-items-center rounded-full border border-line-strong text-ink-2 group-hover:text-ink">
-                    <Arrow className="size-3" />
+                    <Glyph name="out" />
                   </span>
                 </Link>
               </li>

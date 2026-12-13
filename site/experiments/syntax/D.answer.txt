@@ -1,0 +1,88 @@
+rainfall:
+frame Cloud u64 drops
+fn rain(u64 delta)
+  add cloud.drops delta
+
+turnstile:
+frame Gate u32 entered, u32 left
+fn enter()
+  add gate.entered 1
+fn leave()
+  add gate.left 1
+
+kiln:
+frame Thermostat Pubkey admin, i32 heat, bool on
+control(i32 target, bool active) signed admin
+  thermostat.on = active
+  thermostat.heat = target
+
+reading_list:
+frame Reader Pubkey user, u32 progress, u32 saved
+restart() signed user
+  reader.saved = reader.progress
+  reader.progress = 0
+
+supply:
+frame Bin u64 spare
+frame Line u64 waiting
+fn restock(u64 packs)
+  add bin.spare packs
+  sub line.waiting packs
+
+garden:
+frame Bed u64 plants, u64 blooms
+frame Log u32 visits
+fn inspect(u64 flowers)
+  bed.blooms = flowers
+  add log.visits 1
+
+parking:
+frame Garage u32 free, u32 occupied
+fn arrive()
+  sub garage.free 1
+  add garage.occupied 1
+fn depart()
+  sub garage.occupied 1
+  add garage.free 1
+
+parcel:
+frame Crate Pubkey packer, u64 load, u64 weight, bool sealed
+pack(u64 mass, u64 count) signed packer
+  add crate.load count
+  add crate.weight mass
+seal(bool flag) signed packer
+  crate.sealed = flag
+
+timepiece:
+frame Clock u8 hour, u8 minute, u8 second
+fn set_time(u8 hour, u8 minute)
+  clock.hour = hour
+  clock.minute = minute
+  clock.second = 0
+
+darkroom:
+frame Camera u32 width, u32 height
+frame Photo u32 width, u32 height
+fn capture()
+  photo.height = camera.height
+  photo.width = camera.width
+
+publishing:
+frame Draft Pubkey author, u32 revision
+frame Backup u32 last
+revise() signed author
+  backup.last = draft.revision
+  add draft.revision 1
+discard() signed author
+  draft.revision = backup.last
+
+workshop:
+frame Board Pubkey owner, u16 backlog
+frame Desk u16 active
+frame Archive u16 done
+start(u16 n) signed owner
+  sub board.backlog n
+  add desk.active n
+finish(u16 m) signed owner
+  add archive.done m
+  sub desk.active m

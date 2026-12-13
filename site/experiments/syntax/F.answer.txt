@@ -1,0 +1,88 @@
+stealth_launch rainfall
+frame Cloud drops:u64
+lock_in fn rain(delta:u64)
+  number_go_up cloud.drops delta
+
+stealth_launch turnstile
+frame Gate entered:u32, left:u32
+lock_in fn enter()
+  number_go_up gate.entered one
+lock_in fn leave()
+  number_go_up gate.left one
+
+stealth_launch kiln
+frame Thermostat admin:Pubkey, heat:i32, on:bool
+lock_in fn control(target:i32, active:bool) ser admin
+  mark_to_market thermostat.on active
+  mark_to_market thermostat.heat target
+
+stealth_launch reading_list
+frame Reader user:Pubkey, progress:u32, saved:u32
+lock_in fn restart() ser user
+  mark_to_market reader.saved reader.progress
+  mark_to_market reader.progress zero
+
+stealth_launch supply
+frame Bin spare:u64
+frame Line waiting:u64
+lock_in fn restock(packs:u64)
+  number_go_up bin.spare packs
+  number_go_down line.waiting packs
+
+stealth_launch garden
+frame Bed plants:u64, blooms:u64
+frame Log visits:u32
+lock_in fn inspect(flowers:u64)
+  mark_to_market bed.blooms flowers
+  number_go_up log.visits one
+
+stealth_launch parking
+frame Garage free:u32, occupied:u32
+lock_in fn arrive()
+  number_go_down garage.free one
+  number_go_up garage.occupied one
+lock_in fn depart()
+  number_go_down garage.occupied one
+  number_go_up garage.free one
+
+stealth_launch parcel
+frame Crate packer:Pubkey, load:u64, weight:u64, sealed:bool
+lock_in fn pack(mass:u64, count:u64) ser packer
+  number_go_up crate.load count
+  number_go_up crate.weight mass
+lock_in fn seal(flag:bool) ser packer
+  mark_to_market crate.sealed flag
+
+stealth_launch timepiece
+frame Clock hour:u8, minute:u8, second:u8
+lock_in fn set_time(hour:u8, minute:u8)
+  mark_to_market clock.hour hour
+  mark_to_market clock.minute minute
+  mark_to_market clock.second zero
+
+stealth_launch darkroom
+frame Camera width:u32, height:u32
+frame Photo width:u32, height:u32
+lock_in fn capture()
+  mark_to_market photo.height camera.height
+  mark_to_market photo.width camera.width
+
+stealth_launch publishing
+frame Draft author:Pubkey, revision:u32
+frame Backup last:u32
+lock_in fn revise() ser author
+  mark_to_market backup.last draft.revision
+  number_go_up draft.revision one
+lock_in fn discard() ser author
+  mark_to_market draft.revision backup.last
+
+stealth_launch workshop
+frame Board owner:Pubkey, backlog:u16
+frame Desk active:u16
+frame Archive done:u16
+lock_in fn start(n:u16) ser owner
+  number_go_down board.backlog n
+  number_go_up desk.active n
+lock_in fn finish(m:u16) ser owner
+  number_go_up archive.done m
+  number_go_down desk.active m

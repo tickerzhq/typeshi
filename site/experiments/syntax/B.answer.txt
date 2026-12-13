@@ -1,0 +1,104 @@
+library:
+frame Shelf u64 books
+fn return_book()
+  add shelf.books 1
+
+weather:
+frame Station Pubkey operator, i64 high, i64 low
+measure(i64 min, i64 max) signed operator
+  station.high = max
+  station.low = min
+
+ticketing:
+frame Show u32 seats, u32 sold
+fn book(u32 qty)
+  sub show.seats qty
+  add show.sold qty
+fn cancel(u32 qty)
+  sub show.sold qty
+  add show.seats qty
+
+scorecard:
+frame Match Pubkey referee, u16 home, u16 away
+point() signed referee
+  add match.home 1
+clear() signed referee
+  match.home = 0
+  match.away = 0
+
+post:
+frame Inbox u64 queued
+frame Archive u64 stored
+fn move_mail(u64 count)
+  add archive.stored count
+  sub inbox.queued count
+
+solar:
+frame Battery Pubkey controller, u64 available, u64 limit
+charge(u64 watts) signed controller
+  add battery.available watts
+configure(u64 cap) signed controller
+  battery.limit = cap
+fn draw(u64 usage)
+  sub battery.available usage
+
+inventory:
+frame Stock u32 available, u32 reserved
+frame Sales u32 completed
+fn reserve(u32 size)
+  sub stock.available size
+  add stock.reserved size
+fn ship(u32 sold)
+  sub stock.reserved sold
+  add sales.completed sold
+
+audio:
+frame Track u8 level, u64 position, bool muted
+fn seek(u64 frame, u8 volume, bool mute)
+  track.position = frame
+  track.muted = mute
+  track.level = volume
+
+readings:
+frame Gauge Pubkey owner, i64 value
+frame History i64 last, u32 samples
+write(i64 reading) signed owner
+  history.last = gauge.value
+  gauge.value = reading
+  add history.samples 1
+
+orchard:
+frame Tree u32 fruit
+frame Basket u32 count
+frame Crate u32 quantity
+fn pick(u32 n)
+  sub tree.fruit n
+  add basket.count n
+fn pack()
+  add crate.quantity basket.count
+  basket.count = 0
+
+attendance:
+frame Class Pubkey teacher, u16 present, u16 absent, u16 late
+mark_late() signed teacher
+  add class.late 1
+  sub class.absent 1
+  add class.present 1
+reset(u16 size) signed teacher
+  class.present = 0
+  class.absent = size
+  class.late = 0
+
+conservation:
+frame Reservoir Pubkey manager, u64 volume
+frame Canal u64 flow
+frame Meter u64 ticks
+release(u64 litres) signed manager
+  sub reservoir.volume litres
+  add canal.flow litres
+  add meter.ticks 1
+reclaim(u64 amount) signed manager
+  add reservoir.volume amount
+  sub canal.flow amount
+fn reset()
+  meter.ticks = 0

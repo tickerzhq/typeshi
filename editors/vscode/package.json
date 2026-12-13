@@ -1,7 +1,7 @@
 {
   "name": "typeshi",
   "displayName": "typeshi",
-  "description": "Syntax highlighting for typeshi (.shi), the slang layer over Rust that compiles to Solana programs. lock in fn.",
+  "description": "Syntax highlighting for typeshi (.shi) programs, counting rules and agent policies from Tickerz.",
   "version": "0.1.0",
   "publisher": "tickerz",
   "license": "MIT",

@@ -1,7 +1,8 @@
 import content from "@/generated/content.json" with { type: "json" };
 import examples from "@/generated/rules.json" with { type: "json" };
 import { WASM_URL } from "@/generated/wasm";
-import { MORE, PAGES } from "./pages";
+import web from "@/generated/web.json" with { type: "json" };
+import { publicPages } from "./publicPages";
 import { SITE, TEXT_GUIDES } from "./site";
 
 const repo = "https://github.com/tickerzhq/typeshi/blob/main/";
@@ -9,14 +10,6 @@ const tickerz = "https://tickerz.com";
 export const catalog = tickerz + "/rules/catalog.json";
 export const replay = tickerz + "/recount#rules";
 export const languageRules = repo + "docs/rules.md";
-
-export const publicPages = [
-  { href: "/", label: "typeshi", line: "Language and compiler" },
-  ...PAGES,
-  ...MORE.filter(([href]) => href.startsWith("/") && !href.endsWith(".txt"))
-    .map(([href, label]) => ({ href, label, line: "Project documentation" })),
-  ...TEXT_GUIDES.map(({ url, title }) => ({ href: url, label: url.slice(1), line: title })),
-];
 
 export const sourceRules = examples.map(r => ({
   ...r, source: repo + r.file, counter: repo + r.file.slice(0, -4) + "/count.ts",
@@ -48,9 +41,19 @@ export function agentGuide() {
 
 export function machineDirectory() {
   const rows = [["section", "name", "url", "description"]];
-  for (const p of publicPages) rows.push(["Language", p.label, SITE + p.href, p.line]);
-  for (const lesson of content.tour) rows.push(["Tour", lesson.title, SITE + "/tour/" + lesson.slug, lesson.chapter]);
-  rows.push(["Compiler", "WebAssembly", SITE + WASM_URL, "Browser compiler for typeshi " + content.version],
+  // Keep the order and public scope of the compiler's route table and its Lean certificate.
+  const lessons = new Map(content.tour.map(lesson => ["/tour/" + lesson.slug, lesson]));
+  for (const { path } of publicPages) {
+    const lesson = lessons.get(path);
+    const nav = web.nav.main.find(page => page.href === path);
+    const more = web.nav.more.find(page => page.href === path);
+    if (lesson) rows.push(["Tour", lesson.title, SITE + path, lesson.chapter]);
+    else rows.push(["Language", nav?.label ?? more?.label ?? (path === "/" ? "typeshi" : path),
+      SITE + path, nav?.line ?? (path === "/" ? web.home.description : "Project documentation")]);
+  }
+  for (const { url, title } of TEXT_GUIDES) rows.push(["Language", url.slice(1), SITE + url, title]);
+  rows.push(["Compiler", "Route certificate", SITE + "/site.lean", "Lean proof of the public page list and navigation"],
+    ["Compiler", "WebAssembly", SITE + WASM_URL, "Browser compiler for typeshi " + content.version],
     ["Compiler", "Counting rules", languageRules, "Grammar and commands"],
     ["Tickerz", "Rule catalog", catalog, "Index and research rules with their source files and hashes"],
     ["Tickerz", "Recount", replay, "Check counts against the publisher"]);

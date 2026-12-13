@@ -1,0 +1,27 @@
+deadass PLAY: Page = Page::new(
+    "/play", 80, "playground",
+    "Write typeshi and watch it turn into Anchor Rust, live. The real compiler, running in your browser.",
+    &[Block::Title("typeshi playground"), Block::Editor],
+);
+
+deadass LEAN: Page = Page::new(
+    "/play/lean", 80, "Lean replay",
+    "Pick a date column in your CSV. Generate a typeshi rule, daily totals, a receipt and a proof you can check in Lean. Your data stays in your browser.",
+    &[
+        Block::Heading("Lean replay", "Count rows by day in your browser. Download a receipt and a proof you can check independently with Lean.", "Back to the playground", "/play"),
+        Block::Proof,
+    ],
+);
+
+deadass TOUR: Page = Page::new(
+    "/tour", 90, "tour",
+    "Learn typeshi in {lessonCount} short lessons, each checked by the real compiler in your browser.",
+    &[
+        Block::Heading("learn typeshi by breaking it.", "{lessonCount} lessons, about half an hour. The compiler checks each one as you type."),
+        Block::Lessons,
+    ],
+);
+
+deadass LESSON: Page = Page::new("/tour/[slug]", 50, "", "", &[Block::Lesson]);
+
+deadass SHARED: Page = Page::new("/p/[code]", 0, "", "", &[Block::Shared]);

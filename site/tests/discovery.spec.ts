@@ -10,14 +10,14 @@ import rules from "../src/generated/rules.json" with { type: "json" };
 import { homeMeta, pageMeta } from "../src/lib/meta";
 import { SITE, TEXT_GUIDES } from "../src/lib/site";
 
-test("the canonical site map covers every public page, lesson and discovery file", () => {
+test("the canonical site map covers every public page and lesson", () => {
   expect(SITE).toBe("https://typeshi.tickerz.com");
   expect(robots().sitemap).toBe(SITE + "/sitemap.xml");
   const paths = readdirSync(new URL("../src/app", import.meta.url), { recursive: true, encoding: "utf8" })
     .map(f => f.replaceAll("\\", "/"))
     .filter(f => /(^|\/)page\.tsx$/.test(f) && !f.includes("["))
     .map(f => "/" + f.replace(/\/?page\.tsx$/, ""));
-  const expected = [...paths, ...content.tour.map(l => "/tour/" + l.slug), ...TEXT_GUIDES.map(g => g.url)];
+  const expected = [...paths, ...content.tour.map(l => "/tour/" + l.slug)];
   expect(sitemap().map(p => p.url).sort()).toEqual(expected.map(p => SITE + p).sort());
   expect(homeMeta.alternates["text/plain"]).toEqual(TEXT_GUIDES);
   const meta = pageMeta({ path: "/play/lean", title: "Proofs", description: "Lean" });
@@ -44,6 +44,8 @@ test("agents can reach the original rules, counters and Tickerz evidence without
     urls.add(row[2]);
   }
   expect(urls.size).toBe(rows.length);
+  for (const { url } of TEXT_GUIDES) expect(urls.has(SITE + url)).toBe(true);
+  expect(urls.has(SITE + "/site.lean")).toBe(true);
   for (const entry of sitemap()) expect(urls.has(entry.url)).toBe(true);
   expect(rules.map(r => r.ticker)).toEqual(expect.arrayContaining(["JOBS", "UNEMP", "CPI", "CORECPI", "LAYOFFS"]));
   for (const r of rules) {

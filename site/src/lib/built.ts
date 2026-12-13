@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import content from "@/generated/content.json";
+import { publicPages } from "@/lib/publicPages";
 
 // What /built and its share card say about the site, read from the files at build time, so the page never
 // names a version, a size or a count the site doesn't ship. The compiler's side (crates, edition, MSRV) comes
@@ -26,5 +26,7 @@ export const fontKB = kb(["Geist-Latin.woff2", "GeistMono-Latin.woff2"].reduce((
 /** The CSS variables tokens.css defines (each `--name:` in its :root). */
 export const tokenCount = new Set(readFileSync(join(site, "src/app/tokens.css"), "utf8").match(/--[a-z0-9-]+(?=:)/g)).size;
 
-/** Every page with a share card: the six reading pages, this one, and each lesson. */
-export const PAGES = ["/", "/play", "/tour", "/exploits", "/opinions", "/keywords", "/built", ...content.tour.map((l) => `/tour/${l.slug}`)];
+/** The public pages, with a URL for each lesson and shared programs left out. */
+export const PAGES = publicPages.map(({ path }) => path);
+
+export const builtSource = readFileSync(join(site, "web/built.shi"), "utf8").trim();

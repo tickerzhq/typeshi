@@ -24,6 +24,94 @@ fn transpile(src: &str) -> typeshi::Output {
 }
 
 #[test]
+fn demo_recounts_embedded_records_without_touching_the_working_directory() {
+    let dir = scratch("demo");
+    let demo = typeshi(&dir, &["demo"]);
+    assert!(demo.status.success(), "{}", text(&demo.stderr));
+    assert!(demo.stderr.is_empty());
+    let output = text(&demo.stdout);
+    for line in [
+        "$PERM · New Orleans permit filings · archived sample",
+        "period day = filingdate;",
+        "2026-12-05    9 filings",
+        "2026-12-07   23 filings",
+        "2026-12-07   23 -> 22 filings",
+        "typeshi demo --emit lean > Replay.lean",
+        "lean Replay.lean",
+        "https://typeshi.tickerz.com/play/lean",
+    ] {
+        assert!(output.contains(line), "missing {line} in {output}");
+    }
+    let rule = typeshi(
+        common::root(),
+        &["rule", "site/fixtures/lean/perm.shi", "--emit", "hash"],
+    );
+    assert!(rule.status.success());
+    assert!(output.contains(text(&rule.stdout).trim()));
+    assert!(std::fs::read_dir(dir).unwrap().next().is_none());
+}
+
+#[test]
+fn demo_exports_only_the_original_count_proof() {
+    let dir = scratch("demo-proof");
+    let proof = typeshi(&dir, &["demo", "--emit", "lean"]);
+    assert!(proof.status.success(), "{}", text(&proof.stderr));
+    assert!(proof.stderr.is_empty());
+    let count = typeshi(
+        common::root(),
+        &[
+            "count",
+            "site/fixtures/lean/perm.shi",
+            "site/fixtures/lean/perm.csv",
+            "--since",
+            "2026-12-05",
+            "--today",
+            "2026-12-08",
+            "--emit",
+            "lean",
+        ],
+    );
+    assert!(count.status.success(), "{}", text(&count.stderr));
+    assert!(text(&proof.stdout).contains("theorem readingsAgree"));
+    assert_eq!(text(&proof.stdout), text(&count.stdout));
+    assert!(std::fs::read_dir(dir).unwrap().next().is_none());
+}
+
+#[test]
+fn demo_rejects_unrelated_flags_and_extra_inputs() {
+    let dir = scratch("demo-flags");
+    for args in [
+        &["demo", "other.csv"][..],
+        &["demo", "--json"],
+        &["demo", "--since", "2026-12-05"],
+        &["demo", "--emit", "ts"],
+        &["demo", "--emit", "lean", "--json"],
+        &["demo", "--emit", "lean", "--emit", "lean"],
+        &["demo", "--fud"],
+        &["rule", "rule.shi", "--emit", "lean"],
+    ] {
+        let out = typeshi(&dir, args);
+        assert_eq!(out.status.code(), Some(1), "{args:?}");
+        assert!(out.stdout.is_empty(), "{args:?}");
+        assert!(text(&out.stderr).contains("error:"), "{args:?}");
+    }
+}
+
+#[test]
+fn cargo_package_ships_the_demo_inputs() {
+    let package = Command::new(env!("CARGO"))
+        .args(["package", "--list", "--offline", "--locked", "--allow-dirty"])
+        .current_dir(common::root())
+        .output()
+        .unwrap();
+    assert!(package.status.success(), "{}", text(&package.stderr));
+    let files = text(&package.stdout);
+    for path in ["site/fixtures/lean/perm.shi", "site/fixtures/lean/perm.csv"] {
+        assert!(files.lines().any(|file| file == path), "missing {path}");
+    }
+}
+
+#[test]
 fn a_candidate_rule_is_countable_but_cannot_settle() {
     let tmp = scratch("candidate-rule");
     let candidate = include_str!("../rules/layoffs.shi").replace("grade reference;", "grade candidate;");

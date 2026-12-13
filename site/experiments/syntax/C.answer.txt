@@ -1,0 +1,104 @@
+Program library.
+Record Shelf holds books as u64.
+Function return_book takes .
+  Then add 1 to shelf.books.
+
+Program weather.
+Record Station holds operator as Pubkey and high as i64 and low as i64.
+Function measure, signed by operator, takes min as i64 and max as i64.
+  Then set station.high to max.
+  Then set station.low to min.
+
+Program ticketing.
+Record Show holds seats as u32 and sold as u32.
+Function book takes qty as u32.
+  Then subtract qty from show.seats.
+  Then add qty to show.sold.
+Function cancel takes qty as u32.
+  Then subtract qty from show.sold.
+  Then add qty to show.seats.
+
+Program scorecard.
+Record Match holds referee as Pubkey and home as u16 and away as u16.
+Function point, signed by referee, takes .
+  Then add 1 to match.home.
+Function clear, signed by referee, takes .
+  Then set match.home to 0.
+  Then set match.away to 0.
+
+Program post.
+Record Inbox holds queued as u64.
+Record Archive holds stored as u64.
+Function move_mail takes count as u64.
+  Then add count to archive.stored.
+  Then subtract count from inbox.queued.
+
+Program solar.
+Record Battery holds controller as Pubkey and available as u64 and limit as u64.
+Function charge, signed by controller, takes watts as u64.
+  Then add watts to battery.available.
+Function configure, signed by controller, takes cap as u64.
+  Then set battery.limit to cap.
+Function draw takes usage as u64.
+  Then subtract usage from battery.available.
+
+Program inventory.
+Record Stock holds available as u32 and reserved as u32.
+Record Sales holds completed as u32.
+Function reserve takes size as u32.
+  Then subtract size from stock.available.
+  Then add size to stock.reserved.
+Function ship takes sold as u32.
+  Then subtract sold from stock.reserved.
+  Then add sold to sales.completed.
+
+Program audio.
+Record Track holds level as u8 and position as u64 and muted as bool.
+Function seek takes frame as u64 and volume as u8 and mute as bool.
+  Then set track.position to frame.
+  Then set track.muted to mute.
+  Then set track.level to volume.
+
+Program readings.
+Record Gauge holds owner as Pubkey and value as i64.
+Record History holds last as i64 and samples as u32.
+Function write, signed by owner, takes reading as i64.
+  Then set history.last to gauge.value.
+  Then set gauge.value to reading.
+  Then add 1 to history.samples.
+
+Program orchard.
+Record Tree holds fruit as u32.
+Record Basket holds count as u32.
+Record Crate holds quantity as u32.
+Function pick takes n as u32.
+  Then subtract n from tree.fruit.
+  Then add n to basket.count.
+Function pack takes .
+  Then add basket.count to crate.quantity.
+  Then set basket.count to 0.
+
+Program attendance.
+Record Class holds teacher as Pubkey and present as u16 and absent as u16 and late as u16.
+Function mark_late, signed by teacher, takes .
+  Then add 1 to class.late.
+  Then subtract 1 from class.absent.
+  Then add 1 to class.present.
+Function reset, signed by teacher, takes size as u16.
+  Then set class.present to 0.
+  Then set class.absent to size.
+  Then set class.late to 0.
+
+Program conservation.
+Record Reservoir holds manager as Pubkey and volume as u64.
+Record Canal holds flow as u64.
+Record Meter holds ticks as u64.
+Function release, signed by manager, takes litres as u64.
+  Then subtract litres from reservoir.volume.
+  Then add litres to canal.flow.
+  Then add 1 to meter.ticks.
+Function reclaim, signed by manager, takes amount as u64.
+  Then add amount to reservoir.volume.
+  Then subtract amount from canal.flow.
+Function reset takes .
+  Then set meter.ticks to 0.

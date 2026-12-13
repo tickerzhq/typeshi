@@ -1,11 +1,8 @@
 import type { MetadataRoute } from "next";
-import content from "@/generated/content.json" with { type: "json" };
-import { publicPages } from "@/lib/discovery";
-import { SITE } from "@/lib/site";
+import { publicPages } from "@/lib/publicPages";
+import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    ...publicPages.map(({ href }) => ({ url: SITE + href })),
-    ...content.tour.map(lesson => ({ url: SITE + "/tour/" + lesson.slug })),
-  ];
+  const base = siteUrl();
+  return publicPages.map(({ path, priority }) => ({ url: base + path, changeFrequency: "weekly", priority }));
 }

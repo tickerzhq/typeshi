@@ -1,0 +1,40 @@
+// This is the program that builds the typeshi homepage.
+deadass HOME: Page = Page::new(
+    "/", 100,
+    "typeshi · What if AI could redesign its own programming language?",
+    "typeshi is a programming language for people and AI agents. Try the syntax search, recount Tickerz data and check a Lean proof.",
+    &[
+        Block::Hero(
+            "What if AI could redesign its own", "programming language?",
+            "We tested 128 ways to write typeshi. Codex solved the same {correct} of {tasks} tasks with {saved}% fewer tokens.",
+            "cargo install --git https://github.com/tickerzhq/typeshi",
+            Link::new("/scoreboard#evolution", "See the results"),
+            Link::new("/#recount", "See it in Tickerz"),
+            Link::new("/built#source-h", "Built with typeshi"),
+        ),
+        Block::Recount(
+            "How typeshi powers Tickerz",
+            "Tickerz uses typeshi to turn city filings into daily indexes. Remove one filing and see which day stops matching.",
+            "New Orleans · October 2026 · Display only",
+            &[
+                Index::new("PERM", "Permit filings"),
+                Index::new("STRPA", "Short-term rental applications"),
+            ],
+            Link::new("/play/lean", "Try a proof"),
+            Link::new("https://tickerz.com/recount#cities", "Data sources"),
+        ),
+        Block::Vision(
+            "What if you only had to write the rules?", "/roadmap",
+            &[
+                Idea::new("A language that learns", "Let AI invent new syntax and algorithms, then test them on real programs."),
+                Idea::new("One rule, every layer", "Describe what should happen once. Generate the interface, API and contract together."),
+                Idea::new("Proofs for every rewrite", "Require agents to prove in Lean that their changes keep your rules intact."),
+                Idea::new("Software you can verify", "Ship each program with a signed record of what it proves and who checked it."),
+            ],
+        ),
+        Block::Compiler("Playground", "/play", "Compile typeshi to Anchor Rust in your browser.", Link::new("/keywords", "See the keywords")),
+        Block::Cases("Exploits", "/exploits", "The compiler rejects all {exploitCount} examples based on real incidents.", Link::new("/scoreboard", "See the benchmarks")),
+        Block::Checks("The checks", "https://github.com/tickerzhq/typeshi/tree/main/docs/checks"),
+        Block::Tour("Tour", "/tour"),
+    ],
+);
