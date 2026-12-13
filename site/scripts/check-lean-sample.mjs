@@ -28,6 +28,13 @@ try {
   writeFileSync(proof, result.proof);
   execFileSync(lean, [proof], { stdio: "inherit", timeout: 30_000 });
   console.log("Lean checked both readings in the proof emitted by the browser compiler");
+
+  // The site job regenerates this file from the declarations and checks byte equality.
+  const web = readFileSync(new URL("../public/site.lean", import.meta.url), "utf8");
+  const paths = join(dir, "Site.lean");
+  writeFileSync(paths, web);
+  execFileSync(lean, [paths], { stdio: "inherit", timeout: 60_000 });
+  console.log("Lean checked path uniqueness and internal navigation in the generated route table");
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

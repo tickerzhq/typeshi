@@ -41,8 +41,10 @@ examples show the scope of each check.
 
 ## Structure
 
-The site mirrors tickerz.com's information system, measured live at 390 and 1440 (Nov 24 2026), and its stack, read
-from its source: Tailwind 4.3.5, Base UI 1.9.0 and lucide-react 1.78.0, at the same versions.
+The site follows Tickerz's layout at 390 and 1440. Both projects use Next.js 16, React 19,
+Tailwind 4, Base UI, self-hosted Geist and Phosphor icons. The [web programs](web) define
+the page compositions, navigation and sitemap. The React components in each `Screen.tsx`
+provide rendering and interaction. The source view on `/built` reads its own program.
 
 - **Tailwind on the tokens** (`src/app/tw.css`): the theme is cleared and refilled with names for typeshi's tokens
   (`bg-raised`, `text-ink-2`, `text-section`, `rounded-card`), so a class can only reach a token. Breakpoints are the
@@ -70,7 +72,8 @@ from its source: Tailwind 4.3.5, Base UI 1.9.0 and lucide-react 1.78.0, at the s
 - **Reading pages** (`ReadingFrame`): from 1100px the site's groups on columns 1 to 3, the page on 4 to 9,
   "On this page" on 10 to 12, both sides held in view. Below 1100px the page alone.
 - **Footer**: a hairline, the groups under 12px mono labels (four across, two on a phone), the legal line.
-- **Icons**: lucide-react (ISC), 1.5 stroke at 20px, in the text's color or the brand teal on a tile.
+- **Icons** use Phosphor through the shared Glyph component. The brand mark and the four
+  language diagrams are original artwork. Status icons always accompany readable text.
 
 Before Nov 22 2026 the home also held every banned move, three error transcripts, the escalation, the
 error codes, the confessions, the keyword table and how it works: 5,879 px at 1440 and 8,412 px on a

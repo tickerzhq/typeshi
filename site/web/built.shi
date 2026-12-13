@@ -1,0 +1,8 @@
+deadass BUILT: Page = Page::new(
+    "/built", 50, "how it's built",
+    "See how typeshi defines the pages of this Next.js site and how its Rust compiler runs in the browser.",
+    &[
+        Block::Source, Block::Flow, Block::Stack,
+        Block::Design, Block::Checks, Block::Open,
+    ],
+);

@@ -1,7 +1,7 @@
 "use client";
 
 import { Tabs } from "@base-ui/react/tabs";
-import { CheckCircle2, ChevronDown, CircleX } from "lucide-react";
+import Glyph from "@/components/ui/Glyph";
 import { useRef, useState, type ReactNode } from "react";
 import { compiler } from "@/lib/compiler";
 import type { RuleResult } from "@/lib/types";
@@ -48,7 +48,7 @@ export function RuleDemo({ rule, report }: { rule: SiteContent["rule"]; report: 
           >
             {DAYS.map((name) => <option key={name}>{name}</option>)}
           </select>
-          <ChevronDown aria-hidden="true" size={16} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-brand-text" />
+          <Glyph name="expand" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-brand-text" />
         </span>
       </label>
       <div className="mt-4 border-y border-line py-4">
@@ -63,7 +63,7 @@ export function RuleDemo({ rule, report }: { rule: SiteContent["rule"]; report: 
       <div role="status" className="mt-4 min-h-12 text-small leading-normal" aria-live="polite">
         {result === "pending" ? "Checking the rule…" : result === "unavailable" ? "Couldn’t load the compiler. Reload to retry." : result.ok ? (
           <div className="flex items-start gap-2 text-brand-text">
-            <CheckCircle2 size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <Glyph name="done" className="mt-0.5" />
             <div>
               The rule and code agree.
               <p className="m-0 text-code text-ink-2">
@@ -75,7 +75,7 @@ export function RuleDemo({ rule, report }: { rule: SiteContent["rule"]; report: 
           </div>
         ) : (
           <div className="flex items-start gap-2 text-error">
-            <CircleX size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <Glyph name="warning" className="mt-0.5" />
             <code className="text-code">{result.diags[0]?.rendered.split("\n")[0] ?? "The rule didn’t compile."}</code>
           </div>
         )}

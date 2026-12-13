@@ -1,0 +1,50 @@
+// The top bar, phone menu, sidebars and footer share this navigation.
+deadass SITE: Navigation = Navigation::new(
+    &[
+        Nav::new("/#vision", "Vision", "How the language could evolve", "Route"),
+        Nav::new("/#recount", "Tickerz", "Recount real city records", "ChartColumn"),
+        Nav::new("/tour", "Tour", "{lessonCount} lessons in {chapterCount} chapters, no install", "BookOpen"),
+        Nav::new("/play", "Playground", "Compile a Solana program to Anchor Rust", "SquareTerminal"),
+        Nav::new("/play/lean", "Proofs", "Try your own CSV and export a Lean proof", "FileCheck2"),
+        Nav::new("/scoreboard", "Scoreboard", "See the compiler’s benchmark results", "ChartColumn"),
+        Nav::new("/keywords", "Keywords", "{keywords} words, and the Rust they become", "Code"),
+    ],
+    &[
+        Link::new("/exploits", "Exploits"),
+        Link::new("/opinions", "Opinions"),
+        Link::new("/roadmap", "Roadmap"),
+        Link::new("/built", "How it's built"),
+        Link::new("https://github.com/tickerzhq/typeshi/tree/main/docs/checks", "The checks"),
+        Link::new("/llms.txt", "llms.txt"),
+        Link::new("https://github.com/tickerzhq/typeshi/releases", "Releases"),
+        Link::new("https://github.com/tickerzhq/typeshi", "GitHub"),
+        Link::new("https://tickerz.com", "Tickerz"),
+    ],
+    &[
+        Group::new("Learn", &[
+            Link::new("/tour", "Tour"),
+            Link::new("/play", "Playground"),
+            Link::new("/play/lean", "Lean replay"),
+        ]),
+        Group::new("Reference", &[
+            Link::new("/exploits", "Exploits"),
+            Link::new("/opinions", "Opinions"),
+            Link::new("/keywords", "Keywords"),
+            Link::new("https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md", "Counting rules"),
+            Link::new("https://github.com/tickerzhq/typeshi/tree/main/docs/checks", "The checks"),
+        ]),
+        Group::new("Build", &[
+            Link::new("/built", "How it's built"),
+            Link::new("/llms.txt", "llms.txt"),
+            Link::new("/tokens/typeshi.resolver.json", "Design tokens"),
+            Link::new("https://github.com/tickerzhq/typeshi/releases", "Releases"),
+        ]),
+        Group::new("Project", &[
+            Link::new("/scoreboard", "Scoreboard"),
+            Link::new("/roadmap", "Roadmap"),
+            Link::new("https://github.com/tickerzhq/typeshi", "GitHub"),
+            Link::new("https://github.com/tickerzhq/typeshi/blob/main/CHANGELOG.md", "Changelog"),
+            Link::new("https://tickerz.com", "Tickerz"),
+        ]),
+    ],
+);

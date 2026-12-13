@@ -28,7 +28,7 @@ export function GET() {
     `- [Scoreboard](${base}/scoreboard): dated results and comparisons that are still unmeasured`,
     `- [Exploits](${base}/exploits): ${content.exploits.length} real exploits rewritten in typeshi, each refused by the compiler`,
     `- [Roadmap](${base}/roadmap): what exists today, the measured targets, and labeled projections`,
-    `- [How it's built](${base}/built): the compiler, the wasm build, the site, the design tokens and the checks`,
+    `- [How it's built](${base}/built): the [site's .shi files](https://github.com/tickerzhq/typeshi/tree/main/site/web) define its routes and navigation. The site adapter compiles them to Next.js pages with React components. [Lean proof of the generated route table](${base}/site.lean).`,
     "- [README](https://github.com/tickerzhq/typeshi#readme): commands, flags, editor support",
     `- [Design tokens](${base}/tokens/typeshi.resolver.json): the site's colors, type, space and motion (DTCG 2025.10)`,
     "- [DESIGN.md](https://github.com/tickerzhq/typeshi/blob/main/site/DESIGN.md): how the site looks and why",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { FileUp } from "lucide-react";
+import Glyph from "@/components/ui/Glyph";
 import { compiler } from "@/lib/compiler";
 import { LOCAL_TERMS } from "@/lib/csvReplay";
 import type { LeanReplayRequest, LeanReplayResult } from "@/lib/types";
@@ -68,7 +68,7 @@ export default function LeanReplay({ example }: { example: LeanReplayRequest }) 
       <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
         <button type="button" className={`${controls.btn} min-h-11`} aria-expanded={choosing}
           onClick={() => setChoosing(!choosing)}>
-          <FileUp aria-hidden="true" size={16} />{choosing ? "Cancel" : local ? "Choose another CSV" : "Try your own CSV"}
+          <Glyph name={choosing ? "close" : "upload"} />{choosing ? "Cancel" : local ? "Choose another CSV" : "Try your own CSV"}
         </button>
         <p className="m-0 max-w-[65ch] text-small text-ink-2" id={`${id}-sample`}>
           {choosing ? "Pick a date column and typeshi writes the counting rule for you."

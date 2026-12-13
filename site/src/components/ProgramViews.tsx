@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CheckCircle2, CircleAlert, RotateCcw, Shuffle } from "lucide-react";
+import Glyph from "@/components/ui/Glyph";
 import { useEffect, useId, useState } from "react";
 import { BASE, CORPUS, parse, parseMachine, render, renderMachine, same } from "@/generated/tree.mjs";
 import CopyButton from "./CopyButton";
@@ -67,7 +67,7 @@ function TreeId({ program }: { program: Program }) {
     return () => { current = false; };
   }, [program]);
   return hash ? <span className="ml-auto font-mono text-label text-ink-3" title={`SHA-256 of the program tree · ${hash}`}>
-    Program <code data-tree-id={hash}>{hash.slice(0, 10)}</code>
+    Program ID <code data-tree-id={hash}>{hash.slice(0, 10)}</code>
   </span> : null;
 }
 
@@ -134,7 +134,7 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
             <div className="flex items-center text-ink-2">
               <CopyButton className={TOOL} text={text} label={`${LABEL[view]} program`} />
               <button type="button" className={TOOL} onClick={() => { setTrial(0); setEditor(INITIAL); }} aria-label="Reset program" title="Reset program">
-                <RotateCcw size={16} aria-hidden="true" />
+                <Glyph name="reset" size="md" />
               </button>
             </div>
           </div>
@@ -155,7 +155,7 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
           <div className="flex min-h-10 flex-wrap items-center gap-2 border-b border-line bg-raised px-3 text-small text-ink-2 sm:px-5">
             <button type="button" onClick={changeSyntax} disabled={!!error}
               className={`${TOOL} -ml-2 text-brand-text disabled:cursor-default disabled:text-ink-3`}>
-              <Shuffle size={16} aria-hidden="true" /> Change syntax
+              <Glyph name="shuffle" /> Change syntax
             </button>
             <TreeId program={program} />
           </div>
@@ -169,7 +169,7 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 sm:px-5">
         <div className="min-w-0 text-small leading-snug">
           <div className={`flex items-center gap-2 ${error ? "text-error" : "text-brand-text"}`} role="status" id={`${id}-status`}>
-            {error ? <CircleAlert size={16} className="shrink-0" aria-hidden="true" /> : <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />}
+            <Glyph name={error ? "warning" : "done"} />
             {error || (trial ? `Variant ${trial} of ${trials.length} · Same program` : "Same program in all three views.")}
           </div>
           <p className="m-0 mt-1 text-ink-2" id={`${id}-hint`}>

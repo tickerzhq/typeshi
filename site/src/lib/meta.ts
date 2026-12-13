@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import web from "@/generated/web.json";
 
 const LLMS = { "text/plain": "/llms.txt" };
 
@@ -20,9 +21,7 @@ export function pageMeta({ path, title, description }: { path: string; title: st
 
 /** The home's, which is also every page's fallback. */
 export const homeMeta = {
-  title: "typeshi · Proven to do what you meant.",
-  description:
-    "A programming language for people and AI agents. Edit one program in English, code or JSON. See how Tickerz uses typeshi and generate a Lean proof of a daily count.",
+  ...web.home,
   social: "What if a programming language could improve itself and prove your rules still hold?",
   alternates: LLMS,
 };

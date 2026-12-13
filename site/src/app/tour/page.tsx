@@ -1,35 +1,18 @@
-import type { Metadata } from "next";
-import Footer from "@/components/Footer";
-import PageHead from "@/components/PageHead";
-import TourIndex from "@/components/TourIndex";
-import content from "@/generated/content.json";
+// @generated from web/learn.shi by npm run web. Edit the .shi source.
+import { Layout, Heading, Lessons } from "./Screen";
 import { pageMeta } from "@/lib/meta";
-import type { Lesson } from "@/lib/types-tour";
-import s from "./tour.module.css";
 
-export const metadata: Metadata = pageMeta({
-  path: "/tour",
-  title: "tour",
-  description: `Learn typeshi in ${content.tour.length} short lessons, each checked by the real compiler in your browser.`,
+export const metadata = pageMeta({
+  "path": "/tour",
+  "title": "tour",
+  "description": "Learn typeshi in 25 short lessons, each checked by the real compiler in your browser."
 });
 
-export default function TourPage() {
-  const lessons = (content.tour as Lesson[]).map(({ n, slug, chapter, title, body }) => ({
-    n,
-    slug,
-    chapter,
-    title,
-    blurb: body.split("\n\n")[0].replace(/\*\*/g, ""),
-  }));
+export default function Page() {
   return (
-    <>
-      <div className={`wrap ${s.page}`}>
-        <PageHead title="learn typeshi by breaking it.">
-          {lessons.length} lessons, about half an hour. The compiler checks each one as you type.
-        </PageHead>
-        <TourIndex lessons={lessons} />
-      </div>
-      <Footer />
-    </>
+    <Layout>
+      <Heading title={"learn typeshi by breaking it."} description={"25 lessons, about half an hour. The compiler checks each one as you type."} />
+      <Lessons />
+    </Layout>
   );
 }

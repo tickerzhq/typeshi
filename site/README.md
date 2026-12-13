@@ -9,6 +9,7 @@ The programming language and compiler from Tickerz. Live at https://typeshi.tick
 
 ```sh
 npm ci
+npm run web          # compile web/*.shi to Next.js routes, navigation and a Lean certificate
 npm run dev          # writes the tokens, syncs content from the repo, then next dev
 npm run typecheck
 npm test             # design tokens, the scale check, contrast in every theme
@@ -17,6 +18,25 @@ PW_CHROMIUM=/path/to/chrome npm run e2e   # or drop PW_CHROMIUM after `npx playw
 ```
 
 How it looks and why: [`DESIGN.md`](DESIGN.md). Every color, type step, space step, corner and duration is a design token in [`tokens/`](tokens) (W3C DTCG 2025.10). `npm run tokens` writes `src/app/tokens.css` and `src/lib/tokens.ts` from them, and `npm run icons` draws every icon (the `fn` tile) from the same colors; `npm test` fails if any of those drift or if a stylesheet sets a value by hand. Every page's share card is drawn at build from `src/lib/card.tsx` with real compiler output, and `/built` says how all of it is made. The tokens are public at `/tokens/typeshi.resolver.json`, and the language is on one page for AI agents at `/llms.txt`.
+
+## The site in typeshi
+
+Edit the [web programs](web), then run `npm run web`. The dev and production builds also run
+this step. [home.shi](web/home.shi) sets section order, copy, actions and data bindings.
+[navigation.shi](web/navigation.shi) defines the menu and footer. Each screen supplies its own
+React blocks. Next.js renders those blocks and handles client interactions.
+
+The [adapter](scripts/web.mjs) uses the released syntax for `deadass` constants. The real
+`typeshi.wasm` compiler emits Rust. [The reader](scripts/web-ast.mjs) parses the constants
+in that output. The site supplies the Page, Block and navigation constructors and checks their
+names, arguments and internal destinations before emitting TSX. These constructors belong to
+this build adapter. The CLI still targets Anchor and the documented rule outputs.
+
+Commit the generated `src/app/**/page.tsx`, `src/generated/web.json` and `public/site.lean`
+with the source changes. `npm test` checks reproducibility. Run `lean public/site.lean` with
+Lean 4.8.0 to check uniqueness of the concrete public paths and membership of the internal
+navigation targets. The web build supplies these lists. Lean does not check extraction, HTML,
+fragment identifiers or network availability.
 
 ## How it stays honest
 
@@ -37,4 +57,4 @@ Generate and download `replay.lean`, then run `lean replay.lean` with Lean 4.8.0
 
 ## Deploy
 
-Vercel, root directory `site`. Static pages, no server code. The site loads the compiler as `/typeshi.wasm?v=<hash of its bytes>` (`src/generated/wasm.ts`, written by `scripts/sync.mjs`), so every build is a new URL: that one is cached for a year, and the bare `/typeshi.wasm` is never kept (see `next.config.ts`). Before, a visitor who came back within the hour ran the previous compiler.
+Vercel, root directory `site`. Public pages are static. Shared programs at `/p/[code]` render on request. The site loads the compiler as `/typeshi.wasm?v=<hash of its bytes>` (`src/generated/wasm.ts`, written by `scripts/sync.mjs`), so every build is a new URL: that one is cached for a year, and the bare `/typeshi.wasm` is never kept (see `next.config.ts`). Before, a visitor who came back within the hour ran the previous compiler.

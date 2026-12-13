@@ -1,0 +1,29 @@
+deadass OPINIONS: Page = Page::new(
+    "/opinions", 60, "opinions",
+    "The compiler has opinions: banned moves that don't compile, six error codes that never change, and what typeshi build says when you fail again.",
+    &[Block::Banned, Block::Says, Block::Diagnostics, Block::Confessions],
+);
+
+deadass EXPLOITS: Page = Page::new(
+    "/exploits", 80, "exploits",
+    "{exploitCount} real exploits, about {exploitTotal} of losses, rewritten in typeshi. None of them compile: each is refused by the check that would have stopped it.",
+    &[Block::Ledger, Block::Cases, Block::Limits],
+);
+
+deadass KEYWORDS: Page = Page::new(
+    "/keywords", 60, "keywords",
+    "Every typeshi keyword, and the Rust or Anchor it becomes. Plus how the compiler works.",
+    &[Block::Words, Block::How],
+);
+
+deadass ROADMAP: Page = Page::new(
+    "/roadmap", 60, "roadmap",
+    "What typeshi does today, what it is building next, the targets measured on a public scoreboard, and clearly labeled projections from five to forty years out.",
+    &[Block::Vision, Block::Horizons],
+);
+
+deadass SCOREBOARD: Page = Page::new(
+    "/scoreboard", 80, "scoreboard",
+    "typeshi measured against itself and other languages, by scripts in the repo. Each number has its run date and commit. Losses and runs not made yet are shown.",
+    &[Block::Refusals, Block::Views, Block::Speed, Block::Targets, Block::Tools, Block::Models],
+);

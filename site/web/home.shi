@@ -1,0 +1,40 @@
+// This is the program that builds the typeshi homepage.
+deadass HOME: Page = Page::new(
+    "/", 100,
+    "typeshi · Proven to do what you meant.",
+    "A programming language for people and AI agents. Try three views of one program, recount Tickerz data and generate a Lean proof.",
+    &[
+        Block::Hero(
+            "Proven to do", "what you meant.",
+            "typeshi is a programming language for people and AI agents. Change the syntax without changing the program.",
+            "cargo install --git https://github.com/tickerzhq/typeshi",
+            Link::new("/#recount", "See it in Tickerz"),
+            Link::new("/play/lean", "Try a proof"),
+            Link::new("/built#source-h", "Built with typeshi"),
+        ),
+        Block::Vision(
+            "What if the language could improve itself?", "/roadmap",
+            &[
+                Idea::new("Evolving syntax", "Keep syntax changes that help agents solve more tasks per 1,000 tokens."),
+                Idea::new("One rule, full stack", "Write a rule in English. Generate the app, API and contract."),
+                Idea::new("Lean proofs", "Have agents prove every rewrite still follows your rule."),
+                Idea::new("Signed receipts", "Check exactly what was proven before you run the code."),
+            ],
+        ),
+        Block::Recount(
+            "How typeshi powers Tickerz",
+            "typeshi generates the counters Tickerz uses for city records. Run them on a month of filings.",
+            "New Orleans · October 2026 · Display only",
+            &[
+                Index::new("PERM", "Permit filings"),
+                Index::new("STRPA", "Short-term rental applications"),
+            ],
+            Link::new("/play/lean", "Try your own CSV"),
+            Link::new("https://tickerz.com/recount#cities", "Data sources"),
+        ),
+        Block::Compiler("Playground", "/play", "Compile typeshi to Anchor Rust in your browser.", Link::new("/keywords", "See the keywords")),
+        Block::Cases("Exploits", "/exploits", "The compiler rejects all {exploitCount} examples based on real incidents.", Link::new("/scoreboard", "See the benchmarks")),
+        Block::Checks("The checks", "https://github.com/tickerzhq/typeshi/tree/main/docs/checks"),
+        Block::Tour("Tour", "/tour"),
+    ],
+);

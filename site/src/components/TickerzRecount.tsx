@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, CheckCircle2, MinusCircle, Play, RotateCcw, TriangleAlert } from "lucide-react";
+import Glyph from "@/components/ui/Glyph";
 import permits from "../../public/recount/perm.json";
 import rentals from "../../public/recount/strpa.json";
 import permitRows from "../../public/recount/perm.rows.json";
@@ -92,13 +92,12 @@ export default function TickerzRecount() {
   const discrepancy = run?.mismatch;
   const total = run ? [...run.counts.values()].reduce((sum, n) => sum + n, 0) : index.reported.reduce((sum, r) => sum + r.value, 0);
   const reading = index.reported.find((d) => d.period === discrepancy);
-  const Icon = !run ? Play : run.omitted ? RotateCcw : MinusCircle;
 
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <div className="text-small text-ink-2">New Orleans · October 2026</div>
-        <div className="flex gap-1" role="group" aria-label="Tickerz index">
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Tickerz index">
           {INDEXES.map((item) => (
             <button key={item.ticker} type="button" aria-pressed={index === item}
               onClick={() => { if (item !== index) { setIndex(item); setRun(null); } }}
@@ -110,9 +109,13 @@ export default function TickerzRecount() {
       </div>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
         <span className="text-title leading-tight tracking-tight tabular-nums">{integer(total)}</span>
-        <a href={`https://tickerz.com/x/${slug}`} className="inline-flex min-h-11 items-center gap-1 text-body text-ink-2 no-underline hover:underline">
-          {run?.omitted ? "rows in your copy" : index.name}<ArrowUpRight size={16} aria-hidden="true" />
-        </a>
+        {run?.omitted ? (
+          <span className="inline-flex min-h-11 items-center text-body text-ink-2">rows in your copy</span>
+        ) : (
+          <a href={`https://tickerz.com/x/${slug}`} className="inline-flex min-h-11 items-center gap-1 text-body text-ink-2 no-underline hover:underline">
+            {index.name}<Glyph name="out" />
+          </a>
+        )}
       </div>
       <div className="my-2 flex flex-wrap gap-x-4 font-mono text-code leading-relaxed">
         <code><span className="text-brand-text">period day</span> = {index.field};</code>
@@ -122,17 +125,17 @@ export default function TickerzRecount() {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
         <button type="button" onClick={() => setRun(recount(index, !!run && !run.omitted))}
           className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-0 bg-brand px-4 text-body font-medium text-on-brand hover:bg-brand-hover">
-          <Icon size={16} aria-hidden="true" />{!run ? "Run recount" : run.omitted ? "Restore row" : "Remove one row"}
+          <Glyph name={!run ? "play" : run.omitted ? "reset" : "remove"} />{!run ? "Run recount" : run.omitted ? "Restore row" : "Remove one row"}
         </button>
         <div role="status" className="min-w-0 text-small">
           {!run ? (
             <span className="text-ink-2">{index.reported.length} reported days</span>
           ) : discrepancy ? (
-            <span className="flex items-center gap-2 text-error"><TriangleAlert size={16} aria-hidden="true" />
+            <span className="flex items-center gap-2 text-error"><Glyph name="warning" />
               {date(discrepancy)} · {run.counts.get(discrepancy) ?? "Missing"} here, {reading?.value ?? "missing"} on Tickerz
             </span>
           ) : (
-            <span className="flex items-center gap-2 text-brand-text"><CheckCircle2 size={16} aria-hidden="true" />
+            <span className="flex items-center gap-2 text-brand-text"><Glyph name="done" />
               All {run.counts.size} days match Tickerz
             </span>
           )}

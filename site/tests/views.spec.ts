@@ -81,7 +81,9 @@ test("bad edits keep the draft and last valid program at phone width", async ({ 
   const views = page.getByRole("region", { name: "Program views" });
   const input = views.getByRole("textbox");
   const json = views.getByRole("tab", { name: "JSON" });
+  await expect(views.locator("[data-tree-id]")).toBeVisible();
   await views.getByRole("button", { name: "Switch to deposit" }).click();
+  await expect(input).toHaveValue(/Function deposit/);
   await input.fill("please just add this");
   await expect(input).toHaveAttribute("aria-invalid", "true");
   await expect(input).toHaveValue("please just add this");
