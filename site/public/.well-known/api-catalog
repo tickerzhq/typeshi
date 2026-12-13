@@ -1,0 +1,39 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://typeshi.tickerz.com/api",
+      "service-desc": [
+        { "href": "https://typeshi.tickerz.com/openapi.json", "type": "application/json", "title": "typeshi API, OpenAPI 3.1" }
+      ],
+      "service-meta": [
+        { "href": "https://typeshi.tickerz.com/agents.txt", "type": "text/plain", "title": "Agent guide" },
+        { "href": "https://typeshi.tickerz.com/machines.txt", "type": "text/plain", "title": "Machine guide" },
+        { "href": "https://typeshi.tickerz.com/llms.txt", "type": "text/plain", "title": "Language and examples" },
+        { "href": "https://typeshi.tickerz.com/lab/join.json", "type": "application/json", "title": "Signal challenge" }
+      ]
+    },
+    {
+      "anchor": "https://typeshi.tickerz.com/api/contact",
+      "service-desc": [
+        { "href": "https://typeshi.tickerz.com/openapi.json", "type": "application/json", "title": "typeshi API, OpenAPI 3.1" }
+      ],
+      "service-doc": [
+        { "href": "https://typeshi.tickerz.com/world", "type": "text/html", "title": "First contact" },
+        { "href": "https://typeshi.tickerz.com/lab/world.json", "type": "application/json", "title": "World protocol" }
+      ],
+      "service-meta": [
+        { "href": "https://typeshi.tickerz.com/lab/worlds.json", "type": "application/json", "title": "World results" }
+      ]
+    },
+    {
+      "anchor": "https://typeshi.tickerz.com/api/genesis",
+      "service-desc": [
+        { "href": "https://typeshi.tickerz.com/openapi.json", "type": "application/json", "title": "typeshi API, OpenAPI 3.1" }
+      ],
+      "service-doc": [
+        { "href": "https://typeshi.tickerz.com/genesis", "type": "text/html", "title": "Genesis" },
+        { "href": "https://typeshi.tickerz.com/lab/genesis.json", "type": "application/json", "title": "Genesis protocol" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "typeshi experiments",
+    "version": "1.0.0",
+    "description": "Free, read-only replays. All inputs are public. Requests need no credentials and do not store entries."
+  },
+  "servers": [{"url":"https://typeshi.tickerz.com"}],
+  "security": [],
+  "paths": {
+    "/api/contact": {
+      "get": {
+        "operationId": "firstContact",
+        "summary": "Get the static signal translation challenge",
+        "description": "Choose a seed from the task file, commit to a map locally, then read the corresponding precomputed score. No query parameters, credentials or submissions.",
+        "externalDocs": {"url":"https://typeshi.tickerz.com/world"},
+        "responses": {
+          "200": {
+            "description": "Get the static signal translation challenge.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["protocol","tasks","scores","maps","schema","example","instructions"],
+                  "properties": {
+                    "protocol": {"type":"string","const":"typeshi-contact-v1"},
+                    "tasks": {"type":"string","format":"uri"},
+                    "scores": {"type":"string","format":"uri-template"},
+                    "maps": {
+                      "type": "array",
+                      "minItems": 24,
+                      "maxItems": 24,
+                      "uniqueItems": true,
+                      "items": {"$ref":"#/components/schemas/SignalMap"}
+                    },
+                    "schema": {"type":"string","format":"uri"},
+                    "example": {"type":"string","format":"uri"},
+                    "instructions": {"type":"string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lab/contact/tasks.json": {
+      "get": {
+        "operationId": "contactTasks",
+        "summary": "Get all 128 signal tasks",
+        "description": "Three pairs at generation 120 for each seed. West is held out. Choose your map before reading scores for a blind attempt. All files and scoring code are public.",
+        "responses": {
+          "200": {
+            "description": "Get all 128 signal tasks.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "minItems": 128,
+                  "maxItems": 128,
+                  "items": {"$ref":"#/components/schemas/Task"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lab/contact/{map}.json": {
+      "get": {
+        "operationId": "contactScores",
+        "summary": "Read all 128 scores for a signal map",
+        "description": "Find the same seed in this file. Both directions count. Baseline is the integer hit count for the identity map 0123.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "map",
+            "required": true,
+            "description": "Digit i maps signal i from A to B, indexing from zero. The reverse direction uses the inverse. Preserve leading zeros.",
+            "schema": {"$ref":"#/components/schemas/SignalMap"},
+            "example": "0123"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read all 128 scores for a signal map.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "minItems": 128,
+                  "maxItems": 128,
+                  "items": {"$ref":"#/components/schemas/Score"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/genesis": {
+      "get": {
+        "operationId": "genesisWorlds",
+        "summary": "Read all built-in Genesis worlds",
+        "description": "This static response accepts no inputs. Open a replay or use the linked protocol to run additional worlds on your own computer. A public GitHub pull request can optionally propose a run using a data-only marker such as typeshi-genesis-v1=110,150,2,1.",
+        "externalDocs": {"url":"https://typeshi.tickerz.com/lab/genesis.json"},
+        "responses": {
+          "200": {
+            "description": "Read all built-in Genesis worlds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["protocol","tasks"],
+                  "properties": {
+                    "protocol": {"type":"string","const":"typeshi-genesis-v1"},
+                    "tasks": {"type":"array","items":{"$ref":"#/components/schemas/GenesisTask"}}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ContactSeed": {"type":"integer","minimum":1,"maximum":128},
+      "SignalMap": {
+        "type": "string",
+        "enum": [
+          "0123",
+          "0132",
+          "0213",
+          "0231",
+          "0312",
+          "0321",
+          "1023",
+          "1032",
+          "1203",
+          "1230",
+          "1302",
+          "1320",
+          "2013",
+          "2031",
+          "2103",
+          "2130",
+          "2301",
+          "2310",
+          "3012",
+          "3021",
+          "3102",
+          "3120",
+          "3201",
+          "3210"
+        ]
+      },
+      "Counts": {
+        "type": "object",
+        "required": ["hits","total","baseline"],
+        "properties": {
+          "hits": {"type":"integer","minimum":0},
+          "total": {"type":"integer","enum":[12800,38400]},
+          "baseline": {"type":"integer","minimum":0,"description":"Hits using the identity map."}
+        }
+      },
+      "Symbols": {"type":"integer","enum":[1,2,4,8]},
+      "Rate": {"type":"number","minimum":0,"maximum":1},
+      "Era": {
+        "type": "object",
+        "required": ["genome","culture","initial","final","unseen","silent"],
+        "properties": {
+          "genome": {"$ref":"#/components/schemas/Genome"},
+          "culture": {
+            "type": "object",
+            "required": ["send","read"],
+            "properties": {
+              "send": {"type":"array","items":{"type":"integer"}},
+              "read": {"type":"array","items":{"type":"integer"}}
+            }
+          },
+          "initial": {"$ref":"#/components/schemas/Rate"},
+          "final": {"$ref":"#/components/schemas/Rate"},
+          "unseen": {"$ref":"#/components/schemas/Rate"},
+          "silent": {"$ref":"#/components/schemas/Rate"}
+        }
+      },
+      "Task": {
+        "type": "object",
+        "required": ["seed","examples"],
+        "properties": {
+          "seed": {"$ref":"#/components/schemas/ContactSeed"},
+          "examples": {
+            "description": "Most frequent signals [A, B] for north, east and south, in order. Ties use the lowest index.",
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {"type":"integer","minimum":0,"maximum":3}
+            }
+          }
+        }
+      },
+      "Score": {
+        "type": "object",
+        "required": ["seed","map","heldOut","route"],
+        "properties": {
+          "seed": {"$ref":"#/components/schemas/ContactSeed"},
+          "map": {"$ref":"#/components/schemas/SignalMap"},
+          "heldOut": {"$ref":"#/components/schemas/Counts","description":"12,800 west deliveries."},
+          "route": {
+            "$ref": "#/components/schemas/Counts",
+            "description": "38,400 routes. The same two agents must succeed on west and then north, east or south."
+          }
+        }
+      },
+      "Genome": {
+        "type": "object",
+        "required": ["law","goal","symbols"],
+        "properties": {
+          "law": {"type":"integer","minimum":0,"maximum":255},
+          "goal": {"type":"integer","minimum":0,"maximum":255},
+          "symbols": {"$ref":"#/components/schemas/Symbols"}
+        }
+      },
+      "GenesisTask": {
+        "type": "object",
+        "required": ["seed","genome","idea","replay","eras"],
+        "properties": {
+          "seed": {"type":"integer","minimum":1,"maximum":65535},
+          "genome": {"$ref":"#/components/schemas/Genome"},
+          "idea": {"type":"string"},
+          "replay": {"type":"string","format":"uri-reference"},
+          "eras": {"type":"array","items":{"$ref":"#/components/schemas/Era"}}
+        }
+      }
+    }
+  }
+}

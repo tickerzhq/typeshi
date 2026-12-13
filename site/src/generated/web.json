@@ -1,8 +1,8 @@
 {
-  "sourceHash": "78750bcc83e04ff47693e48155c9505b0fa021b9f0ce99c68a6b9e11d54e6f22",
+  "sourceHash": "105546de4d463ba2493a9a3b5de839d2d7eb2db8583b4bf258e73c6d6d5ab716",
   "home": {
     "title": "typeshi · What if AI could redesign its own programming language?",
-    "description": "Can AIs invent a language together? Train two pairs in your browser, try the typeshi compiler and replay six Tickerz indexes."
+    "description": "Can AI invent a language? Evolve working programs, watch agents communicate and replay six Tickerz indexes."
   },
   "pages": [
     {
@@ -46,6 +46,10 @@
       "priority": 0.95
     },
     {
+      "path": "/genesis",
+      "priority": 0.95
+    },
+    {
       "path": "/opinions",
       "priority": 0.6
     },
@@ -75,9 +79,9 @@
         "icon": "ChartColumn"
       },
       {
-        "href": "/world",
-        "label": "World",
-        "line": "Evolve two populations and make first contact",
+        "href": "/genesis",
+        "label": "Genesis",
+        "line": "Turn a discovery into a program",
         "icon": "Route"
       },
       {
@@ -118,6 +122,10 @@
       }
     ],
     "more": [
+      {
+        "href": "/world",
+        "label": "First contact"
+      },
       {
         "href": "/#vision",
         "label": "Vision"
@@ -163,6 +171,10 @@
       {
         "label": "Learn",
         "links": [
+          {
+            "href": "/genesis",
+            "label": "Genesis"
+          },
           {
             "href": "/world",
             "label": "First contact"

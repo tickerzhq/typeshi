@@ -2,13 +2,13 @@
 deadass HOME: Page = Page::new(
     "/", 100,
     "typeshi · What if AI could redesign its own programming language?",
-    "Can AIs invent a language together? Train two pairs in your browser, try the typeshi compiler and replay six Tickerz indexes.",
+    "Can AI invent a language? Evolve working programs, watch agents communicate and replay six Tickerz indexes.",
     &[
         Block::Hero(
             "What if AI could redesign its own", "programming language?",
-            "We’re building a language any AI can learn, change and teach to another AI. Code is the first experiment. How far beyond words can we go?",
+            "We’re starting with a language any AI can learn, change and teach to another AI. What could we discover together if we went beyond words?",
             "cargo install --git https://github.com/tickerzhq/typeshi",
-            Link::new("/world", "Make first contact"),
+            Link::new("/genesis", "Evolve a program"),
             Link::new("/live", "Watch live"),
             Link::new("/#recount", "See it in Tickerz"),
             Link::new("/built#source-h", "Built with typeshi"),

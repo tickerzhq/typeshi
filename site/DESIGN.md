@@ -427,3 +427,12 @@ The scores and controls remain HTML. The canvas is decorative. Shared links and 
 visits start paused. The score table and all 128 paired runs remain available without animation.
 The graph shows every result, including losses. Select any mark for the same seed, migration and
 final generation. The tour and compiler remain on the home grid alongside the new primary action.
+
+## Genesis
+
+The split pairs an elementary cellular automaton with a program synthesized from the two agents’ predictions.
+Every row in the diagram follows the selected rule. The six controls change the world and program together.
+The starting example is generation five of seed ten, chosen for an interpretable bit expression. Visitors
+can replay all generations, including regressions. Source bytes, channel bits and task accuracy appear
+separately. The human preference exercise starts on request. Both APIs are static and link back to the
+same interactive replays. The header collapses when a larger text setting leaves too little room.

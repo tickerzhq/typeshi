@@ -190,11 +190,11 @@ export default function Observatory({ title, description, source }: {
             onClick={() => { if (time === END) seek(0); run(paused); }}>
             {time === END ? <Glyph name="reset" size="md" /> : paused ? <Glyph name="play" size="md" fill /> : <PauseIcon aria-hidden="true" size={20} weight="fill" />}
           </button>
-          <button type="button" className={plain + " font-mono"} aria-label="Fast playback" aria-pressed={fast}
+          <button type="button" className={plain + " font-mono"} aria-label={fast ? "5× playback speed" : "1× playback speed"} aria-pressed={fast}
             onClick={() => speed(!fast)}>{fast ? "5×" : "1×"}</button>
           <input type="range" aria-label="Generation" min="0" max={END} value={time} onChange={e => jump(Number(e.target.value))}
             className="m-0 h-11 w-12 min-w-12 flex-1 cursor-pointer accent-brand" />
-          <button type="button" aria-label="Copy replay link" className={plain} onClick={copy}>
+          <button type="button" aria-label={share === "Copied" ? "Copied replay link" : "Share replay link"} className={plain} onClick={copy}>
             <Glyph name={share === "Copied" ? "done" : "link"} size="md" /><span aria-live="polite" className="hidden sm:inline">{share === "Copied" ? "Copied" : "Share"}</span>
           </button>
         </div>

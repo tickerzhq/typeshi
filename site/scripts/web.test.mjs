@@ -23,7 +23,7 @@ test("an edit in .shi changes the page composition, content and navigation", () 
     ...files,
     "home.shi": files["home.shi"].replaceAll("What if AI could redesign its own", "Example title"),
     "built.shi": files["built.shi"].replace("Block::Source, Block::Flow", "Block::Flow, Block::Source"),
-    "navigation.shi": files["navigation.shi"].replace('"World"', '"Goals"'),
+    "navigation.shi": files["navigation.shi"].replace('"Genesis"', '"Goals"'),
   });
   const built = changed.get("src/app/built/page.tsx");
   assert.ok(built.indexOf("<Flow />") < built.indexOf("<Source />"));

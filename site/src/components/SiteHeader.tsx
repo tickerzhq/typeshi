@@ -42,12 +42,12 @@ export default function SiteHeader({ version }: { version: string }) {
   useEffect(() => setOpen(false), [path]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-page">
+    <header className="@container sticky top-0 z-40 border-b border-line bg-page">
       <div className="frame flex h-14 items-center gap-8 sm:h-16">
         <Link href="/" className="-m-2 flex min-h-11 min-w-0 shrink items-center p-2 text-ink no-underline">
           <Mark version={version} />
         </Link>
-        <nav aria-label="primary" className="hidden h-full items-stretch gap-5 md:flex lg:gap-8">
+        <nav aria-label="primary" className="hidden h-full items-stretch gap-5 @min-[56.25rem]:flex @min-[68.75rem]:gap-8">
           {PAGES.map((p) => (
             <Link
               key={p.href}
@@ -67,7 +67,7 @@ export default function SiteHeader({ version }: { version: string }) {
           <button
             ref={button}
             type="button"
-            className={`${ICON_BUTTON} md:hidden`}
+            className={`${ICON_BUTTON} @min-[56.25rem]:hidden`}
             aria-label="Open the menu"
             aria-haspopup="dialog"
             aria-expanded={open}

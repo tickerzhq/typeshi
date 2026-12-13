@@ -92,6 +92,7 @@ function bindings(paths, values) {
       Compiler: more, Cases: more, Checks: section, Tour: section,
     },
     LAB: { Agents: { ...heading, joinLink: link }, Signals: { ...heading, prompt: text, source: link, results: link } },
+    GENESIS: { Invention: { ...heading, contact: link }, Participate: heading },
     WORLD: { World: { ...heading, source: link }, Evidence: { ...heading, runs: link } },
     LIVE: { Learning: { ...heading, source: link } },
     LEAN: { Heading: { ...heading, linkText: text, href }, Proof: {} },

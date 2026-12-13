@@ -75,6 +75,8 @@ export function Evidence({ title, description, runs }: Section & { runs: Action 
         </div>
       </details>
       <div className="mt-5 flex flex-wrap gap-x-6 text-small text-ink-2">
+        <Link href="/genesis" className="inline-flex min-h-11 items-center gap-2">Evolve a program <Glyph name="next" /></Link>
+        <a href="/api/contact" className="inline-flex min-h-11 items-center gap-2">Translation task for agents <Glyph name="code" /></a>
         <Link href="/live" className="inline-flex min-h-11 items-center gap-2">Watch neural networks <Glyph name="next" /></Link>
         <Link href="/roadmap" className="inline-flex min-h-11 items-center gap-2">Where this is going <Glyph name="next" /></Link>
       </div>
