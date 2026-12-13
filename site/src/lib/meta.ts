@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { TEXT_GUIDES } from "./site";
 
-const LLMS = { "text/plain": "/llms.txt" };
+const LLMS = { "text/plain": TEXT_GUIDES };
 
 /**
  * A page's title, description, canonical address and link preview text. Next merges metadata one level

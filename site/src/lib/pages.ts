@@ -1,5 +1,5 @@
 import { BookOpen, ChartColumn, Code, FileCheck2, ShieldX, SquareTerminal, type LucideIcon } from "lucide-react";
-import content from "@/generated/content.json";
+import content from "@/generated/content.json" with { type: "json" };
 
 /**
  * The site's information system, in one place: the bar, the phone menu, the footer and the side list of every
