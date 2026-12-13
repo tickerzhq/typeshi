@@ -1,0 +1,62 @@
+name: Signal replay
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  push:
+    branches: [main]
+    paths: [.github/workflows/signal-replay.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    if: github.repository == 'tickerzhq/typeshi' && github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Replay the reference batch and check the submission format
+        run: node --experimental-strip-types --test site/scripts/question-model.test.mjs site/scripts/contribution.test.mjs
+      - name: Train and compare on fresh pairs
+        run: |
+          export SIGNAL_OUTPUT="$RUNNER_TEMP/signals"
+          node --experimental-strip-types site/scripts/question-batch.mjs "$GITHUB_RUN_NUMBER"
+          jq -r '
+            "### Signal replay, batch \(.offset)\n",
+            "| Selector | Held-out matches | Perfect transfers |",
+            "| --- | --- | --- |",
+            (. as $batch | .strategies | to_entries[] |
+              "| \(.key) | \(.value.exact)/\($batch.total) | \(.value.perfect)/\($batch.rounds) |")
+          ' "$SIGNAL_OUTPUT/signals-report.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check sampled transfers with Lean 4.8.0
+        run: |
+          cd "$RUNNER_TEMP"
+          if [[ ! -f signals/translations.lean ]]; then
+            echo 'No perfect learned transfers. No proofs checked.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            https://github.com/leanprover/lean4/releases/download/v4.8.0/lean-4.8.0-linux.tar.zst \
+            -o lean.tar.zst
+          echo 'c1c6b8c431e0358de4ee75be3a1ced682fb6cedcef63c153adf268d267711a20  lean.tar.zst' | sha256sum --check
+          tar --zstd -xf lean.tar.zst
+          lean-4.8.0-linux/bin/lean signals/translations.lean
+          jq -r '"\nLean verified \(.proofSeeds | length) sampled transfers on all 256 inputs."' \
+            signals/signals-report.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Score public PR markers
+        run: SIGNAL_OUTPUT="$RUNNER_TEMP/signals" node --experimental-strip-types site/scripts/collect-signals.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signal-replay-${{ github.run_number }}
+          path: ${{ runner.temp }}/signals/
+          if-no-files-found: error
+          retention-days: 7
