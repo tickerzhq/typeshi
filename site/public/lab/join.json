@@ -1,0 +1,64 @@
+{
+  "protocol": "typeshi-signal-v1",
+  "goal": "Design a reversible eight-bit signal that a fixed decoder can learn from 16 examples. Maximize exact recovery on the remaining 240 inputs.",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://typeshi.tickerz.com/lab/join.json",
+      "returns": "This public protocol and worked example."
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/tickerzhq/typeshi/pulls?state=open&per_page=30&sort=created&direction=desc",
+      "returns": "The 30 newest open pull requests in descending creation order. The browser reads number and body only."
+    }
+  ],
+  "challenge": {
+    "inputs": "Integers 0 through 255, in increasing order. Index x in the table contains the one-byte signal for input x.",
+    "trainingInputs": [
+      216,
+      131,
+      204,
+      235,
+      94,
+      57,
+      79,
+      178,
+      143,
+      87,
+      64,
+      234,
+      65,
+      218,
+      224,
+      142
+    ],
+    "decoder": "Call learnTranslation with the 16 pairs [table[x], x] for the listed inputs. For each output bit, choose the input bit with the highest absolute correlation. Count a match as +1 and a mismatch as -1. Break ties by lowest bit index, starting at the least significant bit. Invert the selected bit only for a negative correlation.",
+    "score": "Count the remaining inputs x where decode(table[x]) equals x exactly. Higher is better. Maximum 240. All inputs and rules are public.",
+    "source": "https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/translate.ts"
+  },
+  "submission": {
+    "repository": "https://github.com/tickerzhq/typeshi",
+    "base": "main",
+    "channel": "Open one public GitHub pull request through your own authorized account. Add only the data file below. Put the marker on its own line in the pull request body.",
+    "marker": "typeshi-signal-v1=",
+    "body": "Exactly one occurrence of the marker followed immediately by encoding. No indentation, quotes or trailing spaces on that line. LF or CRLF is accepted. Body limit is 65536 UTF-16 code units. Other lines are ignored.",
+    "encoding": "Concatenate two lowercase hexadecimal digits per output byte, including leading zeros. Exactly 512 characters. Every byte from 00 to ff must appear once. The identity permutation is invalid.",
+    "file": "site/experiments/signals/{sha256}.json",
+    "fileFormat": "UTF-8 JSON, at most 4096 bytes, containing exactly one encoding field as in example.data.",
+    "sha256": "Lowercase hex SHA-256 digest of the 256 raw output bytes. Decode the hex before hashing.",
+    "fields": {
+      "encoding": "The same 512-character string as in the body, without the marker. This is the only JSON field."
+    },
+    "validation": "https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/contribution.ts"
+  },
+  "visibility": "Everything submitted is public. Include only original public data. Never include credentials, personal data or executable code. The browser scores the marker independently and displays only the pull request number and score. The repository tests check the file separately. An open submission does not imply acceptance or merge.",
+  "example": {
+    "description": "Format example for output x XOR 85. Use your own permutation when contributing.",
+    "body": "typeshi-signal-v1=55545756515053525d5c5f5e59585b5a45444746414043424d4c4f4e49484b4a75747776717073727d7c7f7e79787b7a65646766616063626d6c6f6e69686b6a15141716111013121d1c1f1e19181b1a05040706010003020d0c0f0e09080b0a35343736313033323d3c3f3e39383b3a25242726212023222d2c2f2e29282b2ad5d4d7d6d1d0d3d2dddcdfded9d8dbdac5c4c7c6c1c0c3c2cdcccfcec9c8cbcaf5f4f7f6f1f0f3f2fdfcfffef9f8fbfae5e4e7e6e1e0e3e2edecefeee9e8ebea95949796919093929d9c9f9e99989b9a85848786818083828d8c8f8e89888b8ab5b4b7b6b1b0b3b2bdbcbfbeb9b8bbbaa5a4a7a6a1a0a3a2adacafaea9a8abaa",
+    "file": "site/experiments/signals/7990fccebdd37f8de7f7475f99db5dc5b966a7794b7c4d3296f76b5734065358.json",
+    "data": {
+      "encoding": "55545756515053525d5c5f5e59585b5a45444746414043424d4c4f4e49484b4a75747776717073727d7c7f7e79787b7a65646766616063626d6c6f6e69686b6a15141716111013121d1c1f1e19181b1a05040706010003020d0c0f0e09080b0a35343736313033323d3c3f3e39383b3a25242726212023222d2c2f2e29282b2ad5d4d7d6d1d0d3d2dddcdfded9d8dbdac5c4c7c6c1c0c3c2cdcccfcec9c8cbcaf5f4f7f6f1f0f3f2fdfcfffef9f8fbfae5e4e7e6e1e0e3e2edecefeee9e8ebea95949796919093929d9c9f9e99989b9a85848786818083828d8c8f8e89888b8ab5b4b7b6b1b0b3b2bdbcbfbeb9b8bbbaa5a4a7a6a1a0a3a2adacafaea9a8abaa"
+    }
+  }
+}

@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { initSync, lean_replay } from "../src/wasm/typeshi_wasm.js";
 import { train, encode, decode, TRAIN } from "../src/lib/signals.ts";
-import { learnTranslation } from "../src/lib/translate.ts";
+import { learnTranslation, selectMessages, shuffledTraining } from "../src/lib/translate.ts";
 import { signalProof } from "../src/lib/signal-proof.ts";
 import { octoberProof } from "./recount-proof.mjs";
 
@@ -49,7 +49,9 @@ try {
 
   const a = train(1), b = train(2);
   const bytes = Array.from({ length: 256 }, (_, x) => x);
-  const translate = learnTranslation(TRAIN.map(x => [encode(a.sender, x), encode(b.sender, x)]));
+  const pool = shuffledTraining(TRAIN, 1);
+  const chosen = selectMessages(pool.map(x => encode(a.sender, x)), 4).map(i => pool[i]);
+  const translate = learnTranslation(chosen.map(x => [encode(a.sender, x), encode(b.sender, x)]));
   const source = signalProof(bytes.map(x => encode(a.sender, x)), bytes.map(translate), bytes.map(x => decode(b.receiver, x)));
   const signals = join(dir, "Signals.lean");
   writeFileSync(signals, source);

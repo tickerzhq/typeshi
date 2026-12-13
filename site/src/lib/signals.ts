@@ -92,3 +92,67 @@ export function scores(sender: Float64Array, receiver: Float64Array) {
   const exact = (worlds: number[]) => worlds.filter(w => decode(receiver, encode(sender, w)) === w).length;
   return { train: exact(TRAIN), test: exact(TEST) };
 }
+
+// Fit a linear adapter on shared examples. X and Y are the two senders'
+// raw activations, before either network converts them to binary signals.
+function fitAdapter(sender: Float64Array, targetSender: Float64Array, examples: number[]) {
+  const rows = Array.from({ length: 8 }, () => new Float64Array(16));
+  const source = new Float64Array(8);
+  const target = new Float64Array(8);
+  for (const pattern of examples) {
+    const input = lights(pattern);
+    project(sender, input, source);
+    project(targetSender, input, target);
+    for (let i = 0; i < 8; i++) {
+      for (let j = 0; j < 8; j++) {
+        rows[i][j] += source[i] * source[j];
+        rows[i][8 + j] += source[i] * target[j];
+      }
+    }
+  }
+
+  // Solve (XᵀX + λI) A = XᵀY. Ridge makes the left side positive definite
+  // even if the examples do not span the space. Store Aᵀ for project().
+  for (let i = 0; i < 8; i++) rows[i][i] += 1e-6;
+  for (let i = 0; i < 8; i++) {
+    const pivot = rows[i][i];
+    for (let j = i; j < 16; j++) rows[i][j] /= pivot;
+    for (let k = 0; k < 8; k++) {
+      if (k === i) continue;
+      const factor = rows[k][i];
+      for (let j = i; j < 16; j++) rows[k][j] -= factor * rows[i][j];
+    }
+  }
+  const adapter = new Float64Array(64);
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 8; j++) adapter[i * 8 + j] = rows[j][8 + i];
+  }
+  return adapter;
+}
+
+// Compare these same small networks over a wider channel of eight real
+// numbers. Empty examples bypass the adapter for an unaligned control.
+export function latentExchange(
+  sender: Float64Array,
+  targetSender: Float64Array,
+  receiver: Float64Array,
+  examples: number[],
+  inputs: number[],
+): { hits: number; messages: number[][]; predictions: number[] } {
+  const adapter = examples.length ? fitAdapter(sender, targetSender, examples) : null;
+  const raw = new Float64Array(8);
+  const aligned = new Float64Array(8);
+  const output = new Float64Array(8);
+  const messages: number[][] = [];
+  const predictions = inputs.map(pattern => {
+    project(sender, lights(pattern), raw);
+    messages.push(Array.from(raw));
+    if (adapter) project(adapter, raw, aligned);
+    project(receiver, adapter ? aligned : raw, output);
+    let prediction = 0;
+    for (let i = 0; i < 8; i++) if (output[i] >= 0) prediction |= 1 << i;
+    return prediction;
+  });
+  const hits = predictions.filter((prediction, i) => prediction === inputs[i]).length;
+  return { hits, messages, predictions };
+}

@@ -157,7 +157,7 @@ test("llms.txt and the design tokens are public", async ({ request }) => {
 
 test("the proof and evidence routes stay public and appear in the sitemap", async ({ page, request }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  for (const path of ["/play/lean", "/scoreboard", "/roadmap"]) {
+  for (const path of ["/play/lean", "/scoreboard", "/roadmap", "/lab", "/live"]) {
     expect(sitemap).toContain(`${path}</loc>`);
     expect((await request.get(path)).status(), path).toBe(200);
   }
@@ -234,7 +234,7 @@ test("every page has its own share card, its own title, and a large-image card f
   test.skip(info.project.name !== "desktop", "one run is enough");
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
-  expect(pages.length).toBe(content.tour.length + 10);
+  expect(pages.length).toBe(content.tour.length + 12);
   const images = new Set<string>();
   const titles = new Set<string>();
   for (const path of pages) {
@@ -262,7 +262,7 @@ test("/built is linked from the footer and names what the site really ships", as
   await expect(page.getByText(`typeshi v${content.version}`)).toBeVisible();
   const sitemap = await (await page.request.get("/sitemap.xml")).text();
   const pageCount = sitemap.match(/<loc>/g)?.length;
-  expect(pageCount).toBe(content.tour.length + 10);
+  expect(pageCount).toBe(content.tour.length + 12);
   await expect(page.getByText(`${pageCount} pages`)).toBeVisible();
   await expect(page.getByRole("link", { name: "Download the Lean proof" })).toHaveAttribute("href", "/site.lean");
   const certificate = await (await page.request.get("/site.lean")).text();

@@ -18,9 +18,11 @@ code sample on the site comes from the real compiler or the repo (`scripts/sync.
 ## The home
 
 The first screen leads with the question behind the language. Its primary action opens the signal experiment.
-The first section below the editor pairs a short introduction with three diagrams on the same grid.
+On /lab, the first section pairs a short introduction with three diagrams on the same grid.
 The sender and receiver show each light as a filled or hollow circle. The middle diagram reads
-eight bits clockwise from the top. Every mark below the diagrams represents a held-out pattern.
+eight bits clockwise from the top. Every mark below the diagrams represents a held-out pattern. The second section shows a
+small model learning which four examples to ask for, with a chart and numeric comparisons.
+The live page runs locally. Visitors can pause it, inspect past exchanges and save the weights. The home links directly to both experiments.
 
 1. **Split hero.** From 900px the introduction and editor each span half the grid. The last line of
    the question uses the accent. The experiment and Tickerz actions come first. At smaller widths the

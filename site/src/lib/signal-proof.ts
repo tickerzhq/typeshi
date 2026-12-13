@@ -29,3 +29,28 @@ theorem roundTrip :
 end TypeshiSignals
 `;
 }
+
+// Emit the very same table entries as the certificate, in source order.
+export function signalSource(encodeA: number[], translateAB: number[], decodeB: number[]): string {
+  const table = (name: string, numbers: number[]) => {
+    packed(numbers);
+    const rows = Array.from({ length: 16 }, (_, i) => "    " + numbers.slice(16 * i, 16 * (i + 1)).join(", ") + ",");
+    return `deadass ${name}: [u8; 256] = [\n${rows.join("\n")}\n];`;
+  };
+  return `// typeshi / Signal lab. One learned eight-bit channel.
+${table("SEND", encodeA)}
+
+${table("TRANSLATE", translateAB)}
+
+${table("RECEIVE", decodeB)}
+
+pub fn translate_signal(message: u8) -> u8 {
+    TRANSLATE[usize::from(message)]
+}
+
+pub fn round_trip(pattern: u8) -> u8 {
+    let message = SEND[usize::from(pattern)];
+    RECEIVE[usize::from(translate_signal(message))]
+}
+`;
+}

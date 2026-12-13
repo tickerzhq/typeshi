@@ -43,7 +43,7 @@ function bindings(paths, values) {
   function href(value) {
     const url = text(value);
     const path = url.split("#")[0];
-    check(!/[\s\\]/.test(url) && (paths.has(path) || ["/llms.txt", "/tokens/typeshi.resolver.json"].includes(path)
+    check(!/[\s\\]/.test(url) && (paths.has(path) || ["/llms.txt", "/tokens/typeshi.resolver.json", "/lab/join.json"].includes(path)
       || /^https:\/\/(github\.com|tickerz\.com)(\/|$)/.test(url)), "unknown link " + url);
     return url;
   }
@@ -86,12 +86,13 @@ function bindings(paths, values) {
   const heading = { title: text, description: text };
   const signatures = {
     HOME: {
-      Hero: { title: text, accent: text, description: text, install: text, primary: link, secondary: link, source: link, trial: link },
-      Signals: { ...heading, prompt: text, source: link },
+      Hero: { title: text, accent: text, description: text, install: text, primary: link, secondary: link, source: link, trial: link, lab: link },
       Vision: { ...section, ideas },
       Recount: { ...heading, period: text, indexes, series: (nodes) => indexes(nodes, ["JOBS", "UNEMP", "CPI", "CORECPI"]), csv: link, sources: link },
       Compiler: more, Cases: more, Checks: section, Tour: section,
     },
+    LAB: { Agents: { ...heading, joinLink: link }, Signals: { ...heading, prompt: text, source: link, results: link } },
+    LIVE: { Learning: { ...heading, source: link } },
     LEAN: { Heading: { ...heading, linkText: text, href }, Proof: {} },
     TOUR: { Heading: heading, Lessons: {} },
     PLAY: { Title: { text }, Editor: {} },
@@ -102,7 +103,7 @@ function bindings(paths, values) {
     OPINIONS: { Banned: {}, Says: {}, Diagnostics: {}, Confessions: {} },
     KEYWORDS: { Words: {}, How: {} },
     ROADMAP: { Vision: {}, Horizons: {} },
-    SCOREBOARD: { Pilot: {}, Repair: {}, Refusals: {}, Views: {}, Speed: {}, Targets: {}, Tools: {}, Models: {} },
+    SCOREBOARD: { Pilot: {}, Signals: {}, Repair: {}, Refusals: {}, Views: {}, Speed: {}, Targets: {}, Tools: {}, Models: {} },
   };
   function block(page, node) {
     const name = node?.call?.split("::")[1];

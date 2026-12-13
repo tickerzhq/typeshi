@@ -67,7 +67,7 @@ export function Vision() {
     <section className="mt-10" aria-labelledby="intent">
       <h2 id="intent" className="m-0 text-section font-normal leading-tight">What survives when the language changes?</h2>
       <p className="mt-3 text-ink-2">
-        In our <Link href="/#signals">eight lights experiment</Link>, two pairs can agree on a pattern
+        In our <Link href="/lab">eight lights experiment</Link>, two pairs can agree on a pattern
         while using different signals for it. We want to know if that holds for a scientific discovery,
         a plan or an idea a human has yet to name. Code gives us a place to test for mistakes.
       </p>
