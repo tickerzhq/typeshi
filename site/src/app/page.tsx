@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Braces, Database, ListChecks, FileCheck2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import CopyButton from "@/components/CopyButton";
 import Footer from "@/components/Footer";
 import HeroProof, { RuleDemo } from "@/components/HeroProof";
@@ -9,6 +9,8 @@ import RuleDiagram from "@/components/RuleDiagrams";
 import TickerzRecount from "@/components/TickerzRecount";
 import Section, { Arrow } from "@/components/SecHead";
 import content from "@/generated/content.json";
+import permits from "../../public/recount/perm.json";
+import rentals from "../../public/recount/strpa.json";
 import { permitReplay } from "@/lib/lean-example";
 import type { EditorWords, Example, Exploit } from "@/lib/types";
 
@@ -17,7 +19,6 @@ const REPO = "https://github.com/tickerzhq/typeshi/blob/main";
 const CHECKS = `${REPO}/docs/checks`;
 const examples = content.examples as Example[];
 const exploits = content.exploits as Exploit[];
-const total = content.exploitTotal;
 const checks = Object.entries(content.checkTitles as Record<string, string>);
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 const chapters = [...new Set(content.tour.map((l) => l.chapter))].map((name) => {
@@ -106,45 +107,15 @@ function Examples() {
 }
 
 const VISION = [
-  {
-    title: "A language that evolves",
-    text: <>An agent could invent a more efficient syntax. You could still read the same program in English. Our <Link href="/scoreboard#views-h">benchmarks</Link> test what survives the translation.</>,
-  },
-  {
-    title: "One rule across the stack",
-    text: <>Set a spending limit once. The plan is to generate the app, API, agent tool and smart contract together, then prove all four enforce it.</>,
-  },
-  {
-    title: "An agent that owes you a proof",
-    text: <>Give the proof agent a codebase and a rule. Its job would be to return a proof you can check independently or a concrete example that breaks the rule.</>,
-  },
-  {
-    title: "Software with a receipt",
-    text: <>Imagine a registry where every package carries a signed record of what was proven and against which code. Agents could check it before using the package.</>,
-  },
+  ["Evolving syntax", "Keep syntax changes that help agents solve more tasks per 1,000 tokens."],
+  ["One rule, full stack", "Write a rule in English. Generate the app, API and contract."],
+  ["Lean proofs", "Have agents prove every rewrite still follows your rule."],
+  ["Signed receipts", "Check exactly what was proven before you run the code."],
 ];
 
-const STEPS = [
-  {
-    title: "The city publishes records",
-    line: <>Tickerz writes the counting rule in typeshi. For <a href="https://tickerz.com/x/perm"><code>$PERM</code></a>, each permit counts once on the day it was filed.</>,
-    icon: Database,
-  },
-  {
-    title: "Tickerz runs the generated code",
-    line: <>typeshi compiles the rule into a <a href="https://github.com/tickerzhq/tickerz-open/blob/617f64c9120fae4fec965a21b5388365aa00cc5b/oracle/src/lib/indices/fetchers.ts#L274-L284">TypeScript counter</a>. A second rule counts short-term rental applications for <a href="https://tickerz.com/x/strpa"><code>$STRPA</code></a>.</>,
-    icon: Braces,
-  },
-  {
-    title: "You can challenge the result",
-    line: <>Run the same counters here on saved October records. Remove a row locally and see which day disagrees. Both indexes are <a href="https://tickerz.com/recount#cities">display only</a>.</>,
-    icon: ListChecks,
-  },
-  {
-    title: "Try it with your own data",
-    line: <><Link href="/play/lean">Choose a CSV</Link> and a date column. Get a rule, daily counts, a Lean proof of the tally and a receipt. The file stays in your browser.</>,
-    icon: FileCheck2,
-  },
+const RECORDS = [
+  { index: permits, label: "Permit filings" },
+  { index: rentals, label: "Short-term rental applications" },
 ];
 
 const BUTTON = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 py-2 text-center text-body font-medium no-underline transition-colors sm:px-5";
@@ -159,16 +130,17 @@ export default function Home() {
           <h1 id="hero-h" className="m-0 text-heading font-normal leading-[1.05] tracking-[-0.035em]">
             Proven to do <span className="block text-brand-text">what you meant.</span>
           </h1>
-          <p className="mb-0 mt-5 max-w-[28em] text-lede leading-[1.5] text-ink-2">
-            <span className="text-ink">typeshi is a programming language for people and AI agents.</span>{" "}
-            Our goal is to make intent the source code. You set the rules in English. An agent can rewrite your entire
-            app if it can prove those rules still hold.
+          <p className="mb-0 mt-5 max-w-[28em] text-lede leading-[1.45] text-ink-2">
+            typeshi is a programming language for people and AI agents. Edit one program in English, code or JSON.
           </p>
-          <p className="mt-4 mb-0 max-w-[31em] text-body text-ink-2">
-            In this prototype, structured English, code and JSON are three ways to edit one program. Switch a withdrawal
-            to a deposit and watch the code change.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-5 flex min-h-12 max-w-[36rem] items-stretch overflow-hidden rounded-card border border-line-strong bg-sunk">
+            <code className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1 font-mono text-label [overflow-wrap:anywhere] sm:text-code">
+              <span aria-hidden="true" className="hidden select-none text-ink-3 sm:inline">$</span>
+              <span>{INSTALL}</span>
+            </code>
+            <CopyButton text={INSTALL} className="min-w-18 shrink-0 cursor-pointer border-0 border-l border-line-strong bg-raised px-3 text-small font-medium text-ink transition-colors hover:bg-hover" />
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
             <a href="#recount" className={`${BUTTON} bg-brand text-on-brand hover:bg-brand-hover`}>
               See it in Tickerz <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
             </a>
@@ -178,57 +150,59 @@ export default function Home() {
           </div>
         </div>
         <div id="views" className="col-span-full min-w-0 lg:col-span-6">
-          <ProgramViews />
+          <ProgramViews trials={content.syntaxTrials} />
         </div>
       </section>
 
-      <Section id="vision" title="What if code became a build artifact?" href="/roadmap" sub={
-        <>Imagine keeping the rules you approved for decades, even as the code, the language and the machines running it change. That’s the <Link href="/roadmap">vision for typeshi</Link>.</>
-      }>
-        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
-          {VISION.map((v, i) => (
-            <div key={v.title} className="min-w-0 sm:pr-3">
+      <Section id="vision" title="What if the language could improve itself?" href="/roadmap">
+        <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+          {VISION.map(([title, line], i) => (
+            <div key={title} className="min-w-0 sm:pr-3">
               <RuleDiagram index={i} />
-              <h3 className="m-0 flex items-baseline gap-2 text-lede font-medium tracking-tight">
-                <span className="font-mono text-code text-brand-text" aria-hidden="true">0{i + 1}</span>{v.title}
-              </h3>
-              <p className="mb-0 mt-2 text-body text-ink-2">{v.text}</p>
+              <h3 className="m-0 text-lede font-medium tracking-tight">{title}</h3>
+              <p className="mb-0 mt-1 max-w-[36ch] text-body text-ink-2">{line}</p>
             </div>
           ))}
         </div>
       </Section>
 
-      <Section id="recount" title="How typeshi powers Tickerz today">
-        <div className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
-          <div className="min-w-0 lg:col-start-2 lg:row-start-1"><Examples /></div>
-          <ol className="m-0 flex min-w-0 list-none flex-col justify-between gap-5 p-0 lg:row-start-1">
-            {STEPS.map((r) => (
-              <li key={r.title} className="flex min-w-0 gap-4 lg:pr-6">
-                <span aria-hidden="true" className="hidden size-11 shrink-0 place-items-center rounded-control border border-line-strong bg-raised text-brand-text sm:grid">
-                  <r.icon size={20} strokeWidth={1.5} />
-                </span>
-                <div className="min-w-0">
-                  <h3 className="m-0 text-lede font-medium leading-tight">{r.title}</h3>
-                  <p className="mb-0 mt-1 max-w-[54ch] text-body text-ink-2">{r.line}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+      <section id="recount" aria-labelledby="recount-h" data-sec="" className="frame pt-12 md:pt-20">
+        <div className="grid-page items-center gap-y-6 border-t border-line pt-6 md:pt-10">
+          <div className="col-span-full min-w-0 lg:col-span-6 lg:pr-8">
+            <h2 id="recount-h" className="m-0 text-section font-medium leading-tight tracking-tight">How typeshi powers Tickerz</h2>
+            <p className="mt-3 mb-0 max-w-[40ch] text-lede text-ink-2">
+              Tickerz counts city records with code generated by typeshi. Run the same code here.
+            </p>
+            <p className="mt-6 mb-2 font-mono text-code text-ink-3">New Orleans · October 2026 · Display only</p>
+            <ul className="m-0 list-none border-t border-line p-0">
+              {RECORDS.map(({ index, label }) => (
+                <li key={index.ticker} className="border-b border-line">
+                  <a href={`https://tickerz.com/x/${index.ticker.toLowerCase()}`}
+                    className="group flex min-h-14 items-center gap-3 py-3 text-small no-underline sm:text-body">
+                    <code className="min-w-[6ch] shrink-0 text-brand-text">${index.ticker}</code>
+                    <span className="text-ink-2 group-hover:text-ink">{label}</span>
+                    <span className="ml-auto font-mono tabular-nums">{index.reported.reduce((n, r) => n + r.value, 0).toLocaleString("en-US")}</span>
+                    <Arrow className="size-4 shrink-0 text-ink-3 group-hover:text-ink"/>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex flex-wrap items-center gap-x-5">
+              <Link href="/play/lean" className="inline-flex min-h-11 items-center gap-2 text-small font-medium text-brand-text no-underline hover:underline">
+                Try your own CSV <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <a href="https://tickerz.com/recount#cities" className="inline-flex min-h-11 items-center text-small text-ink-2">Data sources</a>
+            </div>
+          </div>
+          <div className="col-span-full min-w-0 lg:col-span-6"><Examples /></div>
         </div>
-      </Section>
+      </section>
 
       <Section id="play" title="Playground" href="/play" sub={
-        <>Edit a Solana program in your browser. The compiler checks it as you type and shows the generated Anchor Rust. <Link href="/keywords">See the keywords</Link></>
+        <>Compile typeshi to Anchor Rust in your browser. <Link href="/keywords">See the keywords</Link></>
       }>
         <div className="relative isolate">
           <Playground examples={examples} words={content.editor as EditorWords} />
-        </div>
-        <div className="mt-5 flex min-h-12 max-w-[36rem] items-stretch overflow-hidden rounded-card border border-line-strong bg-sunk">
-          <code className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1 font-mono text-label [overflow-wrap:anywhere] sm:text-code">
-            <span aria-hidden="true" className="hidden select-none text-ink-3 sm:inline">$</span>
-            <span>{INSTALL}</span>
-          </code>
-          <CopyButton text={INSTALL} className="min-w-18 shrink-0 cursor-pointer border-0 border-l border-line-strong bg-raised px-3 text-small font-medium text-ink transition-colors hover:bg-hover" />
         </div>
       </Section>
 
@@ -238,7 +212,7 @@ export default function Home() {
         href="/exploits"
         sub={
           <>
-            The compiler rejects all {exploits.length} examples based on real incidents. The losses totaled about{" "}${total.usdM}M and {total.sol.toLocaleString("en-US")} SOL. <Link href="/scoreboard">See the benchmarks</Link>
+            The compiler rejects all {exploits.length} examples based on real incidents. <Link href="/scoreboard">See the benchmarks</Link>
           </>
         }
       >
@@ -263,7 +237,7 @@ export default function Home() {
         </ul>
       </Section>
 
-      <Section id="checks" title="The checks" href={CHECKS.replace("/blob/", "/tree/")} sub={`What each of the ${checks.length} compile-time checks catches, how to fix it and what the check misses.`}>
+      <Section id="checks" title="The checks" href={CHECKS.replace("/blob/", "/tree/")}>
         <details className="border-y border-line">
           <summary className="min-h-11 cursor-pointer py-3 text-body">Browse all {checks.length} checks</summary>
           <ul className="m-0 list-none border-t border-line p-0">
@@ -284,25 +258,25 @@ export default function Home() {
         </details>
       </Section>
 
-      <Section id="tour" title="Tour" href="/tour" sub={`${content.tour.length} lessons. Each starts with broken code for you to fix.`}>
+      <Section id="tour" title="Tour" href="/tour">
         <details className="border-y border-line">
-          <summary className="min-h-11 cursor-pointer py-3 text-body">Browse all {chapters.length} chapters</summary>
+          <summary className="min-h-11 cursor-pointer py-3 text-body">{content.tour.length} lessons in {chapters.length} chapters</summary>
           <ul className="m-0 list-none border-t border-line p-0">
-          {chapters.map((c) => (
-            <li key={c.name} className="border-b border-line last:border-0">
-              <Link href={`/tour/${c.first.slug}`} className={`group ${ROW}`}>
-                <span className="grid min-w-0 gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-4">
-                  <span className="text-lede leading-[1.3]">{c.name}</span>
-                  <span className="text-small text-ink-2">
-                    {c.n} {c.n === 1 ? "lesson" : "lessons"}
+            {chapters.map((c) => (
+              <li key={c.name} className="border-b border-line last:border-0">
+                <Link href={`/tour/${c.first.slug}`} className={`group ${ROW}`}>
+                  <span className="grid min-w-0 gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-4">
+                    <span className="text-lede leading-[1.3]">{c.name}</span>
+                    <span className="text-small text-ink-2">
+                      {c.n} {c.n === 1 ? "lesson" : "lessons"}
+                    </span>
                   </span>
-                </span>
-                <span className={GO}>
-                  <Arrow className="size-3" />
-                </span>
-              </Link>
-            </li>
-          ))}
+                  <span className={GO}>
+                    <Arrow className="size-3" />
+                  </span>
+                </Link>
+              </li>
+            ))}
           </ul>
         </details>
       </Section>

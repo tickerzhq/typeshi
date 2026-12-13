@@ -22,11 +22,13 @@ The first screen introduces typeshi as a programming language for people and AI 
 examples show the scope of each check.
 
 1. **Split hero.** From 1100px the introduction occupies columns 1 to 6. The second line of the
-   headline uses the accent. Links lead to a working Tickerz recount and a file anyone can check in Lean.
+   headline uses the accent. The install command sits above links to the Tickerz recount and Lean export.
 2. **The language prototype.** Columns 7 to 12 hold one editor with three views. The benchmark's
    own parsers and renderers convert structured English, code and JSON to and from one program tree.
    A short SHA-256 prefix identifies its serialized structure. Changing views preserves the tree.
-   Invalid drafts remain in the editor alongside the last valid translation.
+   Invalid drafts remain in the editor alongside the last valid translation. Change syntax replays a
+   candidate from each of three dry generations, checking the edited tree before switching grammars.
+   The scoreboard explains the model evaluation. The prototype runs locally without calling a model.
 3. **Vision.** Four small diagrams illustrate the proposed language, framework, proof agent and registry.
    The roadmap explains which pieces exist today, which are targets and which are long-term projections.
 4. **Tickerz.** A second split puts the working examples on the right. The first tab pairs an interactive
@@ -34,9 +36,8 @@ examples show the scope of each check.
    can recount the October snapshot, drop one row locally and restore it. A failed comparison names the
    date and both values. The other tabs check an edit to the weekly claims rule, explain the archived
    permit proof, show Solana output and display an agent's transfer limit.
-5. **Playground, exploits, checks and tour.** The Solana editor and CLI install command share a section.
-   Checks and tour chapters expand in place. A phone stacks the editor after the introduction and puts the
-   recount above its explanation.
+5. **Playground, exploits, checks and tour.** The Solana editor follows the examples.
+   Checks and tour chapters expand in place. A phone stacks each interactive example below its introduction.
 
 ## Structure
 

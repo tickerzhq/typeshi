@@ -23,6 +23,6 @@ export const homeMeta = {
   title: "typeshi · Proven to do what you meant.",
   description:
     "A programming language for people and AI agents. Edit one program in English, code or JSON. See how Tickerz uses typeshi and generate a Lean proof of a daily count.",
-  social: "What if an agent could rewrite your entire app and prove it still followed your rules? Explore a programming language built around human intent.",
+  social: "What if a programming language could improve itself and prove your rules still hold?",
   alternates: LLMS,
 };

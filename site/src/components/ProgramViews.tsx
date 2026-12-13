@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeftRight, CheckCircle2, CircleAlert, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, CircleAlert, RotateCcw, Shuffle } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { BASE, CORPUS, parse, parseMachine, render, renderMachine, same } from "@/generated/tree.mjs";
 import CopyButton from "./CopyButton";
@@ -9,38 +10,39 @@ import { useTabs } from "./Tabs";
 const VIEWS = ["english", "code", "machine"] as const;
 type View = (typeof VIEWS)[number];
 type Program = (typeof CORPUS)[number];
+type Syntax = typeof BASE.code;
 const VAULT = CORPUS.find((p) => p.name === "vault")!;
 const LABEL = { english: "English", code: "Code", machine: "JSON" };
 const HINT = {
-  english: "Keep the sentence patterns. Try renaming amount to fee.",
-  code: "Keep the keywords and spacing. Try renaming balance to total.",
-  machine: "Keep the keys. The operations are add, sub and set.",
+  english: "Try renaming amount to fee.",
+  code: "Try renaming balance to total.",
+  machine: "Operations are add, sub and set.",
 };
 
-function display(program: Program, view: View): string {
-  if (view !== "machine") return render(program, BASE[view]).trimEnd();
+function display(program: Program, view: View, syntax: Syntax): string {
+  if (view !== "machine") return render(program, view === "code" ? syntax : BASE.english).trimEnd();
   // The machine renderer emits a single line. Break at arrays to keep the whole example in view.
   return renderMachine(program, BASE.machine).replace(/,"(frames|fns|steps)":/g, ',\n  "$1":');
 }
 
-function decode(text: string, view: View): Program {
-  return view === "machine" ? parseMachine(text, BASE.machine) : parse(text, BASE[view]);
+function decode(text: string, view: View, syntax: Syntax): Program {
+  return view === "machine" ? parseMachine(text, BASE.machine) : parse(text, view === "code" ? syntax : BASE.english);
 }
 
-function readProgram(text: string, view: View) {
+function readProgram(text: string, view: View, syntax: Syntax) {
   try {
-    const program = decode(text, view);
+    const program = decode(text, view, syntax);
     // The benchmark takes known inputs. Reject extra JSON fields or a repeated program header
     // that its parsers would silently drop when a visitor switches views.
     if (view === "machine") {
       if (!same(JSON.parse(text), program)) return "Keep the JSON keys in the order shown.";
     } else {
       const lines = (s: string) => s.split("\n").map((line) => line.trim()).filter(Boolean);
-      if (!same(lines(text), lines(display(program, view)))) return "Keep one program and put records before functions.";
+      if (!same(lines(text), lines(display(program, view, syntax)))) return "Keep one program and put records before functions.";
     }
     if (!program.fns[0]?.steps.length) return "Include a function with at least one step.";
     for (const target of VIEWS) {
-      if (!same(decode(display(program, target), target), program)) return "This edit loses information in another view.";
+      if (!same(decode(display(program, target, syntax), target, syntax), program)) return "This edit loses information in another view.";
     }
     return program;
   } catch {
@@ -48,7 +50,7 @@ function readProgram(text: string, view: View) {
   }
 }
 
-const TOOL = "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-transparent p-2 text-small text-ink-2 hover:bg-hover hover:text-ink";
+const TOOL = "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-transparent p-2 text-small hover:bg-hover hover:text-ink";
 const INITIAL = { program: VAULT, draft: null as string | null, error: "" };
 
 // Identify the parsed tree, independent of the spelling or whitespace of the current view.
@@ -69,8 +71,11 @@ function TreeId({ program }: { program: Program }) {
   </span> : null;
 }
 
-export default function ProgramViews() {
+export default function ProgramViews({ trials }: { trials: Syntax[] }) {
   const id = useId();
+  const [trial, setTrial] = useState(0);
+  const syntaxes = [BASE.code, ...trials];
+  const syntax = syntaxes[trial];
   const [view, setView] = useState<View>("english");
   const [{ program, draft, error }, setEditor] = useState(INITIAL);
   const tabs = useTabs(VIEWS, view, (next) => {
@@ -78,14 +83,14 @@ export default function ProgramViews() {
     setView(next);
     setEditor({ program, draft: null, error: "" });
   });
-  const text = draft ?? display(program, view);
-  const preview = view === "english" ? "code" : "english";
+  const text = draft ?? display(program, view, syntax);
+  const preview = view === "code" ? "english" : "code";
   const first = program.fns[0];
   const adding = first.steps[0].op === "add";
   const isVault = first.name === "withdraw" || first.name === "deposit";
 
   function edit(value: string) {
-    const parsed = readProgram(value, view);
+    const parsed = readProgram(value, view, syntax);
     setEditor(typeof parsed === "string"
       ? { program, draft: value, error: parsed }
       : { program: parsed, draft: value, error: "" });
@@ -96,7 +101,21 @@ export default function ProgramViews() {
     const fn = updated.fns[0];
     if (isVault) fn.name = adding ? "withdraw" : "deposit";
     fn.steps[0].op = adding ? "sub" : "add";
-    edit(display(updated, view));
+    edit(display(updated, view, syntax));
+  }
+
+  function changeSyntax() {
+    // Replay a recorded mutation on the current edit. Only switch if we get back the same tree.
+    for (let step = 1; step < syntaxes.length; step++) {
+      const next = (trial + step) % syntaxes.length;
+      const candidate = syntaxes[next];
+      const rendered = display(program, "code", candidate);
+      const parsed = readProgram(rendered, "code", candidate);
+      if (typeof parsed === "string" || !same(parsed, program)) continue;
+      setTrial(next);
+      setEditor({ program, draft: view === "code" ? null : draft, error: "" });
+      break;
+    }
   }
 
   return (
@@ -112,9 +131,9 @@ export default function ProgramViews() {
                 </button>
               ))}
             </div>
-            <div className="flex items-center">
+            <div className="flex items-center text-ink-2">
               <CopyButton className={TOOL} text={text} label={`${LABEL[view]} program`} />
-              <button type="button" className={TOOL} onClick={() => setEditor(INITIAL)} aria-label="Reset program" title="Reset program">
+              <button type="button" className={TOOL} onClick={() => { setTrial(0); setEditor(INITIAL); }} aria-label="Reset program" title="Reset program">
                 <RotateCcw size={16} aria-hidden="true" />
               </button>
             </div>
@@ -134,14 +153,16 @@ export default function ProgramViews() {
         </div>
         <div className="min-w-0 border-t border-line">
           <div className="flex min-h-10 flex-wrap items-center gap-2 border-b border-line bg-raised px-3 text-small text-ink-2 sm:px-5">
-            <ArrowLeftRight size={16} aria-hidden="true" />
-            {error ? "Last valid" : "Live"} {preview === "code" ? "code" : "English"}
+            <button type="button" onClick={changeSyntax} disabled={!!error}
+              className={`${TOOL} -ml-2 text-brand-text disabled:cursor-default disabled:text-ink-3`}>
+              <Shuffle size={16} aria-hidden="true" /> Change syntax
+            </button>
             <TreeId program={program} />
           </div>
           <pre role="region" aria-label="Translated program" tabIndex={0}
             className={`m-0 max-h-40 overflow-auto whitespace-pre-wrap px-3 py-2 leading-snug text-ink [overflow-wrap:anywhere] sm:px-5 sm:py-4 sm:leading-relaxed ${preview === "code" ? "font-mono text-code" : "font-sans text-body"}`}>
-            {preview === "code" ? display(program, preview).split(/(\b(?:stealth_launch|frame|lock_in fn|ser|number_go_up|number_go_down|mark_to_market)\b)/g)
-              .map((part, i) => i % 2 ? <span key={i} className="text-slang">{part}</span> : part) : display(program, preview)}
+            {preview === "code" ? display(program, preview, syntax).split(/(\b(?:stealth_launch|gm|play|only|frame|lock_in fn|ser|number_go_up|number_go_down|mark_to_market)\b|-=|\+=)/g)
+              .map((part, i) => i % 2 ? <span key={i} className="text-slang">{part}</span> : part) : display(program, preview, syntax)}
           </pre>
         </div>
       </div>
@@ -149,9 +170,13 @@ export default function ProgramViews() {
         <div className="min-w-0 text-small leading-snug">
           <div className={`flex items-center gap-2 ${error ? "text-error" : "text-brand-text"}`} role="status" id={`${id}-status`}>
             {error ? <CircleAlert size={16} className="shrink-0" aria-hidden="true" /> : <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />}
-            {error || "Same program in all three views."}
+            {error || (trial ? `Variant ${trial} of ${trials.length} · Same program` : "Same program in all three views.")}
           </div>
-          <p className="m-0 mt-1 text-ink-2" id={`${id}-hint`}>{error ? "Fix or undo this edit to switch views." : HINT[view]}</p>
+          <p className="m-0 mt-1 text-ink-2" id={`${id}-hint`}>
+            {error ? "Fix or undo this edit to switch views." : trial
+              ? <Link href="/scoreboard#evolution">How the experiment works</Link>
+              : <><Link href="/scoreboard#views-h">Prototype</Link> · {HINT[view]}</>}
+          </p>
         </div>
         <button type="button" onClick={error ? () => setEditor({ program, draft: null, error: "" }) : changeOperation}
           className="min-h-11 cursor-pointer rounded-full border border-line-strong bg-raised px-4 text-small font-medium text-ink hover:bg-hover">

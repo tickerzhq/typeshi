@@ -469,7 +469,7 @@ const allowance = (() => {
 // Show a small example from the language experiments, using their actual renderers and parsers.
 // These views are benchmark syntax, separate from the .shi syntax accepted by the playground.
 const treeModule = join(repo, "bench/evolve/tree.mjs");
-const { BASE, CORPUS, render, renderMachine, parse, parseMachine, same } = await import(treeModule);
+const { BASE, CORPUS, render, renderMachine, parse, parseMachine, roundTrips, same } = await import(treeModule);
 const program = CORPUS.find((p) => p.name === "vault");
 const views = {
   english: render(program, BASE.english),
@@ -481,12 +481,22 @@ for (const [name, text] of Object.entries(views)) {
   if (!same(decoded, program)) throw new Error(`sync: the ${name} view changed the vault program`);
 }
 
+// One distinct code mutation per recorded dry generation. Replay each grammar on the full
+// benchmark corpus at build time. No model ran, so these are examples, not winners.
+const syntaxTrials = ["code/g3", "code/g10", "code/g21"].map((id, i) => {
+  const log = JSON.parse(read(`bench/generations/gen-00${i + 1}.json`));
+  const trial = log.views.code.candidates.find((candidate) => candidate.id === id);
+  if (!trial?.roundTrip || !roundTrips(trial.template, CORPUS).ok || trial.template.id !== id)
+    throw new Error(`sync: invalid syntax trial ${id}`);
+  return trial.template;
+});
+
 mkdirSync(dirname(out), { recursive: true });
 // Ship the exact benchmark parsers to the editor, including on site-only deployments.
 copyFileSync(treeModule, join(dirname(out), "tree.mjs"));
 writeFileSync(
   out,
-  JSON.stringify({ version, stack, roadmap, banned, bannedTry, fixedErrors, escalation, fud, examples, phrasebook, keywordPairs, keywords, confessions, cope, editor, tour, exploits, exploitTotal, checkTitles, rule, layoffsReport, allowance, views, preview }, null, 1) + "\n",
+  JSON.stringify({ version, stack, roadmap, banned, bannedTry, fixedErrors, escalation, fud, examples, phrasebook, keywordPairs, keywords, confessions, cope, editor, tour, exploits, exploitTotal, checkTitles, rule, layoffsReport, allowance, views, syntaxTrials, preview }, null, 1) + "\n",
 );
 // --- the compiler's URL, content-addressed ------------------------------------------------------
 // A new build is a new URL, so browsers can keep the compiler forever and a deploy never runs an old

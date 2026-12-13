@@ -169,8 +169,19 @@ export default function ScoreboardPage() {
           {fx ? (<><Stamp run={fx} /><p>{JSON.stringify(fx.summary)}</p></>) : <NotRun what="14 tasks are ready: 6 fixtures and the 8 exploits, with a grader checked against reference fixes." needs="AI_GATEWAY_API_KEY or ANTHROPIC_API_KEY" />}
           <h3 className={s.h3}>AlgoVeri and VerifyThisBench</h3>
           {vf ? (<><Stamp run={vf} /><p>{JSON.stringify(vf.summary)}</p></>) : <NotRun what="AlgoVeri and VerifyThisBench have no published TypeShi pass rate. The VerifyThisBench adapter currently counts input rows." needs="a model key, pinned verifiers and a complete benchmark adapter" />}
-          <h3 className={s.h3}>syntax evolution</h3>
-          {ev ? (<><Stamp run={ev} /><p>{JSON.stringify(ev.summary)}</p></>) : <NotRun what="The loop and its generation log run, but nothing is scored or shipped without a model." needs="AI_GATEWAY_API_KEY or ANTHROPIC_API_KEY" />}
+          <h3 id="evolution" className={s.h3}>syntax evolution</h3>
+          <p>
+            The <a href={`${REPO}/blob/main/bench/evolve/evolve.mjs`}>algorithm</a> mutates the grammar.
+            Every example must translate back to the same program. Then an agent tries each task in both
+            the old and new syntax. Only an exact match counts. A variant wins if it produces more correct
+            programs per 1,000 tokens across prompts and replies.
+          </p>
+          {ev ? (<><Stamp run={ev} /><p>{JSON.stringify(ev.summary)}</p></>) : (
+            <p className={s.notrun}>
+              <strong>Unmeasured.</strong> The <a href={`${REPO}/tree/main/bench/generations`}>recorded trials</a> ran
+              without a model. You can <a href="/#views">try the syntax changes</a> in the prototype.
+            </p>
+          )}
         </section>
       </ReadingFrame>
       <Footer />

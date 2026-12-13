@@ -124,7 +124,8 @@ async function use(page: Page, path: string, width: number, wide: string[]) {
     await tabs.nth(i).click();
     await fits(page, width, `${path} on the ${await tabs.nth(i).innerText()} tab`, wide);
   }
-  await tabs.first().click();
+  if (PLAYGROUND.has(path)) await page.getByRole("tab", { name: "lib.shi", exact: true }).click();
+  else await tabs.first().click();
 
   // Open the example picker, then load each example.
   if (PLAYGROUND.has(path)) {
