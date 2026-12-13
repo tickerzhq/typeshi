@@ -4,11 +4,11 @@
    fails on a hand-set value. Dark is the look. Light is the brand's light palette, picked with the
    toggle in the header. More contrast follows the system. DESIGN.md has the why. */
 
-/* Tickerz's frame and grid (tickerz.com globals.css): a 1440px frame with a 48px gutter (16px at 900 and
-   under), and 4 columns on a phone, 8 from 600px, 12 from 1100px, 16px apart. Layout switches only at 600,
+/* Tickerz's frame and grid (tickerz.com globals.css): a 1440px frame with 16px, 32px and 48px gutters, and 4 columns on a phone, 8 from 600px, 12 from 1100px, 16px apart. Layout switches only at 600,
    900 and 1100. --span-N is N columns and their gaps, for a block that lines up without a grid parent. */
 :root {
-  --gutter: max(var(--size-gutter), env(safe-area-inset-left, 0px));
+  --safe-edge: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --gutter: max(var(--space-s), var(--safe-edge));
   --cols: 4;
   --col: calc((min(100vw, var(--size-page)) - 2 * var(--gutter) - (var(--cols) - 1) * var(--size-gap)) / var(--cols));
   --span-3: min(100%, calc(3 * var(--col) + 2 * var(--size-gap)));
@@ -16,18 +16,15 @@
   --span-6: min(100%, calc(6 * var(--col) + 5 * var(--size-gap)));
   --span-8: min(100%, calc(8 * var(--col) + 7 * var(--size-gap)));
 }
-@media (max-width: 900px) {
-  :root {
-    --gutter: max(var(--space-s), env(safe-area-inset-left, 0px));
-  }
-}
 @media (min-width: 600px) {
   :root {
+    --gutter: max(calc(2 * var(--space-s)), var(--safe-edge));
     --cols: 8;
   }
 }
 @media (min-width: 1100px) {
   :root {
+    --gutter: max(var(--size-gutter), var(--safe-edge));
     --cols: 12;
   }
 }

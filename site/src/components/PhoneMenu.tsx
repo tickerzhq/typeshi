@@ -29,7 +29,7 @@ export default function PhoneMenu({
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="Menu" finalFocus={button}>
       <div className="shrink-0 border-b border-line">
-        <div className="frame flex h-14 items-center justify-between">
+        <div className="frame flex h-14 items-center justify-between sm:h-16">
           <Link href="/" onClick={close} className="-m-2 flex min-h-11 items-center p-2 text-ink no-underline">
             <Mark version={version} />
           </Link>

@@ -1,11 +1,11 @@
 "use client";
 
+import Disclosure from "@/components/ui/Disclosure";
 import { useEffect, useMemo, useState } from "react";
 import type { Dictionary as Data } from "@/lib/symbols";
 import { evolveRing, initial, length } from "@/lib/ring";
 import Glyph from "./ui/Glyph";
 
-const half = "col-span-full min-w-0 md:col-span-4 lg:col-span-6";
 const link = "inline-flex min-h-11 items-center gap-1 text-small text-ink-2 no-underline hover:text-brand-text";
 
 export default function Dictionary({ title, description, data }: { title:string; description:string; data:Data }) {
@@ -24,9 +24,9 @@ export default function Dictionary({ title, description, data }: { title:string;
     return () => clearTimeout(t);
   }, [running, step, last]);
   return (
-    <section id="symbols" aria-labelledby="symbols-h" data-sec="" className="frame pt-8 [overflow-wrap:anywhere] md:pt-14">
-      <div className="grid-page items-start gap-y-5 border-t border-line pt-6 md:pt-8">
-        <div className={half}>
+    <section id="symbols" aria-labelledby="symbols-h" data-sec="" className="frame pt-8 [overflow-wrap:anywhere] md:pt-12">
+      <div className="home-row">
+        <div className="home-copy">
           <h2 className="m-0 text-section font-medium leading-tight tracking-tight" id="symbols-h">{title}</h2>
           <p className="mt-3 mb-5 max-w-[44ch] text-lede text-ink-2">{description}</p>
           <div className="grid max-w-[34rem] grid-cols-4 gap-2" role="group" aria-label="Choose a program">
@@ -39,14 +39,14 @@ export default function Dictionary({ title, description, data }: { title:string;
               {w.code}
             </button>)}
           </div>
-          <details className="mt-3 max-w-[54ch] text-small text-ink-2">
-            <summary className="min-h-11 cursor-pointer py-3 text-ink">Does a shorter name save anything?</summary>
+          <details className="mt-3 max-w-[34rem] border-t border-line text-small text-ink-2">
+            <Disclosure>Does a shorter name save anything?</Disclosure>
             <p>We gave four-bit names to the eight most common predictions across 64 worlds. In the next 64, {data.used} of {data.testSize} programs reused a name. Including the dictionary, the predictions took {data.encoded.toLocaleString("en-US")} bits instead of {data.raw.toLocaleString("en-US")}.</p>
             <p>Each mark shows a program’s answers to all 32 inputs. We measured the bits needed to send those answers. Source code and proof files are separate.</p>
             <p><a href="/api/symbols">Get the dictionary</a> · <a href="https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/symbols.ts">Reproduce the result</a></p>
           </details>
         </div>
-        <div className={half}>
+        <div className="home-half">
           <div className="overflow-hidden rounded-card border border-line-strong bg-terminal">
             <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 border-b border-line px-4 font-mono text-code text-ink-2">
               <span>Program {word.code}</span><span>Step {step} / {last}</span>

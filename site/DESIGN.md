@@ -25,6 +25,9 @@ small model learning which four examples to ask for, with a chart and numeric co
 The live page runs locally. Visitors can pause it, inspect past exchanges and save the weights. The home links directly to both experiments.
 
 1. **First contact.** The question and the experiment split the grid evenly from 900px.
+   The headline uses weight 450 and scales with the space left after the column padding.
+   The controls and the question share the first grid row. Opening the proof adds a second
+   row under the controls so the question stays in place. Small panels use shorter labels.
    The two shells illustrate agents. The arrows trace the first pair's actual two-step routes.
    Amber shows disagreement, teal agreement. Translate applies the selected world's permutation to
    the signal. The percentage covers every pair in that world. The chart below pools all 128 worlds.
@@ -47,7 +50,7 @@ The live page runs locally. Visitors can pause it, inspect past exchanges and sa
 5. **Vision.** One open question leads to a roadmap and three expandable project ideas.
    The roadmap explains which pieces exist today, which are targets and which are long-term projections.
 6. **Playground, exploits, checks and tour.** The Solana editor follows the examples.
-   The homepage uses 56px between sections on desktop and 32px on phones. Cases, checks, tour chapters and footer groups expand in place to keep the experiment within the existing page budget. A phone stacks each interactive example below its introduction.
+   The homepage leaves 48px before each section rule on desktop and 32px on phones. Cases, checks, tour chapters and footer groups expand in place to keep the experiment within the existing page budget. A phone stacks each interactive example below its introduction.
 
 ## Structure
 
@@ -61,17 +64,24 @@ provide rendering and interaction. The source view on `/built` reads its own pro
   grid's only: `sm` 600, `md` 900, `lg` 1100. No preflight: pages still on CSS modules keep their element styles, and
   `globals.css` sits in the base layer so a utility on an element wins over it, as tickerz.com sets it.
 - **Spacing is Tailwind's 4px step, with tickerz.com's numbers** (`tk-home.css`): a section is 80px, a hairline, 32px,
-  the heading (48 and 24 on a phone), its content 40px under (28); the hero starts 64px under the bar (32 on phones); cards are
+  the heading (48 and 24 on a phone), its content 40px under (28); the homepage uses the tighter spacing below. Cards are
   16px apart (12 on a phone) with 16px inside; a row is 20px above and below; actions are 8px apart.
+- **Homepage rhythm.** The opening row starts 32px below the bar, 48px on tablets and 56px
+  from 900px. Each major section leaves 32px above its rule and 24px below on narrow
+  screens, then 48px and 40px when the columns split. The text column reserves 20px,
+  then 32px at desktop width, in addition to the 16px grid gap. This keeps every chart
+  and editor on the same column while leaving room for long titles. A right-aligned
+  chevron marks each expandable row.
 - **Controls on Base UI**: the phone menu is a Dialog (`src/components/ui/Sheet.tsx`, tickerz.com's), the Tickerz panel uses
   Tabs with an indicator that slides 300ms on ease out expo (tickerz.com's reveal; no bounce, none for reduced motion).
 - **Checked** by `tests/grid.spec.ts` at 390, 768, 1024 and 1440: every section starts on the gutter, the editor and recount on
   column 5 at tablet width and column 7 on desktop, sections are spaced alike in 4px steps, cards in a row are one size, rows are 44px or more.
+  A separate check measures navigation, control wrapping and translation at 13 widths from 320 to 1920.
 
-- **Frame and grid.** A 1440px frame, 48px gutter (16px at 900 and under), 4 columns on a phone, 8 from 600px,
+- **Frame and grid.** A 1440px frame, 16px outer margins on phones, 32px from 600 and 48px from 1100, 4 columns on a phone, 8 from 600px,
   12 from 1100px, 16px apart. Layout changes only at 600, 900 and 1100 (`globals.css`).
-- **Bar.** The mark, the main sections and pages as plain words (the current one with a 1px line under it), GitHub and the
-  theme. At 900 and under the words go into a full-screen menu: each page with a 44px icon tile and one line,
+- **Bar.** The mark, the main sections and pages as plain words (the current one with a 2px teal underline), GitHub and the
+  theme. Below 1100px the links move into a full-screen menu with a 44px icon tile per page and one line,
   the rest in two columns, two pills at the bottom (`SiteHeader`). Pages and their lines live in `src/lib/pages.ts`,
   which the bar, the menu, the footer and the side list all read.
 - **Sections** (`.sec`, `SecHead`): a hairline, then a 32px heading that links to its page with an arrow, and
