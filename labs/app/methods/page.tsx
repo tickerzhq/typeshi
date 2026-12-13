@@ -6,6 +6,12 @@ export default function Methods(){
   return <main className="frame methods">
     <a href="/">← Tickerz Labs</a>
     <h1>How the experiments work</h1>
+    <h2 id="evolution">Who chooses the next experiment?</h2>
+    <p>Granite sees the last result and proposes a new world, a change to what one agent sees, a prediction and a sequence of operations for typeshi to explore. If the idea repeats, fails validation or the model is unavailable, a search program changes an earlier idea.</p>
+    <p>Each trial trains agents in 12 worlds with eight hidden cases each. We score the same agents before and after the change. We also train a group with only one possible signal. That gives the sender no way to pass information. These 96 scores share training runs. A single trial can suggest a follow-up, but it cannot establish a general law.</p>
+    <p>The typeshi generator searches combinations of bit operations, including ones from earlier successes. It accepts shorter source only after checking every byte input against the original and passing the typeshi compiler. The live generator rechecks the answers before using any shortcut. A smaller file by itself says nothing about speed.</p>
+    <p>Each shortcut includes a Lean proof you can run. The scheduled check runs the typeshi compiler and exhaustive comparisons. Lean runs separately. The optimizer only affects five-bit prediction programs. It has no permission to edit the repository, published measurements or settlement rules.</p>
+    <a href="/api/runs">Recent trials ↗</a><a href="https://typeshi.tickerz.com/api/optimize">Active shortcuts ↗</a>
     <h2 id="signals">Can strangers understand each other?</h2>
     <p>We trained 4,096 sets of two pairs of tiny neural networks. Each sender learns to describe eight lights in eight bits. Each receiver tries to reconstruct all eight lights. We train on 192 patterns and test 64 others.</p>
     <p>We swap partners and compare examples picked at random with examples picked to tell bits apart. The translator pairs each output bit with the input bit or its inverse that fits best. The wider channel uses eight real numbers and a linear adapter. It carries more information per message.</p>

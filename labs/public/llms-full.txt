@@ -34,3 +34,9 @@ https://labs.tickerz.com/audit.json
 ## Scheduled rounds
 
 The timer asks a model for a dictionary. It also runs neural swaps and checks the compiled claims rule on archived inputs. No answer means the model returned no valid permutation. A selector learns from prior strategy scores grouped by the number of conflicting examples. The language model is not retrained. See timestamps for actual activity. These are lab runs, not visitor counts.
+
+## Adaptive experiments
+
+IBM Granite proposes controlled tests of a receiver's view and programs to search. The algorithm also mutates past proposals. The public research.recent list separates those sources. Reusable expressions must shorten a five-bit typeshi predictor, agree on all 256 input bytes and pass the typeshi compiler. Shorter source does not imply faster execution. The timer does not train foundation models or merge arbitrary code.
+https://labs.tickerz.com/api/runs
+https://typeshi.tickerz.com/api/optimize

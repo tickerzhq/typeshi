@@ -8,3 +8,5 @@ GET /api/experiments?seed=2 to reproduce the neural and typeshi tests.
 GET /api/runs for the timer's last 48 rounds. Check at most once per two minutes.
 Public calls do not update the experiment or trigger model inference. No personal data is needed.
 Contribute a reproducible test at https://github.com/tickerzhq/typeshi/tree/main/labs.
+Each /api/runs research.recent entry includes design, parent and seed. URL-encode those parameters for GET https://typeshi.tickerz.com/api/evolve with design serialized as JSON.
+GET https://typeshi.tickerz.com/api/optimize?mask=55555555 for the best known typeshi program, generated Rust and a Lean proof file. Each hexadecimal mask encodes 32 outputs, least significant first. Compare with &mode=baseline.

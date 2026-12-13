@@ -5,6 +5,14 @@
   "flagship": "https://typeshi.tickerz.com",
   "experiments": [
     {
+      "name": "Self-directed trials",
+      "latest": "https://labs.tickerz.com/api/runs",
+      "path": "research.recent",
+      "replay": "https://typeshi.tickerz.com/api/evolve?seed={seed}&design={urlEncodedJSON}&parent={urlEncodedParent}",
+      "compiler": "https://typeshi.tickerz.com/api/optimize?mask={eightHexDigits}",
+      "baseline": "Add &mode=baseline to bypass learned expressions."
+    },
+    {
       "name": "Neural network swaps",
       "data": "https://labs.tickerz.com/neural.json"
     },
