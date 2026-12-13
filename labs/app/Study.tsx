@@ -53,7 +53,7 @@ export default function Study(){
       <div className="split">
         <div>
           <h2 className="tk-h2" id="study-title">When does the dictionary get in the way?</h2>
-          <p className="copy">One agent gives directions. Another has to make two turns. Both turns have to be right. Try changing how many agents switch groups.</p>
+          <p className="copy">Two groups invent signals for directions. We make a dictionary, then swap some of their members. As their signals change, the old dictionary can give bad directions, like a GPS with an old map.</p>
           <div className="controls">
             <label>Members who switch <b>{value}%</b>
               <input type="range" min="0" max={percentages.length-1} value={mix} aria-valuetext={value+" percent"} onChange={e=>setMix(+e.target.value)}/>

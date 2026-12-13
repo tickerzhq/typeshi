@@ -1,7 +1,8 @@
 // The public GET handler can only read. Only the timer can invoke the model or write.
-const model="@cf/meta/llama-3.1-8b-instruct-fp8-fast";
+const model="@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const origin="https://labs.tickerz.com";
 const key="results-v1";
+const options=["0123","0132","0213","0231","0312","0321","1023","1032","1203","1230","1302","1320","2013","2031","2103","2130","2301","2310","3012","3021","3102","3120","3201","3210"];
 const strategies=["original","fresh","direct","model"];
 
 async function get(path) {
@@ -12,11 +13,13 @@ async function get(path) {
 
 export async function propose(ai,{examples,original}) {
   const pairs=examples.map(([a,b])=>a+"->"+b).join(", ");
-  const prompt="Translate 4 signals. Old code "+original+". Today's example pairs (input->output): "+pairs+". Give a new code that matches as many pairs as possible. Digit at position i is output for input i (zero indexed). Use digits 0 1 2 3 exactly once each. Reply with only the four digits.";
+  const prompt="Translate 4 signals. Old code "+original+". Today's example pairs (input->output): "+pairs+". Give a new code that matches as many pairs as possible. Digit at position i is output for input i (zero indexed). Use digits 0 1 2 3 exactly once each. Return the four-digit code.";
   try {
-    const output=await ai.run(model,{messages:[{role:"user",content:prompt}],max_tokens:16,temperature:0});
-    const code=output.response?.trim();
-    if(/^[0-3]{4}$/.test(code)&&new Set(code).size===4)return code;
+    const output=await ai.run(model,{messages:[{role:"user",content:prompt}],max_tokens:16,temperature:0,
+      response_format:{type:"json_schema",json_schema:{type:"object",properties:{code:{type:"string",enum:options}},required:["code"]}}});
+    const value=output.response??output.choices?.[0]?.message?.content;
+    const code=(typeof value==="string"?JSON.parse(value):value)?.code;
+    if(options.includes(code))return code;
   }catch{/* A missed model turn must never become a synthetic model result. */}
   return null;
 }
@@ -39,9 +42,9 @@ export function record(state,task,code,decision,score,at){
     const tally=stats[k]??={n:0,hits:0};
     tally.n++; tally.hits+=hits[k];
   }
-  const row={at,seed:task.seed,examples:task.examples,original:task.original,fresh:score.fresh,code,switched:score.switched,
+  const row={at,model,seed:task.seed,examples:task.examples,original:task.original,fresh:score.fresh,code,switched:score.switched,
     conflicts,picked,hits:{...hits,learned:hits[picked]},total:score.route.total};
-  state.count++;
+  state.count++;state.model=model;
   state.recent=[row,...state.recent].slice(0,48);
   return state;
 }

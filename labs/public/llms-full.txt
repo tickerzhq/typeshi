@@ -1,6 +1,6 @@
 # Tickerz Labs
 
-> Public experiments on communication between artificial agents and on checking typeshi programs against Tickerz records.
+> Open experiments in collective intelligence. Can one AI pick up where another left off? Test how agents share knowledge and how typeshi checks programs against Tickerz records.
 
 ## Research
 

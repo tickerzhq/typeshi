@@ -16,7 +16,7 @@ test("use the experiment at desktop and phone sizes",async({page})=>{
   await page.getByLabel("Minimise results").click();await page.getByLabel("Restore results").click();
   await page.getByLabel("Play animation").click();await page.getByLabel("Pause animation").click();
   await page.getByLabel(/Members who switch/).press("Home");
-  await expect(page.locator(".takeaway").last()).toContainText("still helps");
+  await expect(page.locator("#research .takeaway")).toContainText("still helps");
   await page.goto("/?mix=50&g=1000#research");
   await expect(page.locator(".row strong")).toHaveText(["49","33","92"]);
   await page.locator("summary").click();
@@ -29,4 +29,23 @@ test("API contract",async({request})=>{
   expect((await request.get("/api/score?seed=2&map=1234")).status()).toBe(400);
   expect((await (await request.get("/api/experiments?seed=2")).json()).rule.passed).toBe(4);
   expect((await (await request.get("/api/challenge")).json()).examples.length).toBe(3);
+});
+test("navigation and the Tickerz grid",async({page})=>{
+  await page.goto("/");
+  for(const width of [320,390,768,920,1024,1100,1440,1920]){
+    await page.setViewportSize({width,height:900});
+    await expect(page.locator(".tk-hero-row")).toHaveCSS("display","grid");
+    const term=await page.locator(".tk-tm").boundingBox();
+    const field=await page.locator(".tk-hero-field").boundingBox();
+    expect(term!.y+term!.height).toBeLessThanOrEqual(field!.y);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+  await page.getByRole("button",{name:"Search Labs"}).click();
+  await page.getByLabel("Search topics").fill("memory");
+  await page.getByRole("link",{name:/Memory and/}).click();
+  await expect(page).toHaveURL(/#research$/);
+  await page.keyboard.press("/");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
 });
