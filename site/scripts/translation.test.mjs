@@ -69,3 +69,35 @@ test("the inheritance snapshots replay the same tasks before and after contact",
   assert.ok(apart.saved>apart.plain);
   assert.ok(mixed.saved<mixed.plain && mixed.updated>mixed.plain);
 });
+
+test("swapping two outputs preserves reversibility and reaches every translator", async () => {
+  const {swapSignals, readRemix, remixLink} = await import("../src/lib/remix.ts");
+  const reachable = new Set(["0123"]);
+  for (const map of reachable) {
+    for (let i = 0; i < 4; i++) for (let j = i+1; j < 4; j++) {
+      const next = swapSignals(map,i,j);
+      assert.equal(swapSignals(next,i,j),map);
+      reachable.add(next);
+    }
+    for (const seed of [1,128]) {
+      const url = new URL(remixLink(seed,map),"https://typeshi.tickerz.com");
+      assert.deepEqual(readRemix(url.search),{seed,map});
+    }
+  }
+  assert.deepEqual([...reachable].sort(), [...maps].sort());
+  for (const invalid of ["", "?world=0&signals=0123", "?world=129&signals=0123", "?world=2&signals=0023", "?world=1e2&signals=0123"]) {
+    assert.equal(readRemix(invalid), null);
+  }
+  assert.throws(() => swapSignals("0123",0,4));
+});
+
+test("a custom translator stays fixed across both simulated histories", async () => {
+  const {follow} = await import("../src/lib/inheritance.ts");
+  const replay = follow(1,"0213");
+  assert.equal(replay.length,18);
+  assert.ok(replay.every(r=>r.inherited==="0213"));
+  assert.equal(replay[0].saved,12402);
+  assert.equal(replay.at(-1).saved,12483);
+  assert.deepEqual(follow(1,"0231"),follow(1));
+  assert.throws(()=>follow(129,"0213"));
+});

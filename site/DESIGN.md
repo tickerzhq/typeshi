@@ -28,6 +28,11 @@ The live page runs locally. Visitors can pause it, inspect past exchanges and sa
    The headline uses weight 450 and scales with the space left after the column padding.
    The controls and the question share the first grid row. Opening the proof adds a second
    row under the controls so the question stays in place. Small panels use shorter labels.
+   Four signal keys pair a source number with an output number and waveform. Pick two
+   keys to swap their outputs. The hint reveals three examples and leaves west hidden.
+   Each change updates the route, scores 38,400 attempts and compiles the translator
+   locally. A shared link carries just the world and permutation. On request a worker
+   runs the same two histories as the published study with this map held fixed.
    The two shells illustrate agents. The arrows trace the first pair's actual two-step routes.
    Amber shows disagreement, teal agreement. Translate applies the selected world's permutation to
    the signal. The percentage covers every pair in that world. The chart below pools all 128 worlds.
