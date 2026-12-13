@@ -7,7 +7,7 @@
 // just this folder still works; when the repo is around, it is rebuilt.
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -429,6 +429,32 @@ const rule = (() => {
   };
 })();
 
+// Recount the archived Labor Department rows against Tickerz's final report, offline.
+const layoffsReport = await (async () => {
+  const { report, hash } = JSON.parse(read("site/fixtures/tickerz/layoffs-report.json"));
+  const { ticker, period, value } = report;
+  const url = `https://tickerz.com/api/v1/indices/${ticker}/report?period=${period}`;
+  if (ticker !== rule.ticker || period !== "2026-11-28" || report.status !== "final" || report.unit !== "claims" || report.decimals !== 0)
+    throw new Error("sync: expected the final $LAYOFFS report for 2026-11-28");
+  // The report hash covers the canonical report body, with object keys sorted recursively.
+  const canonical = JSON.stringify(report, (_, v) => v && typeof v === "object" && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map((key) => [key, v[key]])) : v);
+  if (createHash("sha256").update(canonical).digest("hex") !== hash)
+    throw new Error(`sync: report hash mismatch for ${url}`);
+  // Earlier Node 22 releases need the TypeScript loader already installed with Tailwind.
+  const counter = join(repo, "rules/layoffs/count.ts");
+  const { count, RULE_HASH, CODE_HASH } = process.features.typescript
+    ? await import(counter)
+    : await (await import("jiti")).createJiti(import.meta.url).import(counter);
+  if (report.rule.hash !== rule.hash || RULE_HASH !== rule.hash || CODE_HASH !== rule.codeHash)
+    throw new Error("sync: the $LAYOFFS report, counter and compiled rule disagree");
+  const rows = read("tests/fixtures/rules/ar539-from-2026-08-01.csv");
+  const weeks = count(rows, { since: period, today: report.published_at.slice(0, 10) });
+  if (!weeks.has(period) || String(weeks.get(period)) !== value)
+    throw new Error(`sync: the archived $LAYOFFS rows do not reproduce ${url}`);
+  return { value, period, url, hash };
+})();
+
 // The same allowance with and without a transfer cap, checked by the browser compiler.
 const allowance = (() => {
   const src = read("docs/checks/SHI008.md").match(/^```shi,pass\n([\s\S]+?)\n```/m)?.[1];
@@ -442,7 +468,8 @@ const allowance = (() => {
 
 // Show a small example from the language experiments, using their actual renderers and parsers.
 // These views are benchmark syntax, separate from the .shi syntax accepted by the playground.
-const { BASE, CORPUS, render, renderMachine, parse, parseMachine, same } = await import(join(repo, "bench/evolve/tree.mjs"));
+const treeModule = join(repo, "bench/evolve/tree.mjs");
+const { BASE, CORPUS, render, renderMachine, parse, parseMachine, same } = await import(treeModule);
 const program = CORPUS.find((p) => p.name === "vault");
 const views = {
   english: render(program, BASE.english),
@@ -455,9 +482,11 @@ for (const [name, text] of Object.entries(views)) {
 }
 
 mkdirSync(dirname(out), { recursive: true });
+// Ship the exact benchmark parsers to the editor, including on site-only deployments.
+copyFileSync(treeModule, join(dirname(out), "tree.mjs"));
 writeFileSync(
   out,
-  JSON.stringify({ version, stack, roadmap, banned, bannedTry, fixedErrors, escalation, fud, examples, phrasebook, keywordPairs, keywords, confessions, cope, editor, tour, exploits, exploitTotal, checkTitles, rule, allowance, views, preview }, null, 1) + "\n",
+  JSON.stringify({ version, stack, roadmap, banned, bannedTry, fixedErrors, escalation, fud, examples, phrasebook, keywordPairs, keywords, confessions, cope, editor, tour, exploits, exploitTotal, checkTitles, rule, layoffsReport, allowance, views, preview }, null, 1) + "\n",
 );
 // --- the compiler's URL, content-addressed ------------------------------------------------------
 // A new build is a new URL, so browsers can keep the compiler forever and a deploy never runs an old

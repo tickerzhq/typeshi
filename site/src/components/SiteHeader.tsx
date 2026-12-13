@@ -50,7 +50,7 @@ export default function SiteHeader({ version }: { version: string }) {
         <Link href="/" className="-m-2 flex min-h-11 min-w-0 shrink items-center p-2 text-ink no-underline">
           <Mark version={version} />
         </Link>
-        <nav aria-label="primary" className="hidden h-full items-stretch gap-8 md:flex">
+        <nav aria-label="primary" className="hidden h-full items-stretch gap-5 md:flex lg:gap-8">
           {PAGES.map((p) => (
             <Link
               key={p.href}

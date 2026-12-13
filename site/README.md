@@ -1,6 +1,11 @@
 # typeshi.tickerz.com
 
-The programming language and compiler from Tickerz. The homepage lets visitors change the weekday in an index rule, compare a Solana program with the generated Rust and inspect an agent allowance. Its daily count example opens in the Lean playground. The language experiments use the same English, code and machine views as the public scoreboard. Live at https://typeshi.tickerz.com.
+The programming language and compiler from Tickerz. Live at https://typeshi.tickerz.com.
+
+- Edit one program in structured English, code or JSON with the parsers from [the benchmark](../bench/evolve/tree.mjs). The prototype checks for a lossless round trip. The Solana playground uses the separate production compiler.
+- Run the public counting code for two Tickerz indexes on [archived city data](public/recount/README.md). The counters in `src/generated/recount/` and their license come from [Tickerz Open](https://github.com/tickerzhq/tickerz-open/tree/617f64c9120fae4fec965a21b5388365aa00cc5b/oracle/src/data/typeshi/factory) at commit `617f64c`. Keep them byte-for-byte identical. Change the snapshots and tests together.
+- Check the weekly claims rule against the archived [final report](https://tickerz.com/api/v1/indices/LAYOFFS/report?period=2026-11-28). During sync the build compares the report hash, rule hash and count to repository evidence.
+- Import a local CSV in the Lean playground. The receipt identifies the resulting date extract. The user can download the rule, normalized CSV, proof and receipt. Lean verifies counts over the supplied dates independently.
 
 ```sh
 npm ci

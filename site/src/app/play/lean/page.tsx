@@ -7,14 +7,14 @@ import { pageMeta } from "@/lib/meta";
 export const metadata = pageMeta({
   path: "/play/lean",
   title: "Lean replay",
-  description: "Count dated CSV rows with typeshi and export a Lean proof that independently checks the daily counts.",
+  description: "Pick a date column in your CSV. Generate a typeshi rule, daily totals, a receipt and a proof you can check in Lean. Your data stays in your browser.",
 });
 
 export default function LeanPage() {
   return (
     <div className="wrap">
       <PageHead title="Lean replay">
-        Generate a proof and a receipt for a daily count. You can check the proof independently with Lean. <Link href="/play">Back to the playground</Link>
+        Count rows by day in your browser. Download a receipt and a proof you can check independently with Lean. <Link href="/play">Back to the playground</Link>
       </PageHead>
       <LeanReplay example={permitExample()} />
     </div>

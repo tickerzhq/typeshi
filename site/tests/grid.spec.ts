@@ -47,10 +47,12 @@ for (const width of WIDTHS) {
       expect(e.right, `${e.what} stays inside the frame`).toBeLessThanOrEqual(grid.right + 1);
     }
 
-    // 2. From 1100px the proof card starts on column 7.
+    // 2. From 1100px the language editor and recount start on column 7.
     if (width >= 1100) {
       const card = await page.getByRole("tablist", { name: "what the compiler does" }).evaluate((el) => el.parentElement!.getBoundingClientRect().left);
       expect(Math.abs(card - grid.starts[6]), "the proof card starts on column 7").toBeLessThan(1);
+      const editor = await page.locator("#views").evaluate((el) => el.getBoundingClientRect().left);
+      expect(Math.abs(editor - grid.starts[6]), "the editor starts on column 7").toBeLessThan(1);
     }
 
     // 3. Every section is spaced the same: the space from the end of one section to the next hairline is one value.
@@ -84,6 +86,7 @@ for (const width of WIDTHS) {
 
     // 5. Rows in the checks and the tour: one height for a one-line row, never under 44px.
     await page.locator("#checks summary").click();
+    await page.locator("#tour summary").click();
     const heights = await page.evaluate(() => [...document.querySelectorAll("#checks li > a, #tour li > a")].map((a) => a.getBoundingClientRect().height));
     for (const h of heights) expect(h, "a row is a full touch target").toBeGreaterThanOrEqual(44);
 

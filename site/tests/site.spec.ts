@@ -162,7 +162,10 @@ test("the home checks an edited index rule and shows the compiler’s real outpu
   await expect(page.locator("section[aria-labelledby=hero-h]")).toContainText("programming language for people and AI agents");
   const tabs = page.getByRole("tablist", { name: "what the compiler does" });
   const panel = (name: string) => tabs.locator("..").getByRole("tabpanel", { name });
+  await tabs.getByRole("tab", { name: "Rules" }).click();
   const rule = panel("Rules");
+  await expect(rule.getByRole("link", { name: /final Nov 28/ })).toHaveAttribute("href", content.layoffsReport.url);
+  await expect(rule).toContainText("181,457 claims");
   const day = rule.getByRole("combobox", { name: "The week ends" });
   const result = rule.getByRole("status");
   const hash = content.rule.hash.slice(0, 12);

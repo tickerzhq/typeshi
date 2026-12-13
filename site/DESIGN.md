@@ -21,21 +21,22 @@ The first screen introduces typeshi as a programming language for people and AI 
 [roadmap](../ROADMAP.md) and the project's GitHub description. The language is the subject, and the
 examples show the scope of each check.
 
-1. **Split hero.** From 1100px, the headline, explanation, proof and playground links and CLI install
-   command occupy columns 1 to 6. The headline uses the heading step with the second line in teal.
-   The command wraps before it can clip. On a phone, the example follows the introduction.
-2. **Compiler examples.** Columns 7 to 12 hold one tabbed terminal. Rules checks an edited weekday
-   in a local copy of the Tickerz `$LAYOFFS` rule against its fixed code. When the two match, the
-   panel links to the generated text and hash, counter and settlement program. Proofs uses the same
-   permit data and WebAssembly compiler as the Lean playground. Solana pairs source and Rust. Agents
-   shows a wallet allowance and the diagnostic from removing the cap.
-3. **From rule to receipt.** Four columns explain the rule, generated code, independent check and
-   receipt. The example for Lean is a daily row count. Weekly sums use the compiler's rule checks.
-4. **One program, three views.** English, code and machine excerpts come from the language benchmark.
-   The build checks that all three versions parse back to the same program. This is an experiment.
-   A link to the roadmap distinguishes planned proof-agent work from the running compiler.
-5. **Playground, exploits, checks and tour.** The Solana editor, examples and lessons remain available.
-   The checks expand in place so a reader can look up a diagnostic without leaving the home.
+1. **Split hero.** From 1100px the introduction occupies columns 1 to 6. The second line of the
+   headline uses the accent. Links lead to a working Tickerz recount and a file anyone can check in Lean.
+2. **The language prototype.** Columns 7 to 12 hold one editor with three views. The benchmark's
+   own parsers and renderers convert structured English, code and JSON to and from one program tree.
+   A short SHA-256 prefix identifies its serialized structure. Changing views preserves the tree.
+   Invalid drafts remain in the editor alongside the last valid translation.
+3. **Vision.** Four small diagrams illustrate the proposed language, framework, proof agent and registry.
+   The roadmap explains which pieces exist today, which are targets and which are long-term projections.
+4. **Tickerz.** A second split puts the working examples on the right. The first tab pairs an interactive
+   bar chart with the code that Tickerz runs. A line at the baseline means a missing record. The reader
+   can recount the October snapshot, drop one row locally and restore it. A failed comparison names the
+   date and both values. The other tabs check an edit to the weekly claims rule, explain the archived
+   permit proof, show Solana output and display an agent's transfer limit.
+5. **Playground, exploits, checks and tour.** The Solana editor and CLI install command share a section.
+   Checks and tour chapters expand in place. A phone stacks the editor after the introduction and puts the
+   recount above its explanation.
 
 ## Structure
 
@@ -47,16 +48,16 @@ from its source: Tailwind 4.3.5, Base UI 1.9.0 and lucide-react 1.78.0, at the s
   grid's only: `sm` 600, `md` 900, `lg` 1100. No preflight: pages still on CSS modules keep their element styles, and
   `globals.css` sits in the base layer so a utility on an element wins over it, as tickerz.com sets it.
 - **Spacing is Tailwind's 4px step, with tickerz.com's numbers** (`tk-home.css`): a section is 80px, a hairline, 32px,
-  the heading (48 and 24 on a phone), its content 40px under (28); the hero starts 80px under the bar (32 on phones); cards are
+  the heading (48 and 24 on a phone), its content 40px under (28); the hero starts 64px under the bar (32 on phones); cards are
   16px apart (12 on a phone) with 16px inside; a row is 20px above and below; actions are 8px apart.
-- **Controls on Base UI**: the phone menu is a Dialog (`src/components/ui/Sheet.tsx`, tickerz.com's), the hero's proof is
+- **Controls on Base UI**: the phone menu is a Dialog (`src/components/ui/Sheet.tsx`, tickerz.com's), the Tickerz panel uses
   Tabs with an indicator that slides 300ms on ease out expo (tickerz.com's reveal; no bounce, none for reduced motion).
-- **Checked** by `tests/grid.spec.ts` at 390, 768, 1024 and 1440: every section starts on the gutter, the proof card on
+- **Checked** by `tests/grid.spec.ts` at 390, 768, 1024 and 1440: every section starts on the gutter, the editor and recount on
   column 7, sections are spaced alike in 4px steps, cards in a row are one size, rows are 44px or more.
 
 - **Frame and grid.** A 1440px frame, 48px gutter (16px at 900 and under), 4 columns on a phone, 8 from 600px,
   12 from 1100px, 16px apart. Layout changes only at 600, 900 and 1100 (`globals.css`).
-- **Bar.** The mark, the six pages as plain words (the current one with a 1px line under it), GitHub and the
+- **Bar.** The mark, the main sections and pages as plain words (the current one with a 1px line under it), GitHub and the
   theme. At 900 and under the words go into a full-screen menu: each page with a 44px icon tile and one line,
   the rest in two columns, two pills at the bottom (`SiteHeader`). Pages and their lines live in `src/lib/pages.ts`,
   which the bar, the menu, the footer and the side list all read.
@@ -79,6 +80,8 @@ tailwindcss.com, Geist and linear.app, is in the pull request that made the chan
 ## Proof routes
 
 The header and phone menu link to the playground, proofs and scoreboard. Opinions and roadmap are in the phone menu and footer. The sitemap and `llms.txt` include the proof, benchmark and roadmap routes.
+
+The local CSV picker extracts one calendar date per row on the device. It can generate a display-only rule for up to 512 dated rows. The receipt hashes the normalized date column.
 
 Lean replay exports a proof of the tally over supplied daily dates and an unsigned JSON receipt. The receipt records the date window, readings, hashes and proof. The browser only exports the proof. Lean runs separately. The sample is checked by the Lean kernel in CI.
 Scoreboard displays dated measurements from `bench/` and labels comparisons that have yet to run.

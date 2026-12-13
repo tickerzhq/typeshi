@@ -1,4 +1,4 @@
-import { BookOpen, ChartColumn, Code, FileCheck2, ShieldX, SquareTerminal, type LucideIcon } from "lucide-react";
+import { BookOpen, ChartColumn, Code, FileCheck2, Route, SquareTerminal, type LucideIcon } from "lucide-react";
 import content from "@/generated/content.json";
 
 /**
@@ -11,6 +11,18 @@ const chapters = new Set(content.tour.map((l) => l.chapter)).size;
 
 /** The main pages, in the bar's order. Icons are lucide-react, as tickerz.com's menu draws them. */
 export const PAGES: Page[] = [
+  {
+    href: "/#vision",
+    label: "Vision",
+    line: "How the language could evolve",
+    icon: Route,
+  },
+  {
+    href: "/#recount",
+    label: "Tickerz",
+    line: "Recount real city records",
+    icon: ChartColumn,
+  },
   {
     href: "/tour",
     label: "Tour",
@@ -26,14 +38,8 @@ export const PAGES: Page[] = [
   {
     href: "/play/lean",
     label: "Proofs",
-    line: "Count daily CSV rows and export a Lean proof",
+    line: "Try your own CSV and export a Lean proof",
     icon: FileCheck2,
-  },
-  {
-    href: "/exploits",
-    label: "Exploits",
-    line: `${content.exploits.length} real exploits that don't compile`,
-    icon: ShieldX,
   },
   {
     href: "/scoreboard",
@@ -51,6 +57,7 @@ export const PAGES: Page[] = [
 
 /** The rest, in the menu's two columns. */
 export const MORE: [string, string][] = [
+  ["/exploits", "Exploits"],
   ["/opinions", "Opinions"],
   ["/roadmap", "Roadmap"],
   ["/built", "How it's built"],

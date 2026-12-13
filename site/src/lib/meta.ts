@@ -22,7 +22,7 @@ export function pageMeta({ path, title, description }: { path: string; title: st
 export const homeMeta = {
   title: "typeshi · Proven to do what you meant.",
   description:
-    "A programming language for people and AI agents. Check a rule against its code, compile Solana programs and export daily counts with a Lean proof and a receipt.",
-  social: "A programming language for people and AI agents. Write the rule alongside the code and let the compiler catch contradictions.",
+    "A programming language for people and AI agents. Edit one program in English, code or JSON. See how Tickerz uses typeshi and generate a Lean proof of a daily count.",
+  social: "What if an agent could rewrite your entire app and prove it still followed your rules? Explore a programming language built around human intent.",
   alternates: LLMS,
 };
