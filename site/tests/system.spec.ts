@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import content from "../src/generated/content.json" with { type: "json" };
 import { WASM_URL } from "../src/generated/wasm";
 
-const PAGES = ["/", "/play", "/tour", "/tour/cap-table", "/exploits", "/opinions", "/keywords", "/built", "/tour/1"];
+const PAGES = ["/", "/world", "/play", "/tour", "/tour/cap-table", "/exploits", "/opinions", "/keywords", "/built", "/tour/1"];
 /** The pages that run the compiler; wait for its first verdict there. */
 const LIVE = new Set(["/", "/play", "/tour/cap-table"]);
 const ready = (page: Page) =>

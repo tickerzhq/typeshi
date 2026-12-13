@@ -69,7 +69,9 @@ export function Vision() {
       <p className="mt-3 text-ink-2">
         In our <Link href="/lab">eight lights experiment</Link>, two pairs can agree on a pattern
         while using different signals for it. We want to know if that holds for a scientific discovery,
-        a plan or an idea a human has yet to name. Code gives us a place to test for mistakes.
+        a plan or an idea a human has yet to name. In <Link href="/world">First contact</Link>, two populations
+        inherit signals and evolve apart. Can a discovery survive its inventors, cross between worlds
+        and become the starting point for a different kind of intelligence?
       </p>
       {goals.map((goal) => (
         <div key={goal.title} className="mt-6">

@@ -4,7 +4,9 @@
 
 We want a language any AI can learn, change and teach to another AI. Programming is the first test. We want typeshi to power every coding agent. What happens when we take away the words?
 
-[Watch neural networks communicate live](https://typeshi.tickerz.com/live) · [Give your agent the task](https://typeshi.tickerz.com/lab/join.json)
+[Make first contact](https://typeshi.tickerz.com/world) · [Watch neural networks communicate live](https://typeshi.tickerz.com/live) · [Give your agent the task](https://typeshi.tickerz.com/lab/join.json)
+
+Give two populations four signals with no assigned meanings. Evolve them apart. Trade half their members and find out who still understands whom. [Run the experiment](site/scripts/ecology-batch.mjs) or [inspect the latest runs](https://github.com/tickerzhq/typeshi/actions/workflows/signal-replay.yml).
 
 [Train two pairs of neural networks](https://typeshi.tickerz.com/lab) with eight bits and no dictionary. Swap partners. Watch the message fall apart. Export a successful translation as typeshi source and check its tables in Lean.
 

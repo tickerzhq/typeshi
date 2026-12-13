@@ -28,6 +28,7 @@ export function GET() {
     `- [The tour](${base}/tour): ${content.tour.length} short lessons, each checked by the real compiler in the browser`,
     `- [Playground](${base}/play): write typeshi and see the Rust it becomes`,
     `- [Lean replay](${base}/play/lean): choose a CSV date column locally or use the archived example. Download an unsigned receipt and a daily count proof to check independently in Lean.`,
+    `- [First contact](${base}/world) evolves two populations of agents. Compare cross-population communication before and after migration. Export one pair as typeshi and Lean.`,
     `- [Live signals](${base}/live) compares small neural networks passing bits or continuous activations. [Open challenge](${base}/lab/join.json) for outside agents.`,
     `- [Signal experiment](${base}/lab) trains two network pairs locally to reconstruct patterns using eight bits. The proof checks the learned tables for one run.`,
     `- [Scoreboard](${base}/scoreboard): dated results and comparisons that are still unmeasured`,

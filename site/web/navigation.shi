@@ -2,7 +2,7 @@
 deadass SITE: Navigation = Navigation::new(
     &[
         Nav::new("/#recount", "Tickerz", "Recount real city records", "ChartColumn"),
-        Nav::new("/#vision", "Vision", "How the language could evolve", "Route"),
+        Nav::new("/world", "World", "Evolve two populations and make first contact", "Route"),
         Nav::new("/live", "Live", "Watch neural networks exchange signals", "ChartColumn"),
         Nav::new("/tour", "Tour", "{lessonCount} lessons in {chapterCount} chapters, no install", "BookOpen"),
         Nav::new("/play", "Playground", "Compile a Solana program to Anchor Rust", "SquareTerminal"),
@@ -11,6 +11,7 @@ deadass SITE: Navigation = Navigation::new(
         Nav::new("/keywords", "Keywords", "{keywords} words, and the Rust they become", "Code"),
     ],
     &[
+        Link::new("/#vision", "Vision"),
         Link::new("/exploits", "Exploits"),
         Link::new("/opinions", "Opinions"),
         Link::new("/roadmap", "Roadmap"),
@@ -23,6 +24,7 @@ deadass SITE: Navigation = Navigation::new(
     ],
     &[
         Group::new("Learn", &[
+            Link::new("/world", "First contact"),
             Link::new("/live", "Live experiments"),
             Link::new("/lab", "Signal lab"),
             Link::new("/tour", "Tour"),
@@ -43,6 +45,7 @@ deadass SITE: Navigation = Navigation::new(
             Link::new("https://github.com/tickerzhq/typeshi/releases", "Releases"),
         ]),
         Group::new("Project", &[
+            Link::new("/#vision", "Vision"),
             Link::new("/scoreboard", "Scoreboard"),
             Link::new("/roadmap", "Roadmap"),
             Link::new("https://github.com/tickerzhq/typeshi", "GitHub"),
