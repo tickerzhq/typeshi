@@ -83,6 +83,7 @@ for (const width of WIDTHS) {
     }
 
     // 5. Rows in the checks and the tour: one height for a one-line row, never under 44px.
+    await page.locator("#checks summary").click();
     const heights = await page.evaluate(() => [...document.querySelectorAll("#checks li > a, #tour li > a")].map((a) => a.getBoundingClientRect().height));
     for (const h of heights) expect(h, "a row is a full touch target").toBeGreaterThanOrEqual(44);
 

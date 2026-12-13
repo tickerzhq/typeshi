@@ -25,6 +25,8 @@ export type CompileResult = {
 
 export type LeanReplayRequest = { src: string; csv: string; since: string; today: string };
 
+export type RuleResult = { ok: true; hash: string } | { ok: false; diags: Diag[] };
+
 export type LeanReplayResult =
   | { ok: true; ticker: string; proof: string; readings: { period: string; value: string }[]; rule_hash: string; code_hash: string; source_hash: string }
   | { ok: false; error: string; diags: Diag[] };

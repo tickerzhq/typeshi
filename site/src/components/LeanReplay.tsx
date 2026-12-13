@@ -7,6 +7,18 @@ import CopyButton from "./CopyButton";
 import controls from "./Playground.module.css";
 import s from "./LeanReplay.module.css";
 
+const SCOPE = "Lean checks daily row counts against the normalized dates in the proof. CSV parsing and source authenticity are outside that check.";
+
+function receipt(input: LeanReplayRequest, result: Extract<LeanReplayResult, { ok: true }>) {
+  return JSON.stringify({
+    ticker: result.ticker,
+    window: { start_inclusive: input.since, end_exclusive: input.today },
+    readings: result.readings,
+    sha256: { rule: result.rule_hash, counter_bindings: result.code_hash, csv_bytes: result.source_hash },
+    lean: { scope: SCOPE, checked: false, proof: result.proof },
+  }, null, 2);
+}
+
 export default function LeanReplay({ example }: { example: LeanReplayRequest }) {
   const id = useId();
   const next = useRef(0);
@@ -36,11 +48,11 @@ export default function LeanReplay({ example }: { example: LeanReplayRequest }) 
     }
   }
 
-  function download(proof: string) {
-    const url = URL.createObjectURL(new Blob([proof], { type: "text/plain;charset=utf-8" }));
+  function download(name: string, data: string, type: string) {
+    const url = URL.createObjectURL(new Blob([data], { type: `${type};charset=utf-8` }));
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "replay.lean";
+    anchor.download = name;
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
@@ -83,7 +95,10 @@ export default function LeanReplay({ example }: { example: LeanReplayRequest }) 
             <h2 id={`${id}-result`}>${result.ticker} readings</h2>
             <div className={s.actions}>
               <CopyButton className={controls.btn} text={result.proof} label="Lean proof" />
-              <button type="button" className={controls.btn} onClick={() => download(result.proof)}>Download .lean</button>
+              <button type="button" className={controls.btn} onClick={() => download("replay.lean", result.proof, "text/plain")}>Download .lean</button>
+              <button type="button" className={controls.btn} onClick={() => download("receipt.json", receipt(input, result), "application/json")}>
+                Download receipt (.json)
+              </button>
             </div>
           </header>
           <div className={s.tally}>
@@ -93,7 +108,8 @@ export default function LeanReplay({ example }: { example: LeanReplayRequest }) 
             </table>
             {!result.readings.length && <p className={s.note}>No dated rows fall inside this window.</p>}
           </div>
-          <p className={s.note}>Run <code>lean replay.lean</code> with Lean 4.8.0 to check the exported tally. A successful check finishes without printing an error.</p>
+          <p className={s.note}>The unsigned receipt bundles the date range, readings, hashes and Lean proof. The browser exports these files without running Lean.</p>
+          <p className={s.note}>To check the proof, run <code>lean replay.lean</code> with Lean 4.8.0. {SCOPE}</p>
           <pre className={s.proof} aria-label="Generated Lean source" tabIndex={0}><code>{result.proof}</code></pre>
           <details className={s.details}>
             <summary>Replay hashes</summary>

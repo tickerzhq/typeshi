@@ -1,18 +1,27 @@
-// The same wasm compiler, on the server, for one job: shared programs (/p/...) and their link previews.
+// Use the browser's compiler on the server for shared programs and the homepage replay.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
-import { initSync, transpile } from "../wasm/typeshi_wasm.js";
-import type { CompileResult } from "./types";
+import { initSync, lean_replay, transpile } from "../wasm/typeshi_wasm.js";
+import type { CompileResult, LeanReplayRequest, LeanReplayResult } from "./types";
 
 let ready = false;
 
-export function compileOnServer(src: string): Omit<CompileResult, "ms"> {
+function ensureReady() {
   if (!ready) {
     initSync({ module: readFileSync(join(process.cwd(), "public", "typeshi.wasm")) });
     ready = true;
   }
+}
+
+export function compileOnServer(src: string): Omit<CompileResult, "ms"> {
+  ensureReady();
   return JSON.parse(transpile(src, false));
+}
+
+export function replayOnServer({ src, csv, since, today }: LeanReplayRequest): LeanReplayResult {
+  ensureReady();
+  return JSON.parse(lean_replay(src, csv, since, today));
 }
 
 /** A share link's program: deflate-raw, base64url (lib/share.ts). Null if the link doesn't hold one. */

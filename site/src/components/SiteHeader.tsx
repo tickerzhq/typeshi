@@ -40,7 +40,7 @@ export default function SiteHeader({ version }: { version: string }) {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
-  const here = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+  const here = (href: string) => path === href || (href === "/tour" && path.startsWith("/tour/"));
   // A link inside the menu navigates; the menu closes with it.
   useEffect(() => setOpen(false), [path]);
 

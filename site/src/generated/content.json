@@ -1461,6 +1461,7 @@
  },
  "rule": {
   "file": "rules/layoffs.shi",
+  "src": "// layoffs.shi: the rule $LAYOFFS is counted under, written once.\n// no cap: the words, the counter, the recount and the contract all come from this file.\n//\n//   typeshi rule rules/layoffs.shi                  the rule in plain English, and its hash\n//   typeshi rule rules/layoffs.shi --emit json      the canonical JSON the hash is taken of\n//   typeshi rule rules/layoffs.shi --emit ts        the counter, for the site and the recount\n//   typeshi rule rules/layoffs.shi --emit anchor    the program a market settles through\n//   typeshi count rules/layoffs.shi ar539.csv       count the Labor Department's file under it\n\nno_cap LAYOFFS {\n    version 1 from \"2026-10-07\";\n    rulebook \"Rulebook v0.2, 2026-10-04\";\n    counts \"People filing a first claim for unemployment insurance in the week, added across the 50 states, DC, Puerto Rico and the Virgin Islands. Not seasonally adjusted. The week ends Saturday.\";\n    unit \"claim\" \"claims\";\n    decimals 0;\n    grade reference;\n\n    source \"US Department of Labor, ETA 539 weekly claims file, state rows\" {\n        page \"https://oui.doleta.gov/unemploy/claims.asp\";\n        terms \"US government work, public domain.\";\n    }\n\n    rights clean {\n        terms_page \"https://www.dol.gov/general/aboutdol/copyright\";\n        clause \"Materials created by the federal government are generally part of the public domain and may be used, reproduced and distributed without permission.\";\n        read_on \"2026-10-07\";\n    }\n\n    // where the data comes from\n    read csv \"https://oui.doleta.gov/unemploy/csv/ar539.csv\" {\n        one_row_per \"state\" = st;\n        period week ending saturday = rptdate;\n        value \"initial claims\" = c3;\n    }\n\n    // how it is counted\n    sum over 53 \"jurisdictions\";\n    not seasonally_adjusted;\n    no rounding;\n    still_filling 0;\n\n    // when it closes, and what is final\n    close {\n        lands about 10 days after \"the states' file\";\n        open until all 53 in;\n        never lands => void;\n        corrections append;\n    }\n\n    // how a market settles on it\n    settle on solana \"838cdWMpb2WeAT4stt7rgaBcwEcJh5ziS9P9RKLeTw7o\" when final;\n}\n",
   "ticker": "LAYOFFS",
   "hash": "366fbd018f1631f043a6a21e4145e4ec60296b35de6c89c6f43bbf34f429018f",
   "codeHash": "eb68bc2942c9f993aba2aac3fc6fc5fea0e1b58d8c975eb3dd7e56fce818b958",
@@ -1566,6 +1567,16 @@
     "text": "require!(d[20..52] == RULE_HASH, SettleError::RuleChanged);"
    }
   ]
+ },
+ "allowance": {
+  "src": "pocket_money trader {\n    ticker USDC = 6;\n    mint USDC = \"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\";\n    cap USDC = 250;\n    pay USDC => [\"7h44au9S2DwyKgAbsepUv459K59cEHBqE9EjSCtC15bi\"];\n}",
+  "cap": "cap USDC = 250;",
+  "error": "error[SHI008]: `USDC` has no cap: that is a blank check."
+ },
+ "views": {
+  "english": "Program vault.\nRecord Vault holds authority as Pubkey and balance as u64.\nFunction withdraw, signed by authority, takes amount as u64.\n  Then subtract amount from vault.balance.\n",
+  "code": "stealth_launch vault\nframe Vault authority:Pubkey, balance:u64\nlock_in fn withdraw(amount:u64) ser authority\n  number_go_down vault.balance amount\n",
+  "machine": "{\"name\":\"vault\",\"frames\":[{\"name\":\"Vault\",\"fields\":[[\"authority\",\"Pubkey\"],[\"balance\",\"u64\"]]}],\"fns\":[{\"name\":\"withdraw\",\"params\":[[\"amount\",\"u64\"]],\"signer\":\"authority\",\"steps\":[{\"op\":\"sub\",\"target\":\"vault.balance\",\"arg\":\"amount\"}]}]}"
  },
  "preview": [
   "error: not on our watch, anon",

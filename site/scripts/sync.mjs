@@ -422,17 +422,42 @@ const rule = (() => {
     { tag: "RS", file: "examples/trenches/programs/layoffs_settle/src/lib.rs", text: line("examples/trenches/programs/layoffs_settle/src/lib.rs", "require!(d[20..52] == RULE_HASH, SettleError::RuleChanged);") },
   ];
   return {
-    file, ticker: ok.ticker, hash: ok.hash, codeHash: ok.code_hash,
+    file, src, ticker: ok.ticker, hash: ok.hash, codeHash: ok.code_hash,
     drift: { lines: hero, said: SAID, drift: DRIFT, message: `error[${d.code}]: ${d.message}`, at: at.trim(), help: help.trim() },
     source: block.map((l) => ({ ...l, link: l.text.trim().startsWith("period") })),
     copies,
   };
 })();
 
+// The same allowance with and without a transfer cap, checked by the browser compiler.
+const allowance = (() => {
+  const src = read("docs/checks/SHI008.md").match(/^```shi,pass\n([\s\S]+?)\n```/m)?.[1];
+  if (!src || !compile(src).ok) throw new Error("sync: the SHI008 allowance must compile");
+  const cap = src.split("\n").find((line) => line.trimStart().startsWith("cap "));
+  if (!cap) throw new Error("sync: expected a spending cap in the SHI008 example");
+  const error = compile(src.replace(cap, "")).diags.find((d) => d.code === "SHI008");
+  if (!error) throw new Error("sync: removing the cap must trigger SHI008");
+  return { src, cap: cap.trim(), error: error.rendered.split("\n")[0] };
+})();
+
+// Show a small example from the language experiments, using their actual renderers and parsers.
+// These views are benchmark syntax, separate from the .shi syntax accepted by the playground.
+const { BASE, CORPUS, render, renderMachine, parse, parseMachine, same } = await import(join(repo, "bench/evolve/tree.mjs"));
+const program = CORPUS.find((p) => p.name === "vault");
+const views = {
+  english: render(program, BASE.english),
+  code: render(program, BASE.code),
+  machine: renderMachine(program, BASE.machine),
+};
+for (const [name, text] of Object.entries(views)) {
+  const decoded = name === "machine" ? parseMachine(text, BASE.machine) : parse(text, BASE[name]);
+  if (!same(decoded, program)) throw new Error(`sync: the ${name} view changed the vault program`);
+}
+
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(
   out,
-  JSON.stringify({ version, stack, roadmap, banned, bannedTry, fixedErrors, escalation, fud, examples, phrasebook, keywordPairs, keywords, confessions, cope, editor, tour, exploits, exploitTotal, checkTitles, rule, preview }, null, 1) + "\n",
+  JSON.stringify({ version, stack, roadmap, banned, bannedTry, fixedErrors, escalation, fud, examples, phrasebook, keywordPairs, keywords, confessions, cope, editor, tour, exploits, exploitTotal, checkTitles, rule, allowance, views, preview }, null, 1) + "\n",
 );
 // --- the compiler's URL, content-addressed ------------------------------------------------------
 // A new build is a new URL, so browsers can keep the compiler forever and a deploy never runs an old
