@@ -36,6 +36,8 @@
 //!
 //! The full grammar is in `docs/rules.md`.
 
+mod bls;
+
 use crate::diag::Diag;
 use proc_macro2::{Delimiter, Span, TokenStream, TokenTree};
 use std::collections::BTreeMap;
@@ -93,6 +95,8 @@ pub struct Rule {
     pub rights_clause: String,
     pub rights_checked: String,
     pub file: String,
+    /// A single monthly series with a compiler-checked transform and release.
+    bls: Option<bls::Series>,
     /// The file is a JSON document, not a CSV: the columns are object fields, found by exact name.
     pub json: bool,
     /// Where the array of row objects sits in a JSON document: one object key per step. Empty means the
@@ -237,6 +241,7 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
         rights_clause: String::new(),
         rights_checked: String::new(),
         file: String::new(),
+        bls: None,
         json: false,
         rows_at: vec![],
         row_limit: None,
@@ -391,6 +396,32 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
             }
             "read" => {
                 match (ws.get(1), string_of(s.get(2)), s.get(3)) {
+                    (Some(&"bls"), Some(id), Some(TokenTree::Group(g)))
+                        if g.delimiter() == Delimiter::Brace && s.len() == 4 =>
+                    {
+                        match bls::Series::parse(&r.ticker, &id, g) {
+                            Ok(spec) => {
+                                r.bls = Some(spec);
+                                r.file = bls::API.into();
+                                r.json = true;
+                                r.rows_at = vec!["Results".into(), "series".into()];
+                                r.row.name = "seriesID".into();
+                                r.value.name = "value".into();
+                                r.period.name = "year,period".into();
+                                r.cadence = Cadence::Month;
+                                r.members = 1;
+                                r.all_in = 1;
+                                spans.insert("bls", s[0].span());
+                            }
+                            Err(why) => diags.push(drift(
+                                s[0].span(),
+                                4,
+                                why,
+                                "in this BLS read",
+                                "see the monthly rules in docs/rules.md",
+                            )),
+                        }
+                    }
                     (Some(&fmt), Some(url), Some(TokenTree::Group(g)))
                         if (fmt == "csv" || fmt == "json") && g.delimiter() == Delimiter::Brace =>
                     {
@@ -593,6 +624,17 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
         ("still_filling", "still_filling 0;"),
         ("close", "close { ... }"),
     ] {
+        if r.bls.is_some() && matches!(need, "sum" | "seasonal" | "rounding" | "still_filling" | "close") {
+            if seen.contains(&need) {
+                diags.push(err(
+                    kw,
+                    6,
+                    format!("the BLS release already defines `{need}`."),
+                    "remove the extra statement",
+                ));
+            }
+            continue;
+        }
         if !seen.contains(&need) {
             diags.push(err(
                 kw,
@@ -692,6 +734,15 @@ fn drift_checks(r: &Rule, spans: &BTreeMap<&'static str, Span>, kw: Span) -> Vec
     let mut d = vec![];
     let counts_span = spans.get("counts").copied().unwrap_or(kw);
     let lower = r.counts.to_lowercase();
+    if r.bls.is_some_and(|spec| !spec.valid_fields(r)) {
+        d.push(drift(
+            spans.get("bls").copied().unwrap_or(kw),
+            4,
+            "the series page, unit or decimal places disagree with this BLS read.",
+            "check the series id and precision",
+            "payroll changes use whole jobs, rates and price changes use one decimal in percent",
+        ));
+    }
     if let Cadence::Week(end) = r.cadence {
         for (i, day) in DAYS.iter().enumerate() {
             if i as u8 != end && lower.contains(day) {
@@ -814,6 +865,9 @@ impl Rule {
 
     /// How the file is read, in words. Each word comes from a column the counter reads.
     pub fn rows_text(&self) -> String {
+        if let Some(spec) = self.bls {
+            return format!("monthly series {} in the {} release", spec.id, spec.release);
+        }
         let when = match self.cadence {
             Cadence::Week(_) => format!("week ending {}", self.ends()),
             Cadence::Day => "day".into(),
@@ -849,6 +903,9 @@ impl Rule {
     }
 
     pub fn aggregation_text(&self) -> String {
+        if self.bls.is_some() {
+            return "none: one series".into();
+        }
         if self.count_rows {
             return format!("count of the rows in the {}", self.cadence_name());
         }
@@ -856,6 +913,9 @@ impl Rule {
     }
 
     pub fn precision_text(&self) -> String {
+        if let Some(spec) = self.bls {
+            return spec.precision().into();
+        }
         let whole = if self.decimals == 0 {
             "Whole".to_string()
         } else {
@@ -886,6 +946,9 @@ impl Rule {
     }
 
     pub fn revision_text(&self) -> String {
+        if self.bls.is_some() {
+            return format!("A month that has not been published stays open. A month the Bureau never publishes is void. A revision is shown beside the number as first published. {NEVER_EDITED}");
+        }
         let p = self.cadence_name();
         let unit = if self.lands_singular { "day" } else { "days" };
         if self.count_rows {
@@ -908,7 +971,15 @@ impl Rule {
     pub fn json(&self) -> String {
         let s = |x: &str| Json::Str(x.to_string());
         let obj = |kv: Vec<(&str, Json)>| Json::Obj(kv.into_iter().map(|(k, v)| (k.to_string(), v)).collect());
-        let mut query = vec![("file", s(&self.file)), ("rows", s(&self.rows_text()))];
+        let mut query = if let Some(spec) = self.bls {
+            vec![
+                ("api", s(&self.file)),
+                ("series", s(spec.id)),
+                ("release", s(spec.release)),
+            ]
+        } else {
+            vec![("file", s(&self.file)), ("rows", s(&self.rows_text()))]
+        };
         if let Some(limit) = self.row_limit {
             query.push(("row_limit", Json::Int(i64::from(limit))));
         }
@@ -927,7 +998,7 @@ impl Rule {
                 ]),
             ),
             ("query", obj(query)),
-            ("transform", s("none")),
+            ("transform", s(self.bls.map_or("none", bls::Series::formula))),
             ("aggregation", s(&self.aggregation_text())),
             ("cadence", s(self.cadence_name())),
             ("trailing_partial", Json::Int(self.still_filling as i64)),
@@ -985,6 +1056,11 @@ impl Rule {
             ("decimals".to_string(), Json::Int(self.decimals as i64)),
             ("still_filling".to_string(), Json::Int(self.still_filling as i64)),
         ];
+        if let Some(spec) = self.bls {
+            kv.push(("series".to_string(), s(spec.id)));
+            kv.push(("release".to_string(), s(spec.release)));
+            kv.push(("transform".to_string(), s(spec.name())));
+        }
         if self.count_rows {
             kv.push(("count".to_string(), s("rows")));
         }
@@ -1313,6 +1389,9 @@ pub fn civil_from_days(z: i64) -> String {
 /// `today`, as the scaled integer a print carries (value times 10^decimals).
 pub fn count(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<String, i64>, String> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    if let Some(spec) = r.bls {
+        return spec.count(r, text, since, today);
+    }
     let rows = if r.json {
         json_rows(r, text)?
     } else {
@@ -1827,7 +1906,9 @@ pub fn text(r: &Rule, from_file: &str) -> String {
         Cadence::Day => format!("the day is in column `{}`", r.period.name),
         Cadence::Month => format!("the month is in column `{}`", r.period.name),
     };
-    if r.count_rows {
+    if let Some(spec) = r.bls {
+        let _ = writeln!(s,"Read series `{}` in the Bureau's `{}` release from {}. The counter uses months M01 to M12 in `Results.series` and keys each closed month by its first day. It omits missing values and refuses conflicting readings for a month.",spec.id,spec.release,r.file);
+    } else if r.count_rows {
         let place = if r.json {
             let at = if r.rows_at.is_empty() {
                 "The document is the array of rows.".to_string()
@@ -1872,13 +1953,23 @@ pub fn text(r: &Rule, from_file: &str) -> String {
     let _ = writeln!(s);
     let _ = writeln!(s, "## How it is counted");
     let _ = writeln!(s);
-    let _ = writeln!(
-        s,
-        "The number for a {} is the {}. {}",
-        r.cadence_name(),
-        r.aggregation_text(),
-        r.precision_text()
-    );
+    if let Some(spec) = r.bls {
+        let _ = writeln!(s, "{}", spec.precision());
+        if spec.name() != "level" {
+            let _ = writeln!(
+                s,
+                "Compare adjacent months in the same release. A missing month leaves a gap in the changes."
+            );
+        }
+    } else {
+        let _ = writeln!(
+            s,
+            "The number for a {} is the {}. {}",
+            r.cadence_name(),
+            r.aggregation_text(),
+            r.precision_text()
+        );
+    }
     let _ = writeln!(s);
     let _ = writeln!(s, "## When it closes, and what is final");
     let _ = writeln!(s);
@@ -1963,6 +2054,9 @@ function jsonRows(text: string): { period: string; key: string; value: string }[
 
 /// The counter as a TypeScript module with no imports.
 pub fn typescript(r: &Rule, from_file: &str) -> String {
+    if let Some(spec) = r.bls {
+        return bls::typescript(r, spec, from_file);
+    }
     let end = match r.cadence {
         Cadence::Week(d) => d as i64,
         _ => -1,

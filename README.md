@@ -147,6 +147,8 @@ no_cap LAYOFFS {
 
 For a capped source, put `row_limit N;` inside `read` to refuse responses that reach the publisher's limit. [Counting rules](docs/rules.md)
 
+[Monthly releases](docs/rules.md#monthly-releases) use `read bls` for published levels, changes in jobs and rounded percent changes. Run the same release through the native recount and the generated TypeScript counter.
+
 For a daily CSV `count rows` rule, `typeshi count rule.shi data.csv --emit lean` exports a replay that Lean checks against the CLI's readings. [Lean replay scope and commands](docs/rules.md#lean-replay-for-daily-row-counts)
 
 ## The compiler has opinions

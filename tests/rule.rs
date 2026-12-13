@@ -935,3 +935,6 @@ fn a_socrata_feed_counts_rows_by_the_day_of_a_floating_timestamp() {
         want
     );
 }
+
+#[path = "rules/bls.rs"]
+mod bls;

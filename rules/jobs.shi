@@ -1,0 +1,28 @@
+// jobs.shi. The US Bureau of Labor Statistics, CES0000000001.
+// Compile with typeshi rule rules/jobs.shi --emit json
+no_cap JOBS {
+    version 1 from "2026-10-07";
+    rulebook "Rulebook v0.2, 2026-10-04";
+    counts "The monthly change in total nonfarm payroll employment in the United States, seasonally adjusted, in jobs. The Bureau of Labor Statistics publishes the level in thousands. This index stores the change from the previous month, in jobs.";
+    unit "job" "jobs";
+    decimals 0;
+    grade reference;
+
+    source "US Bureau of Labor Statistics, Current Employment Statistics, series CES0000000001" {
+        page "https://data.bls.gov/timeseries/CES0000000001";
+        terms "US government work, public domain.";
+    }
+
+    rights clean {
+        terms_page "https://www.bls.gov/opub/copyright-information.htm";
+        clause "You are free to use our public domain material without specific permission, although we do ask that you cite the Bureau of Labor Statistics as the source.";
+        read_on "2026-10-07";
+    }
+
+    read bls "CES0000000001" {
+        release empsit;
+        transform change_x1000;
+    }
+
+    settle on solana "838cdWMpb2WeAT4stt7rgaBcwEcJh5ziS9P9RKLeTw7o" when final;
+}
