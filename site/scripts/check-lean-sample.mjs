@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { initSync, lean_replay } from "../src/wasm/typeshi_wasm.js";
+import { octoberProof } from "./recount-proof.mjs";
 
 const wasm = readFileSync(new URL("../public/typeshi.wasm", import.meta.url));
 const source = readFileSync(new URL("../fixtures/lean/perm.shi", import.meta.url), "utf8");
@@ -35,6 +36,13 @@ try {
   writeFileSync(paths, web);
   execFileSync(lean, [paths], { stdio: "inherit", timeout: 60_000 });
   console.log("Lean checked path uniqueness and internal navigation in the generated route table");
+
+  const month = join(dir, "October.lean");
+  const archived = readFileSync(new URL("../public/recount/october.lean", import.meta.url), "utf8");
+  assert.equal(archived, octoberProof());
+  writeFileSync(month, archived);
+  execFileSync(lean, [month], { stdio: "inherit", timeout: 90_000 });
+  console.log("Lean checked all 56 archived readings against 1,292 supplied filing dates");
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

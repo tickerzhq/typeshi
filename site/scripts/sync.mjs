@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { octoberProof } from "./recount-proof.mjs";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(site, "..");
@@ -25,6 +26,7 @@ if (!existsSync(join(repo, "src/transpile.rs"))) {
 }
 
 const read = (p) => readFileSync(join(repo, p), "utf8");
+writeFileSync(join(site, "public/recount/october.lean"), octoberProof());
 
 // The compiler, exactly as the browser loads it.
 const wasm = await import(join(site, "src/wasm/typeshi_wasm.js"));

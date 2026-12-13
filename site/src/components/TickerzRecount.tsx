@@ -147,6 +147,10 @@ export default function TickerzRecount() {
         <a href={`${SOURCE}/${slug}.count.ts`}>Counter</a>{" · "}
         <a href={`/recount/${slug}.json`} download>Tickerz snapshot</a>
       </p>
+      <p className="mt-1 mb-0 text-small text-ink-2">
+        <a href="/recount/october.lean" download>Download the Lean proof</a> to check the original daily counts against the archived dates.
+        {run?.omitted && " Your edit stays outside the proof."}
+      </p>
       {index.reported.length < month.length && <p className="mt-1 mb-0 text-small text-ink-2">Gaps are dates without a reported count.</p>}
     </div>
   );
