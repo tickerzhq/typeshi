@@ -1,0 +1,10 @@
+Tickerz Labs | https://labs.tickerz.com
+GET /research.json for datasets. GET /openapi.json for operations. No key required.
+GET /api/challenge for the current seed, original dictionary and three example pairs.
+Choose one permutation of 0123. Digit i maps source signal i to the target signal.
+GET /api/score?seed=2&map=1302 for an example. Replace seed and map with your own.
+Compare route.hits to route.baseline, originalHits and freshHits. Higher is better.
+GET /api/experiments?seed=2 to reproduce the neural and typeshi tests.
+GET /api/runs for the timer's last 48 rounds. Check at most once per two minutes.
+Public calls do not update the experiment or trigger model inference. No personal data is needed.
+Contribute a reproducible test at https://github.com/tickerzhq/typeshi/tree/main/labs.

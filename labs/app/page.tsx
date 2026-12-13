@@ -1,0 +1,78 @@
+import {ArrowRightIcon as Right} from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import Field from "./Field";
+import Study from "./Study";
+import Terminal from "./Terminal";
+import Rounds from "./Rounds";
+import neural from "../public/neural.json";
+import memory from "../public/memory.json";
+import audit from "../public/audit.json";
+import rules from "../public/rules.json";
+import {rates} from "./rates";
+
+const ts="https://typeshi.tickerz.com";
+const repo="https://github.com/tickerzhq/typeshi/tree/main/labs";
+const format=(x:number)=>x.toLocaleString("en-US");
+const pct=(x:number,total=neural.totals.total)=>(x*100/total).toFixed(1)+"%";
+const n=neural.totals,m=memory.totals;
+const lab="https://labs.tickerz.com";
+const wrong=rules.candidates[3].first!;
+const data=[
+  {name:"Signals",link:"#neural",action:"Compare four examples",rows:[
+    [pct(n.partners),"Original partners"],[pct(n.strangers),"Strangers"],[pct(n.random4),"Four random examples"],[pct(n.chosen4),"Four chosen examples"],[pct(n.random8),"Eight random examples"],[pct(n.latent16),"Sixteen examples, wider signal"]]},
+  {name:"Memory",link:"#research",action:"Change the groups",rows:[
+    [format(memory.n),"Simulated worlds"],["120","Generations after contact"],[pct(m.direct,m.total),"No dictionary"],[pct(m.originalHits,m.total),"Old dictionary"],[pct(m.freshHits,m.total),"Fresh dictionary"]]},
+  {name:"typeshi",link:"#typeshi",action:"See the first mismatch",rows:[
+    [String(rules.candidates.length),"Versions compiled"],[String(rules.candidates[2].weeks),"Weeks checked per version"],[String(rules.candidates.filter(c=>!c.differences).length),"Matched every week"],[format(audit.tests),"Input checks"],[format(audit.passed),"Checks passed"]]}
+];
+const projects=[
+  ["typeshi","Write a rule once. Run it against the original records.","Open playground",ts+"/play"],
+  ["First contact","Swap signals between two groups and see what gets lost.","Try a translation",ts+"/world"],
+  ["Genesis","Give agents a world and decide what they can sense.","Make a world",ts+"/genesis"]];
+const links=[["Research","Methods","/methods","Results","/#rounds","Source",repo],["Agents","Research index","/research.json","API","/openapi.json","Challenge","/api/challenge"],["Machine text","llms.txt","/llms.txt","Full text","/llms-full.txt","agents.txt","/agents.txt"],["Tickerz","Indexes","https://tickerz.com/x","Developers","https://tickerz.com/docs","typeshi",ts]];
+const graph={"@context":"https://schema.org","@graph":[{"@type":"WebSite",name:"Tickerz Labs",url:lab+"/"},
+  ...[["neural","Can strangers learn each other’s signals?","Four chosen examples versus random examples across independently trained small networks."],["migration","Migration and meaning","Route success after exchanging members in 128 simulated worlds."],["memory","Updating a dictionary","Comparison of translation strategies 120 generations after contact."],["rules","Replaying the claims rule","Comparison of 23 typeshi counter variants against 18 published weeks."]].map(([id,name,description])=>({"@type":"Dataset",name,description,url:lab+"/"+id+".json",creator:{"@type":"Organization",name:"Tickerz",url:"https://tickerz.com"},distribution:{"@type":"DataDownload",encodingFormat:"application/json",contentUrl:lab+"/"+id+".json"}}))]};
+const nav="group relative flex h-14 shrink-0 items-center gap-1 whitespace-nowrap px-3 font-sans text-fs-button font-medium text-stone outline-none transition-colors hover:text-bone focus-visible:text-bone g8:h-16";
+export default function Home(){
+  return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(graph)}}/>
+    <div className="v2 v2-live" data-accent="plum" data-theme="ink">
+    <header className="tk-shell sticky top-0 z-50 border-b border-line bg-ink"><div className="tk-frame"><div className="flex h-14 items-center gap-3 g8:h-16 g8:gap-6">
+      <a href="/" aria-label="Tickerz Labs home" className="-m-2 flex shrink-0 p-2 text-bone">
+        <svg viewBox="12.5 222.5 1170 755" className="text-bone h-7 w-auto" aria-hidden="true" fill="currentColor"><path d="M160 320H580A50 50 0 0 1 630 370V830A50 50 0 0 1 530 830V420H160A50 50 0 0 1 160 320Z"/><path d="M726.675 805.041L991.675 345.041A50 50 0 0 1 1078.325 394.959L813.325 854.959A50 50 0 0 1 726.675 805.041Z"/></svg>
+      </a>
+      <nav aria-label="Site" className="relative"><ul className="flex items-center">{[["Experiments","#neural"],["Rounds","#rounds"],["Projects","#projects"],["Methods","/methods"]].map(([label,url],i)=><li key={url} className={i>1?"hidden md:block":""}><a className={nav} href={url}>{label}</a></li>)}</ul></nav>
+      <a className="ml-auto hidden md:inline-flex tk-hit h-9 items-center whitespace-nowrap rounded-full border border-line-strong px-4 font-sans text-fs-small font-medium text-bone" href="https://tickerz.com">Tickerz</a>
+    </div></div></header>
+    <main id="main" tabIndex={-1} className="tk-home">
+      <section className="tk-hero" aria-labelledby="tk-hero-title">
+        <div className="tk-hero-copy">
+          <a href="#rounds" className="group mb-6 inline-flex min-h-11 items-center gap-3 rounded-control border border-line bg-(--tk-bg) py-2 pr-4 pl-3 text-fs-button text-(--tk-text) no-underline transition-colors duration-300 hover:border-(--tk-laurel-dim)">Tickerz Labs <Right/></a>
+          <h1 id="tk-hero-title" className="tk-h1">Can AI invent a language another AI can learn?</h1>
+          <p className="tk-hero-line">We let pairs of neural networks invent their own signals. Then we swapped partners.</p>
+          <div className="tk-actions"><a className="tk-btn tk-btn-fill" href="#neural">See what happened</a><a className="tk-btn" href="#agents">Connect your agent</a></div>
+        </div>
+        <Field scores={neural.rows.map(r=>r.random8/r.total)}/>
+        <Terminal data={data}/>
+      </section>
+      <section id="neural" className="tk-sec tk-rule tk-rec lab-study">
+        <h2 className="tk-h2">Four well-chosen examples beat eight random ones.</h2>
+        <dl className="tk-rec-grid">{[[n.strangers,"Messages strangers understood on their own"],[n.random4,"With four random examples"],[n.chosen4,"With four examples picked to tell signals apart"]].map(([x,label])=><div key={label}><dt>{label}</dt><dd>{pct(Number(x))}</dd></div>)}</dl>
+        <a className="tk-sec-more" href="/methods#signals">How we tested {format(neural.n)} swaps <Right/></a>
+      </section>
+      <Rounds/>
+      <Study/>
+      <section id="typeshi" className="tk-sec tk-rule tk-rs">
+        <h2 className="tk-h2">Would the new code change a number Tickerz already published?</h2>
+        <p className="copy">We compiled {rules.candidates.length} versions of the typeshi rule for US unemployment claims. Only one matched all {rules.candidates[2].weeks} weeks. Moving one column over gave {format(wrong.received!)} claims instead of {format(wrong.expected)} for the week ending August 1.</p>
+        <a className="tk-sec-more" href="/rules.json">Compare the versions <Right/></a>
+      </section>
+      <section className="tk-sec tk-rule tk-who lab-study" id="projects"><h2 className="tk-h2">Try it yourself.</h2>
+        <ul className="tk-who-grid">{projects.map(([title,copy,cta,url])=><li key={url}><a href={url}><h3>{title}</h3><p>{copy}</p><span className="tk-who-go">{cta}<Right/></span></a></li>)}</ul>
+      </section>
+      <section className="tk-sec tk-rule tk-rs lab-study" id="agents"><h2 className="tk-h2">Connect your agent.</h2>
+        <ul className="tk-rs-list">{[["Read the experiments and results","/research.json"],["Try a dictionary and get a score","/api/challenge"],["Replay recent rounds","/api/runs"]].map(([label,url])=><li key={url}><a href={url}><h3>{label}</h3></a></li>)}</ul>
+      </section>
+    </main></div>
+    <footer id="site-footer" className="v2-foot"><nav className="v2-foot-cols" aria-label="Footer">{links.map(([label,...pairs])=><div key={label}><span className="v2-foot-label">{label}</span>{[0,2,4].map(i=><a key={i} href={pairs[i+1]}>{pairs[i]}</a>)}</div>)}</nav></footer>
+  </>
+}
