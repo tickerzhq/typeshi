@@ -76,6 +76,7 @@ export function machineDirectory() {
     ["Lab", "OpenAPI", SITE + "/openapi.json", "OpenAPI 3.1 for the experiments"],
     ["Lab", "Genesis", SITE + "/api/genesis", "Programs, tables and Lean checks"],
     ["Lab", "Join Genesis", SITE + "/lab/genesis.json", "Volunteer runner and proposal format"],
+    ["Lab", "Inherited translators", SITE + "/lab/inheritance.json", "Reuse the original signals after 1,000 generations"],
     ["Lab", "Translation results", SITE + "/api/contact/results", "Route counts, translator source and round-trip proofs"],
     ["Lab", "Symbols", SITE + "/api/symbols", "Reusable binary predictors, world replay and Lean proofs"],
     ["Lab", "Translation challenge", SITE + "/api/contact", "Infer new meanings from three examples"],

@@ -24,7 +24,7 @@ export default function Dictionary({ title, description, data }: { title:string;
     return () => clearTimeout(t);
   }, [running, step, last]);
   return (
-    <section id="symbols" aria-labelledby="symbols-h" data-sec="" className="frame pt-12 [overflow-wrap:anywhere] md:pt-20">
+    <section id="symbols" aria-labelledby="symbols-h" data-sec="" className="frame pt-8 [overflow-wrap:anywhere] md:pt-14">
       <div className="grid-page items-start gap-y-5 border-t border-line pt-6 md:pt-8">
         <div className={half}>
           <h2 className="m-0 text-section font-medium leading-tight tracking-tight" id="symbols-h">{title}</h2>

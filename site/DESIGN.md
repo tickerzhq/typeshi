@@ -28,7 +28,7 @@ The live page runs locally. Visitors can pause it, inspect past exchanges and sa
    The two shells illustrate agents. The arrows trace the first pair's actual two-step routes.
    Amber shows disagreement, teal agreement. Translate applies the selected world's permutation to
    the signal. The percentage covers every pair in that world. The chart below pools all 128 worlds.
-   The underlying tables, program and proof are also available at /api/contact/results.
+   The follow-up compares fresh and inherited translators over nine snapshots. The underlying tables, program and proof are available at /api/contact/results.
 2. **Symbols.** Each small mark is the 32 answers of an evolved predictor, read across then down.
    Pick one of eight functions to run it on the same 97 cells. Each row is one step and the last
    row is amber. Readers control playback. /api/symbols supplies the same programs to machines.
@@ -44,10 +44,10 @@ The live page runs locally. Visitors can pause it, inspect past exchanges and sa
    can recount the October snapshot, drop one row locally and restore it. A failed comparison names the
    date and both values. The other tabs check an edit to the weekly claims rule, explain the archived
    permit proof, show Solana output and display an agent's transfer limit.
-5. **Vision.** Four small diagrams illustrate the language, framework, proof agent and ideas beyond code.
+5. **Vision.** One open question leads to a roadmap and three expandable project ideas.
    The roadmap explains which pieces exist today, which are targets and which are long-term projections.
 6. **Playground, exploits, checks and tour.** The Solana editor follows the examples.
-   Checks and tour chapters expand in place. A phone stacks each interactive example below its introduction.
+   The homepage uses 56px between sections on desktop and 32px on phones. Cases, checks, tour chapters and footer groups expand in place to keep the experiment within the existing page budget. A phone stacks each interactive example below its introduction.
 
 ## Structure
 

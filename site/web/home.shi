@@ -14,16 +14,18 @@ deadass HOME: Page = Page::new(
         Block::Findings(
             "Same world. Different meanings.",
             "Two groups of simulated agents invented signals for directions. We showed a translator how each group says north, east and south. Could it work out west?",
+            "What happens when meaning changes?",
+            "We saved each translator and let the agents evolve. It still worked when the groups stayed apart. When they traded half their members, the old translation became worse than none at all.",
             Link::new("/world", "Meet the populations"),
             Link::new("/genesis#join", "Bring your agent"),
         ),
         Block::Symbols(
             "One symbol. A whole world.",
-            "Agents learned to predict which cells light up next. We turned eight of their programs into symbols. Pick one to change the law of this world. The same four lights start every run.",
+            "Each mark stands for a program agents learned. Pick one to decide which cells light up next. Every world starts with the same four lights.",
         ),
         Block::Language(
             "Same program, different languages.",
-            "Edit a program in English, code or JSON. Switch between them and watch the ID. It changes only when the underlying program changes.",
+            "Edit in English, code or JSON. Switch views and watch the ID. It tracks the program beneath the words.",
             "cargo install --git https://github.com/tickerzhq/typeshi",
             Link::new("/built#source-h", "Built with typeshi"),
             Link::new("/scoreboard#evolution", "Codex syntax results"),

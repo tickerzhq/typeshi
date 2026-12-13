@@ -7,11 +7,16 @@ const LINK = "flex min-h-11 items-center text-small text-ink no-underline transi
  * it with 12px mono labels (four across from 900px, two under it, one when large text needs it), then the legal line.
  * The groups are the side list of every reading page too (src/lib/pages.ts), so the two never disagree.
  */
-export default function Footer() {
+export default function Footer({ compact = false }: { compact?: boolean }) {
   return (
-    <footer className="frame mt-12 pb-10 md:mt-20">
-      <nav aria-label="footer" className="grid grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-x-4 gap-y-8 border-t border-line pt-8 md:grid-cols-4">
-        {GROUPS.map((g) => (
+    <footer className={compact ? "frame mt-8 pb-6 md:mt-14" : "frame mt-12 pb-10 md:mt-20"}>
+      <nav aria-label="footer" className={`grid grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-x-4 border-t border-line md:grid-cols-4 ${compact ? "pt-3" : "gap-y-8 pt-8"}`}>
+        {GROUPS.map((g) => compact ? (
+          <details key={g.label} className="min-w-0">
+            <summary className="min-h-11 cursor-pointer py-3 text-small font-medium">{g.label}</summary>
+            {g.links.map(([href,label]) => <a key={href} href={href} className={LINK}>{label}</a>)}
+          </details>
+        ) : (
           <div key={g.label} className="flex flex-col items-start">
             <span className="mb-2 font-mono text-label tracking-wide text-ink-2">{g.label}</span>
             {g.links.map(([href, label]) => (

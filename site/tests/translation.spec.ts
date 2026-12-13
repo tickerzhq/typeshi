@@ -18,7 +18,13 @@ test("first contact can be translated, exported, reversed and replayed", async (
   await expect(demo).toContainText("92.0%");
   await demo.getByRole("button",{name:"Undo translation"}).click();
   await expect(demo).toContainText("0.0%");
-  await expect(page.locator("#findings")).toContainText("87.3%");
+  const findings=page.locator("#findings");
+  await expect(findings).toContainText("87.3%");
+  await findings.getByRole("button",{name:"1,000 generations later"}).click();
+  await expect(findings.getByRole("row",{name:/Inherited/})).toContainText("32.6%");
+  await findings.getByRole("slider").press("Home");
+  await expect(findings.getByRole("row",{name:/Inherited/})).toContainText("87.3%");
+  await findings.getByRole("button",{name:"First results"}).click();
 });
 
 test("each symbol runs the selected world and links to its source",async ({page,request})=>{

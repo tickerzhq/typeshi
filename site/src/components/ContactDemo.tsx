@@ -1,5 +1,7 @@
 "use client";
 
+import inheritance from "../../public/lab/inheritance.json";
+
 import { useState } from "react";
 import Link from "next/link";
 import type { Study } from "@/lib/translation";
@@ -69,23 +71,72 @@ export default function ContactDemo({ worlds }: Pick<Study, "worlds">) {
   );
 }
 
-export function Results({ study }: {study: Omit<Study,"worlds"> & { count: number }}) {
-  const { totals, improved, count, worse } = study;
+const half = "col-span-full min-w-0 md:col-span-4 lg:col-span-6";
+const action = "inline-flex min-h-11 items-center gap-1 text-small no-underline hover:underline";
+type LinkData = { href:string; label:string };
+
+export function Results({ study, title, description, later, takeaway, explore, guest }: {
+  study: Omit<Study,"worlds"> & { count: number };
+  title:string; description:string; later:string; takeaway:string;
+  explore:LinkData; guest:LinkData;
+}) {
+  const [future, setFuture] = useState(false);
+  const [step, setStep] = useState(inheritance.summary.length-1);
+  const {totals, improved, count, worse} = study;
+  const {generation, apart, mixed} = inheritance.summary[step];
+  const elapsed = (generation - inheritance.summary[0].generation).toLocaleString("en-US");
   return (
-    <div className="min-w-0">
-      <div className="mb-3 flex flex-wrap justify-between gap-1 text-small text-ink-2"><span>Shared examples</span><span>Routes completed</span></div>
-      {totals.map((round, n) => <div key={n} className="grid min-h-10 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 font-mono text-code">
-        <span>{n}</span>
-        <span className="block h-3 bg-raised"><span className={n === 3 ? "block h-full bg-brand" : "block h-full bg-ink-3"} style={{width:rate(round)}} /></span>
-        <span className={`min-w-[6ch] text-right ${n===3 ? "text-brand-text" : ""}`}>{rate(round)}</span>
-      </div>)}
-      <details className="mt-3 border-t border-line text-small text-ink-2">
-        <summary className="min-h-11 cursor-pointer py-3 text-ink">How we tested {count} worlds</summary>
-        <p>Two groups of 80 simulated agents evolved apart for 120 generations. We matched their most common signals for north, east and south, in that order. We kept west hidden.</p>
-        <p>Each route starts west, then takes one other direction. Both steps must work for the same pair. The picture shows the first pair. The chart counts all {totals[0].total.toLocaleString("en-US")} routes in both directions.</p>
-        <p>Three examples helped in {improved} worlds, tied in {count-improved-worse} and hurt in {worse}. The translator tries all 24 ways to pair four signals and picks the first best fit. This tests a small, fixed vocabulary.</p>
-        <p><a href="/api/contact/results">All results (JSON)</a> · <a href="/api/contact">Try your own translator</a> · <a href="https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/translation.ts">Source</a></p>
-      </details>
-    </div>
+    <section id="findings" aria-labelledby="findings-h" data-sec="" className="frame pt-8 md:pt-14">
+      <div className="grid-page gap-y-5 border-t border-line pt-6 md:pt-8">
+        <div className={half}>
+          <h2 id="findings-h" className="m-0 text-section font-medium leading-tight tracking-tight">{future ? later : title}</h2>
+          <p className="mt-3 mb-2 max-w-[43ch] text-lede text-ink-2">{future ? takeaway : description}</p>
+          <div className="flex flex-wrap gap-x-5">
+            <button type="button" aria-controls="scores" aria-expanded={future} onClick={() => setFuture(!future)}
+              className={`${action} cursor-pointer border-none bg-transparent p-0 font-medium text-brand-text`}>
+              {future ? <><Glyph name="back" /> First results</> : <>1,000 generations later <Glyph name="next" /></>}
+            </button>
+            <Link className={`${action} text-ink-2`} href={guest.href}>{guest.label} <Glyph name="next" /></Link>
+          </div>
+        </div>
+        <div id="scores" className={half}>
+          {future ? (
+            <>
+              <table className="w-full table-fixed border-collapse text-right text-small tabular-nums">
+                <caption className="pb-2 text-left text-ink-2" aria-live="polite">Routes completed · +{elapsed} generations</caption>
+                <thead><tr><th scope="col" className="w-2/5 text-left font-normal">Translator</th><th scope="col" className="font-normal">Apart</th><th scope="col" className="font-normal">Mixed</th></tr></thead>
+                <tbody>{(["plain","saved","updated"] as const).map((key,i) =>
+                  <tr key={key} className="border-t border-line">
+                    <th scope="row" className="py-2 text-left font-normal">{["None","Inherited","Relearned"][i]}</th>
+                    {[apart,mixed].map((counts,j) => <td key={j} className={i===1 ? (counts.saved < counts.plain ? "text-warn" : "text-brand-text") : ""}>
+                      {rate({hits:counts[key],total:counts.total})}
+                    </td>)}
+                  </tr>
+                )}</tbody>
+              </table>
+              <input type="range" min={0} max={inheritance.summary.length-1} value={step} onChange={e=>setStep(+e.target.value)}
+                aria-label="Generations since translation" aria-valuetext={elapsed+" generations"} className="m-0 block h-11 w-full cursor-pointer accent-brand" />
+              <p className="m-0 text-small text-ink-2">Drag to compare nine snapshots. Each new translator gets the same three directions in the current signals. <a href="/lab/inheritance.json">Raw counts</a> · <a href="https://github.com/tickerzhq/typeshi/blob/main/site/scripts/inheritance.mjs">Replay code</a></p>
+            </>
+          ) : (
+            <>
+              <div className="mb-3 flex flex-wrap justify-between gap-1 text-small text-ink-2"><span>Shared examples</span><span>Routes completed</span></div>
+              {totals.map((round, n) => <div key={n} className="grid min-h-10 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 font-mono text-code">
+                <span>{n}</span>
+                <span className="block h-3 bg-raised"><span className={n === 3 ? "block h-full bg-brand" : "block h-full bg-ink-3"} style={{width:rate(round)}} /></span>
+                <span className={`min-w-[6ch] text-right ${n===3 ? "text-brand-text" : ""}`}>{rate(round)}</span>
+              </div>)}
+              <details className="mt-3 border-t border-line text-small text-ink-2">
+                <summary className="min-h-11 cursor-pointer py-3 text-ink">How we tested {count} worlds</summary>
+                <p>Two groups of 80 simulated agents evolved apart for 120 generations. We matched their most common signals for north, east and south, in that order. We kept west hidden.</p>
+                <p>Each route starts west, then takes one other direction. Both steps must work for the same pair. The picture shows the first pair. The chart counts all {totals[0].total.toLocaleString("en-US")} routes in both directions.</p>
+                <p>Three examples helped in {improved} worlds, tied in {count-improved-worse} and hurt in {worse}. The translator tries all 24 ways to pair four signals and picks the first best fit. This tests a small, fixed vocabulary.</p>
+                <p><Link href={explore.href}>{explore.label}</Link> · <a href="/api/contact/results">All results (JSON)</a> · <a href="/api/contact">Try your own translator</a> · <a href="https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/translation.ts">Source</a></p>
+              </details>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }

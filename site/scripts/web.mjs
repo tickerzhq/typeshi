@@ -88,7 +88,7 @@ function bindings(paths, values) {
     HOME: {
       Hero: { title: text, accent: text, description: text, world: link, primary: link, secondary: link },
       Symbols: heading,
-      Findings: { ...heading, explore: link, guest: link },
+      Findings: { ...heading, later: text, takeaway: text, explore: link, guest: link },
       Language: { ...heading, install: text, source: link, trial: link, lab: link },
       Vision: { ...section, ideas },
       Recount: { ...heading, period: text, indexes, series: (nodes) => indexes(nodes, ["JOBS", "UNEMP", "CPI", "CORECPI"]), csv: link, sources: link },

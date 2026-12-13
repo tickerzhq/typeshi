@@ -1,0 +1,142 @@
+{
+  "protocol": "typeshi-inheritance-v1",
+  "method": "Seeds 1–128. At generation 120 learn a separate translator per seed from north, east and south. Branch into continued isolation or one half-population exchange replacing generation 121. Score both orders of every two-agent pair on west then north, east or south. Compare direct signals, the saved translator and one refit on current examples. No test result enters selection.",
+  "worlds": 128,
+  "summary": [
+    {
+      "generation": 120,
+      "apart": {
+        "plain": 297426,
+        "saved": 4292686,
+        "updated": 4292686,
+        "total": 4915200
+      },
+      "mixed": {
+        "plain": 297426,
+        "saved": 4292686,
+        "updated": 4292686,
+        "total": 4915200
+      }
+    },
+    {
+      "generation": 121,
+      "apart": {
+        "plain": 303159,
+        "saved": 4302056,
+        "updated": 4340641,
+        "total": 4915200
+      },
+      "mixed": {
+        "plain": 2365169,
+        "saved": 1604514,
+        "updated": 1636935,
+        "total": 4915200
+      }
+    },
+    {
+      "generation": 124,
+      "apart": {
+        "plain": 299005,
+        "saved": 4305334,
+        "updated": 4334650,
+        "total": 4915200
+      },
+      "mixed": {
+        "plain": 2367042,
+        "saved": 1601415,
+        "updated": 2651178,
+        "total": 4915200
+      }
+    },
+    {
+      "generation": 136,
+      "apart": {
+        "plain": 301334,
+        "saved": 4315128,
+        "updated": 4348469,
+        "total": 4915200
+      },
+      "mixed": {
+        "plain": 2368495,
+        "saved": 1653196,
+        "updated": 2962634,
+        "total": 4915200
+      }
+    },
+    {
+      "generation": 184,
+      "apart": {
+        "plain": 300550,
+        "saved": 4288555,
+        "updated": 4369698,
+        "total": 4915200
+      },
+      "mixed": {
+        "plain": 2354805,
+        "saved": 1678582,
+        "updated": 3314459,
+        "total": 4915200
+      }
+    },
+    {
+      "generation": 240,
+      "apart": {
+        "plain": 308754,
+        "saved": 4285424,
+        "updated": 4373812,
+        "total": 4915200
+      },
+      "mixed": {
+        "plain": 2304243,
+        "saved": 1691750,
+        "updated": 3527212,
+        "total": 4915200
+      }
+    },
+    {
+      "generation": 376,
+      "apart": {
+        "plain": 318333,
+        "saved": 4292931,
+        "updated": 4483430,
+        "total": 4915200
+      },
+      "mixed": {
+        "plain": 2342066,
+        "saved": 1694433,
+        "updated": 3899144,
+        "total": 4915200
+      }
+    },
+    {
+      "generation": 632,
+      "apart": {
+        "plain": 305570,
+        "saved": 4313991,
+        "updated": 4547474,
+        "total": 4915200
+      },
+      "mixed": {
+        "plain": 2404307,
+        "saved": 1622189,
+        "updated": 4293818,
+        "total": 4915200
+      }
+    },
+    {
+      "generation": 1120,
+      "apart": {
+        "plain": 291163,
+        "saved": 4317704,
+        "updated": 4622363,
+        "total": 4915200
+      },
+      "mixed": {
+        "plain": 2427442,
+        "saved": 1604229,
+        "updated": 4539936,
+        "total": 4915200
+      }
+    }
+  ]
+}

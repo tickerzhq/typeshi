@@ -58,3 +58,14 @@ test("the dictionary saves 135 bits including its table and each program drives 
     }
   }
 });
+
+test("the inheritance snapshots replay the same tasks before and after contact", {timeout:90000}, async () => {
+  const {report} = await import("./inheritance.mjs");
+  const frozen = JSON.parse(read("lab/inheritance.json"));
+  assert.deepEqual(report(),frozen);
+  assert.equal(frozen.summary[0].apart.saved,4292686);
+  assert.deepEqual(frozen.summary[0].mixed,frozen.summary[0].apart);
+  const {apart,mixed}=frozen.summary.at(-1);
+  assert.ok(apart.saved>apart.plain);
+  assert.ok(mixed.saved<mixed.plain && mixed.updated>mixed.plain);
+});
