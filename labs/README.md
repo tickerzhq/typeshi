@@ -38,11 +38,14 @@ The two canonical HTML pages appear in the sitemap. The API catalog, OpenAPI des
 
 ## Forecast transfer
 
-Use Node 24. With a checkout of tickerzhq/tickerz at 4b1e72b4b97220f26f49e4582eabc9facc791f3a next to
-the typeshi repository, run this from labs. The generator reads the December 13 typeshi release as data.
+Use Node 24. From labs, pass the path to a local copy of the December 13 release of
+[the public catalog](https://tickerz.com/rules/catalog.json). Save catalog.json in that directory and
+each research entry with a history under its lowercase ticker, keeping the filenames history.json, rule.json
+and count.ts from the catalog. Keep the original bytes. The generator reads these files as data. The output
+contains the input hashes. A newer snapshot may give different results.
 
 ```sh
-node scripts/transfer.mjs ../../tickerz/public/rules > /tmp/transfer.json
+node scripts/transfer.mjs /path/to/rules > /tmp/transfer.json
 cmp /tmp/transfer.json public/transfer.json
 ```
 

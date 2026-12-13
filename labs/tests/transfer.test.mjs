@@ -9,8 +9,11 @@ test("a portal cannot teach itself and the later test cannot vote",()=>{
     assert.deepEqual(policy(donors,domain),decision);
     assert.deepEqual(policy(packet.sources.slice().reverse(),domain),decision);
   }
-  const same=Array(12).fill(packet.sources[0]);
-  assert.equal(policy(same,"other").weekday.method,"base");
+  const row={n:8,base:12,blend:8};
+  const donors=["A","B","C"].map(domain=>({domain,fit:{weekday:row,weekend:row}}));
+  assert.equal(policy(Array(12).fill(donors[0]),"other").weekday.method,"base");
+  assert.equal(policy(donors,"other").weekday.method,"blend");
+  assert.equal(policy(donors,"B").weekday.method,"base");
 });
 test("the holdout compares both controls on the very same observations",()=>{
   for(const s of packet.sources){
