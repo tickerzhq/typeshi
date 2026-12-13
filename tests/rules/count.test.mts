@@ -59,3 +59,24 @@ assert.equal([...count(fake, { since: "2025-01-01", today: "2026-12-07" }).keys(
 // A week still filling in, or not closed yet, is not counted.
 assert.equal(count(read("tests/fixtures/rules/ar539-from-2026-08-01.csv"), { since: "2026-08-01", today: "2026-11-28" }).has("2026-11-28"), false);
 console.log(`ok: ${weeks.size} weeks match the published record; ${same} as first published, ${weeks.size - same} revised by the source since`);
+
+// The four monthly counters read the same multi-series response. Published units here,
+// scaled integers in the Rust CLI. The cross-language test checks every date and value.
+const release = read("tests/fixtures/rules/bls-2026-12-13.json");
+for (const [name, november] of [["jobs", -6000], ["unemp", 4], ["cpi", -0.1], ["corecpi", 0.2]] as const) {
+  const counter = await import(`../../rules/${name}/count.ts`);
+  assert.equal(createHash("sha256").update(counter.RULE_JSON).digest("hex"), counter.RULE_HASH);
+  assert.equal(createHash("sha256").update(counter.BINDINGS_JSON).digest("hex"), counter.CODE_HASH);
+  const bindings = JSON.parse(counter.BINDINGS_JSON);
+  assert.deepEqual([bindings.rule_hash, bindings.series, bindings.transform, bindings.release],
+    [counter.RULE_HASH, counter.SERIES, counter.TRANSFORM, counter.RELEASE]);
+  const options = { since: "2026-11-01", today: "2026-12-13" };
+  const expected = [["2026-11-01", november]];
+  assert.deepEqual([...counter.count(release, options)], expected, name);
+  const reversed = JSON.parse(release);
+  reversed.Results.series.reverse();
+  for (const series of reversed.Results.series) series.data.reverse();
+  assert.deepEqual([...counter.count(JSON.stringify(reversed), options)], expected, name);
+  assert.equal(counter.count(release, { ...options, today: "2026-11-30" }).size, 0, name);
+}
+console.log("ok: the monthly counters use a closed month and its base in the same release");

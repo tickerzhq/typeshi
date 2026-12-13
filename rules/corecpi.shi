@@ -1,0 +1,28 @@
+// corecpi.shi. The US Bureau of Labor Statistics, CUSR0000SA0L1E.
+// Compile with typeshi rule rules/corecpi.shi --emit json
+no_cap CORECPI {
+    version 1 from "2026-10-07";
+    rulebook "Rulebook v0.2, 2026-10-04";
+    counts "The month over month percent change in the US Consumer Price Index for all items less food and energy, seasonally adjusted, one decimal, computed from the published index.";
+    unit "percent" "percent";
+    decimals 1;
+    grade reference;
+
+    source "US Bureau of Labor Statistics, Consumer Price Index, series CUSR0000SA0L1E" {
+        page "https://data.bls.gov/timeseries/CUSR0000SA0L1E";
+        terms "US government work, public domain.";
+    }
+
+    rights clean {
+        terms_page "https://www.bls.gov/opub/copyright-information.htm";
+        clause "You are free to use our public domain material without specific permission, although we do ask that you cite the Bureau of Labor Statistics as the source.";
+        read_on "2026-10-07";
+    }
+
+    read bls "CUSR0000SA0L1E" {
+        release cpi;
+        transform pct_mom_1dp;
+    }
+
+    settle on solana "838cdWMpb2WeAT4stt7rgaBcwEcJh5ziS9P9RKLeTw7o" when final;
+}

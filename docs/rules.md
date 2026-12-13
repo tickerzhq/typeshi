@@ -21,6 +21,41 @@ Its JSON and hash are byte for byte the ones tickerz.com serves
 (`366fbd01...429018f`), and its counter reproduces every published week from the Labor
 Department's own file (`tests/rule.rs`, `tests/rules/count.test.mts`).
 
+## Monthly releases
+
+One BLS public API response can contain several series. Each rule selects one and
+specifies how to read it. For example, [jobs.shi](../rules/jobs.shi) uses
+
+```text
+read bls "CES0000000001" {
+    release empsit;
+    transform change_x1000;
+}
+```
+
+| Rule | Series | Release | Transform | Published unit |
+| --- | --- | --- | --- | --- |
+| JOBS | CES0000000001 | empsit | change_x1000 | Whole jobs added or lost since last month |
+| UNEMP | LNS14000000 | empsit | level | Percent to one decimal |
+| CPI | CUSR0000SA0 | cpi | pct_mom_1dp | Monthly percent change to one decimal |
+| CORECPI | CUSR0000SA0L1E | cpi | pct_mom_1dp | Monthly percent change to one decimal |
+
+The compiler checks the series, release, source page, units and transform together.
+Both counters use consecutive months from the same response for a change.
+A missing month breaks that pair. The price transforms use the published index
+levels and round halfway values away from zero. Compare the result to the news
+release before relying on a rounded change.
+
+```sh
+typeshi rule rules/jobs.shi --emit hash
+typeshi count rules/jobs.shi tests/fixtures/rules/bls-2026-12-13.json --since 2026-01-01 --today 2026-12-13 --json
+```
+
+The input is a [Bureau of Labor Statistics public API](https://www.bls.gov/developers/) response.
+The output uses the first date of each month and integer values in the rule’s precision.
+A recount describes that copy of the source. Later revisions can change the readings.
+A feed still needs a signed final report.
+
 ## Lean replay for daily row counts
 
 The native CLI can export a Lean 4.8.0 proof for a daily `count rows` rule that reads CSV,
