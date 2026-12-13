@@ -27,6 +27,9 @@ if (!existsSync(join(repo, "src/transpile.rs"))) {
 
 const read = (p) => readFileSync(join(repo, p), "utf8");
 writeFileSync(join(site, "public/recount/october.lean"), octoberProof());
+for (const name of ["jobs", "unemp", "cpi", "corecpi"]) {
+  copyFileSync(join(repo, "rules", name, "count.ts"), join(site, "src/generated/recount", name + ".count.ts"));
+}
 
 // The compiler, exactly as the browser loads it.
 const wasm = await import(join(site, "src/wasm/typeshi_wasm.js"));

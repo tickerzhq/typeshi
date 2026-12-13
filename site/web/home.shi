@@ -6,7 +6,7 @@ deadass HOME: Page = Page::new(
     &[
         Block::Hero(
             "What if AI could redesign its own", "programming language?",
-            "We tested 128 ways to write typeshi. Codex solved the same {correct} of {tasks} tasks with {saved}% fewer tokens.",
+            "We’re building typeshi to power every coding agent. In our first syntax experiment, Codex solved the same {correct} of {tasks} tasks with {saved}% fewer tokens.",
             "cargo install --git https://github.com/tickerzhq/typeshi",
             Link::new("/scoreboard#evolution", "See the results"),
             Link::new("/#recount", "See it in Tickerz"),
@@ -14,11 +14,17 @@ deadass HOME: Page = Page::new(
         ),
         Block::Recount(
             "How typeshi powers Tickerz",
-            "Tickerz uses typeshi to turn city filings into daily indexes. Remove one filing and see which day stops matching.",
+            "Tickerz runs typeshi counters for jobs, inflation and city records. Our goal is to run all of Tickerz on typeshi.",
             "New Orleans · October 2026 · Display only",
             &[
                 Index::new("PERM", "Permit filings"),
                 Index::new("STRPA", "Short-term rental applications"),
+            ],
+            &[
+                Index::new("JOBS", "Payroll change"),
+                Index::new("UNEMP", "Unemployment"),
+                Index::new("CPI", "Monthly inflation"),
+                Index::new("CORECPI", "Core inflation, monthly"),
             ],
             Link::new("/play/lean", "Try a proof"),
             Link::new("https://tickerz.com/recount#cities", "Data sources"),

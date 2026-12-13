@@ -2,7 +2,7 @@
 
 **What if AI could redesign its own programming language?**
 
-In the [live editor](https://typeshi.tickerz.com/#views), edit a program in structured English, code or JSON. Change the syntax and watch the program ID stay put. Turn a withdrawal into a deposit and the ID changes.
+We’re building typeshi to power every coding agent. In the [live editor](https://typeshi.tickerz.com/#views), edit a program in structured English, code or JSON. Change the syntax and watch the program ID stay put. Turn a withdrawal into a deposit and the ID changes.
 
 <p align="center">
   <a href="https://typeshi.tickerz.com/#views">
@@ -20,7 +20,7 @@ In the [live editor](https://typeshi.tickerz.com/#views), edit a program in stru
   <a href="https://typeshi.tickerz.com/play">Compile to Rust</a>
 </p>
 
-- **In production** · Tickerz uses typeshi to generate city record counters. [Replay 1,292 filings](https://typeshi.tickerz.com/#recount) from New Orleans and remove one to see which day breaks.
+- **In production** · Tickerz uses typeshi counters for jobs, unemployment, inflation and city records. [Reproduce 44 monthly readings](site/public/recount/economy.json) from the Bureau of Labor Statistics. [Replay 1,292 filings](https://typeshi.tickerz.com/#recount) from New Orleans and remove one to see which day breaks.
 - **In the lab** · [Six Codex sessions](https://typeshi.tickerz.com/scoreboard#evolution) tested an experimental grammar. A hint generated from earlier errors lifted exact matches from 6/12 to 12/12 on a fresh batch. With the hint, both grammars scored 12/12 and the selected syntax used 155 fewer visible tokens.
 - **On the web** · [Five `.shi` files](site/web/) define the site’s routes, navigation and page composition. Next.js and React render them.
 

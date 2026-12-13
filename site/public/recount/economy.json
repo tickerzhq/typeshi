@@ -1,0 +1,210 @@
+[
+  {
+    "ticker": "JOBS",
+    "asOf": "2026-12-13T01:18:36.149Z",
+    "apiUrl": "https://tickerz.com/api/v1/indices/JOBS",
+    "series": "CES0000000001",
+    "reported": [
+      {
+        "period": "2026-01-01",
+        "value": 160000
+      },
+      {
+        "period": "2026-02-01",
+        "value": -156000
+      },
+      {
+        "period": "2026-03-01",
+        "value": 214000
+      },
+      {
+        "period": "2026-04-01",
+        "value": 148000
+      },
+      {
+        "period": "2026-05-01",
+        "value": 63000
+      },
+      {
+        "period": "2026-06-01",
+        "value": 31000
+      },
+      {
+        "period": "2026-07-01",
+        "value": -10000
+      },
+      {
+        "period": "2026-08-01",
+        "value": 186000
+      },
+      {
+        "period": "2026-09-01",
+        "value": 3000
+      },
+      {
+        "period": "2026-10-01",
+        "value": 144000
+      },
+      {
+        "period": "2026-11-01",
+        "value": -6000
+      }
+    ]
+  },
+  {
+    "ticker": "UNEMP",
+    "asOf": "2026-12-13T01:37:05.471Z",
+    "apiUrl": "https://tickerz.com/api/v1/indices/UNEMP",
+    "series": "LNS14000000",
+    "reported": [
+      {
+        "period": "2026-01-01",
+        "value": 4.3
+      },
+      {
+        "period": "2026-02-01",
+        "value": 4.4
+      },
+      {
+        "period": "2026-03-01",
+        "value": 4.3
+      },
+      {
+        "period": "2026-04-01",
+        "value": 4.3
+      },
+      {
+        "period": "2026-05-01",
+        "value": 4.3
+      },
+      {
+        "period": "2026-06-01",
+        "value": 4.2
+      },
+      {
+        "period": "2026-07-01",
+        "value": 4.1
+      },
+      {
+        "period": "2026-08-01",
+        "value": 4.1
+      },
+      {
+        "period": "2026-09-01",
+        "value": 4.2
+      },
+      {
+        "period": "2026-10-01",
+        "value": 4.1
+      },
+      {
+        "period": "2026-11-01",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "ticker": "CPI",
+    "asOf": "2026-12-13T01:37:07.106Z",
+    "apiUrl": "https://tickerz.com/api/v1/indices/CPI",
+    "series": "CUSR0000SA0",
+    "reported": [
+      {
+        "period": "2026-01-01",
+        "value": 0.2
+      },
+      {
+        "period": "2026-02-01",
+        "value": 0.3
+      },
+      {
+        "period": "2026-03-01",
+        "value": 0.9
+      },
+      {
+        "period": "2026-04-01",
+        "value": 0.6
+      },
+      {
+        "period": "2026-05-01",
+        "value": 0.5
+      },
+      {
+        "period": "2026-06-01",
+        "value": -0.4
+      },
+      {
+        "period": "2026-07-01",
+        "value": 0.1
+      },
+      {
+        "period": "2026-08-01",
+        "value": 0.4
+      },
+      {
+        "period": "2026-09-01",
+        "value": 0.6
+      },
+      {
+        "period": "2026-10-01",
+        "value": 0.4
+      },
+      {
+        "period": "2026-11-01",
+        "value": -0.1
+      }
+    ]
+  },
+  {
+    "ticker": "CORECPI",
+    "asOf": "2026-12-13T01:37:08.010Z",
+    "apiUrl": "https://tickerz.com/api/v1/indices/CORECPI",
+    "series": "CUSR0000SA0L1E",
+    "reported": [
+      {
+        "period": "2026-01-01",
+        "value": 0.3
+      },
+      {
+        "period": "2026-02-01",
+        "value": 0.2
+      },
+      {
+        "period": "2026-03-01",
+        "value": 0.2
+      },
+      {
+        "period": "2026-04-01",
+        "value": 0.4
+      },
+      {
+        "period": "2026-05-01",
+        "value": 0.2
+      },
+      {
+        "period": "2026-06-01",
+        "value": 0
+      },
+      {
+        "period": "2026-07-01",
+        "value": 0.2
+      },
+      {
+        "period": "2026-08-01",
+        "value": 0.3
+      },
+      {
+        "period": "2026-09-01",
+        "value": 0.3
+      },
+      {
+        "period": "2026-10-01",
+        "value": 0.3
+      },
+      {
+        "period": "2026-11-01",
+        "value": 0.2
+      }
+    ]
+  }
+]

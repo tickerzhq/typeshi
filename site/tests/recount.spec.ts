@@ -40,3 +40,22 @@ test("the real Tickerz counters match the snapshot and catch a missing row", asy
   expect(file.suggestedFilename()).toBe("october.lean");
   expect(await file.failure()).toBeNull();
 });
+
+test("replay the monthly Tickerz readings with the four economic counters", async ({ page }) => {
+  await page.goto("/");
+  const economy = page.getByRole("region", { name: "U.S. economy" });
+  const month = economy.getByRole("combobox", { name: "Economic release month" });
+  const row = (ticker: string) => economy.getByRole("link", { name: new RegExp("\\$" + ticker + "\\b") });
+  await expect(economy).toContainText("44 of 44 readings match Tickerz");
+  await expect(month).toHaveValue("2026-11-01");
+  await expect(row("JOBS")).toContainText("-6,000");
+  await expect(row("UNEMP")).toContainText("4.0%");
+  await expect(row("CPI")).toContainText("-0.1%");
+  await expect(row("CORECPI")).toContainText("+0.2%");
+  await month.selectOption("2026-10-01");
+  // October's revised observation differs from the first print.
+  await expect(row("JOBS")).toContainText("+144,000");
+  await expect(row("CPI")).toContainText("+0.4%");
+  await expect(row("CORECPI")).toHaveAttribute("href", "https://tickerz.com/x/corecpi");
+  await expect(economy.getByRole("link", { name: "BLS data" })).toHaveAttribute("href", "/recount/bls.json");
+});

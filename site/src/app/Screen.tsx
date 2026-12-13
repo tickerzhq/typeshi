@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Glyph from "@/components/ui/Glyph";
 import CopyButton from "@/components/CopyButton";
+import Economy from "@/components/Economy";
 import Footer from "@/components/Footer";
 import HeroProof, { RuleDemo } from "@/components/HeroProof";
 import Playground from "@/components/Playground";
@@ -176,9 +177,9 @@ export function Vision({ title, href, ideas }: SectionProps & { ideas: { title: 
   );
 }
 
-export function Recount({ title, description, period, indexes, csv, sources }: {
+export function Recount({ title, description, period, indexes, series, csv, sources }: {
   title: string; description: string; period: string;
-  indexes: { ticker: keyof typeof records; label: string }[]; csv: Action; sources: Action;
+  indexes: { ticker: keyof typeof records; label: string }[]; series: { ticker: string; label: string }[]; csv: Action; sources: Action;
 }) {
   return (
     <section id="recount" aria-labelledby="recount-h" data-sec="" className="frame pt-12 md:pt-20">
@@ -188,6 +189,7 @@ export function Recount({ title, description, period, indexes, csv, sources }: {
           <p className="mt-3 mb-0 max-w-[40ch] text-lede text-ink-2">
             {description}
           </p>
+          <Economy series={series} />
           <p className="mt-6 mb-2 font-mono text-code text-ink-3">{period}</p>
           <ul className="@container m-0 list-none border-t border-line p-0">
             {indexes.map(({ ticker, label }) => {

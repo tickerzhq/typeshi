@@ -72,12 +72,14 @@ function bindings(paths, values) {
       return { title: text(title), line: text(line) };
     });
   }
-  function indexes(nodes) {
-    return list(nodes, (node) => {
+  function indexes(nodes, allowed = ["PERM", "STRPA"]) {
+    const indexes = list(nodes, (node) => {
       const [ticker, label] = ctor(node, "Index::new", 2);
-      check(["PERM", "STRPA"].includes(ticker), "unknown Tickerz index");
+      check(allowed.includes(ticker), "unknown Tickerz index");
       return { ticker, label: text(label) };
     });
+    check(new Set(indexes.map(i => i.ticker)).size === allowed.length && indexes.length === allowed.length, "incomplete or repeated indexes");
+    return indexes;
   }
   const section = { title: text, href };
   const more = { ...section, description: text, more: link };
@@ -86,7 +88,7 @@ function bindings(paths, values) {
     HOME: {
       Hero: { title: text, accent: text, description: text, install: text, primary: link, secondary: link, source: link },
       Vision: { ...section, ideas },
-      Recount: { ...heading, period: text, indexes, csv: link, sources: link },
+      Recount: { ...heading, period: text, indexes, series: (nodes) => indexes(nodes, ["JOBS", "UNEMP", "CPI", "CORECPI"]), csv: link, sources: link },
       Compiler: more, Cases: more, Checks: section, Tour: section,
     },
     LEAN: { Heading: { ...heading, linkText: text, href }, Proof: {} },
