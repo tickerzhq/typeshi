@@ -1,0 +1,255 @@
+{
+  "ticker": "LAYOFFS",
+  "asOf": "2026-12-07",
+  "candidates": [
+    {
+      "column": "c1",
+      "codeHash": "93c3caf63aa2282f9724f9c9d908aacbe1285d140bf517cf90cbb3483e94b416",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 1590
+      }
+    },
+    {
+      "column": "c2",
+      "codeHash": "d3e1c82f34ae014e3e367226425cb86f8ceeeae328d0604346fee486dabefad8",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": null
+      }
+    },
+    {
+      "column": "c3",
+      "codeHash": "eb68bc2942c9f993aba2aac3fc6fc5fea0e1b58d8c975eb3dd7e56fce818b958",
+      "weeks": 18,
+      "differences": 0,
+      "first": null
+    },
+    {
+      "column": "c4",
+      "codeHash": "5f6a277ee08b1995f2620ba90da7681fd0c5c7ca3457b54ef31f2062d0829bc6",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 401
+      }
+    },
+    {
+      "column": "c5",
+      "codeHash": "344e3656ab760476ba2103c02460d23868c65a4838169f9e34a3f2796ac96165",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 408
+      }
+    },
+    {
+      "column": "c6",
+      "codeHash": "b250242744c2bf86b199522dcb5b46677b798cd0141a5647c281e505ccc33e08",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 1507
+      }
+    },
+    {
+      "column": "c7",
+      "codeHash": "da978fd1f83bb64398923d6f652aef5c01b6e69ef899710b9aa56b8ebf276a09",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 419
+      }
+    },
+    {
+      "column": "c8",
+      "codeHash": "a49ef305a93c625ceafde3018f1e6f4f29d9e77e357520d082b7153f551552ec",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 1830269
+      }
+    },
+    {
+      "column": "c9",
+      "codeHash": "82ebef7502dcf0d07486115bba28ae97386f5c824c5dc34a27024239fb9cf146",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 6505
+      }
+    },
+    {
+      "column": "c10",
+      "codeHash": "9ba303ae0efe2c27fdb6ad2dc27c6b93b04bb91f060ae1d775e4101576c2b73a",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 4955
+      }
+    },
+    {
+      "column": "c11",
+      "codeHash": "3a1e24f1ee3faa7fcd150bbf78caa4a553fd4eec25f583ddb52d65d9a5bf45f6",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 15697
+      }
+    },
+    {
+      "column": "c12",
+      "codeHash": "7fae8512f24da84a82a0bcb9eff141418f935b04fdb301a6a7803c43e6e090d7",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 4649
+      }
+    },
+    {
+      "column": "c13",
+      "codeHash": "6d9fdccb6e288e130dade4211557fd957ca8e87a203467bae66935d626204235",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 25
+      }
+    },
+    {
+      "column": "c14",
+      "codeHash": "d31d3b20d2933a05e0fc7bea9eb0d609ee6bb54f90c27c910eb26fd4d585c647",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 25
+      }
+    },
+    {
+      "column": "c15",
+      "codeHash": "3cf1af757aebf67451de2433ac104f7b5ce1740a916aba3d425a257591648fac",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 2980
+      }
+    },
+    {
+      "column": "c16",
+      "codeHash": "517d3a22b93f8ec626b80c9a2559b3f52bd5818640db4b9deba91da63a0451da",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 2915
+      }
+    },
+    {
+      "column": "c17",
+      "codeHash": "cf3cb617d88c928c5d64ef2c3e081f6d1459b718d2c04ab3c12f80e428168eab",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 1737734
+      }
+    },
+    {
+      "column": "c18",
+      "codeHash": "816668869655b825473b9c3756e340a686eb759b9a53789df5fe20427bab7b19",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 153736771
+      }
+    },
+    {
+      "column": "c19",
+      "codeHash": "7a96feaf4387e5160d1a739238e7eddb7794cbb880faeff69dcb3f0e0873dcfc",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 52
+      }
+    },
+    {
+      "column": "c20",
+      "codeHash": "53a228868ce6445205586a840bf66adf5f681577f9f9c22d3cefdee2788b519d",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 54
+      }
+    },
+    {
+      "column": "c21",
+      "codeHash": "021116214d4b79489bcafa7b20358cfd0203450b2ff694dd6aab545fb09458ba",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": 5071
+      }
+    },
+    {
+      "column": "c22",
+      "codeHash": "90c17313194a15c1dea17bc457b7c1d6941b3f22e391228bfe14b0839f8e99f9",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": null
+      }
+    },
+    {
+      "column": "c23",
+      "codeHash": "726758ff06ef1ca18f3cd9848e1f545c785582cf160e2fdc8ae1d76e5068921c",
+      "weeks": 18,
+      "differences": 18,
+      "first": {
+        "period": "2026-08-01",
+        "expected": 172053,
+        "received": null
+      }
+    }
+  ]
+}

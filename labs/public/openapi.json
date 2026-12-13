@@ -1,0 +1,170 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tickerz Labs",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://labs.tickerz.com"
+    }
+  ],
+  "paths": {
+    "/api/challenge": {
+      "get": {
+        "summary": "Get three paired signals. Omit seed for the current round.",
+        "operationId": "challenge",
+        "parameters": [
+          {
+            "name": "seed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99999999
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get three paired signals. Omit seed for the current round.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid inputs or unavailable results"
+          }
+        }
+      }
+    },
+    "/api/score": {
+      "get": {
+        "summary": "Score a permutation against held-out routes.",
+        "operationId": "score",
+        "parameters": [
+          {
+            "name": "seed",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99999999
+            }
+          },
+          {
+            "name": "map",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Permutation of 0123",
+              "enum": [
+                "0123",
+                "0132",
+                "0213",
+                "0231",
+                "0312",
+                "0321",
+                "1023",
+                "1032",
+                "1203",
+                "1230",
+                "1302",
+                "1320",
+                "2013",
+                "2031",
+                "2103",
+                "2130",
+                "2301",
+                "2310",
+                "3012",
+                "3021",
+                "3102",
+                "3120",
+                "3201",
+                "3210"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Score a permutation against held-out routes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid inputs or unavailable results"
+          }
+        }
+      }
+    },
+    "/api/experiments": {
+      "get": {
+        "summary": "Run a small neural swap and replay the typeshi claims counter.",
+        "operationId": "experiments",
+        "parameters": [
+          {
+            "name": "seed",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99999999
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Run a small neural swap and replay the typeshi claims counter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid inputs or unavailable results"
+          }
+        }
+      }
+    },
+    "/api/runs": {
+      "get": {
+        "summary": "Read recent timed rounds and running strategy scores.",
+        "operationId": "runs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Read recent timed rounds and running strategy scores.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid inputs or unavailable results"
+          }
+        }
+      }
+    }
+  }
+}

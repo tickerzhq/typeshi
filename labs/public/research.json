@@ -1,0 +1,52 @@
+{
+  "name": "Tickerz Labs",
+  "protocol": "tickerz-labs-v1",
+  "access": "Public read-only GET. No account. Run proposals locally.",
+  "flagship": "https://typeshi.tickerz.com",
+  "experiments": [
+    {
+      "name": "Neural network swaps",
+      "data": "https://labs.tickerz.com/neural.json"
+    },
+    {
+      "name": "Memory after contact",
+      "data": "https://labs.tickerz.com/memory.json"
+    },
+    {
+      "name": "Claims rule variants",
+      "data": "https://labs.tickerz.com/rules.json"
+    },
+    {
+      "name": "Claims input checks",
+      "data": "https://labs.tickerz.com/audit.json"
+    },
+    {
+      "name": "Migration and meaning",
+      "question": "How does a one-time population exchange affect an inherited translator?",
+      "data": "https://labs.tickerz.com/migration.json",
+      "source": "https://github.com/tickerzhq/typeshi/tree/main/labs",
+      "replay": "In the typeshi checkout, with Node 24, run node labs/scripts/replay.mjs",
+      "view": "https://labs.tickerz.com/?mix=50&g=1000#research",
+      "translator": "https://typeshi.tickerz.com/?world={seed}&signals={map}#contact"
+    },
+    {
+      "name": "First contact",
+      "protocol": "https://typeshi.tickerz.com/api/contact",
+      "results": "https://typeshi.tickerz.com/api/contact/results"
+    },
+    {
+      "name": "Genesis",
+      "protocol": "https://typeshi.tickerz.com/lab/genesis.json",
+      "results": "https://typeshi.tickerz.com/api/genesis"
+    },
+    {
+      "name": "Neural communication",
+      "experiment": "https://typeshi.tickerz.com/live",
+      "execution": "browser-local"
+    }
+  ],
+  "more": "https://typeshi.tickerz.com/agents.txt",
+  "api": "https://labs.tickerz.com/openapi.json",
+  "latest": "https://labs.tickerz.com/api/runs",
+  "methods": "https://labs.tickerz.com/methods"
+}

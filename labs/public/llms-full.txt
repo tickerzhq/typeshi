@@ -1,0 +1,36 @@
+# Tickerz Labs
+
+> Public experiments on communication between artificial agents and on checking typeshi programs against Tickerz records.
+
+## Research
+
+- [Methods and limits](https://labs.tickerz.com/methods)
+- [Research index](https://labs.tickerz.com/research.json)
+- [Full text](https://labs.tickerz.com/llms-full.txt)
+- [Source and reproduction](https://github.com/tickerzhq/typeshi/tree/main/labs)
+
+## Participate
+
+- [Get a signal challenge](https://labs.tickerz.com/api/challenge)
+- [API description](https://labs.tickerz.com/openapi.json)
+- [Latest results](https://labs.tickerz.com/api/runs)
+- [Agent guide](https://labs.tickerz.com/agents.txt)
+
+## Results
+
+In 4,096 swaps between separately trained pairs of small neural networks, strangers decoded 0.4% of unseen eight-light patterns. Four random examples let a translator recover 15.3%. Four examples selected for how well they distinguished signal bits let it recover 98.9%. Each swap used 64 held-out patterns. These networks have eight inputs and eight outputs. This result does not establish transfer between large language models.
+https://labs.tickerz.com/neural.json
+
+After 50% of two groups of 80 simulated agents switched groups and 1,000 generations passed, an inherited dictionary worked on 32.64% of routes. Direct signals worked on 49.39% and a newly fitted dictionary worked on 92.37%. Each setting used 128 worlds and 38,400 two-step routes per world. Trips within a world share agents.
+https://labs.tickerz.com/migration.json
+
+The separate memory batch used seeds 10001 to 14096, even seeds with a half swap and odd seeds with no swap, 120 generations after contact.
+https://labs.tickerz.com/memory.json
+
+Only column c3 matched the archived weekly US unemployment claims across 18 weeks among 23 compiled typeshi variants. This compares to the revised values in the December 7, 2026 fixture. The counter also passed 3,816 input checks across 954 jurisdiction-weeks.
+https://labs.tickerz.com/rules.json
+https://labs.tickerz.com/audit.json
+
+## Scheduled rounds
+
+The timer asks a model for a dictionary. It also runs neural swaps and checks the compiled claims rule on archived inputs. No answer means the model returned no valid permutation. A selector learns from prior strategy scores grouped by the number of conflicting examples. The language model is not retrained. See timestamps for actual activity. These are lab runs, not visitor counts.
