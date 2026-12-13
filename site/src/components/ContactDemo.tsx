@@ -1,5 +1,6 @@
 "use client";
 
+import Disclosure from "@/components/ui/Disclosure";
 import inheritance from "../../public/lab/inheritance.json";
 
 import { useState } from "react";
@@ -24,38 +25,42 @@ export default function ContactDemo({ worlds }: Pick<Study, "worlds">) {
   const path = received.map(s => world.read[s]);
   const match = path[0] === 3 && path[1] === 0;
   return (
-    <div id="contact" className="min-w-0 overflow-hidden rounded-card border border-line-strong bg-terminal [overflow-wrap:anywhere]">
-      <div className="flex flex-wrap items-center justify-between gap-x-2 border-b border-line pr-1 pl-4 sm:pl-6">
-        <Link href={`/world?seed=${world.seed}&g=120`} className="inline-flex min-h-11 items-center gap-1 text-small font-medium no-underline hover:text-brand-text">First contact <Glyph name="out" /></Link>
-        <div className="ml-auto flex max-w-full items-center font-mono text-label text-ink-2">
-          <button className={arrow} aria-label="Previous world" onClick={() => setIndex((index+worlds.length-1)%worlds.length)}><Glyph name="back" /></button>
-          World {world.seed} / {worlds.length}
-          <button className={arrow} aria-label="Next world" onClick={() => setIndex((index+1)%worlds.length)}><Glyph name="next" /></button>
-        </div>
-      </div>
-      <div aria-live="polite" aria-atomic="true">
-        <div className="pt-3 sm:pt-5">
-          <ContactArt key={world.seed + round.map} path={path} seed={world.seed} sent={sent} received={received} />
-          <div className="grid grid-cols-2 gap-y-1 px-1 pb-5 text-center text-small sm:pb-6">
-            <div><span className="block text-ink-2">Agent A sends</span><span className="text-brand-text">West, then north</span></div>
-            <div><span className="block text-ink-2">Agent B reads</span><span className={match ? "text-brand-text" : "text-warn"}>{names[path[0]][0].toUpperCase()+names[path[0]].slice(1)}, then {names[path[1]]}</span></div>
+    <div id="contact" className="home-half overflow-hidden rounded-card border border-line-strong bg-terminal [overflow-wrap:anywhere] md:row-span-2 md:grid md:grid-rows-subgrid md:self-stretch">
+      <div className="@container self-center">
+        <div className="flex flex-wrap items-center justify-between gap-x-1 border-b border-line py-1 pl-4 @[26rem]:pr-3 @[26rem]:pl-6">
+          <Link href={`/world?seed=${world.seed}&g=120`} className="inline-flex min-h-11 items-center gap-1 text-small font-medium no-underline hover:text-brand-text">First contact <span className="hidden @[20rem]:flex"><Glyph name="out" /></span></Link>
+          <div className="ml-auto flex max-w-full items-center font-mono text-label text-ink-2">
+            <button className={arrow} aria-label="Previous world" onClick={() => setIndex((index+worlds.length-1)%worlds.length)}><Glyph name="back" /></button>
+            <span className="min-w-[9ch] text-center @[20rem]:min-w-[15ch]"><span className="sr-only @[20rem]:not-sr-only">World </span>{world.seed} / {worlds.length}</span>
+            <button className={arrow} aria-label="Next world" onClick={() => setIndex((index+1)%worlds.length)}><Glyph name="next" /></button>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-raised px-4 py-3 sm:px-6 sm:py-4">
-          <div>
-            <div className="flex items-center gap-2 text-section leading-tight tracking-tight tabular-nums">
-              {translated && <><span className="text-ink-3">{rate(world.rounds[0])}</span><Glyph name="next" className="text-ink-3" /></>}
-              <span className={translated ? "text-brand-text" : ""}>{rate(round)}</span>
+        <div aria-live="polite" aria-atomic="true">
+          <div className="pt-3 @[26rem]:pt-5">
+            <ContactArt key={world.seed + round.map} path={path} seed={world.seed} sent={sent} received={received} />
+            <div className="grid grid-cols-2 gap-y-1 pb-5 text-center text-small @[26rem]:pb-6">
+              <div><span className="block text-ink-2">Agent A sends</span><span className="text-brand-text">West, then north</span></div>
+              <div><span className="block text-ink-2">Agent B reads</span><span className={match ? "text-brand-text" : "text-warn"}>{names[path[0]][0].toUpperCase()+names[path[0]].slice(1)}, then {names[path[1]]}</span></div>
             </div>
-            <p className="m-0 text-small text-ink-2"><a href="#findings">Routes completed</a></p>
           </div>
-          <button onClick={() => setTranslated(!translated)} className="inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-line-strong bg-page px-4 text-small font-medium text-ink hover:border-brand-text">
-            <Glyph name={translated ? "reset" : "shuffle"} /> {translated ? "Undo translation" : "Translate signals"}
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-raised px-4 py-3 @[26rem]:px-6 @[26rem]:py-4">
+            <div>
+              <div className="flex items-center gap-1 text-section font-medium leading-tight tracking-tight tabular-nums @[26rem]:gap-2">
+                {translated && <><span className="text-small font-normal text-ink-2 @[26rem]:text-subhead">{rate(world.rounds[0])}</span><Glyph name="next" className="text-ink-3" /></>}
+                <span className={translated ? "text-brand-text" : ""}>{rate(round)}</span>
+              </div>
+              <p className="m-0 text-small text-ink-2"><a href="#findings">Routes completed</a></p>
+            </div>
+            <button onClick={() => setTranslated(!translated)} aria-label={translated ? "Undo translation" : "Translate signals"}
+              className="inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-line-strong bg-page px-3 text-small font-medium text-ink transition-colors hover:border-brand-text hover:bg-hover @[26rem]:px-4">
+              <Glyph name={translated ? "reset" : "shuffle"} />
+              <span>{translated ? "Undo" : "Translate"}<span className="hidden @[21rem]:inline">{translated ? " translation" : " signals"}</span></span>
+            </button>
+          </div>
         </div>
       </div>
       {translated && (
-        <div className="border-t border-line px-4 py-3 text-small text-ink-2 sm:px-6">
+        <div className="border-t border-line px-4 pt-4 pb-1 text-small text-ink-2 sm:px-6">
           <p className="m-0">Another agent can use this translator without seeing the examples. Lean checks that all four signals survive a round trip.</p>
           <div className="flex flex-wrap gap-x-5">
             {[["shi", source], ["lean", proof]].map(([extension, data]) =>
@@ -71,7 +76,6 @@ export default function ContactDemo({ worlds }: Pick<Study, "worlds">) {
   );
 }
 
-const half = "col-span-full min-w-0 md:col-span-4 lg:col-span-6";
 const action = "inline-flex min-h-11 items-center gap-1 text-small no-underline hover:underline";
 type LinkData = { href:string; label:string };
 
@@ -86,9 +90,9 @@ export function Results({ study, title, description, later, takeaway, explore, g
   const {generation, apart, mixed} = inheritance.summary[step];
   const elapsed = (generation - inheritance.summary[0].generation).toLocaleString("en-US");
   return (
-    <section id="findings" aria-labelledby="findings-h" data-sec="" className="frame pt-8 md:pt-14">
-      <div className="grid-page gap-y-5 border-t border-line pt-6 md:pt-8">
-        <div className={half}>
+    <section id="findings" aria-labelledby="findings-h" data-sec="" className="frame pt-8 md:pt-12">
+      <div className="home-row">
+        <div className="home-copy">
           <h2 id="findings-h" className="m-0 text-section font-medium leading-tight tracking-tight">{future ? later : title}</h2>
           <p className="mt-3 mb-2 max-w-[43ch] text-lede text-ink-2">{future ? takeaway : description}</p>
           <div className="flex flex-wrap gap-x-5">
@@ -99,7 +103,7 @@ export function Results({ study, title, description, later, takeaway, explore, g
             <Link className={`${action} text-ink-2`} href={guest.href}>{guest.label} <Glyph name="next" /></Link>
           </div>
         </div>
-        <div id="scores" className={half}>
+        <div id="scores" className="home-half">
           {future ? (
             <>
               <table className="w-full table-fixed border-collapse text-right text-small tabular-nums">
@@ -120,14 +124,14 @@ export function Results({ study, title, description, later, takeaway, explore, g
             </>
           ) : (
             <>
-              <div className="mb-3 flex flex-wrap justify-between gap-1 text-small text-ink-2"><span>Shared examples</span><span>Routes completed</span></div>
-              {totals.map((round, n) => <div key={n} className="grid min-h-10 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 font-mono text-code">
+              <div className="mb-2 flex flex-wrap justify-between gap-1 border-b border-line pb-3 text-small font-medium text-ink-2"><span>Shared examples</span><span>Routes completed</span></div>
+              {totals.map((round, n) => <div key={n} className="grid min-h-10 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 font-mono text-small">
                 <span>{n}</span>
-                <span className="block h-3 bg-raised"><span className={n === 3 ? "block h-full bg-brand" : "block h-full bg-ink-3"} style={{width:rate(round)}} /></span>
+                <span className="block h-3 overflow-hidden rounded-tag bg-raised"><span className={n === 3 ? "block h-full rounded-tag bg-brand" : "block h-full rounded-tag bg-ink-3"} style={{width:rate(round)}} /></span>
                 <span className={`min-w-[6ch] text-right ${n===3 ? "text-brand-text" : ""}`}>{rate(round)}</span>
               </div>)}
               <details className="mt-3 border-t border-line text-small text-ink-2">
-                <summary className="min-h-11 cursor-pointer py-3 text-ink">How we tested {count} worlds</summary>
+                <Disclosure>How we tested {count} worlds</Disclosure>
                 <p>Two groups of 80 simulated agents evolved apart for 120 generations. We matched their most common signals for north, east and south, in that order. We kept west hidden.</p>
                 <p>Each route starts west, then takes one other direction. Both steps must work for the same pair. The picture shows the first pair. The chart counts all {totals[0].total.toLocaleString("en-US")} routes in both directions.</p>
                 <p>Three examples helped in {improved} worlds, tied in {count-improved-worse} and hurt in {worse}. The translator tries all 24 ways to pair four signals and picks the first best fit. This tests a small, fixed vocabulary.</p>

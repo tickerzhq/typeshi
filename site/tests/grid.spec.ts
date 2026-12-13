@@ -14,7 +14,7 @@ async function lines(page: Page) {
   return page.evaluate(() => {
     const vw = document.documentElement.clientWidth;
     const frame = Math.min(vw, 1440);
-    const gutter = vw <= 900 ? 16 : 48;
+    const gutter = vw >= 1100 ? 48 : vw >= 600 ? 32 : 16;
     const cols = vw >= 1100 ? 12 : vw >= 600 ? 8 : 4;
     const left = (vw - frame) / 2 + gutter;
     const col = (frame - 2 * gutter - (cols - 1) * 16) / cols;
@@ -111,3 +111,68 @@ for (const width of WIDTHS) {
     await ctx.close();
   });
 }
+
+test("navigation fits and the first exchange stays in place as the proof opens", async ({ page }, info) => {
+  test.setTimeout(60_000);
+  test.skip(info.project.name !== "desktop", "sets its own viewport");
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const hero = page.locator("section[aria-labelledby=hero-h]");
+  const button = page.getByRole("button", { name: "Translate signals" });
+  const undo = page.getByRole("button", { name: "Undo translation" });
+  const mark = page.locator("header").getByText("typeshi", { exact: true });
+  const nav = page.getByRole("navigation", { name: "primary", includeHidden: true });
+  const top = (selector: string) => page.locator(selector).evaluate(el => el.getBoundingClientRect().top + window.scrollY);
+  await page.getByRole("button", { name: "Previous world" }).click();
+  await expect(page.locator("#contact")).toContainText("128 / 128");
+
+  for (const width of [320, 360, 390, 599, 600, 899, 900, 901, 1024, 1099, 1100, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const grid = await lines(page);
+    expect(await mark.evaluate(e => e.scrollWidth <= e.clientWidth), `wordmark fits at ${width}`).toBe(true);
+    expect(await nav.isVisible()).toBe(width >= 1100);
+    if (width >= 1100) {
+      const box = (await nav.boundingBox())!;
+      expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1);
+    }
+    const headline = (await hero.locator("h1").boundingBox())!;
+    expect(Math.abs(headline.x - grid.left)).toBeLessThan(1);
+    const start = (await hero.getByRole("link", { name: "Evolve a program" }).boundingBox())!;
+    const live = (await hero.getByRole("link", { name: "Watch live" }).boundingBox())!;
+    expect(start.y, `actions align at ${width}`).toBe(live.y);
+    const first = (await hero.getByRole("link", { name: "First contact" }).boundingBox())!;
+    const next = (await hero.getByRole("button", { name: "Next world" }).boundingBox())!;
+    expect(first.y, `world selector fits at ${width}`).toBe(next.y);
+    const titleY = await top("#hero-h");
+    const buttonY = await top("#contact button[aria-label='Translate signals']");
+    const labelY = await top("#contact a[href='#findings']");
+    expect(labelY - buttonY, `score and action share a row at ${width}`).toBeGreaterThanOrEqual(0);
+    expect(labelY - buttonY).toBeLessThan(44);
+    await button.click();
+    await expect(undo).toBeVisible();
+    expect(Math.abs(await top("#hero-h") - titleY), `headline stays put at ${width}`).toBeLessThan(1);
+    expect(Math.abs(await top("#contact button[aria-label='Undo translation']") - buttonY), `control stays put at ${width}`).toBeLessThan(1);
+    await undo.click();
+  }
+});
+
+test("the open menu reflows with large type and returns focus", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "sets its own viewport");
+  await page.goto("/");
+  const menu = page.getByRole("button", { name: "Open the menu" });
+  const dialog = page.getByRole("dialog", { name: "Menu" });
+  for (const [width, scale] of [[320, 100], [320, 200], [390, 200], [901, 100]]) {
+    await page.setViewportSize({ width, height: 640 });
+    await page.evaluate(s => { document.documentElement.style.fontSize = s + "%"; }, scale);
+    await menu.click();
+    await expect(dialog).toBeVisible();
+    const clipped = await dialog.locator("a, button").evaluateAll(controls =>
+      controls.filter(el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+        .map(el => el.textContent?.trim()));
+    expect(clipped, `menu at ${width}px and ${scale}%`).toEqual([]);
+    await dialog.getByRole("link", { name: "Take the tour" }).scrollIntoViewIfNeeded();
+    await expect(dialog.getByRole("link", { name: "Take the tour" })).toBeInViewport();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+  }
+});
