@@ -1,10 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-
-/** Tickerz's arrow out of a section heading: up and to the right, 14px, in the second text tone. */
-export function Arrow({ className = "size-3.5" }: { className?: string }) {
-  return <ArrowUpRight className={className} strokeWidth={1.75} aria-hidden="true" />;
-}
+import Glyph from "@/components/ui/Glyph";
 
 /**
  * A section, as tickerz.com's home draws them (tk-sec, tk-rule, tk-h2), with its numbers: 80px of space (48px under
@@ -29,10 +24,8 @@ export default function Section({
   const word = href ? (
     <Link href={href} className="group inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-3 text-inherit no-underline md:min-h-0">
       {title}
-      <ArrowUpRight
-        className="size-3.5 text-ink-2 transition-[color,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
-        strokeWidth={1.75}
-        aria-hidden="true"
+      <Glyph name="out" size="md"
+        className="text-ink-2 transition-[color,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
       />
     </Link>
   ) : (

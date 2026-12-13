@@ -1,0 +1,267 @@
+import Footer from "@/components/Footer";
+import ReadingFrame from "@/components/ReadingFrame";
+import PageHead from "@/components/PageHead";
+import pilot from "./pilot.json";
+import followup from "./feedback.json";
+import repair from "./repair.json";
+import runs from "./runs.json";
+import s from "./scoreboard.module.css";
+
+// The experiments have separate, replayable records. runs.json belongs to bench/publish.mjs.
+type Run = { date: string; commit: string; mode: string; summary: Record<string, unknown> | null } & Record<string, unknown>;
+const S = runs.suites as unknown as Record<string, Run | null>;
+const REPO = "https://github.com/tickerzhq/typeshi";
+const EVIDENCE = `${REPO}/tree/main/site/experiments`;
+
+function Stamp({ run }: { run: Run }) {
+  return (
+    <p className={s.stamp}>
+      run <time dateTime={run.date}>{run.date.slice(0, 16).replace("T", " ")} UTC</time> at{" "}
+      <a href={`${REPO}/commit/${run.commit}`}>
+        <code>{run.commit.slice(0, 7)}</code>
+      </a>
+    </p>
+  );
+}
+
+function NotRun({ what, needs }: { what: string; needs: string }) {
+  return (
+    <p className={s.notrun}>
+      <strong>Unmeasured.</strong> {what} Needs {needs}.
+    </p>
+  );
+}
+
+const yes = (b: unknown) => (b ? "yes" : "no");
+
+const ex = S.exploits as (Run & { cases: { exploit: string; lost: string; expected: string; refused: boolean; matched: boolean }[]; comparators: { lang: string; status: string; reason: string }[] }) | null;
+const rt = S.roundtrip as (Run & { views: { view: string; programs: number; lossless: boolean }[] }) | null;
+const sp = S.speed as (Run & { check: { target: string; runs: number; medianMs: number }[]; sourceSize: { note: string; rows: { example: string; shiTokens: number; rustTokens: number; tokenRatio: number }[] }; unmeasured: { metric: string; reason: string }[] }) | null;
+const tg = S.targets as (Run & { rules: { source: string; outputs: Record<string, number | null>; produced: number; total: number }[] }) | null;
+const tl = S.tools as (Run & { tools: { lang: string; present: boolean; version: string | null; binary?: string; source?: string }[] }) | null;
+const fx = S.fixrate;
+const vf = S.verify;
+const ev = S.evolve;
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <ReadingFrame
+        here="/scoreboard"
+        toc={[
+          ["evolution", "Agent pilot"],
+          ["repair-h", "Rule repair"],
+          ["exploits-h", "Exploits refused"],
+          ["views-h", "Lossless views"],
+          ["speed-h", "Check time and size"],
+          ["targets-h", "Targets from one source"],
+          ["tools-h", "Who was measured"],
+          ["model-h", "Model runs"],
+        ]}
+      >
+        <PageHead title="the scoreboard">
+          Try the <a href="/#views">language prototype</a>. Inspect the <a href={EVIDENCE}>experiments</a> and{" "}
+          <a href={`${REPO}/tree/main/bench`}>compiler benchmarks</a> behind the numbers.
+        </PageHead>
+        {children}
+      </ReadingFrame>
+      <Footer />
+    </>
+  );
+}
+
+type Score = typeof pilot.outputs.A;
+function Scores({ rows }: { rows: [string, Score][] }) {
+  return (
+    <div className={s.scroll}>
+      <table className={s.table}>
+        <thead><tr><th>View</th><th>Exact</th><th>Tokens</th><th>Exact / 1k</th></tr></thead>
+        <tbody>{rows.map(([label, score]) => (
+          <tr key={label}>
+            <th scope="row">{label}</th><td>{score.correct}/{score.total}</td>
+            <td>{score.tokens.toLocaleString("en-US")}</td><td>{score.perThousand.toFixed(2)}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
+}
+
+export function Pilot() {
+  const { A, B, C } = pilot.outputs;
+  const { D, E, F } = followup.outputs;
+  return (
+    <section aria-labelledby="evolution" className={s.section}>
+      <h2 id="evolution" className={s.h2}>Can a language improve itself?</h2>
+      <p className={s.stamp}>Codex pilot · Dec 13, 2026 · <a href={`${EVIDENCE}/syntax`}>Prompts, replies and grader</a></p>
+      <p>We tested 128 syntax mutations on six examples. The search kept shorter versions only when all six translated back exactly. Then three fresh Codex sessions each wrote the same {B.total} new programs in a different view.</p>
+      <Scores rows={[["Original code", A], [B.view, B], ["English", C]]} />
+      <p><strong>{((1 - B.tokens / A.tokens) * 100).toFixed(1)}% fewer tokens, same accuracy.</strong> All three sessions missed the same {B.misses.length} programs. They wrote digits where the parser expected the names <code>one</code> and <code>zero</code>.</p>
+      <h3 className={s.h3}>What changed with feedback?</h3>
+      <p>A script detected that pattern and added one instruction to preserve those names. Three more sessions tried {E.total} fresh tasks. Half tested that mistake. The grader stayed the same.</p>
+      <Scores rows={[[D.view, D], [E.view + " + hint", E], ["Original + hint", F]]} />
+      <p>Both grammars reached {E.correct}/{E.total} with the hint. The selected grammar used {F.tokens - E.tokens} fewer tokens. <a href="/#views">Try {E.view} with Change syntax.</a></p>
+      <p className={s.note}>One batch per session. Exact means the entire parsed program matched. Tokens count the visible task and reply using <code>o200k_base</code>. This small grammar test measures neither billed usage nor general coding ability.</p>
+    </section>
+  );
+}
+
+export function Repair() {
+  return (
+    <section aria-labelledby="repair-h" className={s.section}>
+      <h2 id="repair-h" className={s.h2}>Can compiler feedback repair a rule?</h2>
+      <p className={s.stamp}>Synthetic test · Dec 13, 2026 · <a href={`${EVIDENCE}/repair`}>Replay the search</a></p>
+      <p>We changed the week ending, seasonal adjustment or both in {repair.cases} copies of the <code>$LAYOFFS</code> rule. Each search tried up to {repair.maxAttempts} edits.</p>
+      <div className={s.scroll}>
+        <table className={s.table}>
+          <thead><tr><th>Search</th><th>Repaired</th><th>Attempts</th></tr></thead>
+          <tbody>
+            <tr><td>Restart each time</td><td>{repair.control.repaired}/{repair.cases}</td><td>{repair.control.attempts}</td></tr>
+            <tr><td>Keep edits that reduce errors</td><td>{repair.feedback.repaired}/{repair.cases}</td><td>{repair.feedback.attempts}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p className={s.note}>The restart strategy can fix only one field. The other {repair.twoFields} cases require two edits. Both searches use the real compiler on one rule template. Neither uses a model.</p>
+    </section>
+  );
+}
+
+export function Refusals() {
+  return (
+    <section aria-labelledby="exploits-h" className={s.section}>
+      <h2 id="exploits-h" className={s.h2}>exploits refused</h2>
+      {ex ? (
+        <>
+          <Stamp run={ex} />
+          <p className={s.big}>
+            {String(ex.summary?.refused)} of {String(ex.summary?.total)} refused, {String(ex.summary?.matched)} with the
+            check the post-mortem points to.
+          </p>
+          <div className={s.scroll}>
+            <table className={s.table}>
+              <thead><tr><th>exploit</th><th>lost</th><th>check</th><th>refused</th></tr></thead>
+              <tbody>
+                {ex.cases.map((c) => (
+                  <tr key={c.exploit}><td>{c.exploit}</td><td>{c.lost}</td><td><code>{c.expected}</code></td><td>{c.matched ? "yes" : c.refused ? "other check" : "no"}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className={s.note}>
+            Control: {String(ex.summary?.falsePositiveControl)}. Not compared yet: {ex.comparators.map((c) => c.lang).join(", ")}. {(ex.comparators[0]?.reason ?? "").replace(/^./, (c) => c.toUpperCase())}.
+          </p>
+        </>
+      ) : <NotRun what="The exploit run" needs="a clean run of node bench/run.mjs exploits" />}
+    </section>
+  );
+}
+
+export function Views() {
+  return (
+    <section aria-labelledby="views-h" className={s.section}>
+      <h2 id="views-h" className={s.h2}>lossless views</h2>
+      {rt ? (
+        <>
+          <Stamp run={rt} />
+          <p>One typed tree, three ways to read it. A view ships only if every program reads back to the same tree.</p>
+          <div className={s.scroll}>
+            <table className={s.table}>
+              <thead><tr><th>view</th><th>programs</th><th>lossless</th></tr></thead>
+              <tbody>{rt.views.map((v) => <tr key={v.view}><td><code>{v.view}</code></td><td>{v.programs}</td><td>{yes(v.lossless)}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </>
+      ) : <NotRun what="The round-trip run" needs="a clean run of node bench/run.mjs roundtrip" />}
+    </section>
+  );
+}
+
+export function Speed() {
+  return (
+    <section aria-labelledby="speed-h" className={s.section}>
+      <h2 id="speed-h" className={s.h2}>check time and size</h2>
+      {sp ? (
+        <>
+          <Stamp run={sp} />
+          <div className={s.scroll}>
+            <table className={s.table}>
+              <thead><tr><th>typeshi check on</th><th>runs</th><th>median</th></tr></thead>
+              <tbody>{sp.check.map((c) => <tr key={c.target}><td><code>{c.target}</code></td><td>{c.runs}</td><td>{c.medianMs} ms</td></tr>)}</tbody>
+            </table>
+          </div>
+          <div className={s.scroll}>
+            <table className={s.table}>
+              <thead><tr><th>program</th><th>typeshi tokens</th><th>Rust tokens</th><th>ratio</th></tr></thead>
+              <tbody>{sp.sourceSize.rows.map((r) => <tr key={r.example}><td><code>{r.example.split("/").slice(-3, -2)[0]}</code></td><td>{r.shiTokens}</td><td>{r.rustTokens}</td><td>{r.tokenRatio}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p className={s.note}>{sp.sourceSize.note}</p>
+          <ul className={s.note}>{sp.unmeasured.map((u) => <li key={u.metric}>Not measured: {u.metric}. {u.reason}.</li>)}</ul>
+        </>
+      ) : <NotRun what="The timing run" needs="a clean run of node bench/run.mjs speed" />}
+    </section>
+  );
+}
+
+export function Targets() {
+  return (
+    <section aria-labelledby="targets-h" className={s.section}>
+      <h2 id="targets-h" className={s.h2}>targets from one source</h2>
+      {tg ? (
+        <>
+          <Stamp run={tg} />
+          {tg.rules.map((r) => (
+            <p key={r.source}>
+              <code>{r.source}</code> produced {r.produced} of {r.total} outputs: {Object.entries(r.outputs).filter(([, v]) => v !== null).map(([k]) => k).join(", ")}.
+            </p>
+          ))}
+        </>
+      ) : <NotRun what="The targets run" needs="a clean run of node bench/run.mjs targets" />}
+    </section>
+  );
+}
+
+export function Tools() {
+  return (
+    <section aria-labelledby="tools-h" className={s.section}>
+      <h2 id="tools-h" className={s.h2}>who was measured</h2>
+      {tl ? (
+        <>
+          <Stamp run={tl} />
+          <p>Toolchains on the machine that ran the bench. A missing one is a comparison not made, not a win. Tool names were checked against each project&apos;s own docs; MAGE is a weak match, Djinnlang has published no tool, and no language called Zi was found.</p>
+          <div className={s.scroll}>
+            <table className={s.table}>
+              <thead><tr><th>language</th><th>name checked</th><th>tool found</th><th>version</th></tr></thead>
+              <tbody>{tl.tools.map((t) => <tr key={t.lang}><td>{t.lang}</td><td>{t.binary ?? ""}</td><td>{yes(t.present)}</td><td>{t.version ?? ""}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </>
+      ) : <NotRun what="The tools probe" needs="a clean run of node bench/run.mjs tools" />}
+    </section>
+  );
+}
+
+export function Models() {
+  return (
+    <section aria-labelledby="model-h" className={s.section}>
+      <h2 id="model-h" className={s.h2}>model runs</h2>
+      <h3 className={s.h3}>fixed in one try from the error alone</h3>
+      {fx ? (<><Stamp run={fx} /><p>{JSON.stringify(fx.summary)}</p></>) : <NotRun what="14 tasks are ready: 6 fixtures and the 8 exploits, with a grader checked against reference fixes." needs="AI_GATEWAY_API_KEY or ANTHROPIC_API_KEY" />}
+      <h3 className={s.h3}>AlgoVeri and VerifyThisBench</h3>
+      {vf ? (<><Stamp run={vf} /><p>{JSON.stringify(vf.summary)}</p></>) : <NotRun what="AlgoVeri and VerifyThisBench have no published TypeShi pass rate. The VerifyThisBench adapter currently counts input rows." needs="a model key, pinned verifiers and a complete benchmark adapter" />}
+      <h3 className={s.h3}>Live syntax benchmark</h3>
+      <p>
+        The <a href={`${REPO}/blob/main/bench/evolve/evolve.mjs`}>algorithm</a> mutates the grammar.
+        Every example must translate back to the same program. Then an agent tries each task in both
+        the old and new syntax. Only an exact match counts. A variant wins if it produces more correct
+        programs per 1,000 tokens across prompts and replies.
+      </p>
+      {ev ? (<><Stamp run={ev} /><p>{JSON.stringify(ev.summary)}</p></>) : (
+        <p className={s.notrun}>
+          <strong>Unmeasured.</strong> The original <a href={`${REPO}/tree/main/bench/generations`}>three generations</a> ran
+          without a model. The separate <a href="#evolution">Codex pilot</a> uses saved batches and a public tokenizer.
+        </p>
+      )}
+    </section>
+  );
+}

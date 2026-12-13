@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import web from "@/generated/web.json";
 
 const LLMS = { "text/plain": "/llms.txt" };
 
@@ -20,9 +21,7 @@ export function pageMeta({ path, title, description }: { path: string; title: st
 
 /** The home's, which is also every page's fallback. */
 export const homeMeta = {
-  title: "typeshi · Proven to do what you meant.",
-  description:
-    "A programming language for people and AI agents. Check a rule against its code, compile Solana programs and export daily counts with a Lean proof and a receipt.",
-  social: "A programming language for people and AI agents. Write the rule alongside the code and let the compiler catch contradictions.",
+  ...web.home,
+  social: "We tested 128 syntax changes. Try the one that used fewer tokens.",
   alternates: LLMS,
 };

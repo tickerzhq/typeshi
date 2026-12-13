@@ -2,12 +2,10 @@
 
 import Link from "next/link";
 import type { RefObject } from "react";
-import { X } from "lucide-react";
+import Glyph from "@/components/ui/Glyph";
 import Sheet, { SheetClose } from "@/components/ui/Sheet";
 import { MORE, PAGES } from "@/lib/pages";
 import { Mark } from "./SiteHeader";
-
-const ICON = { size: 20, strokeWidth: 1.5, "aria-hidden": true } as const;
 
 /**
  * The phone menu, tickerz.com's (src/components/v2/PhoneMenu.tsx) with typeshi's pages: a full-screen sheet with its
@@ -36,7 +34,7 @@ export default function PhoneMenu({
             <Mark version={version} />
           </Link>
           <SheetClose className="-mr-3 grid size-11 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink-2 hover:text-ink" aria-label="Close the menu">
-            <X {...ICON} />
+            <Glyph name="close" size="md" />
           </SheetClose>
         </div>
       </div>
@@ -53,7 +51,7 @@ export default function PhoneMenu({
                     className="-mx-2 flex min-h-16 items-center gap-4 rounded-card px-2 py-2 text-ink no-underline hover:bg-raised aria-[current=page]:bg-raised"
                   >
                     <span className="grid size-11 shrink-0 place-items-center rounded-control border border-line bg-raised text-ink">
-                      <p.icon {...ICON} />
+                      <Glyph name={p.icon} size="lg" fill={here(p.href)} />
                     </span>
                     <span className="min-w-0">
                       <span className="block text-lede font-medium leading-tight">{p.label}</span>

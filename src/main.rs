@@ -16,9 +16,11 @@ const WAGMI: i32 = 0;
 const NGMI: i32 = 1;
 
 const HELP: &str = "\
-typeshi: lock in fn.
+typeshi: a programming language for checkable rules.
 
 usage:
+  typeshi demo             recount archived permit filings offline, then remove one row and count again
+  typeshi demo --emit lean print the standalone Lean proof for the original sample
   typeshi new <name>       a new project: a program, a LiteSVM test, Anchor.toml
   typeshi build [dir]      turn every .shi into Anchor Rust, then `anchor build`
   typeshi test [dir]       build, then `cargo test`, then a verdict
@@ -137,7 +139,18 @@ fn run() -> i32 {
         today: None,
     };
     let mut pos: Vec<String> = vec![];
-    let mut args = env::args().skip(1);
+    let mut args = env::args().skip(1).peekable();
+    // The self-contained demo has a fixed input and date window. Never silently
+    // accept unrelated build or count flags, especially when piping a proof.
+    if args.next_if(|arg| arg == "demo").is_some() {
+        return match cmd_demo(&args.collect::<Vec<_>>()) {
+            Ok(()) => WAGMI,
+            Err(error) => {
+                eprintln!("error: {error}");
+                NGMI
+            }
+        };
+    }
     while let Some(a) = args.next() {
         match a.as_str() {
             "--emit-only" => flags.emit_only = true,
@@ -232,7 +245,7 @@ fn run() -> i32 {
     }
     let cmd = pos.first().map(|s| s.as_str()).unwrap_or("help");
     if flags.emit.as_deref() == Some("lean") && (cmd != "count" || flags.json) {
-        eprintln!("error: use --emit lean with count and without --json");
+        eprintln!("error: use `typeshi count ... --emit lean` or `typeshi demo --emit lean` without --json");
         return NGMI;
     }
     let dir = PathBuf::from(pos.get(1).map(|s| s.as_str()).unwrap_or("."));
@@ -1102,6 +1115,61 @@ fn cmd_rule(file: &Path, flags: &Flags) -> i32 {
         _ => print!("{}", typeshi::rule::text(&r, &from)),
     }
     WAGMI
+}
+
+/// Embed the same New Orleans sample as /play/lean so an installed binary works offline.
+fn cmd_demo(args: &[String]) -> Result<(), String> {
+    const USAGE: &str = "usage: typeshi demo [--emit lean]";
+    const SRC: &str = include_str!("../site/fixtures/lean/perm.shi");
+    const CSV: &str = include_str!("../site/fixtures/lean/perm.csv");
+    let emit = match args {
+        [] => false,
+        [flag, value] if flag == "--emit" && value == "lean" => true,
+        [flag] if flag == "-h" || flag == "--help" => {
+            println!("{USAGE}");
+            return Ok(());
+        }
+        _ => return Err(USAGE.into()),
+    };
+
+    let rules = typeshi::rule::from_source(SRC).map_err(|_| "the bundled permit rule failed to compile")?;
+    let [rule] = rules.as_slice() else {
+        return Err("expected one bundled permit rule".into());
+    };
+    let replay = |csv: &str| typeshi::proof::daily_rows(rule, csv.as_bytes(), "2026-12-05", "2026-12-08");
+    let original = replay(CSV)?;
+    if emit {
+        print!("{}", original.proof);
+        return Ok(());
+    }
+
+    // Keep the header and remove the first filing from the in-memory copy.
+    let mut lines = CSV.splitn(3, '\n');
+    let (Some(header), Some(removed), Some(rest)) = (lines.next(), lines.next(), lines.next()) else {
+        return Err("expected dated rows in the bundled CSV".into());
+    };
+    let changed = replay(&format!("{header}\n{rest}"))?;
+    let date = removed.get(..10).ok_or("missing filing date")?;
+    let before = original.readings.get(date).ok_or("missing daily count")?;
+    let after = changed.readings.get(date).ok_or("missing revised count")?;
+
+    println!("${} · New Orleans permit filings · archived sample", rule.ticker);
+    println!("Count each row once on its filing date.\n");
+    println!("  period day = {};", rule.period.name);
+    println!("  count rows;\n");
+    for (day, total) in &original.readings {
+        println!("  {day}  {total:>3} filings");
+    }
+    println!("\nRemove one row in memory and run the same rule again.");
+    println!("  {date}   {before} -> {after} filings\n");
+    println!("Rule hash (SHA-256)\n{}\n", original.rule_hash);
+    println!("Check the original counts with Lean 4.8.0");
+    println!("  typeshi demo --emit lean > Replay.lean");
+    println!("  lean Replay.lean\n");
+    println!("Lean checks the totals over the supplied dates.");
+    println!("CSV parsing and source authenticity are outside the proof.\n");
+    println!("Try your own CSV at https://typeshi.tickerz.com/play/lean");
+    Ok(())
 }
 
 fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {

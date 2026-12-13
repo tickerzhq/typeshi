@@ -158,11 +158,16 @@ test("every banned move's try-it link opens a program the compiler refuses", asy
 
 test("the home checks an edited index rule and shows the compiler’s real outputs", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Proven to do what you meant.");
-  await expect(page.locator("section[aria-labelledby=hero-h]")).toContainText("programming language for people and AI agents");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What if AI could redesign its own programming language?");
+  const hero = page.locator("section[aria-labelledby=hero-h]");
+  await expect(hero).toContainText("6 of 12 tasks with 9.4% fewer tokens");
+  await expect(hero.getByRole("link", { name: "See the results" })).toHaveAttribute("href", "/scoreboard#evolution");
   const tabs = page.getByRole("tablist", { name: "what the compiler does" });
   const panel = (name: string) => tabs.locator("..").getByRole("tabpanel", { name });
+  await tabs.getByRole("tab", { name: "Rules" }).click();
   const rule = panel("Rules");
+  await expect(rule.getByRole("link", { name: /final Nov 28/ })).toHaveAttribute("href", content.layoffsReport.url);
+  await expect(rule).toContainText("181,457 claims");
   const day = rule.getByRole("combobox", { name: "The week ends" });
   const result = rule.getByRole("status");
   const hash = content.rule.hash.slice(0, 12);

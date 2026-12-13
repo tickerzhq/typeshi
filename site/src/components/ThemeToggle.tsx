@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Contrast } from "lucide-react";
+import Glyph from "@/components/ui/Glyph";
 import { THEME_KEY } from "@/lib/head";
 import { colors, type Theme } from "@/lib/tokens";
 
@@ -33,7 +33,7 @@ export default function ThemeToggle({ className }: { className?: string }) {
 
   return (
     <button type="button" className={className} aria-pressed={theme === "light"} onClick={toggle} title="light theme">
-      <Contrast size={18} strokeWidth={1.5} aria-hidden="true" />
+      <Glyph name="theme" size="md" fill={theme === "light"} />
       <span className="visually-hidden">light theme</span>
     </button>
   );

@@ -7,16 +7,17 @@
     "icons": "node scripts/icons.mjs",
     "brand": "node scripts/brand-kit.mjs --tokens ../brand/brand.tokens.json",
     "brand:check": "node scripts/brand-kit.mjs --tokens ../brand/brand.tokens.json --check",
-    "sync": "node scripts/sync.mjs",
-    "predev": "node scripts/tokens.mjs && node scripts/sync.mjs",
+    "web": "node scripts/web.mjs",
+    "sync": "node scripts/sync.mjs && node scripts/web.mjs",
+    "predev": "node scripts/tokens.mjs && npm run sync",
     "dev": "next dev",
-    "prebuild": "node scripts/tokens.mjs && node scripts/sync.mjs",
+    "prebuild": "node scripts/tokens.mjs && npm run sync",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --test scripts/*.test.mjs",
     "e2e": "playwright test --trace off",
-    "wasm": "./scripts/build-wasm.sh && node scripts/sync.mjs"
+    "wasm": "./scripts/build-wasm.sh && npm run sync"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
@@ -27,9 +28,9 @@
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.43.15",
     "@lezer/highlight": "1.2.5",
+    "@phosphor-icons/react": "2.1.10",
     "@vercel/analytics": "2.0.1",
     "@vercel/speed-insights": "^2.1.0",
-    "lucide-react": "1.78.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -41,6 +42,7 @@
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
+    "gpt-tokenizer": "4.1.2",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2"
   }

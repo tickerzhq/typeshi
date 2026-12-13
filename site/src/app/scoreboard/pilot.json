@@ -1,0 +1,87 @@
+{
+  "outputs": {
+    "A": {
+      "view": "code/v0",
+      "promptHash": "f795da57e1887839329978b675c27a05322016cd30904639cea432205bf5509a",
+      "answerHash": "18bbeb5fafc4979ec31defb08fd0ed3c90cd74ae0ec43dab4ee8d19ed36a7f2e",
+      "roundTrip": true,
+      "correct": 6,
+      "total": 12,
+      "misses": [
+        "library",
+        "scorecard",
+        "readings",
+        "orchard",
+        "attendance",
+        "conservation"
+      ],
+      "prompt": 1245,
+      "reply": 811,
+      "tokens": 2056,
+      "perThousand": 2.918
+    },
+    "B": {
+      "view": "code/g84",
+      "promptHash": "f58305a56945d55006cb457b4f709079a8a4acf803be640597aa23efbb7cceb4",
+      "answerHash": "8eb6dc18af114a559b130bdc8096e8c0674e25f759b366881575cda5b768fbd3",
+      "roundTrip": true,
+      "correct": 6,
+      "total": 12,
+      "misses": [
+        "library",
+        "scorecard",
+        "readings",
+        "orchard",
+        "attendance",
+        "conservation"
+      ],
+      "prompt": 1234,
+      "reply": 629,
+      "tokens": 1863,
+      "perThousand": 3.221
+    },
+    "C": {
+      "view": "english/v0",
+      "promptHash": "21d17f93e9a6953a55b77f817438172271743b1cfc6946196c2edd94f347a8fb",
+      "answerHash": "f306d93f2073517ffa9a0e1a0deeb16f19b318c4c653e80eb59793bc366a02cd",
+      "roundTrip": true,
+      "correct": 6,
+      "total": 12,
+      "misses": [
+        "library",
+        "scorecard",
+        "readings",
+        "orchard",
+        "attendance",
+        "conservation"
+      ],
+      "prompt": 1248,
+      "reply": 842,
+      "tokens": 2090,
+      "perThousand": 2.871
+    }
+  },
+  "pairs": {
+    "AC": {
+      "tasks": 12,
+      "accepted": 6,
+      "precisionAccepted": 1,
+      "singleViewAccuracy": 0.5,
+      "bothWrong": 6,
+      "onlyAWrong": 0,
+      "onlyBWrong": 0,
+      "errorPhi": 1
+    },
+    "BC": {
+      "tasks": 12,
+      "accepted": 6,
+      "precisionAccepted": 1,
+      "singleViewAccuracy": 0.5,
+      "bothWrong": 6,
+      "onlyAWrong": 0,
+      "onlyBWrong": 0,
+      "errorPhi": 1
+    }
+  },
+  "pilotPass": true
+}

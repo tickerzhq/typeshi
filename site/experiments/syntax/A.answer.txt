@@ -1,0 +1,104 @@
+stealth_launch library
+frame Shelf books:u64
+lock_in fn return_book()
+  number_go_up shelf.books 1
+
+stealth_launch weather
+frame Station operator:Pubkey, high:i64, low:i64
+lock_in fn measure(min:i64, max:i64) ser operator
+  mark_to_market station.high max
+  mark_to_market station.low min
+
+stealth_launch ticketing
+frame Show seats:u32, sold:u32
+lock_in fn book(qty:u32)
+  number_go_down show.seats qty
+  number_go_up show.sold qty
+lock_in fn cancel(qty:u32)
+  number_go_down show.sold qty
+  number_go_up show.seats qty
+
+stealth_launch scorecard
+frame Match referee:Pubkey, home:u16, away:u16
+lock_in fn point() ser referee
+  number_go_up match.home 1
+lock_in fn clear() ser referee
+  mark_to_market match.home 0
+  mark_to_market match.away 0
+
+stealth_launch post
+frame Inbox queued:u64
+frame Archive stored:u64
+lock_in fn move_mail(count:u64)
+  number_go_up archive.stored count
+  number_go_down inbox.queued count
+
+stealth_launch solar
+frame Battery controller:Pubkey, available:u64, limit:u64
+lock_in fn charge(watts:u64) ser controller
+  number_go_up battery.available watts
+lock_in fn configure(cap:u64) ser controller
+  mark_to_market battery.limit cap
+lock_in fn draw(usage:u64)
+  number_go_down battery.available usage
+
+stealth_launch inventory
+frame Stock available:u32, reserved:u32
+frame Sales completed:u32
+lock_in fn reserve(size:u32)
+  number_go_down stock.available size
+  number_go_up stock.reserved size
+lock_in fn ship(sold:u32)
+  number_go_down stock.reserved sold
+  number_go_up sales.completed sold
+
+stealth_launch audio
+frame Track level:u8, position:u64, muted:bool
+lock_in fn seek(frame:u64, volume:u8, mute:bool)
+  mark_to_market track.position frame
+  mark_to_market track.muted mute
+  mark_to_market track.level volume
+
+stealth_launch readings
+frame Gauge owner:Pubkey, value:i64
+frame History last:i64, samples:u32
+lock_in fn write(reading:i64) ser owner
+  mark_to_market history.last gauge.value
+  mark_to_market gauge.value reading
+  number_go_up history.samples 1
+
+stealth_launch orchard
+frame Tree fruit:u32
+frame Basket count:u32
+frame Crate quantity:u32
+lock_in fn pick(n:u32)
+  number_go_down tree.fruit n
+  number_go_up basket.count n
+lock_in fn pack()
+  number_go_up crate.quantity basket.count
+  mark_to_market basket.count 0
+
+stealth_launch attendance
+frame Class teacher:Pubkey, present:u16, absent:u16, late:u16
+lock_in fn mark_late() ser teacher
+  number_go_up class.late 1
+  number_go_down class.absent 1
+  number_go_up class.present 1
+lock_in fn reset(size:u16) ser teacher
+  mark_to_market class.present 0
+  mark_to_market class.absent size
+  mark_to_market class.late 0
+
+stealth_launch conservation
+frame Reservoir manager:Pubkey, volume:u64
+frame Canal flow:u64
+frame Meter ticks:u64
+lock_in fn release(litres:u64) ser manager
+  number_go_down reservoir.volume litres
+  number_go_up canal.flow litres
+  number_go_up meter.ticks 1
+lock_in fn reclaim(amount:u64) ser manager
+  number_go_up reservoir.volume amount
+  number_go_down canal.flow amount
+lock_in fn reset()
+  mark_to_market meter.ticks 0

@@ -1,9 +1,12 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState } from "react";
+import Glyph from "@/components/ui/Glyph";
 import { compiler } from "@/lib/compiler";
+import { LOCAL_TERMS } from "@/lib/csvReplay";
 import type { LeanReplayRequest, LeanReplayResult } from "@/lib/types";
 import CopyButton from "./CopyButton";
+import CsvPicker from "./CsvPicker";
 import controls from "./Playground.module.css";
 import s from "./LeanReplay.module.css";
 
@@ -25,6 +28,8 @@ export default function LeanReplay({ example }: { example: LeanReplayRequest }) 
   const [input, setInput] = useState(example);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<LeanReplayResult | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  const [local, setLocal] = useState(false);
 
   function set(values: LeanReplayRequest) {
     next.current++;
@@ -33,13 +38,12 @@ export default function LeanReplay({ example }: { example: LeanReplayRequest }) 
     setPending(false);
   }
 
-  async function generate(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function generate(values: LeanReplayRequest) {
     const request = ++next.current;
     setPending(true);
     setResult(null);
     try {
-      const replay = await compiler().leanReplay(input);
+      const replay = await compiler().leanReplay(values);
       if (request === next.current) setResult(replay);
     } catch {
       if (request === next.current) setResult({ ok: false, error: "The browser compiler couldn't load. Reload and try again.", diags: [] });
@@ -61,10 +65,24 @@ export default function LeanReplay({ example }: { example: LeanReplayRequest }) 
 
   return (
     <section className={s.replay} aria-label="Daily row-count replay">
-      <p className={s.note} id={`${id}-sample`}>
-        The example uses two days of New Orleans permit filings from the city&apos;s open dataset. Try it as is or paste a daily <code>count rows</code> rule and up to 512 dated CSV rows. The browser compiler uses the CSV you enter.
-      </p>
-      <form onSubmit={generate} aria-describedby={`${id}-sample`}>
+      <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <button type="button" className={`${controls.btn} min-h-11`} aria-expanded={choosing}
+          onClick={() => setChoosing(!choosing)}>
+          <Glyph name={choosing ? "close" : "upload"} />{choosing ? "Cancel" : local ? "Choose another CSV" : "Try your own CSV"}
+        </button>
+        <p className="m-0 max-w-[65ch] text-small text-ink-2" id={`${id}-sample`}>
+          {choosing ? "Pick a date column and typeshi writes the counting rule for you."
+            : local ? "The receipt hashes the CSV shown here. Imported dates keep their original calendar day."
+            : "This archived two-day sample of New Orleans permit filings may differ from current city records. You can also paste a daily rule and up to 512 dated rows."}
+        </p>
+      </div>
+      {choosing ? <CsvPicker onApply={(values) => {
+        setChoosing(false);
+        setLocal(true);
+        set(values);
+        void generate(values);
+      }} /> : <>
+      <form onSubmit={(event) => { event.preventDefault(); void generate(input); }} aria-describedby={`${id}-sample`}>
         <div className={s.panes}>
           <label className={s.pane}>
             <span>TypeShi rule <code>.shi</code></span>
@@ -80,7 +98,7 @@ export default function LeanReplay({ example }: { example: LeanReplayRequest }) 
           <label>As-of date <input type="date" required value={input.today} onChange={(event) => set({ ...input, today: event.target.value })} /></label>
           <div className={s.actions}>
             <button type="submit" className={`${controls.btn} ${controls.primary}`} disabled={pending}>Generate Lean proof</button>
-            <button type="button" className={controls.btn} onClick={() => set(example)}>Reset example</button>
+            <button type="button" className={controls.btn} onClick={() => { setLocal(false); set(example); }}>Reset example</button>
           </div>
         </div>
         <p className={s.note}>The start date is included. The as-of date is excluded.</p>
@@ -95,6 +113,10 @@ export default function LeanReplay({ example }: { example: LeanReplayRequest }) 
             <h2 id={`${id}-result`}>${result.ticker} readings</h2>
             <div className={s.actions}>
               <CopyButton className={controls.btn} text={result.proof} label="Lean proof" />
+              {local && <>
+                <button type="button" className={controls.btn} onClick={() => download("local.shi", input.src, "text/plain")}>Download .shi</button>
+                <button type="button" className={controls.btn} onClick={() => download("dates.csv", input.csv, "text/csv")}>Download .csv</button>
+              </>}
               <button type="button" className={controls.btn} onClick={() => download("replay.lean", result.proof, "text/plain")}>Download .lean</button>
               <button type="button" className={controls.btn} onClick={() => download("receipt.json", receipt(input, result), "application/json")}>
                 Download receipt (.json)
@@ -121,6 +143,8 @@ export default function LeanReplay({ example }: { example: LeanReplayRequest }) 
           </details>
         </section>
       )}
+      </>}
+      <p id="local-terms" className="mb-0 mt-6 text-small text-ink-2">For imported data, the generated rule uses these terms. {LOCAL_TERMS}</p>
     </section>
   );
 }

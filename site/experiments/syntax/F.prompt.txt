@@ -1,0 +1,25 @@
+Translate each task to its exact program, in order. Return only the programs, one blank line between programs. No headings, code fences or explanations.
+Use the templates exactly, one line per item. Replace braces and their contents with values. No braces in the output.
+The fnSigned template replaces fn when a signer is given. Indent each step with two spaces. Empty parameter lists substitute the empty string.
+For fields and parameters use "{n}:{t}" where n is the name and t the type. Join list entries with ", ".
+program: stealth_launch {name}
+frame: frame {name} {fields}
+fn: lock_in fn {name}({params})
+fnSigned: lock_in fn {name}({params}) ser {signer}
+add: number_go_up {target} {arg}
+sub: number_go_down {target} {arg}
+set: mark_to_market {target} {arg}
+Arguments must be identifiers or paths. Preserve these words exactly as identifiers: one, zero.
+
+Write a program called rainfall. It has a record Cloud with the fields drops (u64). It has a function rain taking delta (u64). In order it adds delta to cloud.drops.
+Write a program called turnstile. It has a record Gate with the fields entered (u32), left (u32). It has a function enter taking nothing. In order it adds one to gate.entered. It has a function leave taking nothing. In order it adds one to gate.left.
+Write a program called kiln. It has a record Thermostat with the fields admin (Pubkey), heat (i32), on (bool). It has a function control taking target (i32), active (bool), which only works when admin signs. In order it sets thermostat.on to active, then sets thermostat.heat to target.
+Write a program called reading_list. It has a record Reader with the fields user (Pubkey), progress (u32), saved (u32). It has a function restart taking nothing, which only works when user signs. In order it sets reader.saved to reader.progress, then sets reader.progress to zero.
+Write a program called supply. It has a record Bin with the fields spare (u64). It has a record Line with the fields waiting (u64). It has a function restock taking packs (u64). In order it adds packs to bin.spare, then subtracts packs from line.waiting.
+Write a program called garden. It has a record Bed with the fields plants (u64), blooms (u64). It has a record Log with the fields visits (u32). It has a function inspect taking flowers (u64). In order it sets bed.blooms to flowers, then adds one to log.visits.
+Write a program called parking. It has a record Garage with the fields free (u32), occupied (u32). It has a function arrive taking nothing. In order it subtracts one from garage.free, then adds one to garage.occupied. It has a function depart taking nothing. In order it subtracts one from garage.occupied, then adds one to garage.free.
+Write a program called parcel. It has a record Crate with the fields packer (Pubkey), load (u64), weight (u64), sealed (bool). It has a function pack taking mass (u64), count (u64), which only works when packer signs. In order it adds count to crate.load, then adds mass to crate.weight. It has a function seal taking flag (bool), which only works when packer signs. In order it sets crate.sealed to flag.
+Write a program called timepiece. It has a record Clock with the fields hour (u8), minute (u8), second (u8). It has a function set_time taking hour (u8), minute (u8). In order it sets clock.hour to hour, then sets clock.minute to minute, then sets clock.second to zero.
+Write a program called darkroom. It has a record Camera with the fields width (u32), height (u32). It has a record Photo with the fields width (u32), height (u32). It has a function capture taking nothing. In order it sets photo.height to camera.height, then sets photo.width to camera.width.
+Write a program called publishing. It has a record Draft with the fields author (Pubkey), revision (u32). It has a record Backup with the fields last (u32). It has a function revise taking nothing, which only works when author signs. In order it sets backup.last to draft.revision, then adds one to draft.revision. It has a function discard taking nothing, which only works when author signs. In order it sets draft.revision to backup.last.
+Write a program called workshop. It has a record Board with the fields owner (Pubkey), backlog (u16). It has a record Desk with the fields active (u16). It has a record Archive with the fields done (u16). It has a function start taking n (u16), which only works when owner signs. In order it subtracts n from board.backlog, then adds n to desk.active. It has a function finish taking m (u16), which only works when owner signs. In order it adds m to archive.done, then subtracts m from desk.active.

@@ -1,7 +1,7 @@
 "use client";
 
 import { Tabs } from "@base-ui/react/tabs";
-import { CheckCircle2, ChevronDown, CircleX } from "lucide-react";
+import Glyph from "@/components/ui/Glyph";
 import { useRef, useState, type ReactNode } from "react";
 import { compiler } from "@/lib/compiler";
 import type { RuleResult } from "@/lib/types";
@@ -11,7 +11,9 @@ const SOURCE = "https://github.com/tickerzhq/typeshi/blob/main";
 
 // The initial verdict is from the build. Edit only the sentence in a local copy of the real rule.
 // The period binding stays fixed, so a different day produces the compiler's own SHI009.
-export function RuleDemo({ rule }: { rule: typeof import("@/generated/content.json").rule }) {
+type SiteContent = typeof import("@/generated/content.json");
+
+export function RuleDemo({ rule, report }: { rule: SiteContent["rule"]; report: SiteContent["layoffsReport"] }) {
   const [day, setDay] = useState("Saturday");
   const [result, setResult] = useState<RuleResult | "pending" | "unavailable">({ ok: true, hash: rule.hash });
   const revision = useRef(0);
@@ -46,7 +48,7 @@ export function RuleDemo({ rule }: { rule: typeof import("@/generated/content.js
           >
             {DAYS.map((name) => <option key={name}>{name}</option>)}
           </select>
-          <ChevronDown aria-hidden="true" size={16} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-brand-text" />
+          <Glyph name="expand" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-brand-text" />
         </span>
       </label>
       <div className="mt-4 border-y border-line py-4">
@@ -61,7 +63,7 @@ export function RuleDemo({ rule }: { rule: typeof import("@/generated/content.js
       <div role="status" className="mt-4 min-h-12 text-small leading-normal" aria-live="polite">
         {result === "pending" ? "Checking the rule…" : result === "unavailable" ? "Couldn’t load the compiler. Reload to retry." : result.ok ? (
           <div className="flex items-start gap-2 text-brand-text">
-            <CheckCircle2 size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <Glyph name="done" className="mt-0.5" />
             <div>
               The rule and code agree.
               <p className="m-0 text-code text-ink-2">
@@ -73,11 +75,15 @@ export function RuleDemo({ rule }: { rule: typeof import("@/generated/content.js
           </div>
         ) : (
           <div className="flex items-start gap-2 text-error">
-            <CircleX size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <Glyph name="warning" className="mt-0.5" />
             <code className="text-code">{result.diags[0]?.rendered.split("\n")[0] ?? "The rule didn’t compile."}</code>
           </div>
         )}
       </div>
+      <p className="mt-3 mb-0 border-t border-line pt-3 text-small text-ink-2">
+        The original rule reproduces <a href={report.url}>Tickerz’s final {new Date(report.period).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} report</a>.
+        Both the rule hash and the total of {Number(report.value).toLocaleString("en-US")} claims match.
+      </p>
     </>
   );
 }
@@ -95,7 +101,7 @@ export default function HeroProof({ examples }: { examples: { tab: string; body:
           <Tabs.Tab
             key={tab}
             value={i}
-            className="min-h-12 grow cursor-pointer border-0 bg-transparent px-2 text-small font-medium text-ink-2 transition-colors hover:text-ink data-[selected]:text-brand-text"
+            className="min-h-12 grow cursor-pointer border-0 bg-transparent px-1 text-small font-medium text-ink-2 transition-colors hover:text-ink data-[selected]:text-brand-text sm:px-2"
           >
             {tab}
           </Tabs.Tab>

@@ -1,0 +1,113 @@
+{
+  "seed": 417,
+  "train": 6,
+  "heldOut": 12,
+  "steps": [
+    {
+      "generation": 1,
+      "prior": 859,
+      "passed": 16,
+      "cost": 828,
+      "selected": "code/g12"
+    },
+    {
+      "generation": 2,
+      "prior": 828,
+      "passed": 16,
+      "cost": 798,
+      "selected": "code/g21"
+    },
+    {
+      "generation": 3,
+      "prior": 798,
+      "passed": 16,
+      "cost": 788,
+      "selected": "code/g37"
+    },
+    {
+      "generation": 4,
+      "prior": 788,
+      "passed": 16,
+      "cost": 788,
+      "selected": "code/g37"
+    },
+    {
+      "generation": 5,
+      "prior": 788,
+      "passed": 16,
+      "cost": 788,
+      "selected": "code/g37"
+    },
+    {
+      "generation": 6,
+      "prior": 788,
+      "passed": 16,
+      "cost": 782,
+      "selected": "code/g84"
+    },
+    {
+      "generation": 7,
+      "prior": 782,
+      "passed": 16,
+      "cost": 782,
+      "selected": "code/g84"
+    },
+    {
+      "generation": 8,
+      "prior": 782,
+      "passed": 16,
+      "cost": 782,
+      "selected": "code/g84"
+    }
+  ],
+  "views": {
+    "A": {
+      "id": "code/v0",
+      "kind": "code",
+      "t": {
+        "program": "stealth_launch {name}",
+        "frame": "frame {name} {fields}",
+        "fn": "lock_in fn {name}({params})",
+        "fnSigned": "lock_in fn {name}({params}) ser {signer}",
+        "add": "number_go_up {target} {arg}",
+        "sub": "number_go_down {target} {arg}",
+        "set": "mark_to_market {target} {arg}"
+      },
+      "item": "{n}:{t}",
+      "sep": ", ",
+      "indent": "  "
+    },
+    "B": {
+      "id": "code/g84",
+      "kind": "code",
+      "t": {
+        "program": "{name}:",
+        "frame": "frame {name} {fields}",
+        "fn": "fn {name}({params})",
+        "fnSigned": "{name}({params}) signed {signer}",
+        "add": "add {target} {arg}",
+        "sub": "sub {target} {arg}",
+        "set": "{target} = {arg}"
+      },
+      "item": "{t} {n}",
+      "sep": ", ",
+      "indent": "  "
+    },
+    "C": {
+      "id": "english/v0",
+      "kind": "english",
+      "t": {
+        "program": "Program {name}.",
+        "frame": "Record {name} holds {fields}.",
+        "fn": "Function {name} takes {params}.",
+        "fnSigned": "Function {name}, signed by {signer}, takes {params}.",
+        "add": "Then add {arg} to {target}.",
+        "sub": "Then subtract {arg} from {target}.",
+        "set": "Then set {target} to {arg}."
+      },
+      "item": "{n} as {t}",
+      "sep": " and ",
+      "indent": "  "
+    }
+  }
+}

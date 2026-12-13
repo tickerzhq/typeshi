@@ -1,39 +1,60 @@
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/readme-dark.png">
-    <img src="brand/readme-light.png" width="830" alt="typeshi, lock in fn. Real output of typeshi check: error: not on our watch, anon, at rug.shi line 13, `rug!` is a banned move. ngmi">
-  </picture>
-</h1>
+# typeshi
 
-[![ci](https://github.com/tickerzhq/typeshi/actions/workflows/ci.yml/badge.svg)](https://github.com/tickerzhq/typeshi/actions/workflows/ci.yml)
-[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![try it: in your browser](https://img.shields.io/badge/try%20it-in%20your%20browser-b6f259.svg)](https://typeshi.tickerz.com/play)
+**What if AI could redesign its own programming language?**
 
-**lock in fn.** A language for code that moves money. Slang over Rust that compiles to plain Solana programs (Anchor 1.2), and refuses to compile the bugs that drain them: an account anyone can write, USDC added to SOL, a price conversion off by a power of ten, a deposit that credits money that never arrived. Each is a compile error with the fix and the exploit it prevents. Eight real exploits, about $469M of losses, are rewritten in typeshi in [`docs/exploits`](docs/exploits), and the build fails if the compiler ever accepts one. `rug!()` is still a compile error too.
-
-**[Try it in your browser](https://typeshi.tickerz.com/play)** · **[Take the tour](https://typeshi.tickerz.com/tour)** (25 lessons, no install) · [Keywords](#keywords) · [Contributing](CONTRIBUTING.md)
+In the [live editor](https://typeshi.tickerz.com/#views), edit a program in structured English, code or JSON. Change the syntax and watch the program ID stay put. Turn a withdrawal into a deposit and the ID changes.
 
 <p align="center">
-  <a href="https://typeshi.tickerz.com/play">
+  <a href="https://typeshi.tickerz.com/#views">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="brand/playground-dark.png">
-      <img src="brand/playground-light.png" width="830" alt="The typeshi playground: gm_counter in typeshi on the left, the Anchor Rust it compiles to on the right, and the terminal below saying your build is vesting, then wagmi.">
+      <source media="(prefers-color-scheme: dark)" srcset="brand/program-dark.gif">
+      <img src="brand/program-light.gif" width="664" alt="The same withdrawal changes from number_go_down to sub. Switching to a deposit changes the operation to add and gives the program a new ID.">
     </picture>
   </a>
 </p>
-<p align="center"><i>The playground: the real compiler, built to WebAssembly, turning typeshi into Anchor Rust as you type.</i></p>
 
+<p align="center">
+  <a href="https://typeshi.tickerz.com/#views"><strong>Try the editor</strong></a> ·
+  <a href="https://typeshi.tickerz.com/#recount">Recount Tickerz</a> ·
+  <a href="https://typeshi.tickerz.com/play/lean">Check a proof</a> ·
+  <a href="https://typeshi.tickerz.com/play">Compile to Rust</a>
+</p>
 
-Where it is going, with what is true today kept apart from targets and projections: [ROADMAP.md](ROADMAP.md).
+- **In production** · Tickerz uses typeshi to generate city record counters. [Replay 1,292 filings](https://typeshi.tickerz.com/#recount) from New Orleans and remove one to see which day breaks.
+- **In the lab** · [Six Codex sessions](https://typeshi.tickerz.com/scoreboard#evolution) tested an experimental grammar. A hint generated from earlier errors lifted exact matches from 6/12 to 12/12 on a fresh batch. With the hint, both grammars scored 12/12 and the selected syntax used 155 fewer visible tokens.
+- **On the web** · [Five `.shi` files](site/web/) define the site’s routes, navigation and page composition. Next.js and React render them.
 
-## Install
+## Run it locally
 
 ```sh
-cargo install --git https://github.com/tickerzhq/typeshi
+cargo install --locked --git https://github.com/tickerzhq/typeshi
+typeshi demo
+```
+
+The offline demo counts permit filings twice, removing a row on the second pass. With Lean 4.8.0 installed, check the original totals over the supplied dates.
+
+```sh
+typeshi demo --emit lean > Replay.lean
+lean Replay.lean
+```
+
+## Run the syntax search
+
+From a checkout with Node 22.18+, try 256 variants against the shipped compiler. Keep a shorter layout only when the accepted programs emit identical Rust and the rejected programs still fail their checks.
+
+```sh
+node bench/native/optimize.mjs
+node bench/native/optimize.mjs --emit vault > vault.shi
+typeshi expand vault.shi
+```
+
+## Build a Solana program
+
+```sh
 typeshi new gm_counter && cd gm_counter && typeshi check
 ```
 
-Prebuilt binaries for Linux, macOS and Windows: soon, on [Releases](https://github.com/tickerzhq/typeshi/releases). `new`, `check` and `expand` need nothing else. To build and deploy you also need the [Solana CLI](https://docs.anza.xyz/cli/install) and [Anchor 1.2](https://www.anchor-lang.com/docs/installation).
+The [browser compiler](https://typeshi.tickerz.com/play) runs the same Rust compiler through WebAssembly. To build and deploy locally, install the [Solana CLI](https://docs.anza.xyz/cli/install) and [Anchor 1.2](https://www.anchor-lang.com/docs/installation). [Take the tour](https://typeshi.tickerz.com/tour) · [Keywords](#keywords) · [Contributing](CONTRIBUTING.md)
 
 ## A whole program
 
@@ -313,7 +334,7 @@ Bug reports, banned moves and better jokes are welcome. [`CONTRIBUTING.md`](CONT
 
 ## Credits
 
-Inspired by the tradition of joke languages like cursed, ArnoldC and LOLCODE. This one is for the trenches and runs on Solana.
+The original syntax took inspiration from cursed, ArnoldC and LOLCODE.
 
 Made by [Tickerz](https://tickerz.com). Everything gets a ticker.
 

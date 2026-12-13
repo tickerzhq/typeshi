@@ -1,22 +1,18 @@
-import Link from "next/link";
-import LeanReplay from "@/components/LeanReplay";
-import PageHead from "@/components/PageHead";
-import { permitExample } from "@/lib/lean-example";
+// @generated from web/learn.shi by npm run web. Edit the .shi source.
+import { Layout, Heading, Proof } from "./Screen";
 import { pageMeta } from "@/lib/meta";
 
 export const metadata = pageMeta({
-  path: "/play/lean",
-  title: "Lean replay",
-  description: "Count dated CSV rows with typeshi and export a Lean proof that independently checks the daily counts.",
+  "path": "/play/lean",
+  "title": "Lean replay",
+  "description": "Pick a date column in your CSV. Generate a typeshi rule, daily totals, a receipt and a proof you can check in Lean. Your data stays in your browser."
 });
 
-export default function LeanPage() {
+export default function Page() {
   return (
-    <div className="wrap">
-      <PageHead title="Lean replay">
-        Generate a proof and a receipt for a daily count. You can check the proof independently with Lean. <Link href="/play">Back to the playground</Link>
-      </PageHead>
-      <LeanReplay example={permitExample()} />
-    </div>
+    <Layout>
+      <Heading title={"Lean replay"} description={"Count rows by day in your browser. Download a receipt and a proof you can check independently with Lean."} linkText={"Back to the playground"} href={"/play"} />
+      <Proof />
+    </Layout>
   );
 }

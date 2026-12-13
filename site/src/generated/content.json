@@ -1568,6 +1568,12 @@
    }
   ]
  },
+ "layoffsReport": {
+  "value": "181457",
+  "period": "2026-11-28",
+  "url": "https://tickerz.com/api/v1/indices/LAYOFFS/report?period=2026-11-28",
+  "hash": "32b4b0a4779da02f63798d5a83ac29391503309d4d2ca721e8b213cc55a042ca"
+ },
  "allowance": {
   "src": "pocket_money trader {\n    ticker USDC = 6;\n    mint USDC = \"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\";\n    cap USDC = 250;\n    pay USDC => [\"7h44au9S2DwyKgAbsepUv459K59cEHBqE9EjSCtC15bi\"];\n}",
   "cap": "cap USDC = 250;",
@@ -1578,6 +1584,72 @@
   "code": "stealth_launch vault\nframe Vault authority:Pubkey, balance:u64\nlock_in fn withdraw(amount:u64) ser authority\n  number_go_down vault.balance amount\n",
   "machine": "{\"name\":\"vault\",\"frames\":[{\"name\":\"Vault\",\"fields\":[[\"authority\",\"Pubkey\"],[\"balance\",\"u64\"]]}],\"fns\":[{\"name\":\"withdraw\",\"params\":[[\"amount\",\"u64\"]],\"signer\":\"authority\",\"steps\":[{\"op\":\"sub\",\"target\":\"vault.balance\",\"arg\":\"amount\"}]}]}"
  },
+ "syntaxTrials": [
+  {
+   "id": "code/g84",
+   "kind": "code",
+   "t": {
+    "program": "{name}:",
+    "frame": "frame {name} {fields}",
+    "fn": "fn {name}({params})",
+    "fnSigned": "{name}({params}) signed {signer}",
+    "add": "add {target} {arg}",
+    "sub": "sub {target} {arg}",
+    "set": "{target} = {arg}"
+   },
+   "item": "{t} {n}",
+   "sep": ", ",
+   "indent": "  "
+  },
+  {
+   "id": "code/g3",
+   "kind": "code",
+   "t": {
+    "program": "gm {name}",
+    "frame": "frame {name} {fields}",
+    "fn": "lock_in fn {name}({params})",
+    "fnSigned": "lock_in fn {name}({params}) ser {signer}",
+    "add": "number_go_up {target} {arg}",
+    "sub": "{target} -= {arg}",
+    "set": "mark_to_market {target} {arg}"
+   },
+   "item": "{n}:{t}",
+   "sep": ", ",
+   "indent": "  "
+  },
+  {
+   "id": "code/g10",
+   "kind": "code",
+   "t": {
+    "program": "stealth_launch {name}",
+    "frame": "frame {name} {fields}",
+    "fn": "lock_in fn {name}({params})",
+    "fnSigned": "lock_in fn {name}({params}) ser {signer}",
+    "add": "add {target} {arg}",
+    "sub": "number_go_down {target} {arg}",
+    "set": "mark_to_market {target} {arg}"
+   },
+   "item": "{t} {n}",
+   "sep": ", ",
+   "indent": "  "
+  },
+  {
+   "id": "code/g21",
+   "kind": "code",
+   "t": {
+    "program": "stealth_launch {name}",
+    "frame": "{name} = {fields}",
+    "fn": "lock_in fn {name}({params})",
+    "fnSigned": "play {name}({params}) only {signer}",
+    "add": "number_go_up {target} {arg}",
+    "sub": "number_go_down {target} {arg}",
+    "set": "mark_to_market {target} {arg}"
+   },
+   "item": "{t} {n}",
+   "sep": ", ",
+   "indent": "  "
+  }
+ ],
  "preview": [
   "error: not on our watch, anon",
   "  --> rug.shi:13:9",

@@ -232,7 +232,9 @@ test("the icons and the manifest are linked and served", async ({ request }, inf
 
 test("every page has its own share card, its own title, and a large-image card for X", async ({ request }, info) => {
   test.skip(info.project.name !== "desktop", "one run is enough");
-  const pages = ["/", "/play", "/tour", "/exploits", "/opinions", "/keywords", "/built", ...content.tour.map((l) => `/tour/${l.slug}`)];
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
+  expect(pages.length).toBe(content.tour.length + 10);
   const images = new Set<string>();
   const titles = new Set<string>();
   for (const path of pages) {
@@ -258,6 +260,13 @@ test("/built is linked from the footer and names what the site really ships", as
   await expect(page).toHaveURL(/\/built$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("how it's built.");
   await expect(page.getByText(`typeshi v${content.version}`)).toBeVisible();
-  // the reading pages (home, play, tour, exploits, opinions, keywords, built) and every lesson
-  await expect(page.getByText(`${content.tour.length + 7} pages`)).toBeVisible();
+  const sitemap = await (await page.request.get("/sitemap.xml")).text();
+  const pageCount = sitemap.match(/<loc>/g)?.length;
+  expect(pageCount).toBe(content.tour.length + 10);
+  await expect(page.getByText(`${pageCount} pages`)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download the Lean proof" })).toHaveAttribute("href", "/site.lean");
+  const certificate = await (await page.request.get("/site.lean")).text();
+  const paths = certificate.match(/def publicPaths : List String := (\[[\s\S]+?\])/);
+  expect(JSON.parse(paths![1])).toEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname));
+  expect(certificate).toContain("theorem navigationResolves");
 });

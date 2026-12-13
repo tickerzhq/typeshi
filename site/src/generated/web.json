@@ -1,0 +1,231 @@
+{
+  "sourceHash": "5369ae0a5ca843a8f00172dbbd4d6b686ae28faf3f05a922fb8ac86bc6b48dd1",
+  "home": {
+    "title": "typeshi · What if AI could redesign its own programming language?",
+    "description": "typeshi is a programming language for people and AI agents. Try the syntax search, recount Tickerz data and check a Lean proof."
+  },
+  "pages": [
+    {
+      "path": "/built",
+      "priority": 0.5
+    },
+    {
+      "path": "/",
+      "priority": 1
+    },
+    {
+      "path": "/play",
+      "priority": 0.8
+    },
+    {
+      "path": "/play/lean",
+      "priority": 0.8
+    },
+    {
+      "path": "/tour",
+      "priority": 0.9
+    },
+    {
+      "path": "/tour/[slug]",
+      "priority": 0.5
+    },
+    {
+      "path": "/p/[code]",
+      "priority": 0
+    },
+    {
+      "path": "/opinions",
+      "priority": 0.6
+    },
+    {
+      "path": "/exploits",
+      "priority": 0.8
+    },
+    {
+      "path": "/keywords",
+      "priority": 0.6
+    },
+    {
+      "path": "/roadmap",
+      "priority": 0.6
+    },
+    {
+      "path": "/scoreboard",
+      "priority": 0.8
+    }
+  ],
+  "nav": {
+    "main": [
+      {
+        "href": "/#recount",
+        "label": "Tickerz",
+        "line": "Recount real city records",
+        "icon": "ChartColumn"
+      },
+      {
+        "href": "/#vision",
+        "label": "Vision",
+        "line": "How the language could evolve",
+        "icon": "Route"
+      },
+      {
+        "href": "/tour",
+        "label": "Tour",
+        "line": "25 lessons in 5 chapters, no install",
+        "icon": "BookOpen"
+      },
+      {
+        "href": "/play",
+        "label": "Playground",
+        "line": "Compile a Solana program to Anchor Rust",
+        "icon": "SquareTerminal"
+      },
+      {
+        "href": "/play/lean",
+        "label": "Proofs",
+        "line": "Try your own CSV and export a Lean proof",
+        "icon": "FileCheck2"
+      },
+      {
+        "href": "/scoreboard",
+        "label": "Scoreboard",
+        "line": "See the compiler’s benchmark results",
+        "icon": "ChartColumn"
+      },
+      {
+        "href": "/keywords",
+        "label": "Keywords",
+        "line": "37 words, and the Rust they become",
+        "icon": "Code"
+      }
+    ],
+    "more": [
+      {
+        "href": "/exploits",
+        "label": "Exploits"
+      },
+      {
+        "href": "/opinions",
+        "label": "Opinions"
+      },
+      {
+        "href": "/roadmap",
+        "label": "Roadmap"
+      },
+      {
+        "href": "/built",
+        "label": "How it's built"
+      },
+      {
+        "href": "https://github.com/tickerzhq/typeshi/tree/main/docs/checks",
+        "label": "The checks"
+      },
+      {
+        "href": "/llms.txt",
+        "label": "llms.txt"
+      },
+      {
+        "href": "https://github.com/tickerzhq/typeshi/releases",
+        "label": "Releases"
+      },
+      {
+        "href": "https://github.com/tickerzhq/typeshi",
+        "label": "GitHub"
+      },
+      {
+        "href": "https://tickerz.com",
+        "label": "Tickerz"
+      }
+    ],
+    "groups": [
+      {
+        "label": "Learn",
+        "links": [
+          {
+            "href": "/tour",
+            "label": "Tour"
+          },
+          {
+            "href": "/play",
+            "label": "Playground"
+          },
+          {
+            "href": "/play/lean",
+            "label": "Lean replay"
+          }
+        ]
+      },
+      {
+        "label": "Reference",
+        "links": [
+          {
+            "href": "/exploits",
+            "label": "Exploits"
+          },
+          {
+            "href": "/opinions",
+            "label": "Opinions"
+          },
+          {
+            "href": "/keywords",
+            "label": "Keywords"
+          },
+          {
+            "href": "https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md",
+            "label": "Counting rules"
+          },
+          {
+            "href": "https://github.com/tickerzhq/typeshi/tree/main/docs/checks",
+            "label": "The checks"
+          }
+        ]
+      },
+      {
+        "label": "Build",
+        "links": [
+          {
+            "href": "/built",
+            "label": "How it's built"
+          },
+          {
+            "href": "/llms.txt",
+            "label": "llms.txt"
+          },
+          {
+            "href": "/tokens/typeshi.resolver.json",
+            "label": "Design tokens"
+          },
+          {
+            "href": "https://github.com/tickerzhq/typeshi/releases",
+            "label": "Releases"
+          }
+        ]
+      },
+      {
+        "label": "Project",
+        "links": [
+          {
+            "href": "/scoreboard",
+            "label": "Scoreboard"
+          },
+          {
+            "href": "/roadmap",
+            "label": "Roadmap"
+          },
+          {
+            "href": "https://github.com/tickerzhq/typeshi",
+            "label": "GitHub"
+          },
+          {
+            "href": "https://github.com/tickerzhq/typeshi/blob/main/CHANGELOG.md",
+            "label": "Changelog"
+          },
+          {
+            "href": "https://tickerz.com",
+            "label": "Tickerz"
+          }
+        ]
+      }
+    ]
+  }
+}

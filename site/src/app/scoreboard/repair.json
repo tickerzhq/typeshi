@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "targets": 14,
+  "cases": 182,
+  "oneField": 98,
+  "twoFields": 84,
+  "maxAttempts": 7,
+  "control": {
+    "repaired": 98,
+    "attempts": 980
+  },
+  "feedback": {
+    "repaired": 182,
+    "attempts": 770
+  }
+}
