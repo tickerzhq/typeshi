@@ -48,6 +48,7 @@ for (const width of WIDTHS) {
     }
 
     // 2. Split each row halfway across the same grid. On phones the working editor comes first.
+    const demo = (await page.locator("#contact").boundingBox())!;
     const editor = (await page.locator("#views").boundingBox())!;
     const intro = (await page.locator("#hero-h").boundingBox())!;
     const recount = (await page.locator("#recount-h").boundingBox())!;
@@ -59,10 +60,13 @@ for (const width of WIDTHS) {
       expect(Math.abs(card - middle), "the chart starts on the second half of the grid").toBeLessThan(1);
       expect(Math.abs(editor.x - middle), "the editor aligns with the chart").toBeLessThan(1);
       expect(Math.abs(editor.x + editor.width - grid.right)).toBeLessThan(1);
-      expect(editor.y).toBeLessThan(intro.y + intro.height);
+      expect(Math.abs(demo.x - middle), "the experiment aligns with the chart").toBeLessThan(1);
+      expect(demo.y).toBeLessThan(intro.y + intro.height);
+      expect(editor.y).toBeGreaterThan(demo.y + demo.height);
     } else {
       const install = (await page.getByRole("button", { name: "copy install command" }).boundingBox())!;
-      expect(editor.y).toBeGreaterThan(intro.y + intro.height);
+      expect(demo.y).toBeGreaterThan(intro.y + intro.height);
+      expect(editor.y).toBeGreaterThan(demo.y + demo.height);
       expect(editor.y + editor.height).toBeLessThan(install.y);
       expect(Math.abs(editor.x - grid.left)).toBeLessThan(1);
     }
@@ -79,6 +83,8 @@ for (const width of WIDTHS) {
     for (const g of gaps) expect(onStep(g), `section gap ${g} is a 4px step`).toBe(true);
 
     // 4. The exploit cards: one size per row, the same gap between every pair, and that gap a 4px step.
+    await page.locator("#exploits summary").click();
+    await expect(page.locator("#exploits li > a").first()).toBeVisible();
     const cards = await page.evaluate(() =>
       [...document.querySelectorAll("#exploits li > a")].map((a) => {
         const r = a.getBoundingClientRect();

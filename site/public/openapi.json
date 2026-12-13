@@ -35,6 +35,7 @@
                     },
                     "schema": {"type":"string","format":"uri"},
                     "example": {"type":"string","format":"uri"},
+                    "results": {"type":"string","format":"uri"},
                     "instructions": {"type":"string"}
                   }
                 }
@@ -96,6 +97,47 @@
             }
           }
         }
+      }
+    },
+    "/api/contact/results": {
+      "get": {
+        "operationId":"translationStudy",
+        "summary":"Replay the homepage experiment and retrieve the translators",
+        "description":"Rounds 0–3 use that many examples. Each world lists A's send table and B's read table for the first pair. Look up a round's map in translators for its typeshi source and Lean proof of signal recovery.",
+        "responses":{"200":{"description":"Route scores and programs","content":{"application/json":{"schema":{
+          "type":"object",
+          "required":["protocol","method","worlds","totals","translators","improved","worse"],
+          "properties":{
+            "protocol":{"const":"typeshi-translation-v1"},
+            "method":{"type":"string"},
+            "improved":{"type":"integer"},
+            "worse":{"type":"integer"},
+            "worlds":{"type":"array","minItems":128,"maxItems":128,"items":{"type":"object","required":["seed","send","read","examples","rounds"]}},
+            "totals":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"object","required":["hits","total"]}},
+            "translators":{"type":"object","additionalProperties":{"type":"object","required":["source","proof"]}}
+          }
+        }}}}}
+      }
+    },
+    "/api/symbols": {
+      "get": {
+        "operationId":"programDictionary",
+        "summary":"Run an evolved function on a ring of cells",
+        "description":"Each word contains a four-bit code, 32 output bits, provenance, typeshi source and Lean proof. The replay object describes a shared starting state and synchronous update rule.",
+        "responses":{"200":{"description":"Dictionary, reuse counts and replay settings","content":{"application/json":{"schema":{
+          "type":"object",
+          "required":["protocol","method","replay","words","used","raw","encoded","testSize"],
+          "properties":{
+            "protocol":{"const":"typeshi-symbols-v1"},
+            "method":{"type":"string"},
+            "replay":{"type":"object","required":["initial","length","steps","rule"]},
+            "words":{"type":"array","minItems":8,"maxItems":8,"items":{"type":"object","required":["code","outputs","seed","era","source","proof"]}},
+            "used":{"type":"integer"},
+            "raw":{"type":"integer"},
+            "encoded":{"type":"integer"},
+            "testSize":{"type":"integer"}
+          }
+        }}}}}
       }
     },
     "/api/genesis": {

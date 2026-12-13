@@ -5,7 +5,7 @@ For the brand (the `fn` mark, the compiler's own output, the voice) see [`brand/
 
 ## The idea
 
-The compiler is the hero, and typeshi is a Tickerz project, so the page around it wears Tickerz's live
+The homepage opens with a failed exchange between agents. The page uses Tickerz’s live
 system: Petrol (the teal-black ground, its text tones and lines, one teal accent, its down red), Geist
 for words and Geist Mono for what you would type or what the compiler prints, headlines light (weight
 400 at -0.03em), pill buttons, 12 px cards, a solid bar with a hairline, and no glows, gradients or
@@ -24,25 +24,30 @@ eight bits clockwise from the top. Every mark below the diagrams represents a he
 small model learning which four examples to ask for, with a chart and numeric comparisons.
 The live page runs locally. Visitors can pause it, inspect past exchanges and save the weights. The home links directly to both experiments.
 
-1. **Split hero.** From 900px the introduction and editor each span half the grid. The last line of
-   the question uses the accent. The experiment and Tickerz actions come first. At smaller widths the
-   working editor appears before the install command and source link.
-2. **The language prototype.** The right half holds one editor with three views. The benchmark's
+1. **First contact.** The question and the experiment split the grid evenly from 900px.
+   The two shells illustrate agents. The arrows trace the first pair's actual two-step routes.
+   Amber shows disagreement, teal agreement. Translate applies the selected world's permutation to
+   the signal. The percentage covers every pair in that world. The chart below pools all 128 worlds.
+   The follow-up compares fresh and inherited translators over nine snapshots. The underlying tables, program and proof are available at /api/contact/results.
+2. **Symbols.** Each small mark is the 32 answers of an evolved predictor, read across then down.
+   Pick one of eight functions to run it on the same 97 cells. Each row is one step and the last
+   row is amber. Readers control playback. /api/symbols supplies the same programs to machines.
+3. **The language prototype.** The next split holds an editor with three views. The benchmark's
    own parsers and renderers convert structured English, code and JSON to and from one program tree.
    A short SHA-256 prefix identifies its serialized structure. Changing views preserves the tree.
    Invalid drafts remain in the editor alongside the last valid translation. Change syntax replays a
    selected grammar from the agent pilot followed by candidates from three dry generations. Each
    switch checks the edited tree. The scoreboard links the prompts, replies, scoring code and limits.
    The prototype runs locally without calling a model.
-3. **Tickerz.** A second split puts the working examples on the right. The first tab pairs an interactive
+4. **Tickerz.** Another split puts the working examples on the right. The first tab pairs an interactive
    bar chart with the code that Tickerz runs. A line at the baseline means a missing record. The reader
    can recount the October snapshot, drop one row locally and restore it. A failed comparison names the
    date and both values. The other tabs check an edit to the weekly claims rule, explain the archived
    permit proof, show Solana output and display an agent's transfer limit.
-4. **Vision.** Four small diagrams illustrate the language, framework, proof agent and ideas beyond code.
+5. **Vision.** One open question leads to a roadmap and three expandable project ideas.
    The roadmap explains which pieces exist today, which are targets and which are long-term projections.
-5. **Playground, exploits, checks and tour.** The Solana editor follows the examples.
-   Checks and tour chapters expand in place. A phone stacks each interactive example below its introduction.
+6. **Playground, exploits, checks and tour.** The Solana editor follows the examples.
+   The homepage uses 56px between sections on desktop and 32px on phones. Cases, checks, tour chapters and footer groups expand in place to keep the experiment within the existing page budget. A phone stacks each interactive example below its introduction.
 
 ## Structure
 

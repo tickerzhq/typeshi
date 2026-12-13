@@ -1,3 +1,4 @@
+import { PauseIcon } from "@phosphor-icons/react/dist/ssr/Pause";
 // Import only the Phosphor glyphs used here. The SSR variants also work in server components.
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowCounterClockwise";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
@@ -39,6 +40,7 @@ const glyphs = {
   out: ArrowUpRightIcon,
   expand: CaretDownIcon,
   play: PlayIcon,
+  pause: PauseIcon,
   upload: FileArrowUpIcon,
   reset: ArrowCounterClockwiseIcon,
   remove: MinusCircleIcon,

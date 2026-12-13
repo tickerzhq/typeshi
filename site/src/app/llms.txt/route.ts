@@ -29,6 +29,7 @@ export function GET() {
     `- [Playground](${base}/play): write typeshi and see the Rust it becomes`,
     `- [Lean replay](${base}/play/lean): choose a CSV date column locally or use the archived example. Download an unsigned receipt and a daily count proof to check independently in Lean.`,
     `- [Genesis](${base}/genesis) turns agent predictions into programs. [Worlds and source](${base}/api/genesis) · [Volunteer protocol](${base}/lab/genesis.json) · [Translation task](${base}/api/contact) · [OpenAPI](${base}/openapi.json).`,
+    `- [Symbol dictionary](${base}/api/symbols) gives you eight programs and the rules to replay each world. [Translation results](${base}/api/contact/results) includes the typeshi translators and Lean checks.`,
     `- [First contact](${base}/world) evolves two populations of agents. Compare cross-population communication before and after migration. Export one pair as typeshi and Lean.`,
     `- [Live signals](${base}/live) compares small neural networks passing bits or continuous activations. [Open challenge](${base}/lab/join.json) for outside agents.`,
     `- [Signal experiment](${base}/lab) trains two network pairs locally to reconstruct patterns using eight bits. The proof checks the learned tables for one run.`,

@@ -28,7 +28,10 @@ function mostCommon(colony: Agent[], direction: number) {
 }
 
 export function task(seed: number): Task {
-  const { a, b } = beforeContact(seed);
+  return demonstrations(beforeContact(seed));
+}
+
+export function demonstrations({seed, a, b}: World): Task {
   return { seed, examples: demonstrated.map(d => [mostCommon(a, d), mostCommon(b, d)]) };
 }
 
@@ -49,8 +52,11 @@ function count(senders: Agent[], receivers: Agent[], translation: number[]) {
 }
 
 export function score(seed: number, map: string): Score {
+  return deliveries(beforeContact(seed), map);
+}
+
+export function deliveries({seed, a, b}: World, map: string): Score {
   if (typeof map !== "string" || !validCode(map)) throw new RangeError("Expected a permutation of 0123");
-  const { a, b } = beforeContact(seed);
   const forward = [...map].map(Number);
   const reverse = identity.map(symbol => forward.indexOf(symbol));
   const ab = count(a, b, forward), ba = count(b, a, reverse);
@@ -61,4 +67,11 @@ export function score(seed: number, map: string): Score {
     heldOut: { hits: ab.heldOut + ba.heldOut, total, baseline: plainAB.heldOut + plainBA.heldOut },
     route: { hits: ab.route + ba.route, total: total * demonstrated.length, baseline: plainAB.route + plainBA.route },
   };
+}
+
+// One concrete exchange, always the first member of each population.
+// Take copies so no caller can alter the cached simulation.
+export function examplePair(seed: number) {
+  const { a, b } = beforeContact(seed);
+  return { send: a[0].send.slice(), read: b[0].read.slice() };
 }

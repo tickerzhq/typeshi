@@ -23,6 +23,6 @@ export function pageMeta({ path, title, description }: { path: string; title: st
 /** The home's, which is also every page's fallback. */
 export const homeMeta = {
   ...web.home,
-  social: "Can AIs invent a language together? Start with code. Then take away the words.",
+  social: "Two groups of agents invented different signals. Can three examples teach them to understand each other?",
   alternates: LLMS,
 };

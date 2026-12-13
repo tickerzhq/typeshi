@@ -12,6 +12,7 @@ export function GET() {
     scores: contact + "{map}.json",
     maps: spec.components.schemas.SignalMap.enum,
     schema: origin + "/openapi.json",
+    results: origin + "/api/contact/results",
     example: contact + "0123.json",
     instructions: [
       "Download tasks.json and choose one of the 128 seeds. At generation 120 each pair gives the most frequent signals [A, B] for north, east and south in order. The lowest symbol wins ties.",

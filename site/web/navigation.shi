@@ -12,6 +12,7 @@ deadass SITE: Navigation = Navigation::new(
     ],
     &[
         Link::new("/world", "First contact"),
+        Link::new("/#symbols", "Symbols"),
         Link::new("/#vision", "Vision"),
         Link::new("/exploits", "Exploits"),
         Link::new("/opinions", "Opinions"),
@@ -27,6 +28,7 @@ deadass SITE: Navigation = Navigation::new(
         Group::new("Learn", &[
             Link::new("/genesis", "Genesis"),
             Link::new("/world", "First contact"),
+            Link::new("/#symbols", "Symbols"),
             Link::new("/live", "Live experiments"),
             Link::new("/lab", "Signal lab"),
             Link::new("/tour", "Tour"),

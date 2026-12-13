@@ -1,6 +1,11 @@
+import Dictionary from "@/components/Dictionary";
+import { lexicon } from "@/lib/symbols";
 import Link from "next/link";
 import Glyph from "@/components/ui/Glyph";
 import CopyButton from "@/components/CopyButton";
+import { cache } from "react";
+import ContactDemo, { Results } from "@/components/ContactDemo";
+import { translationStudy } from "@/lib/translation";
 import Economy from "@/components/Economy";
 import Footer from "@/components/Footer";
 import HeroProof, { RuleDemo } from "@/components/HeroProof";
@@ -117,51 +122,80 @@ type MoreProps = SectionProps & { description: string; more: Action };
 const records = { PERM: permits, STRPA: rentals };
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}<Footer /></>;
+  return <>{children}<Footer compact /></>;
 }
 
-export function Hero({ title, accent, description, install, world, primary, secondary, source, trial, lab }: {
-  title: string; accent: string; description: string; install: string;
-  world: Action; primary: Action; secondary: Action; source: Action; trial: Action; lab: Action;
+const study = cache(translationStudy);
+const split = "col-span-full min-w-0 md:col-span-4 lg:col-span-6";
+const smallLink = "inline-flex min-h-11 items-center gap-1 text-small text-ink-2 no-underline hover:text-ink hover:underline";
+
+export function Hero({ title, accent, description, world, primary, secondary }: {
+  title: string; accent: string; description: string;
+  world: Action; primary: Action; secondary: Action;
 }) {
   return (
-    <section aria-labelledby="hero-h" className="frame grid-page gap-y-6 pt-8 sm:pt-10 md:pt-16">
-      <div className="@container col-span-full min-w-0 md:col-span-4 md:self-end lg:col-span-6">
-        <h1 id="hero-h" className="m-0 text-[length:clamp(var(--step-section),8.65cqi,var(--step-heading))] font-normal leading-[1.08] tracking-[-0.035em]">
+    <section aria-labelledby="hero-h" className="frame grid-page items-center gap-y-6 pt-8 sm:pt-10 md:pt-16">
+      <div className={`@container ${split} md:pr-4`}>
+        <h1 id="hero-h" className="m-0 text-[length:clamp(var(--step-section),9.5cqi,var(--step-heading))] font-normal leading-[1.04] tracking-[-0.045em]">
           <span className="block text-balance">{title}</span>{" "}<span className="block text-balance text-brand-text">{accent}</span>
         </h1>
-        <p className="mb-0 mt-4 max-w-[28em] text-pretty text-lede leading-[1.45] text-ink-2">
-          {description}
-        </p>
-        <div className="mt-5 flex flex-wrap gap-2">
+        <p className="mb-0 mt-5 max-w-[44ch] text-pretty text-lede leading-[1.45] text-ink-2">{description}</p>
+        <div className="mt-6 flex flex-wrap gap-2">
           <Link href={world.href} className={`${BUTTON} bg-brand text-on-brand hover:bg-brand-hover`}>
             {world.label} <Glyph name="next" />
           </Link>
           <Link href={primary.href} className={`${BUTTON} border border-line-strong text-ink hover:bg-hover`}>
             <Glyph name="play" /> {primary.label}
           </Link>
-          <a href={secondary.href} className="inline-flex min-h-11 items-center gap-1 px-1 text-small text-ink-2 no-underline hover:text-ink hover:underline sm:px-2">
+          <a href={secondary.href} className={`hidden min-h-11 items-center gap-1 px-2 text-small text-ink-2 no-underline hover:text-ink hover:underline sm:inline-flex`}>
             {secondary.label} <Glyph name="next" />
           </a>
         </div>
       </div>
-      <div id="views" className="col-span-full min-w-0 md:col-span-4 md:row-span-2 md:self-center lg:col-span-6">
-        <ProgramViews trials={content.syntaxTrials} />
-      </div>
-      <div className="col-span-full min-w-0 md:col-span-4 md:self-start lg:col-span-6">
-        <div className="flex min-h-12 max-w-[36rem] items-stretch overflow-hidden rounded-card border border-line-strong bg-sunk">
-          <code className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1 font-mono text-label [overflow-wrap:anywhere] sm:text-code">
-            <span aria-hidden="true" className="hidden select-none text-ink-3 sm:inline">$</span>
-            <span>{install}</span>
-          </code>
-          <CopyButton text={install} className="min-w-18 shrink-0 cursor-pointer border-0 border-l border-line-strong bg-raised px-3 text-small font-medium text-ink transition-colors hover:bg-hover" />
+      <div className={split}><ContactDemo worlds={study().worlds} /></div>
+    </section>
+  );
+}
+
+export function Findings(props: {
+  title:string; description:string; later:string; takeaway:string; explore:Action; guest:Action;
+}) {
+  const { worlds, ...report } = study();
+  return <Results {...props} study={{...report, count:worlds.length}} />;
+}
+
+export function Symbols(props: {title:string; description:string}) {
+  return <Dictionary {...props} data={lexicon()} />;
+}
+
+export function Language({title, description, install, source, trial, lab}: {
+  title:string; description:string; install:string; source:Action; trial:Action; lab:Action;
+}) {
+  return (
+    <section id="language" aria-labelledby="language-h" data-sec="" className="frame pt-8 md:pt-14">
+      <div className="grid-page gap-y-5 border-t border-line pt-6 md:pt-8">
+        <div className={split}>
+          <h2 id="language-h" className="m-0 max-w-[24ch] text-section font-medium leading-tight tracking-tight">{title}</h2>
+          <p className="mt-3 mb-0 max-w-[42ch] text-lede text-ink-2">{description}</p>
         </div>
-        <div className="mt-1 flex flex-wrap gap-x-5">
-          {[lab, trial, source].map(link => (
-            <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center gap-1 text-small text-ink-2 no-underline hover:text-ink hover:underline">
-              {link.label} <Glyph name="out" />
-            </Link>
-          ))}
+        <div id="views" className={`${split} md:row-span-2`}>
+          <ProgramViews trials={content.syntaxTrials} />
+        </div>
+        <div className={split}>
+          <div className="flex min-h-12 max-w-[36rem] items-stretch overflow-hidden rounded-card border border-line-strong bg-sunk">
+            <code className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1 font-mono text-label [overflow-wrap:anywhere] sm:text-code">
+              <span aria-hidden="true" className="hidden select-none text-ink-3 sm:inline">$</span>
+              <span>{install}</span>
+            </code>
+            <CopyButton text={install} className="min-w-18 shrink-0 cursor-pointer border-0 border-l border-line-strong bg-raised px-3 text-small font-medium text-ink transition-colors hover:bg-hover" />
+          </div>
+          <div className="mt-1 flex flex-wrap gap-x-5">
+            {[lab, trial, source].map(link => (
+              <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center gap-1 text-small text-ink-2 no-underline hover:text-ink hover:underline">
+                {link.label} <Glyph name="out" />
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -170,17 +204,27 @@ export function Hero({ title, accent, description, install, world, primary, seco
 
 export function Vision({ title, href, ideas }: SectionProps & { ideas: { title: string; line: string }[] }) {
   return (
-    <Section id="vision" title={title} href={href}>
-      <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-        {ideas.map(({ title, line }, i) => (
-          <div key={title} className="min-w-0 sm:pr-3">
-            <RuleDiagram index={i} />
-            <h3 className="m-0 text-lede font-medium tracking-tight">{title}</h3>
-            <p className="mb-0 mt-1 max-w-[36ch] text-body text-ink-2">{line}</p>
-          </div>
-        ))}
+    <section id="vision" aria-labelledby="vision-h" data-sec="" className="frame pt-8 md:pt-14">
+      <div className="grid-page gap-y-3 border-t border-line pt-6 md:pt-8">
+        <div className={split}>
+          <h2 id="vision-h" className="m-0 text-section font-medium leading-tight tracking-tight">{title}</h2>
+          <Link href={href} className={smallLink}>Explore the roadmap <Glyph name="next" /></Link>
+        </div>
+        <div className={split}>
+          <p className="m-0 max-w-[45ch] text-lede text-ink-2">{ideas.at(-1)?.line}</p>
+          <details className="mt-2">
+            <summary className="min-h-11 cursor-pointer py-3 text-small">What we want to build</summary>
+            {ideas.slice(0,-1).map(({title,line},i) => (
+              <div key={title} className="border-t border-line py-4">
+                <RuleDiagram index={i} />
+                <h3 className="m-0 text-lede font-medium">{title}</h3>
+                <p className="mb-0 mt-1 text-body text-ink-2">{line}</p>
+              </div>
+            ))}
+          </details>
+        </div>
       </div>
-    </Section>
+    </section>
   );
 }
 
@@ -189,7 +233,7 @@ export function Recount({ title, description, period, indexes, series, csv, sour
   indexes: { ticker: keyof typeof records; label: string }[]; series: { ticker: string; label: string }[]; csv: Action; sources: Action;
 }) {
   return (
-    <section id="recount" aria-labelledby="recount-h" data-sec="" className="frame pt-12 md:pt-20">
+    <section id="recount" aria-labelledby="recount-h" data-sec="" className="frame pt-8 md:pt-14">
       <div className="grid-page items-start gap-y-6 border-t border-line pt-6 md:pt-8">
         <div className="col-span-full min-w-0 md:col-span-4 md:pr-4 lg:col-span-6 lg:pr-8">
           <h2 id="recount-h" className="m-0 text-section font-medium leading-tight tracking-tight">{title}</h2>
@@ -229,7 +273,7 @@ export function Recount({ title, description, period, indexes, series, csv, sour
 
 export function Compiler({ title, href, description, more }: MoreProps) {
   return (
-    <Section id="play" title={title} href={href} sub={
+    <Section id="play" className="pt-8! md:pt-14!" title={title} href={href} sub={
       <>{description} <Link href={more.href}>{more.label}</Link></>
     }>
       <div className="relative isolate">
@@ -239,38 +283,55 @@ export function Compiler({ title, href, description, more }: MoreProps) {
   );
 }
 
+function Guide({ id, title, href, children }: SectionProps & { id:string; children:React.ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={id+"-h"} data-sec="" className="frame pt-8 md:pt-14">
+      <div className="grid-page items-start border-t border-line pt-3 md:pt-5">
+        <h2 id={id+"-h"} className={`${split} m-0 text-subhead font-medium tracking-tight`}>
+          <Link href={href} className="inline-flex min-h-11 items-center gap-2 no-underline hover:text-brand-text">
+            {title} <Glyph name="out" />
+          </Link>
+        </h2>
+        <div className={split}>{children}</div>
+      </div>
+    </section>
+  );
+}
+
 export function Cases({ title, href, description, more }: MoreProps) {
   return (
-    <Section id="exploits" title={title} href={href} sub={
-      <>{description} <Link href={more.href}>{more.label}</Link></>
-    }>
-      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(10rem,100%),1fr))] gap-3 p-0 md:gap-4 lg:grid-cols-4">
-        {exploits.map((e) => (
-          <li key={e.id} className="flex min-w-0">
-            <Link
-              href={`/exploits#${e.id}`}
-              className="flex min-w-0 flex-1 flex-col rounded-card border border-line-strong bg-raised p-4 text-ink no-underline transition-colors hover:border-ink-3 lg:min-h-50"
-            >
-              <span className="flex flex-wrap justify-between gap-x-3 font-mono text-label tracking-wide text-ink-3">
-                <span className="text-error">{e.check}</span>
-                <span>{e.date.slice(0, 4)}</span>
-              </span>
-              <span className="mt-2 text-body font-medium leading-snug sm:text-lede">{e.name}</span>
-              <span className="mt-auto pt-6 text-subhead font-normal leading-none tracking-[-0.02em] tabular-nums lg:pt-8 lg:text-section">
-                {e.amount}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Section>
+    <Guide id="exploits" title={title} href={href}>
+      <details>
+        <summary className="min-h-11 cursor-pointer py-3 text-body">{description}</summary>
+        <Link href={more.href} className={smallLink}>{more.label} <Glyph name="next" /></Link>
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(10rem,100%),1fr))] gap-3 p-0 md:gap-4 lg:grid-cols-3">
+          {exploits.map((e) => (
+            <li key={e.id} className="flex min-w-0">
+              <Link
+                href={`/exploits#${e.id}`}
+                className="flex min-w-0 flex-1 flex-col rounded-card border border-line-strong bg-raised p-4 text-ink no-underline transition-colors hover:border-ink-3 lg:min-h-50"
+              >
+                <span className="flex flex-wrap justify-between gap-x-3 font-mono text-label tracking-wide text-ink-3">
+                  <span className="text-error">{e.check}</span>
+                  <span>{e.date.slice(0, 4)}</span>
+                </span>
+                <span className="mt-2 text-body font-medium leading-snug sm:text-lede">{e.name}</span>
+                <span className="mt-auto pt-6 text-subhead font-normal leading-none tracking-[-0.02em] tabular-nums lg:pt-8 lg:text-section">
+                  {e.amount}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </Guide>
   );
 }
 
 export function Checks({ title, href }: SectionProps) {
   return (
-    <Section id="checks" title={title} href={href}>
-      <details className="border-y border-line">
+    <Guide id="checks" title={title} href={href}>
+      <details>
         <summary className="min-h-11 cursor-pointer py-3 text-body">Browse all {checks.length} checks</summary>
         <ul className="m-0 list-none border-t border-line p-0">
           {checks.map(([code, title]) => (
@@ -288,14 +349,14 @@ export function Checks({ title, href }: SectionProps) {
           ))}
         </ul>
       </details>
-    </Section>
+    </Guide>
   );
 }
 
 export function Tour({ title, href }: SectionProps) {
   return (
-    <Section id="tour" title={title} href={href}>
-      <details className="border-y border-line">
+    <Guide id="tour" title={title} href={href}>
+      <details>
         <summary className="min-h-11 cursor-pointer py-3 text-body">{content.tour.length} lessons in {chapters.length} chapters</summary>
         <ul className="m-0 list-none border-t border-line p-0">
           {chapters.map((c) => (
@@ -315,6 +376,6 @@ export function Tour({ title, href }: SectionProps) {
           ))}
         </ul>
       </details>
-    </Section>
+    </Guide>
   );
 }
