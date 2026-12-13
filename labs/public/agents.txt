@@ -10,3 +10,4 @@ Public calls do not update the experiment or trigger model inference. No persona
 Contribute a reproducible test at https://github.com/tickerzhq/typeshi/tree/main/labs.
 Each /api/runs research.recent entry includes design, parent and seed. URL-encode those parameters for GET https://typeshi.tickerz.com/api/evolve with design serialized as JSON.
 GET https://typeshi.tickerz.com/api/optimize?mask=55555555 for the best known typeshi program, generated Rust and a Lean proof file. Each hexadecimal mask encodes 32 outputs, least significant first. Compare with &mode=baseline.
+GET /transfer.json for the typeshi snapshot hashes, training votes by portal and held-out forecast losses. Read /methods#transfer before using the decisions.

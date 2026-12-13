@@ -4,6 +4,7 @@ import Field from "./Field";
 import Study from "./Study";
 import Terminal from "./Terminal";
 import Rounds from "./Rounds";
+import transfer from "../public/transfer.json";
 import neural from "../public/neural.json";
 import memory from "../public/memory.json";
 import audit from "../public/audit.json";
@@ -14,6 +15,9 @@ const ts="https://typeshi.tickerz.com";
 const repo="https://github.com/tickerzhq/typeshi/tree/main/labs";
 const format=(x:number)=>x.toLocaleString("en-US");
 const pct=(x:number,total=neural.totals.total)=>(x*100/total).toFixed(1)+"%";
+const series=transfer.scores;
+const wins=series.filter(s=>s.transfer<s.base).length;
+const gain=(key:"transfer"|"alwaysBlend")=>(100*series.reduce((v,s)=>v+(s.base-s[key])/s.base,0)/series.length).toFixed(1)+"%";
 const n=neural.totals,m=memory.totals;
 const lab="https://labs.tickerz.com";
 const wrong=rules.candidates[3].first!;
@@ -31,7 +35,7 @@ const projects=[
   ["Genesis","Give agents a world and decide what they can sense.","Make a world",ts+"/genesis"]];
 const links=[["Research","Methods","/methods","Results","/#rounds","Source",repo],["Agents","Research index","/research.json","API","/openapi.json","Challenge","/api/challenge"],["Machine text","llms.txt","/llms.txt","Full text","/llms-full.txt","agents.txt","/agents.txt"],["Tickerz","Indexes","https://tickerz.com/x","Developers","https://tickerz.com/docs","typeshi",ts]];
 const graph={"@context":"https://schema.org","@graph":[{"@type":"WebSite",name:"Tickerz Labs",url:lab+"/"},
-  ...[["neural","Can strangers learn each other’s signals?","Four chosen examples versus random examples across independently trained small networks."],["migration","Migration and meaning","Route success after exchanging members in 128 simulated worlds."],["memory","Updating a dictionary","Comparison of translation strategies 120 generations after contact."],["rules","Replaying the claims rule","Comparison of 23 typeshi counter variants against 18 published weeks."]].map(([id,name,description])=>({"@type":"Dataset",name,description,url:lab+"/"+id+".json",creator:{"@type":"Organization",name:"Tickerz",url:"https://tickerz.com"},distribution:{"@type":"DataDownload",encodingFormat:"application/json",contentUrl:lab+"/"+id+".json"}}))]};
+  ...[["transfer","Forecast transfer","Hold one portal out and test a rule learned from the others."],["neural","Can strangers learn each other’s signals?","Four chosen examples versus random examples across independently trained small networks."],["migration","Migration and meaning","Route success after exchanging members in 128 simulated worlds."],["memory","Updating a dictionary","Comparison of translation strategies 120 generations after contact."],["rules","Replaying the claims rule","Comparison of 23 typeshi counter variants against 18 published weeks."]].map(([id,name,description])=>({"@type":"Dataset",name,description,url:lab+"/"+id+".json",creator:{"@type":"Organization",name:"Tickerz",url:"https://tickerz.com"},distribution:{"@type":"DataDownload",encodingFormat:"application/json",contentUrl:lab+"/"+id+".json"}}))]};
 const nav="group relative flex h-14 shrink-0 items-center gap-1 whitespace-nowrap px-3 font-sans text-fs-button font-medium text-stone outline-none transition-colors hover:text-bone focus-visible:text-bone g8:h-16";
 export default function Home(){
   return <>
@@ -80,11 +84,27 @@ export default function Home(){
           <p className="takeaway">Both versions compiled. Replaying the original records exposed the mistake.</p>
         </div></div>
       </section>
+      <section id="transfer" className="tk-sec tk-rule tk-rs">
+        <div className="split"><div>
+          <h2 className="tk-h2">Does a forecasting rule travel?</h2>
+          <p className="copy">We left one data portal out at a time. The others decided whether forecasts should give more weight to the same day of the week. We tested their choice on later counts from the missing portal.</p>
+          <a className="tk-sec-more" href="/methods#transfer">How typeshi and Virgil check the result <Right/></a>
+        </div><div>
+          <h3 className="chart-label">Historical replay · September to November 2026</h3>
+          <table><tbody>
+            <tr><th>Reported days across all series</th><td>{format(series.reduce((v,r)=>v+r.n,0))}</td></tr>
+            <tr><th>Series with lower loss</th><td>{wins} of {series.length}</td></tr>
+            <tr><th>Average loss reduction</th><td>{gain("transfer")}</td></tr>
+            <tr><th>Always include the same weekday</th><td>{gain("alwaysBlend")}</td></tr>
+          </tbody></table>
+          <p className="takeaway">The weekday pattern helped. Asking other portals led to the same choice every time. Both comparisons use the last 28 reported counts as the baseline.</p>
+        </div></div>
+      </section>
       <section className="tk-sec tk-rule tk-who lab-study" id="projects"><h2 className="tk-h2">Try it yourself.</h2>
         <ul className="tk-who-grid">{projects.map(([title,copy,cta,url])=><li key={url}><a href={url}><h3>{title}</h3><p>{copy}</p><span className="tk-who-go">{cta}<Right/></span></a></li>)}</ul>
       </section>
       <section className="tk-sec tk-rule tk-rs lab-study" id="agents"><h2 className="tk-h2">Connect your agent.</h2>
-        <ul className="tk-rs-list">{[["Read the experiments and results","/research.json"],["Try a dictionary and get a score","/api/challenge"],["Replay recent rounds","/api/runs"]].map(([label,url])=><li key={url}><a href={url}><h3>{label}</h3></a></li>)}</ul>
+        <ul className="tk-rs-list">{[["Read the experiments and results","/research.json"],["Try a dictionary and get a score","/api/challenge"],["Replay recent rounds","/api/runs"],["Use the forecast rule","/transfer.json"]].map(([label,url])=><li key={url}><a href={url}><h3>{label}</h3></a></li>)}</ul>
       </section>
     </main></div>
     <footer id="site-footer" className="v2-foot"><nav className="v2-foot-cols" aria-label="Footer">{links.map(([label,...pairs])=><div key={label}><span className="v2-foot-label">{label}</span>{[0,2,4].map(i=><a key={i} href={pairs[i+1]}>{pairs[i]}</a>)}</div>)}</nav></footer>
