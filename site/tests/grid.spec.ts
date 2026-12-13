@@ -155,3 +155,24 @@ test("navigation fits and the first exchange stays in place as the proof opens",
     await undo.click();
   }
 });
+
+test("the open menu reflows with large type and returns focus", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "sets its own viewport");
+  await page.goto("/");
+  const menu = page.getByRole("button", { name: "Open the menu" });
+  const dialog = page.getByRole("dialog", { name: "Menu" });
+  for (const [width, scale] of [[320, 100], [320, 200], [390, 200], [901, 100]]) {
+    await page.setViewportSize({ width, height: 640 });
+    await page.evaluate(s => { document.documentElement.style.fontSize = s + "%"; }, scale);
+    await menu.click();
+    await expect(dialog).toBeVisible();
+    const clipped = await dialog.locator("a, button").evaluateAll(controls =>
+      controls.filter(el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+        .map(el => el.textContent?.trim()));
+    expect(clipped, `menu at ${width}px and ${scale}%`).toEqual([]);
+    await dialog.getByRole("link", { name: "Take the tour" }).scrollIntoViewIfNeeded();
+    await expect(dialog.getByRole("link", { name: "Take the tour" })).toBeInViewport();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+  }
+});

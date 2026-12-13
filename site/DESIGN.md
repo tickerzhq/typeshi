@@ -82,7 +82,7 @@ provide rendering and interaction. The source view on `/built` reads its own pro
   12 from 1100px, 16px apart. Layout changes only at 600, 900 and 1100 (`globals.css`).
 - **Bar.** The mark, the main sections and pages as plain words (the current one with a 2px teal underline), GitHub and the
   theme. Below 1100px the links move into a full-screen menu with a 44px icon tile per page and one line,
-  the rest in two columns, two pills at the bottom (`SiteHeader`). Pages and their lines live in `src/lib/pages.ts`,
+  the rest in two columns, two pills at the bottom (`SiteHeader`). When large type leaves less than 20rem, the links stack and the actions scroll with the menu. Pages and their lines live in `src/lib/pages.ts`,
   which the bar, the menu, the footer and the side list all read.
 - **Sections** (`.sec`, `SecHead`): a hairline, then a 32px heading that links to its page with an arrow, and
   one line under it.

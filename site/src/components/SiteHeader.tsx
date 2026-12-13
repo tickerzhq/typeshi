@@ -15,7 +15,7 @@ const PhoneMenu = dynamic(() => import("./PhoneMenu"), { ssr: false });
 export function Mark({ version }: { version: string }) {
   return (
     <span className="flex min-w-0 items-center gap-2.5">
-      <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-tag bg-brand font-mono text-label font-bold tracking-tight text-on-brand">
+      <span aria-hidden="true" className="hidden size-6 shrink-0 @min-[16rem]:grid place-items-center rounded-tag bg-brand font-mono text-label font-bold tracking-tight text-on-brand">
         fn
       </span>
       <span className="truncate font-mono text-lede font-bold tracking-tight">typeshi</span>
@@ -25,7 +25,7 @@ export function Mark({ version }: { version: string }) {
 }
 
 const ICON_BUTTON =
-  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-2 no-underline transition-colors hover:bg-hover hover:text-ink aria-pressed:text-ink";
+  "grid size-(--size-target) shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-2 no-underline transition-colors hover:bg-hover hover:text-ink aria-pressed:text-ink";
 
 /**
  * The bar, as tickerz.com's (LiveNav): 56px, 64px from 600px, the ground with a hairline under it. The mark, the pages as
@@ -43,7 +43,7 @@ export default function SiteHeader({ version }: { version: string }) {
 
   return (
     <header className="@container sticky top-0 z-40 border-b border-line bg-page">
-      <div className="frame flex h-14 items-center justify-between gap-3 sm:h-16 @min-[68.75rem]:grid @min-[68.75rem]:grid-cols-[1fr_auto_1fr]">
+      <div className="frame flex h-14 items-center justify-between gap-1 sm:h-16 @min-[16rem]:gap-3 @min-[68.75rem]:grid @min-[68.75rem]:grid-cols-[1fr_auto_1fr]">
         <Link href="/" className="-m-2 flex min-h-11 min-w-0 shrink items-center justify-self-start p-2 text-ink no-underline">
           <Mark version={version} />
         </Link>
