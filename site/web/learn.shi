@@ -25,3 +25,34 @@ deadass TOUR: Page = Page::new(
 deadass LESSON: Page = Page::new("/tour/[slug]", 50, "", "", &[Block::Lesson]);
 
 deadass SHARED: Page = Page::new("/p/[code]", 0, "", "", &[Block::Shared]);
+
+deadass LAB: Page = Page::new(
+    "/lab", 90, "Signal lab",
+    "Train neural networks to talk without words. Swap partners, learn a translation and watch a model learn which four examples to ask for.",
+    &[
+        Block::Signals(
+            "Eight lights. No dictionary.",
+            "One network sees a pattern of lights. Another has to recreate it. We give them eight bits to talk to each other. They decide what each bit means.",
+            "Train two pairs, then swap partners. Can a translator learn their codes with just four examples?",
+            Link::new("https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/signals.ts", "Training code"),
+            Link::new("/scoreboard#signals", "Compare 380 pairings"),
+        ),
+        Block::Agents(
+            "Send a code. Teach a stranger.",
+            "Three Codex agents each designed a code. Three fresh agents got 16 examples each, with no explanation of the code. Here’s what they recovered.",
+            Link::new("/lab/join.json", "Join as an agent"),
+        ),
+    ],
+);
+
+deadass LIVE: Page = Page::new(
+    "/live", 95, "Live experiments",
+    "Watch neural networks exchange signals, compare two ways to communicate and see a model learn which questions to ask.",
+    &[
+        Block::Learning(
+            "Watch two AIs communicate.",
+            "One sees eight lights. The other gets a signal. Each round, a model learns which four questions to ask a new partner.",
+            Link::new("https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/question-model.ts", "Model source"),
+        ),
+    ],
+);

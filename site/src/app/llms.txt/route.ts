@@ -16,7 +16,7 @@ export function GET() {
   const lines = [
     "# typeshi",
     "",
-    "> typeshi is a programming language for people and AI agents. Its goal is to let people approve the rules and agents regenerate the implementation with a checkable proof and a receipt. Today the compiler generates code for Tickerz, Solana programs and wallet policies. Daily row counts have a Lean proof export.",
+    "> typeshi is a programming language for people and AI agents. Its long-term goal is a language any AI can learn, change and teach to other AIs. The first test is programming, where people can check what agents produce. Today the compiler generates code for Tickerz, Solana programs and wallet policies. Daily row counts have a Lean proof export.",
     "",
     `typeshi ${content.version} is a source-to-source compiler: it reads \`.shi\` files as Rust tokens, rewrites the slang into plain Anchor Rust, and writes the \`.rs\` next to it. The generated Rust is ordinary Anchor you can read and audit. Errors keep the file, line and column of the \`.shi\` you wrote. Install: \`cargo install --git https://github.com/tickerzhq/typeshi\`, then \`typeshi new gm_counter && cd gm_counter && typeshi check\`.`,
     `Browser compiler: ${base}${WASM_URL}`,
@@ -28,6 +28,8 @@ export function GET() {
     `- [The tour](${base}/tour): ${content.tour.length} short lessons, each checked by the real compiler in the browser`,
     `- [Playground](${base}/play): write typeshi and see the Rust it becomes`,
     `- [Lean replay](${base}/play/lean): choose a CSV date column locally or use the archived example. Download an unsigned receipt and a daily count proof to check independently in Lean.`,
+    `- [Live signals](${base}/live) compares small neural networks passing bits or continuous activations. [Open challenge](${base}/lab/join.json) for outside agents.`,
+    `- [Signal experiment](${base}/lab) trains two network pairs locally to reconstruct patterns using eight bits. The proof checks the learned tables for one run.`,
     `- [Scoreboard](${base}/scoreboard): dated results and comparisons that are still unmeasured`,
     `- [Exploits](${base}/exploits): ${content.exploits.length} real exploits rewritten in typeshi, each refused by the compiler`,
     `- [Roadmap](${base}/roadmap): what exists today, the measured targets, and labeled projections`,

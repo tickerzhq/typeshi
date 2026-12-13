@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Glyph from "@/components/ui/Glyph";
 import CopyButton from "@/components/CopyButton";
+import Economy from "@/components/Economy";
 import Footer from "@/components/Footer";
 import HeroProof, { RuleDemo } from "@/components/HeroProof";
 import Playground from "@/components/Playground";
@@ -119,9 +120,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return <>{children}<Footer /></>;
 }
 
-export function Hero({ title, accent, description, install, primary, secondary, source }: {
+export function Hero({ title, accent, description, install, primary, secondary, source, trial, lab }: {
   title: string; accent: string; description: string; install: string;
-  primary: Action; secondary: Action; source: Action;
+  primary: Action; secondary: Action; source: Action; trial: Action; lab: Action;
 }) {
   return (
     <section aria-labelledby="hero-h" className="frame grid-page gap-y-6 pt-8 sm:pt-10 md:pt-16">
@@ -152,9 +153,13 @@ export function Hero({ title, accent, description, install, primary, secondary, 
           </code>
           <CopyButton text={install} className="min-w-18 shrink-0 cursor-pointer border-0 border-l border-line-strong bg-raised px-3 text-small font-medium text-ink transition-colors hover:bg-hover" />
         </div>
-        <Link href={source.href} className="mt-1 inline-flex min-h-11 items-center gap-1 text-small text-ink-2 no-underline hover:text-ink hover:underline">
-          {source.label} <Glyph name="out" />
-        </Link>
+        <div className="mt-1 flex flex-wrap gap-x-5">
+          {[lab, trial, source].map(link => (
+            <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center gap-1 text-small text-ink-2 no-underline hover:text-ink hover:underline">
+              {link.label} <Glyph name="out" />
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -176,9 +181,9 @@ export function Vision({ title, href, ideas }: SectionProps & { ideas: { title: 
   );
 }
 
-export function Recount({ title, description, period, indexes, csv, sources }: {
+export function Recount({ title, description, period, indexes, series, csv, sources }: {
   title: string; description: string; period: string;
-  indexes: { ticker: keyof typeof records; label: string }[]; csv: Action; sources: Action;
+  indexes: { ticker: keyof typeof records; label: string }[]; series: { ticker: string; label: string }[]; csv: Action; sources: Action;
 }) {
   return (
     <section id="recount" aria-labelledby="recount-h" data-sec="" className="frame pt-12 md:pt-20">
@@ -188,6 +193,7 @@ export function Recount({ title, description, period, indexes, csv, sources }: {
           <p className="mt-3 mb-0 max-w-[40ch] text-lede text-ink-2">
             {description}
           </p>
+          <Economy series={series} />
           <p className="mt-6 mb-2 font-mono text-code text-ink-3">{period}</p>
           <ul className="@container m-0 list-none border-t border-line p-0">
             {indexes.map(({ ticker, label }) => {

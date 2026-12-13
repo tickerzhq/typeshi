@@ -1,6 +1,7 @@
 import Footer from "@/components/Footer";
 import ReadingFrame from "@/components/ReadingFrame";
 import PageHead from "@/components/PageHead";
+import { signalResults } from "@/lib/signal-results";
 import pilot from "./pilot.json";
 import followup from "./feedback.json";
 import repair from "./repair.json";
@@ -50,6 +51,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         here="/scoreboard"
         toc={[
           ["evolution", "Agent pilot"],
+          ["signals", "Signal translation"],
           ["repair-h", "Rule repair"],
           ["exploits-h", "Exploits refused"],
           ["views-h", "Lossless views"],
@@ -102,6 +104,36 @@ export function Pilot() {
       <Scores rows={[[D.view, D], [E.view + " + hint", E], ["Original + hint", F]]} />
       <p>Both grammars reached {E.correct}/{E.total} with the hint. The selected grammar used {F.tokens - E.tokens} fewer tokens. <a href="/#views">Try {E.view} with Change syntax.</a></p>
       <p className={s.note}>One batch per session. Exact means the entire parsed program matched. Tokens count the visible task and reply using <code>o200k_base</code>. This small grammar test measures neither billed usage nor general coding ability.</p>
+    </section>
+  );
+}
+
+export function Signals() {
+  const result = signalResults();
+  return (
+    <section aria-labelledby="signals" className={s.section}>
+      <h2 id="signals" className={s.h2}>Can strangers learn each other’s signals?</h2>
+      <p className={s.stamp}>
+        <a href="/lab">Try the experiment</a> ·{" "}
+        <a href={`${REPO}/blob/main/site/scripts/translate.test.mjs`}>Replay the test</a>
+      </p>
+      <p>We trained {result.pairs} pairs to send an eight-light pattern. Each sender tried its partner and every other receiver, giving {result.swaps} swaps. Every pairing faced the same {result.test} unseen patterns. All eight lights had to match.</p>
+      <div className={s.scroll}>
+        <table className={s.table}>
+          <thead><tr><th>Pairing</th><th>Exact on unseen patterns</th><th>Accuracy</th><th>Perfect on all {result.patterns}</th></tr></thead>
+          <tbody>{result.rows.map(row => (
+            <tr key={row.label}>
+              <th scope="row">{row.label}</th>
+              <td>{row.exact.toLocaleString("en-US")}/{row.total.toLocaleString("en-US")}</td>
+              <td>{(100 * row.exact / row.total).toFixed(2)}%</td>
+              <td>{row.perfect}/{row.pairings}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <p>The selector sees all {result.train} training messages from one sender. It picks four that help tell the bits apart and asks the other sender for its signals on those same four patterns. One fixed shuffle per sender sets the random sample and breaks ties in selection.</p>
+      <p>The translator assumes each output bit can copy or flip one input bit.</p>
+      <p className={s.note}>The <a href={`${REPO}/blob/main/site/src/lib/signal-proof.ts`}>Lean proof</a> checks one frozen set of sender, translator and receiver tables across all {result.patterns} inputs. Training and the aggregate scores are outside that proof.</p>
     </section>
   );
 }

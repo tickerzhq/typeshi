@@ -1,8 +1,8 @@
 {
-  "sourceHash": "5369ae0a5ca843a8f00172dbbd4d6b686ae28faf3f05a922fb8ac86bc6b48dd1",
+  "sourceHash": "5a52dbca608d0f7fc3f844593363f3d12ac61ff29ac77a1666e8f61cff4b45d7",
   "home": {
     "title": "typeshi · What if AI could redesign its own programming language?",
-    "description": "typeshi is a programming language for people and AI agents. Try the syntax search, recount Tickerz data and check a Lean proof."
+    "description": "Can AIs invent a language together? Train two pairs in your browser, try the typeshi compiler and replay six Tickerz indexes."
   },
   "pages": [
     {
@@ -32,6 +32,14 @@
     {
       "path": "/p/[code]",
       "priority": 0
+    },
+    {
+      "path": "/lab",
+      "priority": 0.9
+    },
+    {
+      "path": "/live",
+      "priority": 0.95
     },
     {
       "path": "/opinions",
@@ -67,6 +75,12 @@
         "label": "Vision",
         "line": "How the language could evolve",
         "icon": "Route"
+      },
+      {
+        "href": "/live",
+        "label": "Live",
+        "line": "Watch neural networks exchange signals",
+        "icon": "ChartColumn"
       },
       {
         "href": "/tour",
@@ -141,6 +155,14 @@
       {
         "label": "Learn",
         "links": [
+          {
+            "href": "/live",
+            "label": "Live experiments"
+          },
+          {
+            "href": "/lab",
+            "label": "Signal lab"
+          },
           {
             "href": "/tour",
             "label": "Tour"

@@ -101,7 +101,7 @@ export default function HeroProof({ examples }: { examples: { tab: string; body:
           <Tabs.Tab
             key={tab}
             value={i}
-            className="min-h-12 grow cursor-pointer border-0 bg-transparent px-1 text-small font-medium text-ink-2 transition-colors hover:text-ink data-[selected]:text-brand-text sm:px-2"
+            className="min-h-12 min-w-0 grow cursor-pointer [overflow-wrap:anywhere] border-0 bg-transparent px-1 text-small font-medium text-ink-2 transition-colors hover:text-ink data-[selected]:text-brand-text sm:px-2"
           >
             {tab}
           </Tabs.Tab>
