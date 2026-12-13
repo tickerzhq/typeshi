@@ -22,6 +22,6 @@ export function pageMeta({ path, title, description }: { path: string; title: st
 /** The home's, which is also every page's fallback. */
 export const homeMeta = {
   ...web.home,
-  social: "What if a programming language could improve itself and prove your rules still hold?",
+  social: "We tested 128 syntax changes. Try the one that used fewer tokens.",
   alternates: LLMS,
 };

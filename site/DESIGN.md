@@ -17,12 +17,11 @@ code sample on the site comes from the real compiler or the repo (`scripts/sync.
 
 ## The home
 
-The first screen introduces typeshi as a programming language for people and AI agents. It follows the
-[roadmap](../ROADMAP.md) and the project's GitHub description. The language is the subject, and the
-examples show the scope of each check.
+The first screen leads with the question behind the language. The result below it comes from the
+saved Codex trials. The primary action opens the full experiment.
 
-1. **Split hero.** From 900px the introduction and editor each span half the grid. The second line of
-   the headline uses the accent. The Tickerz and Lean actions come first. At smaller widths the
+1. **Split hero.** From 900px the introduction and editor each span half the grid. The last line of
+   the question uses the accent. The experiment and Tickerz actions come first. At smaller widths the
    working editor appears before the install command and source link.
 2. **The language prototype.** The right half holds one editor with three views. The benchmark's
    own parsers and renderers convert structured English, code and JSON to and from one program tree.

@@ -10,7 +10,7 @@ export const contentType = "image/png";
 
 export default function Image() {
   return card({
-    title: "Proven to do what you meant.",
+    title: homeMeta.title.replace("typeshi · ", ""),
     lede: homeMeta.social,
     terminal: {
       caption: "One program, three views · Language prototype",

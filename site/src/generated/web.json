@@ -1,8 +1,8 @@
 {
-  "sourceHash": "6644c259dd63e03cd0673e53932d5bb81cf1110e0655bb0b0d0803571cafb6e7",
+  "sourceHash": "5369ae0a5ca843a8f00172dbbd4d6b686ae28faf3f05a922fb8ac86bc6b48dd1",
   "home": {
-    "title": "typeshi · Proven to do what you meant.",
-    "description": "A programming language for people and AI agents. Try three views of one program, recount Tickerz data and generate a Lean proof."
+    "title": "typeshi · What if AI could redesign its own programming language?",
+    "description": "typeshi is a programming language for people and AI agents. Try the syntax search, recount Tickerz data and check a Lean proof."
   },
   "pages": [
     {

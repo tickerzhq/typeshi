@@ -125,20 +125,20 @@ export function Hero({ title, accent, description, install, primary, secondary, 
 }) {
   return (
     <section aria-labelledby="hero-h" className="frame grid-page gap-y-6 pt-8 sm:pt-10 md:pt-16">
-      <div className="col-span-full min-w-0 md:col-span-4 md:self-end lg:col-span-6">
-        <h1 id="hero-h" className="m-0 text-heading font-normal leading-[1.05] tracking-[-0.035em]">
-          {title}{" "}<span className="block text-brand-text">{accent}</span>
+      <div className="@container col-span-full min-w-0 md:col-span-4 md:self-end lg:col-span-6">
+        <h1 id="hero-h" className="m-0 text-[length:clamp(var(--step-section),8.65cqi,var(--step-heading))] font-normal leading-[1.08] tracking-[-0.035em]">
+          <span className="block text-balance">{title}</span>{" "}<span className="block text-balance text-brand-text">{accent}</span>
         </h1>
         <p className="mb-0 mt-4 max-w-[28em] text-pretty text-lede leading-[1.45] text-ink-2">
           {description}
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <a href={primary.href} className={`${BUTTON} bg-brand text-on-brand hover:bg-brand-hover`}>
+          <Link href={primary.href} className={`${BUTTON} bg-brand text-on-brand hover:bg-brand-hover`}>
             {primary.label} <Glyph name="next" />
-          </a>
-          <Link href={secondary.href} className={`${BUTTON} border border-line-strong text-ink hover:bg-hover`}>
-            {secondary.label}
           </Link>
+          <a href={secondary.href} className={`${BUTTON} border border-line-strong text-ink hover:bg-hover`}>
+            {secondary.label}
+          </a>
         </div>
       </div>
       <div id="views" className="col-span-full min-w-0 md:col-span-4 md:row-span-2 md:self-center lg:col-span-6">

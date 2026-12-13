@@ -162,7 +162,10 @@ export function compileSite(files) {
       pages.push({ file, name, path, priority: weight / 100, title, description, body });
     }
   }
+  const { A, B } = JSON.parse(read("src/app/scoreboard/pilot.json")).outputs;
+  check(A.total === B.total && A.correct === B.correct && JSON.stringify(A.misses) === JSON.stringify(B.misses) && A.tokens > B.tokens, "refresh the homepage pilot comparison");
   const { text, navigation, block } = bindings(paths, {
+    correct: B.correct, tasks: B.total, saved: ((1 - B.tokens / A.tokens) * 100).toFixed(1),
     lessonCount: content.tour.length, chapterCount: new Set(content.tour.map((l) => l.chapter)).size,
     exploitCount: content.exploits.length, keywords: content.keywords.length,
     exploitTotal: `$${content.exploitTotal.usdM}M and ${content.exploitTotal.sol.toLocaleString("en-US")} SOL`,

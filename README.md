@@ -1,6 +1,6 @@
 # typeshi
 
-**What if a programming language could improve its own syntax?**
+**What if AI could redesign its own programming language?**
 
 In the [live editor](https://typeshi.tickerz.com/#views), edit a program in structured English, code or JSON. Change the syntax and watch the program ID stay put. Turn a withdrawal into a deposit and the ID changes.
 
