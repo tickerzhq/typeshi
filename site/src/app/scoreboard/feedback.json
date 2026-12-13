@@ -1,0 +1,52 @@
+{
+  "recoveredParses": 6,
+  "guidance": "Arguments must be identifiers or paths. Preserve these words exactly as identifiers: one, zero.\n",
+  "outputs": {
+    "D": {
+      "view": "code/g84",
+      "promptHash": "0ed809d7a2cd740da5f46632eb8609d1ce9bb1ae3d66fdb9b9046f5197a23a07",
+      "answerHash": "a8eaa51c74ada50536805e9f2a60ada3255414ab43e224f48475d1d1a6b5081d",
+      "roundTrip": true,
+      "correct": 6,
+      "total": 12,
+      "misses": [
+        "turnstile",
+        "reading_list",
+        "garden",
+        "parking",
+        "timepiece",
+        "publishing"
+      ],
+      "prompt": 1071,
+      "reply": 526,
+      "tokens": 1597,
+      "perThousand": 3.757
+    },
+    "E": {
+      "view": "code/g84",
+      "promptHash": "69a46b93273e6753dbb7ba9db4cd98d3efc72d9867250bcbe62d9d31f3efda3a",
+      "answerHash": "223fffbcb9cc52b544c5071e2c79fb2a81fd652b0cba64d18a19377ce066ae13",
+      "roundTrip": true,
+      "correct": 12,
+      "total": 12,
+      "misses": [],
+      "prompt": 1089,
+      "reply": 516,
+      "tokens": 1605,
+      "perThousand": 7.477
+    },
+    "F": {
+      "view": "code/v0",
+      "promptHash": "aab8e311721173610a78ce6caf6b4dcf049a3bbce96bb7b772762b5a717f13ea",
+      "answerHash": "2121e363b63aee620a6f866f2df7d22537b1501fdeee5ba39ecf45347356b1ab",
+      "roundTrip": true,
+      "correct": 12,
+      "total": 12,
+      "misses": [],
+      "prompt": 1100,
+      "reply": 660,
+      "tokens": 1760,
+      "perThousand": 6.818
+    }
+  }
+}
