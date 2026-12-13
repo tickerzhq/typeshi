@@ -1,6 +1,6 @@
 # AGENTS.md
 
-typeshi is a joke language that really works: slang over Rust that a source-to-source compiler turns into plain Anchor 1.2 Rust for Solana programs. This repo holds the compiler and CLI (a Rust crate), the website in `site/` that runs the real compiler as WebAssembly, and a VS Code grammar.
+typeshi compiles .shi sources into Anchor Rust, counters and agent policies. The Rust CLI exports Lean proofs of daily row counts. The site uses the compiler as WebAssembly and builds its routes from site/web/*.shi.
 
 ## Commands
 

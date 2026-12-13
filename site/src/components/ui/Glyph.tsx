@@ -12,6 +12,7 @@ import { CodeIcon } from "@phosphor-icons/react/dist/ssr/Code";
 import { CompassIcon } from "@phosphor-icons/react/dist/ssr/Compass";
 import { FileArrowUpIcon } from "@phosphor-icons/react/dist/ssr/FileArrowUp";
 import { GithubLogoIcon } from "@phosphor-icons/react/dist/ssr/GithubLogo";
+import { LinkSimpleIcon } from "@phosphor-icons/react/dist/ssr/LinkSimple";
 import { ListIcon } from "@phosphor-icons/react/dist/ssr/List";
 import { MinusCircleIcon } from "@phosphor-icons/react/dist/ssr/MinusCircle";
 import { PlayIcon } from "@phosphor-icons/react/dist/ssr/Play";
@@ -25,6 +26,7 @@ const glyphs = {
   menu: ListIcon,
   close: XIcon,
   github: GithubLogoIcon,
+  link: LinkSimpleIcon,
   theme: CircleHalfIcon,
   vision: CompassIcon,
   chart: ChartBarIcon,

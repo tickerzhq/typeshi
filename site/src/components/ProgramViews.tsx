@@ -78,6 +78,51 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
   const syntax = syntaxes[trial];
   const [view, setView] = useState<View>("english");
   const [{ program, draft, error }, setEditor] = useState(INITIAL);
+  const [sharing, setSharing] = useState("");
+  useEffect(() => {
+    // Links carry source text, never a trusted program object or executable code.
+    function restore() {
+      if (!location.hash.startsWith("#program=")) return;
+      const params = new URLSearchParams(location.hash.slice(1));
+      const code = params.get("program") ?? "";
+      const next = VIEWS.find((name) => name === params.get("view"));
+      const variants = [BASE.code, ...trials];
+      const index = variants.findIndex((item) => item.id === params.get("syntax"));
+      const parsed = code && code.length <= 8192 && index >= 0 && next
+        ? readProgram(code, "code", variants[index]) : null;
+      if (parsed && typeof parsed !== "string" && next) {
+        setTrial(index);
+        setView(next);
+        setEditor({ program: parsed, draft: null, error: "" });
+        setSharing("");
+      } else {
+        setSharing("Couldn’t open that program link.");
+      }
+      const editor = document.getElementById("views");
+      if (editor && editor.getBoundingClientRect().bottom > innerHeight) editor.scrollIntoView({ block: "center" });
+    }
+    restore();
+    window.addEventListener("hashchange", restore);
+    return () => window.removeEventListener("hashchange", restore);
+  }, [trials]);
+  useEffect(() => {
+    if (!sharing) return;
+    const timeout = setTimeout(() => setSharing(""), 3500);
+    return () => clearTimeout(timeout);
+  }, [sharing]);
+
+  async function share() {
+    const code = display(program, "code", syntax);
+    if (code.length > 8192) return setSharing("Too long for a link.");
+    const url = new URL("/", location.origin);
+    url.hash = new URLSearchParams({ program: code, syntax: syntax.id, view }).toString();
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setSharing("Program link copied.");
+    } catch {
+      setSharing("Couldn’t copy the link.");
+    }
+  }
   const tabs = useTabs(VIEWS, view, (next) => {
     if (error || next === view) return;
     setView(next);
@@ -87,6 +132,7 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
   const preview = view === "code" ? "english" : "code";
   const first = program.fns[0];
   const adding = first.steps[0].op === "add";
+  const warning = error || (sharing && sharing !== "Program link copied.");
   const isVault = first.name === "withdraw" || first.name === "deposit";
 
   function edit(value: string) {
@@ -133,7 +179,16 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
             </div>
             <div className="flex items-center text-ink-2">
               <CopyButton className={TOOL} text={text} label={`${LABEL[view]} program`} />
-              <button type="button" className={TOOL} onClick={() => { setTrial(0); setEditor(INITIAL); }} aria-label="Reset program" title="Reset program">
+              <button type="button" className={`${TOOL} disabled:cursor-default disabled:text-ink-3`} onClick={share} disabled={!!error}
+                aria-label="Copy program link" title="Copy a link containing this program">
+                <Glyph name="link" size="md" />
+              </button>
+              <button type="button" className={TOOL} onClick={() => {
+                setTrial(0);
+                setEditor(INITIAL);
+                setSharing("");
+                if (location.hash.startsWith("#program=")) history.replaceState(history.state, "", location.pathname + location.search);
+              }} aria-label="Reset program" title="Reset program">
                 <Glyph name="reset" size="md" />
               </button>
             </div>
@@ -168,9 +223,9 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 sm:px-5">
         <div className="min-w-0 text-small leading-snug">
-          <div className={`flex items-center gap-2 ${error ? "text-error" : "text-brand-text"}`} role="status" id={`${id}-status`}>
-            <Glyph name={error ? "warning" : "done"} />
-            {error || (trial ? `${syntax.id} · Same program` : "Same program in all three views.")}
+          <div className={`flex items-center gap-2 ${warning ? "text-error" : "text-brand-text"}`} role="status" id={`${id}-status`}>
+            <Glyph name={warning ? "warning" : "done"} />
+            {error || sharing || (trial ? `${syntax.id} · Same program` : "Same program in all three views.")}
           </div>
           <p className="m-0 mt-1 text-ink-2" id={`${id}-hint`}>
             {error ? "Fix or undo this edit to switch views." : trial
