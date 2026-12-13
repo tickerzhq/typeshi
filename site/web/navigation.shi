@@ -1,8 +1,8 @@
 // The top bar, phone menu, sidebars and footer share this navigation.
 deadass SITE: Navigation = Navigation::new(
     &[
-        Nav::new("/#vision", "Vision", "How the language could evolve", "Route"),
         Nav::new("/#recount", "Tickerz", "Recount real city records", "ChartColumn"),
+        Nav::new("/#vision", "Vision", "How the language could evolve", "Route"),
         Nav::new("/tour", "Tour", "{lessonCount} lessons in {chapterCount} chapters, no install", "BookOpen"),
         Nav::new("/play", "Playground", "Compile a Solana program to Anchor Rust", "SquareTerminal"),
         Nav::new("/play/lean", "Proofs", "Try your own CSV and export a Lean proof", "FileCheck2"),

@@ -124,35 +124,37 @@ export function Hero({ title, accent, description, install, primary, secondary, 
   primary: Action; secondary: Action; source: Action;
 }) {
   return (
-    <section aria-labelledby="hero-h" className="frame grid-page gap-y-6 pt-8 sm:pt-10 lg:items-center lg:pt-16">
-      <div className="col-span-full min-w-0 lg:col-span-6">
+    <section aria-labelledby="hero-h" className="frame grid-page gap-y-6 pt-8 sm:pt-10 md:pt-16">
+      <div className="col-span-full min-w-0 md:col-span-4 md:self-end lg:col-span-6">
         <h1 id="hero-h" className="m-0 text-heading font-normal leading-[1.05] tracking-[-0.035em]">
           {title}{" "}<span className="block text-brand-text">{accent}</span>
         </h1>
-        <p className="mb-0 mt-5 max-w-[28em] text-lede leading-[1.45] text-ink-2">
+        <p className="mb-0 mt-4 max-w-[28em] text-pretty text-lede leading-[1.45] text-ink-2">
           {description}
         </p>
-        <div className="mt-5 flex min-h-12 max-w-[36rem] items-stretch overflow-hidden rounded-card border border-line-strong bg-sunk">
-          <code className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1 font-mono text-label [overflow-wrap:anywhere] sm:text-code">
-            <span aria-hidden="true" className="hidden select-none text-ink-3 sm:inline">$</span>
-            <span>{install}</span>
-          </code>
-          <CopyButton text={install} className="min-w-18 shrink-0 cursor-pointer border-0 border-l border-line-strong bg-raised px-3 text-small font-medium text-ink transition-colors hover:bg-hover" />
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap gap-2">
           <a href={primary.href} className={`${BUTTON} bg-brand text-on-brand hover:bg-brand-hover`}>
             {primary.label} <Glyph name="next" />
           </a>
           <Link href={secondary.href} className={`${BUTTON} border border-line-strong text-ink hover:bg-hover`}>
             {secondary.label}
           </Link>
-          <Link href={source.href} className="inline-flex min-h-11 items-center gap-1 px-2 text-small text-ink-2 no-underline hover:text-ink hover:underline">
-            {source.label} <Glyph name="out" />
-          </Link>
         </div>
       </div>
-      <div id="views" className="col-span-full min-w-0 lg:col-span-6">
+      <div id="views" className="col-span-full min-w-0 md:col-span-4 md:row-span-2 md:self-center lg:col-span-6">
         <ProgramViews trials={content.syntaxTrials} />
+      </div>
+      <div className="col-span-full min-w-0 md:col-span-4 md:self-start lg:col-span-6">
+        <div className="flex min-h-12 max-w-[36rem] items-stretch overflow-hidden rounded-card border border-line-strong bg-sunk">
+          <code className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1 font-mono text-label [overflow-wrap:anywhere] sm:text-code">
+            <span aria-hidden="true" className="hidden select-none text-ink-3 sm:inline">$</span>
+            <span>{install}</span>
+          </code>
+          <CopyButton text={install} className="min-w-18 shrink-0 cursor-pointer border-0 border-l border-line-strong bg-raised px-3 text-small font-medium text-ink transition-colors hover:bg-hover" />
+        </div>
+        <Link href={source.href} className="mt-1 inline-flex min-h-11 items-center gap-1 text-small text-ink-2 no-underline hover:text-ink hover:underline">
+          {source.label} <Glyph name="out" />
+        </Link>
       </div>
     </section>
   );
@@ -180,8 +182,8 @@ export function Recount({ title, description, period, indexes, csv, sources }: {
 }) {
   return (
     <section id="recount" aria-labelledby="recount-h" data-sec="" className="frame pt-12 md:pt-20">
-      <div className="grid-page items-center gap-y-6 border-t border-line pt-6 md:pt-10">
-        <div className="col-span-full min-w-0 lg:col-span-6 lg:pr-8">
+      <div className="grid-page items-start gap-y-6 border-t border-line pt-6 md:pt-8">
+        <div className="col-span-full min-w-0 md:col-span-4 md:pr-4 lg:col-span-6 lg:pr-8">
           <h2 id="recount-h" className="m-0 text-section font-medium leading-tight tracking-tight">{title}</h2>
           <p className="mt-3 mb-0 max-w-[40ch] text-lede text-ink-2">
             {description}
@@ -210,7 +212,7 @@ export function Recount({ title, description, period, indexes, csv, sources }: {
             <a href={sources.href} className="inline-flex min-h-11 items-center text-small text-ink-2">{sources.label}</a>
           </div>
         </div>
-        <div className="col-span-full min-w-0 lg:col-span-6"><Examples /></div>
+        <div className="col-span-full min-w-0 md:col-span-4 lg:col-span-6"><Examples /></div>
       </div>
     </section>
   );

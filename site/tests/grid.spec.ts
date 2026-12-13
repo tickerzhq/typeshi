@@ -47,12 +47,24 @@ for (const width of WIDTHS) {
       expect(e.right, `${e.what} stays inside the frame`).toBeLessThanOrEqual(grid.right + 1);
     }
 
-    // 2. From 1100px the language editor and recount start on column 7.
-    if (width >= 1100) {
+    // 2. Split each row halfway across the same grid. On phones the working editor comes first.
+    const editor = (await page.locator("#views").boundingBox())!;
+    const intro = (await page.locator("#hero-h").boundingBox())!;
+    const recount = (await page.locator("#recount-h").boundingBox())!;
+    const vision = (await page.locator("#vision").boundingBox())!;
+    expect(recount.y, "the working example precedes the roadmap").toBeLessThan(vision.y);
+    if (width >= 900) {
+      const middle = grid.starts[grid.starts.length / 2];
       const card = await page.getByRole("tablist", { name: "what the compiler does" }).evaluate((el) => el.parentElement!.getBoundingClientRect().left);
-      expect(Math.abs(card - grid.starts[6]), "the proof card starts on column 7").toBeLessThan(1);
-      const editor = await page.locator("#views").evaluate((el) => el.getBoundingClientRect().left);
-      expect(Math.abs(editor - grid.starts[6]), "the editor starts on column 7").toBeLessThan(1);
+      expect(Math.abs(card - middle), "the chart starts on the second half of the grid").toBeLessThan(1);
+      expect(Math.abs(editor.x - middle), "the editor aligns with the chart").toBeLessThan(1);
+      expect(Math.abs(editor.x + editor.width - grid.right)).toBeLessThan(1);
+      expect(editor.y).toBeLessThan(intro.y + intro.height);
+    } else {
+      const install = (await page.getByRole("button", { name: "copy install command" }).boundingBox())!;
+      expect(editor.y).toBeGreaterThan(intro.y + intro.height);
+      expect(editor.y + editor.height).toBeLessThan(install.y);
+      expect(Math.abs(editor.x - grid.left)).toBeLessThan(1);
     }
 
     // 3. Every section is spaced the same: the space from the end of one section to the next hairline is one value.

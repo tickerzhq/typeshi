@@ -21,22 +21,23 @@ The first screen introduces typeshi as a programming language for people and AI 
 [roadmap](../ROADMAP.md) and the project's GitHub description. The language is the subject, and the
 examples show the scope of each check.
 
-1. **Split hero.** From 1100px the introduction occupies columns 1 to 6. The second line of the
-   headline uses the accent. The install command sits above links to the Tickerz recount and Lean export.
-2. **The language prototype.** Columns 7 to 12 hold one editor with three views. The benchmark's
+1. **Split hero.** From 900px the introduction and editor each span half the grid. The second line of
+   the headline uses the accent. The Tickerz and Lean actions come first. At smaller widths the
+   working editor appears before the install command and source link.
+2. **The language prototype.** The right half holds one editor with three views. The benchmark's
    own parsers and renderers convert structured English, code and JSON to and from one program tree.
    A short SHA-256 prefix identifies its serialized structure. Changing views preserves the tree.
    Invalid drafts remain in the editor alongside the last valid translation. Change syntax replays a
    selected grammar from the agent pilot followed by candidates from three dry generations. Each
    switch checks the edited tree. The scoreboard links the prompts, replies, scoring code and limits.
    The prototype runs locally without calling a model.
-3. **Vision.** Four small diagrams illustrate the proposed language, framework, proof agent and registry.
-   The roadmap explains which pieces exist today, which are targets and which are long-term projections.
-4. **Tickerz.** A second split puts the working examples on the right. The first tab pairs an interactive
+3. **Tickerz.** A second split puts the working examples on the right. The first tab pairs an interactive
    bar chart with the code that Tickerz runs. A line at the baseline means a missing record. The reader
    can recount the October snapshot, drop one row locally and restore it. A failed comparison names the
    date and both values. The other tabs check an edit to the weekly claims rule, explain the archived
    permit proof, show Solana output and display an agent's transfer limit.
+4. **Vision.** Four small diagrams illustrate the proposed language, framework, proof agent and registry.
+   The roadmap explains which pieces exist today, which are targets and which are long-term projections.
 5. **Playground, exploits, checks and tour.** The Solana editor follows the examples.
    Checks and tour chapters expand in place. A phone stacks each interactive example below its introduction.
 
@@ -57,7 +58,7 @@ provide rendering and interaction. The source view on `/built` reads its own pro
 - **Controls on Base UI**: the phone menu is a Dialog (`src/components/ui/Sheet.tsx`, tickerz.com's), the Tickerz panel uses
   Tabs with an indicator that slides 300ms on ease out expo (tickerz.com's reveal; no bounce, none for reduced motion).
 - **Checked** by `tests/grid.spec.ts` at 390, 768, 1024 and 1440: every section starts on the gutter, the editor and recount on
-  column 7, sections are spaced alike in 4px steps, cards in a row are one size, rows are 44px or more.
+  column 5 at tablet width and column 7 on desktop, sections are spaced alike in 4px steps, cards in a row are one size, rows are 44px or more.
 
 - **Frame and grid.** A 1440px frame, 48px gutter (16px at 900 and under), 4 columns on a phone, 8 from 600px,
   12 from 1100px, 16px apart. Layout changes only at 600, 900 and 1100 (`globals.css`).
