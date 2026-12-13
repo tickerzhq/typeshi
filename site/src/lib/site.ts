@@ -1,12 +1,9 @@
-/** The address the site claims for itself: a subdomain of Tickerz, which makes it. */
+/** Every public link uses the same origin, including builds served on Vercel's deploy aliases. */
 export const SITE = "https://typeshi.tickerz.com";
+export const siteUrl = () => SITE;
 
-/**
- * The absolute address for links that leave the page (link previews, canonical links, the sitemap,
- * llms.txt). NEXT_PUBLIC_SITE_URL wins, then the production address Vercel sets at build time, so
- * a link preview's og:image always points at a deploy that has it.
- */
-export function siteUrl(): string {
-  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  return process.env.NEXT_PUBLIC_SITE_URL ?? (production ? `https://${production}` : SITE);
-}
+export const TEXT_GUIDES = [
+  { url: "/llms.txt", title: "Language reference" },
+  { url: "/agents.txt", title: "Recount a Tickerz index" },
+  { url: "/machines.txt", title: "Directory of public links (TSV)" },
+];

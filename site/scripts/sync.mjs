@@ -379,6 +379,24 @@ const roadmap = (() => {
   return { intro, sections };
 })();
 
+// Publish the checked examples independently of the homepage demo. A site-only build uses the committed copy.
+const examplesForAgents = readdirSync(join(repo, "rules")).filter(name => name.endsWith(".shi")).sort().map(name => {
+  const file = "rules/" + name;
+  const dir = file.slice(0, -4);
+  const compiled = JSON.parse(wasm.rule(read(file), file));
+  const json = read(dir + "/rule.json").trimEnd();
+  const spec = JSON.parse(json);
+  if (!compiled.ok || compiled.ticker !== spec.ticker || compiled.hash !== createHash("sha256").update(json).digest("hex")) {
+    throw new Error(`sync: ${file} and its compiled rule disagree`);
+  }
+  const counter = read(dir + "/count.ts");
+  for (const [key, hash] of [["RULE_HASH", compiled.hash], ["CODE_HASH", compiled.code_hash]]) {
+    if (!counter.includes(`export const ${key} = "${hash}";`)) throw new Error(`sync: stale ${key} in ${dir}/count.ts`);
+  }
+  return { ticker: spec.ticker, file, hash: compiled.hash, cadence: spec.cadence, counts: spec.counts,
+    series: spec.query.series ?? null, release: spec.query.release ?? null };
+});
+
 // --- the rule on the home, from rules/layoffs.shi through the wasm -----------------------------------
 // The live $LAYOFFS rule: its hash as the browser's compiler computes it, the drift error the compiler gives
 // when its words and its code disagree, and the lines of each generated copy that carry the same fact.
@@ -508,6 +526,7 @@ if (pilot.pilotPass && candidate.roundTrip && candidate.correct >= baseline.corr
 }
 
 mkdirSync(dirname(out), { recursive: true });
+writeFileSync(join(dirname(out), "rules.json"), JSON.stringify(examplesForAgents, null, 2) + "\n");
 // Ship the exact benchmark parsers to the editor, including on site-only deployments.
 copyFileSync(treeModule, join(dirname(out), "tree.mjs"));
 writeFileSync(

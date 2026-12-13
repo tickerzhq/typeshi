@@ -1,5 +1,6 @@
-import content from "@/generated/content.json";
+import content from "@/generated/content.json" with { type: "json" };
 import { WASM_URL } from "@/generated/wasm";
+import { catalog, guideResponse, languageRules, replay, sourceRules } from "@/lib/discovery";
 import { siteUrl } from "@/lib/site";
 
 // llms.txt (llmstxt.org): what typeshi is and every keyword, for an AI agent asked to write it.
@@ -19,6 +20,8 @@ export function GET() {
     "",
     `typeshi ${content.version} is a source-to-source compiler: it reads \`.shi\` files as Rust tokens, rewrites the slang into plain Anchor Rust, and writes the \`.rs\` next to it. The generated Rust is ordinary Anchor you can read and audit. Errors keep the file, line and column of the \`.shi\` you wrote. Install: \`cargo install --git https://github.com/tickerzhq/typeshi\`, then \`typeshi new gm_counter && cd gm_counter && typeshi check\`.`,
     `Browser compiler: ${base}${WASM_URL}`,
+    "",
+    `[Agent guide](${base}/agents.txt) · [Machine directory](${base}/machines.txt) · [Site map](${base}/sitemap.xml)`,
     "",
     "## Docs",
     "",
@@ -41,7 +44,17 @@ export function GET() {
     "## Rules",
     "",
     "A `no_cap` rule file is the plain-english rule and its counter in one. `typeshi rule <file>` prints the words a person approves and the rule hash, or refuses the file when its words and its code disagree (SHI009). `--emit ts` writes the counter, `--emit anchor` the settlement program, and `typeshi count <file> <data>` recounts a CSV or JSON file under it.",
-    `The $${content.rule.ticker} rule reproduces the [final ${content.layoffsReport.period} Tickerz report](${content.layoffsReport.url}) with ${content.layoffsReport.value} claims and rule hash ${content.rule.hash}. This is an independent cross-check. [Source](https://github.com/tickerzhq/typeshi/blob/main/${content.rule.file}) · [Syntax](https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md)`,
+    `The $${content.rule.ticker} rule reproduces the [final ${content.layoffsReport.period} Tickerz report](${content.layoffsReport.url}) with ${content.layoffsReport.value} claims and rule hash ${content.rule.hash}. This is an independent cross-check. [Source](https://github.com/tickerzhq/typeshi/blob/main/${content.rule.file}) · [Syntax](${languageRules})`,
+    `[Tickerz rule catalog](${catalog}) · [Recount a rule](${replay}). The catalog includes research counters. Verify eligibility and the Oracle rule hash separately before settlement.`,
+    "",
+    "### Monthly Bureau of Labor Statistics releases",
+    "",
+    "The BLS rules read one release at a time. Monthly keys use YYYY-MM-01. Include the prior month in the same response for a change. The counter skips annual averages and leaves gaps across missing months.",
+    "",
+    ...sourceRules.filter(r => r.series).map(r => `- [$${r.ticker}](${r.source}) · ${r.series} · ${r.release} · [counter](${r.counter}) · rule SHA-256 ${r.hash}`),
+    "",
+    "## Daily replay",
+    "",
     "`typeshi count <rule> <csv> --since <date> --today <date> --emit lean` exports a proof of the daily tally over up to 512 normalized dated rows. Lean checks the tally over those supplied dates. Source authenticity and CSV decoding are outside the proof scope.",
     "",
     "## Language experiments",
@@ -91,5 +104,5 @@ export function GET() {
     ...content.tour.map((l) => `- [${l.title}](${base}/tour/${l.slug}) (${l.chapter}): ${plain(l.body.split("\n\n")[0])}`),
     "",
   ];
-  return new Response(lines.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  return guideResponse("/llms.txt", lines.join("\n"));
 }
