@@ -37,6 +37,8 @@ test("reject invalid inputs and learn only after scoring",async()=>{
   const decision=choose(state,task,null);
   assert.equal(decision.picked,"fresh");
   assert.equal(await propose({run:async()=>({response:"0021"})},task),null);
+  assert.equal(await propose({run:async()=>({choices:[{message:{content:'{"code":"1302"}'}}]})},task),"1302");
+  assert.equal(await propose({run:async()=>({response:{code:"0123"}})},task),"0123");
   const score=grade(2,"0123");
   record(state,task,null,decision,{...score,originalHits:38400},"test");
   assert.equal(state.recent[0].hits.model,null);

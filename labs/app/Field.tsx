@@ -32,9 +32,9 @@ export default function Field({scores}:{scores:number[]}) {
           for(let j=-3;j*29*scale<h;j++){
             const y=(29*j+((x*2654435761)>>>0)%29)*scale;
             if(y<next)continue;
-            const wave=(2+Math.cos(x*.22+j*.12-t)+Math.sin(x*.09-j*.45+t*1.5))/4;
-            const height=Math.round(5*scores[(x*131+j+scores.length)%scores.length]*wave**4);
-            ctx.globalAlpha=height?.85:.22;
+            const wave=(2+Math.sin(x*.21+j*.17+t)+Math.cos(x*.09-j*.41-t*.7))/4;
+            const height=Math.round(9*scores[(x*131+j+scores.length)%scores.length]*Math.max(0,wave+.15*Math.sin(x*.37+j*.29+t*.6))**4);
+            ctx.globalAlpha=height?.91:.11;
             ctx.fillRect(x*24*scale,y,w<600?2:3,height?height*14.5*scale:w<600?2:3);
             next=y+(height*14.5+8)*scale;
           }

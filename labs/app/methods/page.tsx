@@ -26,9 +26,9 @@ export default function Methods(){
     <p>We swap members once instead of breeding that generation. Even at 0% we skip that breeding step. Then we test every sender and receiver across groups, both ways. A trip counts only if the receiver gets west and the next direction right. That’s 38,400 trips per world. Trips share agents, so they aren’t independent experiments.</p>
     <h2>Can a program learn when to update?</h2>
     <p>Every two minutes a timer requests a new world. Half the agents switch groups in even-numbered worlds. Nobody switches in odd ones. We test 120 generations later. These rounds are separate from the table above.</p>
-    <p>Llama 3.1 8B sees the old code and three current examples. A code like 2031 translates signal 0 to 2, 1 to 0, 2 to 3 and 3 to 1. An invalid or missing answer stays blank.</p>
+    <p>Llama 3.3 70B sees the old code and three current examples. A code like 2031 translates signal 0 to 2, 1 to 0, 2 to 3 and 3 to 1. An invalid or missing answer stays blank.</p>
     <p>The program counts how many examples disagree with the old code. Before seeing the score, it picks the strategy with the best average in past rounds with that many disagreements. A tie with the fresh dictionary goes to that dictionary. The program learns from scores. Llama’s weights stay fixed.</p>
-    <p>All four strategies face the same test. We keep the most recent 48 rounds and running totals. Anyone can try a code. Public scores are private to the request and don’t enter the running totals.</p>
+    <p>All four strategies face the same test. We keep the most recent 48 rounds and running totals. Anyone can try a code. Public requests don’t enter the running totals.</p>
     <p>This experiment tests four signals. We still don’t know whether a similar rule could tell an assistant when your preferences have changed.</p>
     <a href="/#rounds">See the rounds ↗</a><a href="/openapi.json">API ↗</a><a href="https://github.com/tickerzhq/typeshi/tree/main/labs">Source ↗</a>
   </main>
