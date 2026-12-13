@@ -156,8 +156,8 @@ export default function Home() {
           </h1>
           <p className="mb-0 mt-5 max-w-[28em] text-lede leading-[1.5] text-ink-2">
             <span className="text-ink">typeshi is a programming language for people and AI agents.</span>{" "}
-            Write a rule alongside the code that runs it. The compiler flags contradictions. For daily counts, you can
-            export a proof and a receipt.
+            Write a rule in plain English alongside its code. If the rule says Friday and the code says Saturday,
+            the compiler flags it. For daily CSV counts, export a Lean proof of the totals and a receipt.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Link href="/play/lean" className={`${BUTTON} bg-brand text-on-brand hover:bg-brand-hover`}>
@@ -219,8 +219,8 @@ export default function Home() {
           ))}
         </dl>
         <p className="mb-0 mt-4 max-w-[72ch] text-small text-ink-2">
-          See the <Link href="/scoreboard#views-h">benchmark results</Link> for this prototype. The{" "}
-          <Link href="/roadmap">roadmap</Link> includes a proof agent to help people review rules and check existing code.
+          See the <Link href="/scoreboard#views-h">benchmark results</Link> for this prototype. We’re planning a proof
+          agent to help you check existing code against your rules. <Link href="/roadmap">Read the roadmap</Link>
         </p>
       </Section>
 
