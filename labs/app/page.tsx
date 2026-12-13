@@ -41,17 +41,17 @@ export default function Home(){
       <a href="/" aria-label="Tickerz Labs home" className="-m-2 flex shrink-0 p-2 text-bone">
         <svg viewBox="12.5 222.5 1170 755" className="text-bone h-7 w-auto" aria-hidden="true" fill="currentColor"><path d="M160 320H580A50 50 0 0 1 630 370V830A50 50 0 0 1 530 830V420H160A50 50 0 0 1 160 320Z"/><path d="M726.675 805.041L991.675 345.041A50 50 0 0 1 1078.325 394.959L813.325 854.959A50 50 0 0 1 726.675 805.041Z"/></svg>
       </a>
-      <nav aria-label="Site" className="relative -ml-3"><ul className="flex items-center">{[["Experiments","#neural"],["Rounds","#rounds"],["Projects","#projects"],["Methods","/methods"]].map(([label,url],i)=><li key={url} className={i>1?"hidden md:block":""}><a className={nav} href={url}>{label}</a></li>)}</ul></nav>
+      <nav aria-label="Site" className="relative -ml-3"><ul className="flex items-center">{[["Experiments","#evolution"],["Rounds","#rounds"],["Projects","#projects"],["Methods","/methods"]].map(([label,url],i)=><li key={url} className={i>1?"hidden md:block":""}><a className={nav} href={url}>{label}</a></li>)}</ul></nav>
       <Search/>
       <a className="hidden md:inline-flex tk-hit h-9 items-center whitespace-nowrap rounded-full border border-line-strong px-4 font-sans text-fs-small font-medium text-bone" href="https://tickerz.com">Tickerz</a>
     </div></div></header>
     <main id="main" tabIndex={-1} className="tk-home">
       <section className="tk-hero" aria-labelledby="tk-hero-title">
         <div className="tk-hero-row"><div className="tk-hero-copy">
-          <a href="#rounds" data-world="virgil" className="group mb-6 inline-flex min-h-11 items-center gap-3 rounded-control border border-line bg-(--tk-bg) py-2 pr-4 pl-3 text-fs-button text-(--tk-text) no-underline transition-colors duration-300 hover:border-(--tk-laurel-dim)"><span className="text-(--tk-laurel)">Tickerz Labs</span> Latest results <Right/></a>
+          <a href="#evolution" data-world="virgil" className="group mb-6 inline-flex min-h-11 items-center gap-3 rounded-control border border-line bg-(--tk-bg) py-2 pr-4 pl-3 text-fs-button text-(--tk-text) no-underline transition-colors duration-300 hover:border-(--tk-laurel-dim)"><span className="text-(--tk-laurel)">Tickerz Labs</span> Latest results <Right/></a>
           <h1 id="tk-hero-title" className="tk-h1">Can one AI pick up where another left off?</h1>
           <p className="tk-hero-line">We test how intelligence passes from one AI to another.</p>
-          <div className="tk-actions"><a className="tk-btn tk-btn-fill" href="#neural">See what happened</a><a className="tk-btn" href="#agents">Connect your agent</a></div>
+          <div className="tk-actions"><a className="tk-btn tk-btn-fill" href="#evolution">See the latest test</a><a className="tk-btn" href="#agents">Connect your agent</a></div>
         </div>
         <Terminal data={data}/></div>
         <Field scores={neural.rows.map(r=>r.random8/r.total)}/>

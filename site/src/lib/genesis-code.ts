@@ -1,5 +1,7 @@
 import { target, type Era } from "./genesis.ts";
 
+import { fingerprint, library, recipe, signature } from "./rewrites.ts";
+
 const inputs = Array.from({ length: 32 }, (_, x) => x);
 const bits = [1, 2, 4, 8, 16];
 
@@ -30,7 +32,7 @@ function algebraic(outputs: number[]) {
 
 type Candidate = ReturnType<typeof algebraic>;
 
-export function synthesize(era: Era) {
+export function synthesize(era: Era, learned: readonly string[] = []) {
   const { genome, culture } = era;
   const byte = (x: number) => Number.isInteger(x) && x >= 0 && x <= 255;
   if (!byte(genome?.law) || !byte(genome.goal) || ![1, 2, 4, 8].includes(genome.symbols) ||
@@ -81,6 +83,19 @@ deadass READ: [u8; ${read.length}] = [${read.join(", ")}];
           predict: x => Number(((x & mask) === value) === equal),
         });
       }
+    }
+  }
+
+  // Only the low five bits are observed. A verified bit expression needs
+  // neither the two tables nor the old mask. Keep the old output on a tie.
+  const key = signature(outputs);
+  for (const code of library(learned)) {
+    if (fingerprint(code) !== key) continue;
+    const c = recipe(code);
+    const shorter = "pub fn predict(x: u8) -> u8 {\n    " + c.body + "\n}\n";
+    if (shorter.length >= best.source.length) continue;
+    if (Array.from({length:256}, (_,x)=>x).every(x => c.predict(x) === original(x & 31))) {
+      best = { kind:c.kind, source:shorter, lean:c.lean };
     }
   }
 

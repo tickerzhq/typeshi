@@ -4,7 +4,7 @@ import {MagnifyingGlassIcon as Glass} from "@phosphor-icons/react/dist/ssr/Magni
 import {XIcon} from "@phosphor-icons/react/dist/ssr/X";
 import {ArrowRightIcon} from "@phosphor-icons/react/dist/ssr/ArrowRight";
 
-const links=[["Teaching a new partner","#neural"],["Latest rounds with Llama","#rounds"],["Memory and changing signals","#research"],["Checking typeshi programs","#typeshi"],["Projects","#projects"],["Connect your agent","#agents"],["Methods and datasets","/methods"],["OpenAPI","/openapi.json"],["Tickerz","https://tickerz.com"]];
+const links=[["AI experiments and typeshi shortcuts","#evolution"],["Teaching a new partner","#neural"],["Latest rounds with Llama","#rounds"],["Memory and changing signals","#research"],["Checking typeshi programs","#typeshi"],["Projects","#projects"],["Connect your agent","#agents"],["Methods and datasets","/methods"],["OpenAPI","/openapi.json"],["Tickerz","https://tickerz.com"]];
 export default function Search(){
  const ref=useRef<HTMLDialogElement>(null);
  const [q,setQ]=useState("");

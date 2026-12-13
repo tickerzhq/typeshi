@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { discover, target, type Era } from "@/lib/genesis";
 import { founders, parseWorld, replay, type Input } from "@/lib/founders";
+import { library } from "@/lib/rewrites";
 import { synthesize } from "@/lib/genesis-code";
 import { compact } from "@/lib/genesis-symbols";
 import { compiler } from "@/lib/compiler";
@@ -46,7 +47,15 @@ function Field({ era }: { era: Era }) {
 const tabs = ["typeshi", "Rust", "Lean", "Signals"];
 function Program({ era }: { era: Era }) {
   const [tab, choose] = useState(0);
-  const program = useMemo(() => synthesize(era), [era]);
+  const [learned, setLearned] = useState<string[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/optimize", { signal: controller.signal }).then(r => r.json())
+      .then(data => { if (!controller.signal.aborted) setLearned(library(data.recipes)); })
+      .catch(() => { /* Keep the bundled generation path when offline. */ });
+    return () => controller.abort();
+  }, []);
+  const program = useMemo(() => synthesize(era, learned), [era, learned]);
   const channel = useMemo(() => compact(era), [era]);
   const [output, setOutput] = useState<{ source: string; result?: CompileResult }>();
   useEffect(() => {
@@ -76,6 +85,7 @@ function Program({ era }: { era: Era }) {
         <span role="status" className="inline-flex items-center gap-2 text-ink-2">{pending ? "Compiling…" : result?.ok ? <><Glyph name="done" className="text-brand-text" /> Compiled in this browser</> : "Compilation unavailable"}</span>
         <span className="font-mono text-code text-ink-2">{program.baseline} → {program.bytes} bytes</span>
       </div>
+      {program.kind === "Learned expression" && <a href="https://labs.tickerz.com/#evolution" className="px-3 py-2 text-small text-brand-text sm:px-5">Shortened by a rule learned at Tickerz Labs</a>}
       <div className="flex flex-wrap items-center gap-x-4 border-t border-line bg-raised px-3 py-1 text-small sm:px-5">
         {[[program.source, "predict.shi"], [program.proof, "predict.lean"], [channel.proof, "signal.lean"]].map(([data, name]) =>
           <a key={name} download={name} href={download(data)} className="inline-flex min-h-11 items-center gap-1 text-ink-2 no-underline hover:text-ink hover:underline"><Glyph name="code" />{name}</a>)}

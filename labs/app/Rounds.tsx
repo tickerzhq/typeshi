@@ -1,10 +1,12 @@
 "use client";
 import {useEffect,useState} from "react";
 
+import Evolution,{type Research} from "./Evolution";
+
 const labels={original:"Old dictionary",fresh:"Fresh dictionary",direct:"No dictionary",model:"Llama"};
 type Strategy=keyof typeof labels;
 type Row={neural:{chosen4:number,random4:number},rule:{passed:number},seed:number,at:string,examples:number[][],original:string,fresh:string,code:string|null,picked:Strategy,total:number,switched:boolean,hits:Record<Strategy,number|null>};
-type Feed={count:number,recent:Row[]};
+type Feed={research?:Research,count:number,recent:Row[]};
 export default function Rounds(){
   const [feed,setFeed]=useState<Feed>();
   const [failed,setFailed]=useState(false);
@@ -24,7 +26,8 @@ export default function Rounds(){
     return ()=>{controller.abort();clearInterval(timer);document.removeEventListener("visibilitychange",refresh)};
   },[]);
   const row=pin??feed?.recent[0];
-  return <section className="tk-sec tk-rule tk-rs" id="rounds" aria-labelledby="round-title">
+  return <><Evolution research={feed?.research} failed={failed}/>
+    <section className="tk-sec tk-rule tk-rs" id="rounds" aria-labelledby="round-title">
     <div className="split">
       <div>
         <h2 className="tk-h2" id="round-title">When should AI change its mind?</h2>
@@ -51,5 +54,5 @@ export default function Rounds(){
         {failed&&<p className="copy">We couldn’t refresh the results. We’ll try again in a minute.</p>}
       </div>
     </div>
-  </section>
+  </section></>
 }
