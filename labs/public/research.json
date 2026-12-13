@@ -51,6 +51,13 @@
       "name": "Neural communication",
       "experiment": "https://typeshi.tickerz.com/live",
       "execution": "browser-local"
+    },
+    {
+      "name": "Forecast transfer",
+      "data": "https://labs.tickerz.com/transfer.json",
+      "source": "https://github.com/tickerzhq/typeshi/blob/main/labs/engine/transfer.mjs",
+      "inputs": "https://tickerz.com/rules/catalog.json",
+      "methods": "https://labs.tickerz.com/methods#transfer"
     }
   ],
   "more": "https://typeshi.tickerz.com/agents.txt",

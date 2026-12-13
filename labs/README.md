@@ -35,3 +35,18 @@ The same timer asks Granite to propose a new Genesis experiment. A repeated, inv
 At 720 scheduled runs per day this uses 720 KV writes and at most 720 requests per model with output limits of 16 tokens for Llama and 90 for Granite. The worker reserves estimated units per UTC day and stops requesting inference at 8,000 units. This is a local estimate and cannot enforce a billing cap across services. Account quotas are shared. Check [Workers AI rates](https://developers.cloudflare.com/workers-ai/platform/pricing/), [KV limits](https://developers.cloudflare.com/kv/platform/limits/) and [Workers limits](https://developers.cloudflare.com/workers/platform/limits/). Disable the trigger to stop new runs.
 
 The two canonical HTML pages appear in the sitemap. The API catalog, OpenAPI description, text guides and datasets support direct use. See [Google Search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), [OpenAI crawlers](https://developers.openai.com/api/docs/bots), [RFC 9727](https://www.rfc-editor.org/rfc/rfc9727.html), [llms.txt](https://llmstxt.org/), [Base UI](https://base-ui.com/react/components/tabs) and [Vercel design guidance](https://vercel.com/design/guidelines).
+
+## Forecast transfer
+
+Use Node 24. With a checkout of tickerzhq/tickerz at 4b1e72b4b97220f26f49e4582eabc9facc791f3a next to
+the typeshi repository, run this from labs. The generator reads the December 13 typeshi release as data.
+
+```sh
+node scripts/transfer.mjs ../../tickerz/public/rules > /tmp/transfer.json
+cmp /tmp/transfer.json public/transfer.json
+```
+
+See /methods#transfer. The two date ranges are half open. The loss fields sum 60 times each observation's mean
+pinball loss over the three quantiles. Divide by 60 times n for the average. Input hashes identify the snapshot
+and rule bindings. They cannot attest to publisher completeness. Consumers should verify a reviewed copy before
+using the decisions. No executable code is taken from a public feed.

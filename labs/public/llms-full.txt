@@ -4,6 +4,8 @@
 
 ## Research
 
+- [Forecast transfer across publishers](https://labs.tickerz.com/transfer.json)
+
 - [Methods and limits](https://labs.tickerz.com/methods)
 - [Research index](https://labs.tickerz.com/research.json)
 - [Full text](https://labs.tickerz.com/llms-full.txt)
