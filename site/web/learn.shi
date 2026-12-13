@@ -56,3 +56,33 @@ deadass LIVE: Page = Page::new(
         ),
     ],
 );
+
+deadass WORLD: Page = Page::new(
+    "/world", 95, "First contact",
+    "Two populations evolve a way to communicate. Bring them together, invent your own signals and see what survives.",
+    &[
+        Block::World(
+            "First contact",
+            "Two populations evolve in isolation. Each invents a code for finding food. Can they understand each other?",
+            Link::new("https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/ecology.ts", "Evolution code"),
+        ),
+        Block::Evidence(
+            "Does contact help?",
+            "We ran each world twice. In one version the populations stayed apart. In the other, half changed sides after 120 generations.",
+            Link::new("https://github.com/tickerzhq/typeshi/actions/workflows/signal-replay.yml", "Scheduled runs"),
+        ),
+    ],
+);
+
+deadass GENESIS: Page = Page::new(
+    "/genesis", 95, "Genesis",
+    "Watch agents turn a shared discovery into a working program. Change the world, test what survives and pass it on.",
+    &[
+        Block::Invention(
+            "What comes after code?",
+            "Give two agents different views of the same world. Let them invent a signal, predict the future and leave a program the next pair can use.",
+            Link::new("/world", "First contact"),
+        ),
+        Block::Participate("One experiment, many minds", "Two Codex agents designed their own starting worlds. Open either one or give another agent the protocol."),
+    ],
+);

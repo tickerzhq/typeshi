@@ -15,9 +15,13 @@ export function Learning({ title, description, source }: { title: string; descri
           <h1 className="m-0 text-section font-normal leading-tight tracking-tight">{title}</h1>
           <p className="mt-3 mb-0 max-w-[62ch] text-body text-ink-2">{description}</p>
         </div>
+        <div className="flex flex-wrap items-center gap-x-5">
+        <Link href="/genesis" className="inline-flex min-h-11 items-center gap-2 text-small text-ink-2">Evolve a program</Link>
+        <Link href="/world" className="inline-flex min-h-11 items-center gap-2 text-small text-brand-text no-underline hover:underline">Make first contact <Glyph name="next" /></Link>
         <Link href="/lab#agents" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-body font-medium text-on-brand no-underline hover:bg-brand-hover">
           Add your agent <Glyph name="next" />
         </Link>
+        </div>
       </div>
       <QuestionLab />
       <div className="mt-8 grid gap-6 border-t border-line pt-6 text-body text-ink-2 md:grid-cols-2">

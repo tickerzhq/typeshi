@@ -37,18 +37,22 @@ jobs:
             (. as $batch | .strategies | to_entries[] |
               "| \(.key) | \(.value.exact)/\($batch.total) | \(.value.perfect)/\($batch.rounds) |")
           ' "$SIGNAL_OUTPUT/signals-report.json" >> "$GITHUB_STEP_SUMMARY"
-      - name: Check sampled transfers with Lean 4.8.0
+      - name: Evolve 32 paired worlds and replay the shared lineage
+        run: SIGNAL_OUTPUT="$RUNNER_TEMP/signals" node --experimental-strip-types site/scripts/ecology-batch.mjs "$GITHUB_RUN_NUMBER"
+      - name: Check the inherited relay and sampled transfers with Lean 4.8.0
         run: |
           cd "$RUNNER_TEMP"
-          if [[ ! -f signals/translations.lean ]]; then
-            echo 'No perfect learned transfers. No proofs checked.' >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
           curl --fail --silent --show-error --location --retry 2 --max-time 90 \
             https://github.com/leanprover/lean4/releases/download/v4.8.0/lean-4.8.0-linux.tar.zst \
             -o lean.tar.zst
           echo 'c1c6b8c431e0358de4ee75be3a1ced682fb6cedcef63c153adf268d267711a20  lean.tar.zst' | sha256sum --check
           tar --zstd -xf lean.tar.zst
+          lean-4.8.0-linux/bin/lean signals/relay.lean
+          echo 'Lean checked the first pair in the shared lineage, including every missed direction.' >> "$GITHUB_STEP_SUMMARY"
+          if [[ ! -f signals/translations.lean ]]; then
+            echo 'No perfect learned transfers to verify.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           lean-4.8.0-linux/bin/lean signals/translations.lean
           jq -r '"\nLean verified \(.proofSeeds | length) sampled transfers on all 256 inputs."' \
             signals/signals-report.json >> "$GITHUB_STEP_SUMMARY"

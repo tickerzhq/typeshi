@@ -120,9 +120,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return <>{children}<Footer /></>;
 }
 
-export function Hero({ title, accent, description, install, primary, secondary, source, trial, lab }: {
+export function Hero({ title, accent, description, install, world, primary, secondary, source, trial, lab }: {
   title: string; accent: string; description: string; install: string;
-  primary: Action; secondary: Action; source: Action; trial: Action; lab: Action;
+  world: Action; primary: Action; secondary: Action; source: Action; trial: Action; lab: Action;
 }) {
   return (
     <section aria-labelledby="hero-h" className="frame grid-page gap-y-6 pt-8 sm:pt-10 md:pt-16">
@@ -134,11 +134,14 @@ export function Hero({ title, accent, description, install, primary, secondary, 
           {description}
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Link href={primary.href} className={`${BUTTON} bg-brand text-on-brand hover:bg-brand-hover`}>
-            {primary.label} <Glyph name="next" />
+          <Link href={world.href} className={`${BUTTON} bg-brand text-on-brand hover:bg-brand-hover`}>
+            {world.label} <Glyph name="next" />
           </Link>
-          <a href={secondary.href} className={`${BUTTON} border border-line-strong text-ink hover:bg-hover`}>
-            {secondary.label}
+          <Link href={primary.href} className={`${BUTTON} border border-line-strong text-ink hover:bg-hover`}>
+            <Glyph name="play" /> {primary.label}
+          </Link>
+          <a href={secondary.href} className="inline-flex min-h-11 items-center gap-1 px-1 text-small text-ink-2 no-underline hover:text-ink hover:underline sm:px-2">
+            {secondary.label} <Glyph name="next" />
           </a>
         </div>
       </div>

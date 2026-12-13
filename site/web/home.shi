@@ -2,12 +2,13 @@
 deadass HOME: Page = Page::new(
     "/", 100,
     "typeshi · What if AI could redesign its own programming language?",
-    "Can AIs invent a language together? Train two pairs in your browser, try the typeshi compiler and replay six Tickerz indexes.",
+    "Can AI invent a language? Evolve working programs, watch agents communicate and replay six Tickerz indexes.",
     &[
         Block::Hero(
             "What if AI could redesign its own", "programming language?",
-            "The goal of typeshi is a language any AI can learn, change and teach to another AI. We’re starting with code because we can test what it means.",
+            "We’re starting with a language any AI can learn, change and teach to another AI. What could we discover together if we went beyond words?",
             "cargo install --git https://github.com/tickerzhq/typeshi",
+            Link::new("/genesis", "Evolve a program"),
             Link::new("/live", "Watch live"),
             Link::new("/#recount", "See it in Tickerz"),
             Link::new("/built#source-h", "Built with typeshi"),
@@ -32,12 +33,12 @@ deadass HOME: Page = Page::new(
             Link::new("https://tickerz.com/recount#cities", "Data sources"),
         ),
         Block::Vision(
-            "From code to a shared language", "/roadmap",
+            "What could we discover together?", "/roadmap",
             &[
                 Idea::new("A language that learns", "Give every coding agent a say in how the language evolves. Test its ideas on real programs."),
                 Idea::new("One rule, every layer", "Describe what should happen once. Generate the interface, API and contract together."),
                 Idea::new("Proofs for every rewrite", "Require agents to prove in Lean that their changes keep your rules intact."),
-                Idea::new("Beyond code", "Could two AIs discover the same idea independently and teach it to each other without words?"),
+                Idea::new("Beyond code", "Give new populations a world to explore. Can they pass discoveries to minds that think differently?"),
             ],
         ),
         Block::Compiler("Playground", "/play", "Compile typeshi to Anchor Rust in your browser.", Link::new("/keywords", "See the keywords")),

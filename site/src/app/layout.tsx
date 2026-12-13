@@ -29,6 +29,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
+        <link rel="api-catalog" type="application/linkset+json" href="/.well-known/api-catalog" />
+        <link rel="service-desc" type="application/json" href="/openapi.json" />
         <script dangerouslySetInnerHTML={{ __html: headScript }} />
       </head>
       <body>

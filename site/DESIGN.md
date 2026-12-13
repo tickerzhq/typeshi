@@ -414,3 +414,25 @@ Rust it becomes, the banned moves, the fixed error codes, a whole program and th
   the card's glow and the bar's blur went; buttons, the select and the theme toggle are pills; the
   primary button's APCA floor is Lc 60, the job's floor for a 16 px label, which Tickerz's own button
   (Lc 69.5) clears.
+
+## First contact
+
+The World page turns a replay into two family trees. Read the two circles from their centers to their rims.
+A fine strand is one actual parent-child link. Surviving branches stay bright. Dots mark mutations.
+The two hues come from the accent and the compiler’s string token. The colors name the groups, with
+A and B repeated in the labels. They carry no judgment of success. Pressing Make contact connects
+the circles at the generation that contains migrants. Rewinding preserves that event.
+
+The scores and controls remain HTML. The canvas is decorative. Shared links and reduced-motion
+visits start paused. The score table and all 128 paired runs remain available without animation.
+The graph shows every result, including losses. Select any mark for the same seed, migration and
+final generation. The tour and compiler remain on the home grid alongside the new primary action.
+
+## Genesis
+
+The split pairs an elementary cellular automaton with a program synthesized from the two agents’ predictions.
+Every row in the diagram follows the selected rule. The six controls change the world and program together.
+The starting example is generation five of seed ten, chosen for an interpretable bit expression. Visitors
+can replay all generations, including regressions. Source bytes, channel bits and task accuracy appear
+separately. The human preference exercise starts on request. Both APIs are static and link back to the
+same interactive replays. The header collapses when a larger text setting leaves too little room.

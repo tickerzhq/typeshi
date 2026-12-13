@@ -1,8 +1,8 @@
 {
-  "sourceHash": "5a52dbca608d0f7fc3f844593363f3d12ac61ff29ac77a1666e8f61cff4b45d7",
+  "sourceHash": "105546de4d463ba2493a9a3b5de839d2d7eb2db8583b4bf258e73c6d6d5ab716",
   "home": {
     "title": "typeshi · What if AI could redesign its own programming language?",
-    "description": "Can AIs invent a language together? Train two pairs in your browser, try the typeshi compiler and replay six Tickerz indexes."
+    "description": "Can AI invent a language? Evolve working programs, watch agents communicate and replay six Tickerz indexes."
   },
   "pages": [
     {
@@ -42,6 +42,14 @@
       "priority": 0.95
     },
     {
+      "path": "/world",
+      "priority": 0.95
+    },
+    {
+      "path": "/genesis",
+      "priority": 0.95
+    },
+    {
       "path": "/opinions",
       "priority": 0.6
     },
@@ -71,9 +79,9 @@
         "icon": "ChartColumn"
       },
       {
-        "href": "/#vision",
-        "label": "Vision",
-        "line": "How the language could evolve",
+        "href": "/genesis",
+        "label": "Genesis",
+        "line": "Turn a discovery into a program",
         "icon": "Route"
       },
       {
@@ -115,6 +123,14 @@
     ],
     "more": [
       {
+        "href": "/world",
+        "label": "First contact"
+      },
+      {
+        "href": "/#vision",
+        "label": "Vision"
+      },
+      {
         "href": "/exploits",
         "label": "Exploits"
       },
@@ -155,6 +171,14 @@
       {
         "label": "Learn",
         "links": [
+          {
+            "href": "/genesis",
+            "label": "Genesis"
+          },
+          {
+            "href": "/world",
+            "label": "First contact"
+          },
           {
             "href": "/live",
             "label": "Live experiments"
@@ -226,6 +250,10 @@
       {
         "label": "Project",
         "links": [
+          {
+            "href": "/#vision",
+            "label": "Vision"
+          },
           {
             "href": "/scoreboard",
             "label": "Scoreboard"

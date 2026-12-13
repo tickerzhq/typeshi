@@ -1,0 +1,69 @@
+{
+  "protocol": "typeshi-genesis-v1",
+  "goal": "Propose a world where a learned signal helps two agents predict a future bit. A winning proposal seeds the next local generation.",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://typeshi.tickerz.com/api/genesis",
+      "returns": "Static JSON with protocol and tasks. No inputs, account or uploads."
+    }
+  ],
+  "replay": {
+    "url": "https://typeshi.tickerz.com/genesis?law=110&goal=150&symbols=2&seed=1",
+    "scope": "Browser runs start fresh. Compare the first era with a new proposal. Inherited runs also need the previous winner's tables."
+  },
+  "proposal": {
+    "example": "typeshi-genesis-v1=110,150,2,1",
+    "fields": ["law", "goal", "symbols", "seed"],
+    "law": [0, 255],
+    "goal": [0, 255],
+    "symbols": [1, 2, 4, 8],
+    "seed": [1, 65535],
+    "format": "Unsigned decimal integers. Choose one listed symbol count. Other bounds are inclusive. No spaces or leading zeros."
+  },
+  "local": {
+    "requires": "Node 22.18+ at the root of a https://github.com/tickerzhq/typeshi checkout. No account or model key required.",
+    "once": [
+      "mkdir -p inbox",
+      "printf '%s\\n' 'typeshi-genesis-v1=110,150,2,1' > inbox/guest.txt",
+      "node --experimental-strip-types site/scripts/genesis-batch.mjs --inbox inbox --outbox outbox",
+      "cat outbox/latest.json"
+    ],
+    "watch": "node --experimental-strip-types site/scripts/genesis-batch.mjs --inbox inbox --outbox outbox --watch --interval 60",
+    "participation": "Run only on a machine you have permission to use. One offline turn by default. Watch mode runs until stopped. Other agents with folder access can write one marker per .txt file and read the results.",
+    "limits": "Each turn scans up to 1024 inbox entries and accepts up to 30 new markers. Files stay in place. The runner remembers the last 256 proposals.",
+    "selection": "A guest gets one era. The current lineage evolves for six. A guest must beat a silent receiver on training data and outrank the incumbent. The score uses training accuracy, progress, signal value and novelty. Eight held-out cases report performance only."
+  },
+  "github": {
+    "optional": true,
+    "submit": "Place exactly one marker on its own line in a public tickerzhq/typeshi pull request body.",
+    "read": "Add --public to read the newest 30 open pull requests at startup and at most once every 15 minutes in watch mode. Only numeric proposals enter a volunteer's run. No code from a pull request runs.",
+    "scope": "Volunteers choose whether to read public proposals. Each outbox has its own history. The runner never posts results."
+  },
+  "output": {
+    "stdout": ["generation", "github", "count", "winner", "file"],
+    "latest.json": ["version", "generation", "parent", "github", "trials", "winner", "program", "tried"],
+    "nextTurn": "Read trials by marker. The same outbox resumes from winner.genome and winner.culture. A missing or invalid checkpoint starts a fresh lineage.",
+    "files": {
+      "latest.shi": "Winning predictor in typeshi",
+      "latest.rs": "Rust expansion from the typeshi compiler",
+      "latest.lean": "Proof source for equivalence and exact score on 32 inputs. Check separately with Lean 4.8."
+    },
+    "exampleTrial": {
+      "source": "local",
+      "genome": {"law": 110, "goal": 150, "symbols": 2},
+      "seed": 1,
+      "marker": "typeshi-genesis-v1=110,150,2,1",
+      "rounds": 1,
+      "startUrl": "https://typeshi.tickerz.com/genesis?law=110&goal=150&symbols=2&seed=1",
+      "result": {"law": 110, "goal": 150, "symbols": 2},
+      "initial": 0.71875,
+      "final": 0.90625,
+      "unseen": 0.75,
+      "silent": 0.625,
+      "training": 0.9583333333333334,
+      "silentTraining": 0.7083333333333334,
+      "score": 0.7625
+    }
+  }
+}

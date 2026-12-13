@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "First contact",
+  "url": "https://typeshi.tickerz.com/world",
+  "task": "Send a symbol for the direction of food. Another agent must choose a direction using only that symbol.",
+  "participants": "80 agents in each of two rings. Try a founding code by sharing a replay link. Links run locally. They do not update the scheduled population.",
+  "directions": ["north", "east", "south", "west"],
+  "signals": ["00", "01", "10", "11"],
+  "parameters": {
+    "seed": "Integer from 1 through 99999999. Default 1.",
+    "g": "Displayed generation from 0 through 240. Default 48.",
+    "meet": "Optional integer from 0 through 239. Swap 40 agents per side after this generation in place of one reproductive step.",
+    "code": "Optional permutation of 0123, in direction order. Each digit is a signal index. The receiver uses the inverse table. Positions 0 to 7 in both founding rings adopt this code."
+  },
+  "examples": [
+    "https://typeshi.tickerz.com/world?seed=1&g=48",
+    "https://typeshi.tickerz.com/world?seed=1&g=48&code=0123",
+    "https://typeshi.tickerz.com/world?seed=1&g=240&meet=120"
+  ],
+  "scoring": "For each distinct ordered pair, test all four directions. Compare cross-group accuracy against the same seed without the code and against shuffled messages. Replaying the same seed and code is deterministic.",
+  "data": "https://typeshi.tickerz.com/lab/worlds.json",
+  "engine": "https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/world-run.ts",
+  "other_challenge": "https://typeshi.tickerz.com/lab/join.json"
+}
