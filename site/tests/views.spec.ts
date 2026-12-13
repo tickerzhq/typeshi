@@ -56,21 +56,22 @@ test("recorded syntax mutations preserve an edited tree and remain editable", as
   await expect(hash).toBeVisible();
   const initial = (await hash.getAttribute("data-tree-id"))!;
   await change.click();
-  await expect(preview).toContainText("vault.balance -= amount");
+  await expect(preview).toContainText("sub vault.balance amount");
+  await expect(views.getByRole("status")).toContainText("code/g84");
   await expect(hash).toHaveAttribute("data-tree-id", initial);
   await views.getByRole("tab", { name: "Code", exact: true }).click();
   await input.fill((await input.inputValue()).replaceAll("amount", "fee"));
   await expect(preview).toContainText("Then subtract fee from vault.balance.");
   await expect(hash).not.toHaveAttribute("data-tree-id", initial);
   const edited = (await hash.getAttribute("data-tree-id"))!;
-  for (const code of ["withdraw(u64 fee)", "play withdraw(u64 fee)", "number_go_down vault.balance fee"]) {
+  for (const code of ["vault.balance -= fee", "withdraw(u64 fee)", "play withdraw(u64 fee)", "number_go_down vault.balance fee"]) {
     await change.click();
     expect(await input.inputValue()).toContain(code);
     await expect(hash).toHaveAttribute("data-tree-id", edited);
   }
   await views.getByRole("tab", { name: "JSON" }).click();
   await change.click();
-  await expect(preview).toContainText("vault.balance -= fee");
+  await expect(preview).toContainText("sub vault.balance fee");
   await views.getByRole("link", { name: "How the experiment works" }).click();
   await expect(page.locator("#evolution")).toBeInViewport();
 });

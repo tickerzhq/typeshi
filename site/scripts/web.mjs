@@ -99,7 +99,7 @@ function bindings(paths, values) {
     OPINIONS: { Banned: {}, Says: {}, Diagnostics: {}, Confessions: {} },
     KEYWORDS: { Words: {}, How: {} },
     ROADMAP: { Vision: {}, Horizons: {} },
-    SCOREBOARD: { Refusals: {}, Views: {}, Speed: {}, Targets: {}, Tools: {}, Models: {} },
+    SCOREBOARD: { Pilot: {}, Repair: {}, Refusals: {}, Views: {}, Speed: {}, Targets: {}, Tools: {}, Models: {} },
   };
   function block(page, node) {
     const name = node?.call?.split("::")[1];

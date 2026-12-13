@@ -24,6 +24,9 @@ deadass ROADMAP: Page = Page::new(
 
 deadass SCOREBOARD: Page = Page::new(
     "/scoreboard", 80, "scoreboard",
-    "typeshi measured against itself and other languages, by scripts in the repo. Each number has its run date and commit. Losses and runs not made yet are shown.",
-    &[Block::Refusals, Block::Views, Block::Speed, Block::Targets, Block::Tools, Block::Models],
+    "Can agents use less code and make fewer mistakes? Inspect the programs, agent replies and compiler checks behind the results.",
+    &[
+        Block::Pilot, Block::Repair, Block::Refusals, Block::Views,
+        Block::Speed, Block::Targets, Block::Tools, Block::Models,
+    ],
 );

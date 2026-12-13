@@ -5,7 +5,7 @@
 }
 .replay button {
   max-width: 100%;
-  min-height: var(--size-control);
+  min-height: var(--size-target);
   height: auto;
   padding-block: var(--space-2xs);
   justify-content: center;

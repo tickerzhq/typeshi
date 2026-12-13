@@ -161,7 +161,7 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
           </div>
           <pre role="region" aria-label="Translated program" tabIndex={0}
             className={`m-0 max-h-40 overflow-auto whitespace-pre-wrap px-3 py-2 leading-snug text-ink [overflow-wrap:anywhere] sm:px-5 sm:py-4 sm:leading-relaxed ${preview === "code" ? "font-mono text-code" : "font-sans text-body"}`}>
-            {preview === "code" ? display(program, preview, syntax).split(/(\b(?:stealth_launch|gm|play|only|frame|lock_in fn|ser|number_go_up|number_go_down|mark_to_market)\b|-=|\+=)/g)
+            {preview === "code" ? display(program, preview, syntax).split(/(\b(?:stealth_launch|gm|play|only|frame|lock_in fn|fn|signed|add|sub|ser|number_go_up|number_go_down|mark_to_market)\b|-=|\+=)/g)
               .map((part, i) => i % 2 ? <span key={i} className="text-slang">{part}</span> : part) : display(program, preview, syntax)}
           </pre>
         </div>
@@ -170,7 +170,7 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
         <div className="min-w-0 text-small leading-snug">
           <div className={`flex items-center gap-2 ${error ? "text-error" : "text-brand-text"}`} role="status" id={`${id}-status`}>
             <Glyph name={error ? "warning" : "done"} />
-            {error || (trial ? `Variant ${trial} of ${trials.length} · Same program` : "Same program in all three views.")}
+            {error || (trial ? `${syntax.id} · Same program` : "Same program in all three views.")}
           </div>
           <p className="m-0 mt-1 text-ink-2" id={`${id}-hint`}>
             {error ? "Fix or undo this edit to switch views." : trial

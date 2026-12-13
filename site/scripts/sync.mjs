@@ -490,6 +490,17 @@ const syntaxTrials = ["code/g3", "code/g10", "code/g21"].map((id, i) => {
     throw new Error(`sync: invalid syntax trial ${id}`);
   return trial.template;
 });
+// Only feature the independently scored pilot grammar if it clears the frozen comparison.
+// This affects the website demo. It cannot change the compiler or the benchmark baseline.
+const plan = JSON.parse(read("site/experiments/syntax/plan.json"));
+const pilot = JSON.parse(read("site/src/app/scoreboard/pilot.json"));
+const { A: baseline, B: candidate } = pilot.outputs;
+if (pilot.pilotPass && candidate.roundTrip && candidate.correct >= baseline.correct &&
+    candidate.correct * baseline.tokens > baseline.correct * candidate.tokens) {
+  if (candidate.view !== plan.views.B.id || !roundTrips(plan.views.B, CORPUS).ok)
+    throw new Error("sync: pilot grammar and score disagree");
+  syntaxTrials.unshift(plan.views.B);
+}
 
 mkdirSync(dirname(out), { recursive: true });
 // Ship the exact benchmark parsers to the editor, including on site-only deployments.

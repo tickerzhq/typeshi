@@ -45,7 +45,7 @@ export function GET() {
     "",
     "## Language experiments",
     "",
-    `[Edit one program in three views](${base}/#views). The prototype parses structured English, code and JSON into one program tree. It replays syntax changes from three dry runs. The [scoreboard](${base}/scoreboard#evolution) explains how agents would evaluate them. The experiment is separate from the .shi compiler. The proof agent sami, general Lean proofs and signed program receipts are planned.`,
+    `[Edit one program in three views](${base}/#views). The prototype parses structured English, code and JSON into one program tree. Change syntax to try the candidate from the [Codex pilot](${base}/scoreboard#evolution) and three earlier dry generations. The experiment is separate from the .shi compiler. The proof agent sami, general Lean proofs and signed program receipts are planned.`,
     "",
     "## Agent spending policies",
     "",

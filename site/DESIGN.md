@@ -27,8 +27,9 @@ examples show the scope of each check.
    own parsers and renderers convert structured English, code and JSON to and from one program tree.
    A short SHA-256 prefix identifies its serialized structure. Changing views preserves the tree.
    Invalid drafts remain in the editor alongside the last valid translation. Change syntax replays a
-   candidate from each of three dry generations, checking the edited tree before switching grammars.
-   The scoreboard explains the model evaluation. The prototype runs locally without calling a model.
+   selected grammar from the agent pilot followed by candidates from three dry generations. Each
+   switch checks the edited tree. The scoreboard links the prompts, replies, scoring code and limits.
+   The prototype runs locally without calling a model.
 3. **Vision.** Four small diagrams illustrate the proposed language, framework, proof agent and registry.
    The roadmap explains which pieces exist today, which are targets and which are long-term projections.
 4. **Tickerz.** A second split puts the working examples on the right. The first tab pairs an interactive

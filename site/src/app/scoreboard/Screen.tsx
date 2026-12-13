@@ -1,14 +1,17 @@
 import Footer from "@/components/Footer";
 import ReadingFrame from "@/components/ReadingFrame";
 import PageHead from "@/components/PageHead";
+import pilot from "./pilot.json";
+import followup from "./feedback.json";
+import repair from "./repair.json";
 import runs from "./runs.json";
 import s from "./scoreboard.module.css";
 
-// Every number on this page is read from runs.json, which bench/publish.mjs writes from bench/results/.
-// Only measured runs and live model runs made from a clean tree at a commit get there.
+// The experiments have separate, replayable records. runs.json belongs to bench/publish.mjs.
 type Run = { date: string; commit: string; mode: string; summary: Record<string, unknown> | null } & Record<string, unknown>;
 const S = runs.suites as unknown as Record<string, Run | null>;
 const REPO = "https://github.com/tickerzhq/typeshi";
+const EVIDENCE = `${REPO}/tree/main/site/experiments`;
 
 function Stamp({ run }: { run: Run }) {
   return (
@@ -46,6 +49,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <ReadingFrame
         here="/scoreboard"
         toc={[
+          ["evolution", "Agent pilot"],
+          ["repair-h", "Rule repair"],
           ["exploits-h", "Exploits refused"],
           ["views-h", "Lossless views"],
           ["speed-h", "Check time and size"],
@@ -55,14 +60,69 @@ export function Layout({ children }: { children: React.ReactNode }) {
         ]}
       >
         <PageHead title="the scoreboard">
-          Every number here comes from a script in{" "}
-          <a href={`${REPO}/tree/main/bench`}>bench/</a>, with the date it ran and the commit it ran on. Where typeshi
-          loses, or where a comparison has not been run, it says so.
+          Try the <a href="/#views">language prototype</a>. Inspect the <a href={EVIDENCE}>experiments</a> and{" "}
+          <a href={`${REPO}/tree/main/bench`}>compiler benchmarks</a> behind the numbers.
         </PageHead>
         {children}
       </ReadingFrame>
       <Footer />
     </>
+  );
+}
+
+type Score = typeof pilot.outputs.A;
+function Scores({ rows }: { rows: [string, Score][] }) {
+  return (
+    <div className={s.scroll}>
+      <table className={s.table}>
+        <thead><tr><th>View</th><th>Exact</th><th>Tokens</th><th>Exact / 1k</th></tr></thead>
+        <tbody>{rows.map(([label, score]) => (
+          <tr key={label}>
+            <th scope="row">{label}</th><td>{score.correct}/{score.total}</td>
+            <td>{score.tokens.toLocaleString("en-US")}</td><td>{score.perThousand.toFixed(2)}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
+}
+
+export function Pilot() {
+  const { A, B, C } = pilot.outputs;
+  const { D, E, F } = followup.outputs;
+  return (
+    <section aria-labelledby="evolution" className={s.section}>
+      <h2 id="evolution" className={s.h2}>Can a language improve itself?</h2>
+      <p className={s.stamp}>Codex pilot · Dec 13, 2026 · <a href={`${EVIDENCE}/syntax`}>Prompts, replies and grader</a></p>
+      <p>We tested 128 syntax mutations on six examples. The search kept shorter versions only when all six translated back exactly. Then three fresh Codex sessions each wrote the same {B.total} new programs in a different view.</p>
+      <Scores rows={[["Original code", A], [B.view, B], ["English", C]]} />
+      <p><strong>{((1 - B.tokens / A.tokens) * 100).toFixed(1)}% fewer tokens, same accuracy.</strong> All three sessions missed the same {B.misses.length} programs. They wrote digits where the parser expected the names <code>one</code> and <code>zero</code>.</p>
+      <h3 className={s.h3}>What changed with feedback?</h3>
+      <p>A script detected that pattern and added one instruction to preserve those names. Three more sessions tried {E.total} fresh tasks. Half tested that mistake. The grader stayed the same.</p>
+      <Scores rows={[[D.view, D], [E.view + " + hint", E], ["Original + hint", F]]} />
+      <p>Both grammars reached {E.correct}/{E.total} with the hint. The selected grammar used {F.tokens - E.tokens} fewer tokens. <a href="/#views">Try {E.view} with Change syntax.</a></p>
+      <p className={s.note}>One batch per session. Exact means the entire parsed program matched. Tokens count the visible task and reply using <code>o200k_base</code>. This small grammar test measures neither billed usage nor general coding ability.</p>
+    </section>
+  );
+}
+
+export function Repair() {
+  return (
+    <section aria-labelledby="repair-h" className={s.section}>
+      <h2 id="repair-h" className={s.h2}>Can compiler feedback repair a rule?</h2>
+      <p className={s.stamp}>Synthetic test · Dec 13, 2026 · <a href={`${EVIDENCE}/repair`}>Replay the search</a></p>
+      <p>We changed the week ending, seasonal adjustment or both in {repair.cases} copies of the <code>$LAYOFFS</code> rule. Each search tried up to {repair.maxAttempts} edits.</p>
+      <div className={s.scroll}>
+        <table className={s.table}>
+          <thead><tr><th>Search</th><th>Repaired</th><th>Attempts</th></tr></thead>
+          <tbody>
+            <tr><td>Restart each time</td><td>{repair.control.repaired}/{repair.cases}</td><td>{repair.control.attempts}</td></tr>
+            <tr><td>Keep edits that reduce errors</td><td>{repair.feedback.repaired}/{repair.cases}</td><td>{repair.feedback.attempts}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p className={s.note}>The restart strategy can fix only one field. The other {repair.twoFields} cases require two edits. Both searches use the real compiler on one rule template. Neither uses a model.</p>
+    </section>
   );
 }
 
@@ -189,7 +249,7 @@ export function Models() {
       {fx ? (<><Stamp run={fx} /><p>{JSON.stringify(fx.summary)}</p></>) : <NotRun what="14 tasks are ready: 6 fixtures and the 8 exploits, with a grader checked against reference fixes." needs="AI_GATEWAY_API_KEY or ANTHROPIC_API_KEY" />}
       <h3 className={s.h3}>AlgoVeri and VerifyThisBench</h3>
       {vf ? (<><Stamp run={vf} /><p>{JSON.stringify(vf.summary)}</p></>) : <NotRun what="AlgoVeri and VerifyThisBench have no published TypeShi pass rate. The VerifyThisBench adapter currently counts input rows." needs="a model key, pinned verifiers and a complete benchmark adapter" />}
-      <h3 id="evolution" className={s.h3}>syntax evolution</h3>
+      <h3 className={s.h3}>Live syntax benchmark</h3>
       <p>
         The <a href={`${REPO}/blob/main/bench/evolve/evolve.mjs`}>algorithm</a> mutates the grammar.
         Every example must translate back to the same program. Then an agent tries each task in both
@@ -198,8 +258,8 @@ export function Models() {
       </p>
       {ev ? (<><Stamp run={ev} /><p>{JSON.stringify(ev.summary)}</p></>) : (
         <p className={s.notrun}>
-          <strong>Unmeasured.</strong> The <a href={`${REPO}/tree/main/bench/generations`}>recorded trials</a> ran
-          without a model. You can <a href="/#views">try the syntax changes</a> in the prototype.
+          <strong>Unmeasured.</strong> The original <a href={`${REPO}/tree/main/bench/generations`}>three generations</a> ran
+          without a model. The separate <a href="#evolution">Codex pilot</a> uses saved batches and a public tokenizer.
         </p>
       )}
     </section>

@@ -1586,6 +1586,22 @@
  },
  "syntaxTrials": [
   {
+   "id": "code/g84",
+   "kind": "code",
+   "t": {
+    "program": "{name}:",
+    "frame": "frame {name} {fields}",
+    "fn": "fn {name}({params})",
+    "fnSigned": "{name}({params}) signed {signer}",
+    "add": "add {target} {arg}",
+    "sub": "sub {target} {arg}",
+    "set": "{target} = {arg}"
+   },
+   "item": "{t} {n}",
+   "sep": ", ",
+   "indent": "  "
+  },
+  {
    "id": "code/g3",
    "kind": "code",
    "t": {
