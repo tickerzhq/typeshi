@@ -3,10 +3,13 @@
 import Disclosure from "@/components/ui/Disclosure";
 import inheritance from "../../public/lab/inheritance.json";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { Study } from "@/lib/translation";
-import { handoff } from "@/lib/handoff";
+import { score } from "@/lib/contact";
+import { readRemix } from "@/lib/remix";
+import SignalKeys from "./SignalKeys";
+import SignalReplay from "./SignalReplay";
 import Glyph from "./ui/Glyph";
 import ContactArt from "./ContactArt";
 
@@ -17,9 +20,18 @@ const rate = ({hits,total}: {hits:number;total:number}) => (100 * hits/total).to
 export default function ContactDemo({ worlds }: Pick<Study, "worlds">) {
   const [index, setIndex] = useState(0);
   const [translated, setTranslated] = useState(false);
+  const [custom, setCustom] = useState<string | null>(null);
+  useEffect(() => {
+    const shared = readRemix(location.search);
+    if (shared) {
+      setIndex(shared.seed - 1);
+      setCustom(shared.map);
+    }
+  }, []);
   const world = worlds[index];
-  const round = world.rounds[translated ? 3 : 0];
-  const {source,proof} = handoff(round.map);
+  const manual = useMemo(() => custom ? { map: custom, ...score(world.seed, custom).route } : null, [custom, world.seed]);
+  const round = translated ? world.rounds[3] : manual ?? world.rounds[0];
+  const active = translated || !!manual;
   const sent = [world.send[3], world.send[0]];
   const received = sent.map(s => Number(round.map[s]));
   const path = received.map(s => world.read[s]);
@@ -35,19 +47,23 @@ export default function ContactDemo({ worlds }: Pick<Study, "worlds">) {
             <button className={arrow} aria-label="Next world" onClick={() => setIndex((index+1)%worlds.length)}><Glyph name="next" /></button>
           </div>
         </div>
-        <div aria-live="polite" aria-atomic="true">
-          <div className="pt-3 @[26rem]:pt-5">
+        <div>
+          <div className="mx-auto max-w-[36rem] pt-2" aria-live="polite" aria-atomic="true">
             <ContactArt key={world.seed + round.map} path={path} seed={world.seed} sent={sent} received={received} />
-            <div className="grid grid-cols-2 gap-y-1 pb-5 text-center text-small @[26rem]:pb-6">
+            <div className="grid grid-cols-2 gap-y-1 pb-3 text-center text-small">
               <div><span className="block text-ink-2">Agent A sends</span><span className="text-brand-text">West, then north</span></div>
               <div><span className="block text-ink-2">Agent B reads</span><span className={match ? "text-brand-text" : "text-warn"}>{names[path[0]][0].toUpperCase()+names[path[0]].slice(1)}, then {names[path[1]]}</span></div>
             </div>
           </div>
+          <SignalKeys key={world.seed+"-"+translated} map={round.map} examples={world.examples} onChange={map => {
+            setTranslated(false);
+            setCustom(map);
+          }} />
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-raised px-4 py-3 @[26rem]:px-6 @[26rem]:py-4">
             <div>
-              <div className="flex items-center gap-1 text-section font-medium leading-tight tracking-tight tabular-nums @[26rem]:gap-2">
-                {translated && <><span className="text-small font-normal text-ink-2 @[26rem]:text-subhead">{rate(world.rounds[0])}</span><Glyph name="next" className="text-ink-3" /></>}
-                <span className={translated ? "text-brand-text" : ""}>{rate(round)}</span>
+              <div role="status" className="flex items-center gap-1 text-section font-medium leading-tight tracking-tight tabular-nums @[26rem]:gap-2">
+                {active && <><span className="text-small font-normal text-ink-2 @[26rem]:text-subhead">{rate(world.rounds[0])}</span><Glyph name="next" className="text-ink-3" /></>}
+                <span className={!active ? "" : round.hits < world.rounds[0].hits ? "text-warn" : "text-brand-text"}>{rate(round)}</span>
               </div>
               <p className="m-0 text-small text-ink-2"><a href="#findings">Routes completed</a></p>
             </div>
@@ -59,19 +75,8 @@ export default function ContactDemo({ worlds }: Pick<Study, "worlds">) {
           </div>
         </div>
       </div>
-      {translated && (
-        <div className="border-t border-line px-4 pt-4 pb-1 text-small text-ink-2 sm:px-6">
-          <p className="m-0">Another agent can use this translator without seeing the examples. Lean checks that all four signals survive a round trip.</p>
-          <div className="flex flex-wrap gap-x-5">
-            {[["shi", source], ["lean", proof]].map(([extension, data]) =>
-              <a key={extension} className="inline-flex min-h-11 items-center gap-1 text-brand-text no-underline hover:underline"
-                href={"data:text/plain;charset=utf-8,"+encodeURIComponent(data)} download={"translator-"+world.seed+"."+extension}>
-                <Glyph name="upload" /> translator.{extension}
-              </a>
-            )}
-          </div>
-        </div>
-      )}
+      {active && <SignalReplay key={world.seed + "-" + round.map + "-" + translated} seed={world.seed}
+        map={round.map} manual={!translated} reference={rate(world.rounds[3])} difference={round.hits - world.rounds[3].hits} reset={() => setCustom(null)} />}
     </div>
   );
 }
