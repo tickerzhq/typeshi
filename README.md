@@ -2,7 +2,9 @@
 
 **What if AI could redesign its own programming language?**
 
-We’re building typeshi to power every coding agent. In the [live editor](https://typeshi.tickerz.com/#views), edit a program in structured English, code or JSON. Change the syntax and watch the program ID stay put. Turn a withdrawal into a deposit and the ID changes.
+We want a language any AI can learn, change and teach to another AI. Programming is the first test. We want typeshi to power every coding agent. What happens when we take away the words?
+
+[Train two pairs of neural networks](https://typeshi.tickerz.com/#signals) with eight bits and no dictionary. Swap partners. Watch the message fall apart. Learn a translation and check it in Lean.
 
 <p align="center">
   <a href="https://typeshi.tickerz.com/#views">
@@ -21,6 +23,7 @@ We’re building typeshi to power every coding agent. In the [live editor](https
 </p>
 
 - **In production** · Tickerz uses typeshi counters for jobs, unemployment, inflation and city records. [Reproduce 44 monthly readings](site/public/recount/economy.json) from the Bureau of Labor Statistics. [Replay 1,292 filings](https://typeshi.tickerz.com/#recount) from New Orleans and remove one to see which day breaks.
+- **Beyond code** · In [20 runs](site/scripts/translate.test.mjs), partners reproduced 1,258 of 1,280 unseen light patterns. Strangers matched 84 of 24,320 across 380 pairings. After learning a translation from paired signals, they matched 23,902. This tests one fixed eight-bit task.
 - **In the lab** · [Six Codex sessions](https://typeshi.tickerz.com/scoreboard#evolution) tested an experimental grammar. A hint generated from earlier errors lifted exact matches from 6/12 to 12/12 on a fresh batch. With the hint, both grammars scored 12/12 and the selected syntax used 155 fewer visible tokens.
 - **On the web** · [Five `.shi` files](site/web/) define the site’s routes, navigation and page composition. Next.js and React render them.
 

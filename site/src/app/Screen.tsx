@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import HeroProof, { RuleDemo } from "@/components/HeroProof";
 import Playground from "@/components/Playground";
 import ProgramViews from "@/components/ProgramViews";
+import SignalLab from "@/components/SignalLab";
 import RuleDiagram from "@/components/RuleDiagrams";
 import TickerzRecount from "@/components/TickerzRecount";
 import Section from "@/components/SecHead";
@@ -120,9 +121,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return <>{children}<Footer /></>;
 }
 
-export function Hero({ title, accent, description, install, primary, secondary, source }: {
+export function Hero({ title, accent, description, install, primary, secondary, source, trial }: {
   title: string; accent: string; description: string; install: string;
-  primary: Action; secondary: Action; source: Action;
+  primary: Action; secondary: Action; source: Action; trial: Action;
 }) {
   return (
     <section aria-labelledby="hero-h" className="frame grid-page gap-y-6 pt-8 sm:pt-10 md:pt-16">
@@ -153,9 +154,37 @@ export function Hero({ title, accent, description, install, primary, secondary, 
           </code>
           <CopyButton text={install} className="min-w-18 shrink-0 cursor-pointer border-0 border-l border-line-strong bg-raised px-3 text-small font-medium text-ink transition-colors hover:bg-hover" />
         </div>
-        <Link href={source.href} className="mt-1 inline-flex min-h-11 items-center gap-1 text-small text-ink-2 no-underline hover:text-ink hover:underline">
-          {source.label} <Glyph name="out" />
-        </Link>
+        <div className="mt-1 flex flex-wrap gap-x-5">
+          {[source, trial].map(link => (
+            <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center gap-1 text-small text-ink-2 no-underline hover:text-ink hover:underline">
+              {link.label} <Glyph name="out" />
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Signals({ title, description, prompt, source }: {
+  title: string; description: string; prompt: string; source: Action;
+}) {
+  return (
+    <section id="signals" aria-labelledby="signals-h" data-sec="" className="frame pt-12 md:pt-20">
+      <div className="grid-page items-start gap-y-6 border-t border-line pt-6 md:pt-8">
+        <div className="col-span-full min-w-0 md:col-span-4 md:pr-4 lg:col-span-6">
+          <h2 id="signals-h" className="m-0 text-section font-medium leading-tight tracking-tight">{title}</h2>
+          <p className="mt-4 mb-0 max-w-[40ch] text-lede text-ink-2">{description}</p>
+          <p className="mt-4 mb-0 max-w-[40ch] text-lede text-ink">{prompt}</p>
+          <details className="mt-4 max-w-[48ch] text-small text-ink-2">
+            <summary className="min-h-11 cursor-pointer py-3 font-medium text-ink">How it works</summary>
+            <p className="mt-0">Your browser trains two pairs of tiny neural networks on 192 patterns. Each pair tries to reproduce the lights with fewer mistakes. The symbol draws their eight bits as spokes.</p>
+            <p>The translator sees both signals for the same training patterns. It learns a simple rule for each bit. The score counts exact matches on the 64 patterns we kept out of training.</p>
+            <p>We chose the task and the channel. The networks learn a code for this one task. This is a small experiment in <a href="https://arxiv.org/abs/1612.07182">emergent communication</a>.</p>
+            <p className="mb-0"><a href={source.href}>{source.label}</a> · <a href={`${REPO}/site/scripts/translate.test.mjs`}>Repeat the comparison</a></p>
+          </details>
+        </div>
+        <div className="col-span-full min-w-0 md:col-span-4 lg:col-span-6"><SignalLab /></div>
       </div>
     </section>
   );

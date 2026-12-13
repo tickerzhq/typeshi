@@ -17,8 +17,10 @@ code sample on the site comes from the real compiler or the repo (`scripts/sync.
 
 ## The home
 
-The first screen leads with the question behind the language. The result below it comes from the
-saved Codex trials. The primary action opens the full experiment.
+The first screen leads with the question behind the language. Its primary action opens the signal experiment.
+The first section below the editor pairs a short introduction with three diagrams on the same grid.
+The sender and receiver show each light as a filled or hollow circle. The middle diagram reads
+eight bits clockwise from the top. Every mark below the diagrams represents a held-out pattern.
 
 1. **Split hero.** From 900px the introduction and editor each span half the grid. The last line of
    the question uses the accent. The experiment and Tickerz actions come first. At smaller widths the
@@ -35,7 +37,7 @@ saved Codex trials. The primary action opens the full experiment.
    can recount the October snapshot, drop one row locally and restore it. A failed comparison names the
    date and both values. The other tabs check an edit to the weekly claims rule, explain the archived
    permit proof, show Solana output and display an agent's transfer limit.
-4. **Vision.** Four small diagrams illustrate the proposed language, framework, proof agent and registry.
+4. **Vision.** Four small diagrams illustrate the language, framework, proof agent and ideas beyond code.
    The roadmap explains which pieces exist today, which are targets and which are long-term projections.
 5. **Playground, exploits, checks and tour.** The Solana editor follows the examples.
    Checks and tour chapters expand in place. A phone stacks each interactive example below its introduction.

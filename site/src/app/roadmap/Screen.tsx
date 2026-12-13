@@ -65,10 +65,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export function Vision() {
   return (
     <section className="mt-10" aria-labelledby="intent">
-      <h2 id="intent" className="m-0 text-section font-normal leading-tight">What if intent were the source code?</h2>
+      <h2 id="intent" className="m-0 text-section font-normal leading-tight">What survives when the language changes?</h2>
       <p className="mt-3 text-ink-2">
-        Imagine approving a rule in English. An agent could rewrite the entire app, even change the language,
-        as long as it could prove your rule still holds.
+        In our <Link href="/#signals">eight lights experiment</Link>, two pairs can agree on a pattern
+        while using different signals for it. We want to know if that holds for a scientific discovery,
+        a plan or an idea a human has yet to name. Code gives us a place to test for mistakes.
       </p>
       {goals.map((goal) => (
         <div key={goal.title} className="mt-6">

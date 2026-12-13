@@ -160,8 +160,9 @@ test("the home checks an edited index rule and shows the compiler’s real outpu
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("What if AI could redesign its own programming language?");
   const hero = page.locator("section[aria-labelledby=hero-h]");
-  await expect(hero).toContainText("6 of 12 tasks with 9.4% fewer tokens");
-  await expect(hero.getByRole("link", { name: "See the results" })).toHaveAttribute("href", "/scoreboard#evolution");
+  await expect(hero).toContainText("a language any AI can learn, change and teach to another AI");
+  await expect(hero.getByRole("link", { name: "Run the experiment" })).toHaveAttribute("href", "/#signals");
+  await expect(hero.getByRole("link", { name: "Codex syntax results" })).toHaveAttribute("href", "/scoreboard#evolution");
   const tabs = page.getByRole("tablist", { name: "what the compiler does" });
   const panel = (name: string) => tabs.locator("..").getByRole("tabpanel", { name });
   await tabs.getByRole("tab", { name: "Rules" }).click();

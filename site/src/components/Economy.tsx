@@ -32,7 +32,7 @@ export default function Economy({ series }: { series: { ticker: string; label: s
     <section aria-label="U.S. economy" className="mt-4">
       <div className="flex flex-wrap items-center justify-between gap-x-2">
         <span className="font-mono text-code text-ink-3">U.S. economy</span>
-        <select className="min-h-11 max-w-full cursor-pointer border-0 bg-page font-sans text-small text-ink" aria-label="Economic release month" value={date} onChange={(e) => setDate(e.target.value)}>
+        <select className="min-h-11 max-w-full cursor-pointer border-0 bg-page font-sans text-body text-ink" aria-label="Economic release month" value={date} onChange={(e) => setDate(e.target.value)}>
           {dates.slice().reverse().map((d) => <option key={d} value={d}>{month.format(new Date(d))}</option>)}
         </select>
       </div>

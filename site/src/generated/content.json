@@ -12,7 +12,7 @@
  },
  "roadmap": {
   "intro": [
-   "typeshi is the language for code whose job is to do what a person meant. One interface stays fixed across every horizon below: the plain-english rule, the proof that the code meets it, and the receipt that records both. Syntax will keep changing. That interface is what typeshi owns.",
+   "Could AIs invent a language together? We want typeshi to power every coding agent, then go beyond code. The goal is a language any AI can learn, change and teach to another AI, even if it looks nothing like words.",
    "What is true today is listed first and is checked by the test suite. Everything marked target is a goal with a way to measure it. Everything marked projection is a guess about the world, not a promise."
   ],
   "sections": [
@@ -22,6 +22,7 @@
     "note": "",
     "paragraphs": [],
     "items": [
+     "A browser experiment where networks learn to communicate patterns of lights with eight bits. A translator learns from pairs of signals. Lean can check a successful run across all 256 inputs.",
      "A compiler from `.shi` to plain Anchor 1.2 Rust for Solana, in one Rust crate that also runs in the browser as WebAssembly.",
      "Nine compile-time checks for the bugs that drain money (`SHI001` to `SHI009`): owners, units, unchecked accounts, conservation, off-by-power-of-ten prices, blank-check agent allowances, and a rule whose words disagree with its code.",
      "Eight real exploits, about $469M, rewritten in typeshi. The build fails if the compiler ever accepts one.",
@@ -37,6 +38,7 @@
     "note": "",
     "paragraphs": [],
     "items": [
+     "Test whether independently trained agents can share a concept across different tasks, sensors and message formats. Score how well a new partner uses it on problems both sides have never seen.",
      "Rules as the center: the plain-english view grows from a rule's words into a full readable view of any typeshi program, and every view converts back without loss.",
      "`typeshi prove`: contracts and invariants compile to Lean proof obligations, checked by Lean's kernel. The money, units, ownership and counts library becomes a proven standard library, `typeshi std`.",
      "`typeshi check`: proof review for code people already have, starting with one real open-source repo, with the counterexample shown when the code does not meet the rule.",

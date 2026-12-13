@@ -86,7 +86,8 @@ function bindings(paths, values) {
   const heading = { title: text, description: text };
   const signatures = {
     HOME: {
-      Hero: { title: text, accent: text, description: text, install: text, primary: link, secondary: link, source: link },
+      Hero: { title: text, accent: text, description: text, install: text, primary: link, secondary: link, source: link, trial: link },
+      Signals: { ...heading, prompt: text, source: link },
       Vision: { ...section, ideas },
       Recount: { ...heading, period: text, indexes, series: (nodes) => indexes(nodes, ["JOBS", "UNEMP", "CPI", "CORECPI"]), csv: link, sources: link },
       Compiler: more, Cases: more, Checks: section, Tour: section,

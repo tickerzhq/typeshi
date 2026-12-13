@@ -2,15 +2,22 @@
 deadass HOME: Page = Page::new(
     "/", 100,
     "typeshi · What if AI could redesign its own programming language?",
-    "typeshi is a programming language for people and AI agents. Try the syntax search, recount Tickerz data and check a Lean proof.",
+    "Can AIs invent a language together? Train two pairs in your browser, try the typeshi compiler and replay six Tickerz indexes.",
     &[
         Block::Hero(
             "What if AI could redesign its own", "programming language?",
-            "We’re building typeshi to power every coding agent. In our first syntax experiment, Codex solved the same {correct} of {tasks} tasks with {saved}% fewer tokens.",
+            "The goal of typeshi is a language any AI can learn, change and teach to another AI. We’re starting with code because we can test what it means.",
             "cargo install --git https://github.com/tickerzhq/typeshi",
-            Link::new("/scoreboard#evolution", "See the results"),
+            Link::new("/#signals", "Run the experiment"),
             Link::new("/#recount", "See it in Tickerz"),
             Link::new("/built#source-h", "Built with typeshi"),
+            Link::new("/scoreboard#evolution", "Codex syntax results"),
+        ),
+        Block::Signals(
+            "Eight lights. No dictionary.",
+            "One network sees a pattern of lights. Another has to recreate it. We give them eight bits to talk to each other. They decide what each bit means.",
+            "Train two pairs separately. Then swap partners. Can a stranger read the same message?",
+            Link::new("https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/signals.ts", "Training code"),
         ),
         Block::Recount(
             "How typeshi powers Tickerz",
@@ -30,12 +37,12 @@ deadass HOME: Page = Page::new(
             Link::new("https://tickerz.com/recount#cities", "Data sources"),
         ),
         Block::Vision(
-            "What if you only had to write the rules?", "/roadmap",
+            "From code to a shared language", "/roadmap",
             &[
-                Idea::new("A language that learns", "Let AI invent new syntax and algorithms, then test them on real programs."),
+                Idea::new("A language that learns", "Give every coding agent a say in how the language evolves. Test its ideas on real programs."),
                 Idea::new("One rule, every layer", "Describe what should happen once. Generate the interface, API and contract together."),
                 Idea::new("Proofs for every rewrite", "Require agents to prove in Lean that their changes keep your rules intact."),
-                Idea::new("Software you can verify", "Ship each program with a signed record of what it proves and who checked it."),
+                Idea::new("Beyond code", "Could two AIs discover the same idea independently and teach it to each other without words?"),
             ],
         ),
         Block::Compiler("Playground", "/play", "Compile typeshi to Anchor Rust in your browser.", Link::new("/keywords", "See the keywords")),
