@@ -17,23 +17,25 @@ code sample on the site comes from the real compiler or the repo (`scripts/sync.
 
 ## The home
 
-Short on purpose, in the order the best language sites use, on tickerz.com's structure (see "Structure" below).
+The first screen introduces typeshi as a programming language for people and AI agents. It follows the
+[roadmap](../ROADMAP.md) and the project's GitHub description. The language is the subject, and the
+examples show the scope of each check.
 
-1. **Hero, split.** On the 12 columns from 1100px: the claim on columns 1 to 6, the proof on 7 to 12
-   (typescriptlang.org's editor beside its claim, bun.sh's benchmark beside its own). `lock in fn.` in Geist at
-   weight 400 and -0.03em, `fn` set as code in the brand teal. One line under it: what it is and the number
-   (about $469M, added up by `sync.mjs` from `docs/exploits`). The install command with a copy button in the hero
-   (bun.sh), then two pills: the tour and the playground. Stacked full width under 600px.
-2. **The proof card** (`HeroProof`): one terminal card with tabs along the top (typescriptlang.org's "Editor
-   Checks, Auto-complete, Interfaces, JSX"): the biggest exploit refused, the units exploit refused, gm_counter's
-   lines beside the Rust they become, and the escalation. Every line is the compiler's output at build time.
-3. **Why typeshi.** Four reasons, one line each, with an icon tile (rust-lang.org's "Why Rust?", typescriptlang.org's
-   three columns): exploits don't compile, money has units, plain Anchor out, it has opinions.
-4. **Playground**, then **Exploits** (cards), **The checks** and **Tour** (hairline rows), each section's heading a
-   link to its page. No closing section: the install is already in the hero.
-
-The home is held to about 500 words of prose (rust-lang.org 516, ziglang.org 430, gleam.run 575, measured live Nov
-24 2026); the playground's code is the rest.
+1. **Split hero.** From 1100px, the headline, explanation, proof and playground links and CLI install
+   command occupy columns 1 to 6. The headline uses the heading step with the second line in teal.
+   The command wraps before it can clip. On a phone, the example follows the introduction.
+2. **Compiler examples.** Columns 7 to 12 hold one tabbed terminal. Rules checks an edited weekday
+   in a local copy of the Tickerz `$LAYOFFS` rule against its fixed code. When the two match, the
+   panel links to the generated text and hash, counter and settlement program. Proofs uses the same
+   permit data and WebAssembly compiler as the Lean playground. Solana pairs source and Rust. Agents
+   shows a wallet allowance and the diagnostic from removing the cap.
+3. **From rule to receipt.** Four columns explain the rule, generated code, independent check and
+   receipt. The example for Lean is a daily row count. Weekly sums use the compiler's rule checks.
+4. **One program, three views.** English, code and machine excerpts come from the language benchmark.
+   The build checks that all three versions parse back to the same program. This is an experiment.
+   A link to the roadmap distinguishes planned proof-agent work from the running compiler.
+5. **Playground, exploits, checks and tour.** The Solana editor, examples and lessons remain available.
+   The checks expand in place so a reader can look up a diagnostic without leaving the home.
 
 ## Structure
 
@@ -45,7 +47,7 @@ from its source: Tailwind 4.3.5, Base UI 1.9.0 and lucide-react 1.78.0, at the s
   grid's only: `sm` 600, `md` 900, `lg` 1100. No preflight: pages still on CSS modules keep their element styles, and
   `globals.css` sits in the base layer so a utility on an element wins over it, as tickerz.com sets it.
 - **Spacing is Tailwind's 4px step, with tickerz.com's numbers** (`tk-home.css`): a section is 80px, a hairline, 32px,
-  the heading (48 and 24 on a phone), its content 40px under (28); the hero starts 88px under the bar (40); cards are
+  the heading (48 and 24 on a phone), its content 40px under (28); the hero starts 80px under the bar (32 on phones); cards are
   16px apart (12 on a phone) with 16px inside; a row is 20px above and below; actions are 8px apart.
 - **Controls on Base UI**: the phone menu is a Dialog (`src/components/ui/Sheet.tsx`, tickerz.com's), the hero's proof is
   Tabs with an indicator that slides 300ms on ease out expo (tickerz.com's reveal; no bounce, none for reduced motion).
@@ -54,7 +56,7 @@ from its source: Tailwind 4.3.5, Base UI 1.9.0 and lucide-react 1.78.0, at the s
 
 - **Frame and grid.** A 1440px frame, 48px gutter (16px at 900 and under), 4 columns on a phone, 8 from 600px,
   12 from 1100px, 16px apart. Layout changes only at 600, 900 and 1100 (`globals.css`).
-- **Bar.** The mark, the five pages as plain words (the current one with a 1px line under it), GitHub and the
+- **Bar.** The mark, the six pages as plain words (the current one with a 1px line under it), GitHub and the
   theme. At 900 and under the words go into a full-screen menu: each page with a 44px icon tile and one line,
   the rest in two columns, two pills at the bottom (`SiteHeader`). Pages and their lines live in `src/lib/pages.ts`,
   which the bar, the menu, the footer and the side list all read.
@@ -70,18 +72,15 @@ from its source: Tailwind 4.3.5, Base UI 1.9.0 and lucide-react 1.78.0, at the s
 
 Before Nov 22 2026 the home also held every banned move, three error transcripts, the escalation, the
 error codes, the confessions, the keyword table and how it works: 5,879 px at 1440 and 8,412 px on a
-phone. Those now live on `/opinions` and `/keywords`; the home is about 3,300 and 4,400 px, and
-`tests/site.spec.ts` holds it under 3,800 and 5,200. The research behind this, with screenshots of
+phone. Those now live on `/opinions` and `/keywords`; `tests/site.spec.ts` holds the home to 5,000 px on desktop and 6,400 on a phone. The research behind this, with screenshots of
 bun.sh, gleam.run, ziglang.org, deno.com, roc-lang.org, astro.build, svelte.dev, biomejs.dev,
 tailwindcss.com, Geist and linear.app, is in the pull request that made the change.
 
 ## Proof routes
 
-The live cyan home and its original navigation use the same palette as the Playground, Lean replay, Scoreboard
-and Roadmap. The phone menu and footer link to all three proof and evidence pages, and the sitemap and `llms.txt`
-include them. The Playground also links directly to Lean replay.
+The header and phone menu link to the playground, proofs and scoreboard. Opinions and roadmap are in the phone menu and footer. The sitemap and `llms.txt` include the proof, benchmark and roadmap routes.
 
-Lean replay exports a proof of the tally over supplied daily dates. The sample is checked by the Lean kernel in CI.
+Lean replay exports a proof of the tally over supplied daily dates and an unsigned JSON receipt. The receipt records the date window, readings, hashes and proof. The browser only exports the proof. Lean runs separately. The sample is checked by the Lean kernel in CI.
 Scoreboard displays dated measurements from `bench/` and labels comparisons that have yet to run.
 
 ## The mark
@@ -122,7 +121,7 @@ share one with `generateStaticParams`, so every card is a static file.
 
 | card | the terminal shows |
 |---|---|
-| `/` | `typeshi check` refusing `rug!(pool)`, the whole rustc-style error, ngmi |
+| `/` | The Friday sentence, Saturday period binding and actual SHI009 diagnostic from the altered `$LAYOFFS` example |
 | `/play`, `/keywords` | lines of `gm_counter` beside the Rust the compiler writes for them (the phrasebook and `keywordPairs`, both checked by `sync.mjs`) |
 | `/tour` | the five chapters and their lesson counts |
 | `/exploits` | `typeshi check` refusing the biggest exploit, with its name and loss in the caption |

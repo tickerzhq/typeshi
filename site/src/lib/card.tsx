@@ -139,7 +139,7 @@ export type CardProps = {
   path?: string;
   /** Where you are, above the title: "tour · basics · lesson 2 of 25". */
   kicker?: string;
-  /** The page's title. Strings are set in Geist; pass nodes for the home's `fn`. */
+  /** The page's title. Strings are set in Geist. */
   title: React.ReactNode;
   /** How long the title is, in characters, when it isn't a string. */
   titleLength?: number;
@@ -213,17 +213,6 @@ export function pairLines(pairs: string[][]): Line[] {
   return pairs.map(([shi, rs]) => ({
     text: [{ text: shi.padEnd(w), tone: "slang" }, { text: "  →  ", tone: "muted" }, { text: rs }],
   }));
-}
-
-/** The home's headline: lock in, then fn as code in the brand teal, as in the hero. */
-export function LockInFn() {
-  return (
-    <>
-      <span>lock in&nbsp;</span>
-      <span style={{ fontFamily: MONO, color: c["accent-text"], letterSpacing: "-0.06em" }}>fn</span>
-      <span>.</span>
-    </>
-  );
 }
 
 /** A rustc-style diagnostic as the compiler rendered it: the gutter quiet, the message and the carets in

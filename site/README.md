@@ -1,6 +1,6 @@
 # typeshi.tickerz.com
 
-The typeshi website: a short landing page, a 25-lesson tour, a playground, a page each for the compiler's opinions and the keywords, and how it's built. All of it runs the real compiler in your browser. Live at https://typeshi.tickerz.com.
+The programming language and compiler from Tickerz. The homepage lets visitors change the weekday in an index rule, compare a Solana program with the generated Rust and inspect an agent allowance. Its daily count example opens in the Lean playground. The language experiments use the same English, code and machine views as the public scoreboard. Live at https://typeshi.tickerz.com.
 
 ```sh
 npm ci
@@ -28,7 +28,7 @@ The README's playground picture (`brand/playground-*.png`) is the real site: `BA
 
 Open `/play/lean` from the playground to count daily CSV rows with the browser compiler. The default sample is two days of date-only records from the City of New Orleans [Permits dataset](https://data.nola.gov/d/rcm3-fn58). The full city source uses CC0 1.0.
 
-Generate and download `replay.lean`, then run `lean replay.lean` with Lean 4.8.0. The playground exports the file locally. Lean checks that its tally from normalized dates agrees with the list of reported readings.
+Generate and download `replay.lean`, then run `lean replay.lean` with Lean 4.8.0. The playground also exports an unsigned `receipt.json` containing the date window, readings, hashes for the rule, counter bindings and supplied CSV, and the Lean source. Both downloads stay local. The receipt has `checked: false` because the browser exports the proof without running Lean. Lean checks that its tally from normalized dates agrees with the list of reported readings. It does not check CSV parsing or the authenticity of the supplied source.
 
 ## Deploy
 

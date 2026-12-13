@@ -156,26 +156,56 @@ test("every banned move's try-it link opens a program the compiler refuses", asy
   }
 });
 
-test("the home's proofs are the compiler's own output", async ({ page }) => {
+test("the home checks an edited index rule and shows the compiler’s real outputs", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Proven to do what you meant.");
+  await expect(page.locator("section[aria-labelledby=hero-h]")).toContainText("programming language for people and AI agents");
   const tabs = page.getByRole("tablist", { name: "what the compiler does" });
-  // each panel by the tab that names it: during the indicator's slide the old panel can still be on screen
   const panel = (name: string) => tabs.locator("..").getByRole("tabpanel", { name });
-  // the first tab is the biggest exploit in docs/exploits, refused with its check
-  const top = content.exploits[0];
-  await expect(panel("Exploits")).toContainText(`error[${top.check}]`);
-  await expect(panel("Exploits")).toContainText(top.rendered.split("\n")[0]);
-  await tabs.getByRole("tab", { name: "Anchor" }).click();
-  for (const [shi, rs] of content.phrasebook) {
-    await expect(panel("Anchor")).toContainText(shi);
-    await expect(panel("Anchor")).toContainText(rs);
+  const rule = panel("Rules");
+  const day = rule.getByRole("combobox", { name: "The week ends" });
+  const result = rule.getByRole("status");
+  const hash = content.rule.hash.slice(0, 12);
+  await expect(day).toHaveValue("Saturday");
+  await expect(result).toContainText(hash);
+  for (const file of new Set(content.rule.copies.map((copy) => copy.file))) {
+    await expect(result.locator(`a[href$="/${file}"]`)).toBeVisible();
   }
-  // arrow keys move between tabs
+  await day.selectOption("Friday");
+  await expect(result).toContainText(content.rule.drift.message);
+  await expect(result).not.toContainText(hash);
+  await day.selectOption("Wednesday");
+  await expect(result).toContainText(/SHI009.*Wednesday.*Saturday/);
+  await day.selectOption("Saturday");
+  await expect(result).toContainText(hash);
+
+  await tabs.getByRole("tab", { name: "Proofs" }).click();
+  const proof = panel("Proofs");
+  await expect(proof).toContainText("$PERM");
+  await expect(proof.getByRole("cell")).toHaveText(["2026-12-05", "9", "2026-12-07", "23"]);
+  await expect(proof.getByRole("link")).toHaveAttribute("href", "/play/lean");
+
   await page.keyboard.press("ArrowRight");
-  await expect(tabs.getByRole("tab", { name: "Opinions" })).toHaveAttribute("aria-selected", "true");
-  for (const line of content.escalation) await expect(panel("Opinions")).toContainText(line);
-  // the escalation's try-it link really fails, twice, out loud
-  await page.getByRole("link", { name: /fail on purpose/i }).click();
+  await expect(tabs.getByRole("tab", { name: "Solana" })).toHaveAttribute("aria-selected", "true");
+  for (const [shi, rs] of content.phrasebook) {
+    await expect(panel("Solana")).toContainText(shi);
+    await expect(panel("Solana")).toContainText(rs);
+  }
+  await page.keyboard.press("ArrowRight");
+  await expect(panel("Agents")).toContainText(content.allowance.cap);
+  await expect(panel("Agents")).toContainText(content.allowance.error);
+  await page.getByRole("link", { name: "Try a proof" }).click();
+  await expect(page.getByRole("heading", { name: "Lean replay" })).toBeVisible();
+});
+
+test("the exploit and opinion pages show the compiler’s own output", async ({ page }) => {
+  const top = content.exploits[0];
+  await page.goto("/exploits");
+  await expect(page.locator(`#${top.id} pre`)).toContainText(top.rendered.split("\n")[0]);
+  await page.goto("/opinions");
+  const escalation = page.getByRole("region", { name: "fail again and it escalates" });
+  for (const line of content.escalation) await expect(escalation).toContainText(line);
+  await page.getByRole("link", { name: /try it\s*:\s*rug!/i }).click();
   await expect(term(page)).toContainText("ngmi", { timeout: 15_000 });
   const build = page.getByRole("button", { name: /^build/ });
   await build.click();

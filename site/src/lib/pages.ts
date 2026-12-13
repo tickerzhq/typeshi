@@ -1,4 +1,4 @@
-import { Ban, BookOpen, Code, ShieldX, SquareTerminal, type LucideIcon } from "lucide-react";
+import { BookOpen, ChartColumn, Code, FileCheck2, ShieldX, SquareTerminal, type LucideIcon } from "lucide-react";
 import content from "@/generated/content.json";
 
 /**
@@ -20,8 +20,14 @@ export const PAGES: Page[] = [
   {
     href: "/play",
     label: "Playground",
-    line: "The real compiler, in your browser",
+    line: "Compile a Solana program to Anchor Rust",
     icon: SquareTerminal,
+  },
+  {
+    href: "/play/lean",
+    label: "Proofs",
+    line: "Count daily CSV rows and export a Lean proof",
+    icon: FileCheck2,
   },
   {
     href: "/exploits",
@@ -30,10 +36,10 @@ export const PAGES: Page[] = [
     icon: ShieldX,
   },
   {
-    href: "/opinions",
-    label: "Opinions",
-    line: `${content.banned.length} banned moves, and what it says when you fail`,
-    icon: Ban,
+    href: "/scoreboard",
+    label: "Scoreboard",
+    line: "See the compiler’s benchmark results",
+    icon: ChartColumn,
   },
   {
     href: "/keywords",
@@ -45,8 +51,7 @@ export const PAGES: Page[] = [
 
 /** The rest, in the menu's two columns. */
 export const MORE: [string, string][] = [
-  ["/play/lean", "Lean replay"],
-  ["/scoreboard", "Scoreboard"],
+  ["/opinions", "Opinions"],
   ["/roadmap", "Roadmap"],
   ["/built", "How it's built"],
   ["https://github.com/tickerzhq/typeshi/tree/main/docs/checks", "The checks"],
@@ -65,6 +70,7 @@ export const GROUPS: { label: string; links: [string, string][] }[] = [
       ["/exploits", "Exploits"],
       ["/opinions", "Opinions"],
       ["/keywords", "Keywords"],
+      ["https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md", "Counting rules"],
       ["https://github.com/tickerzhq/typeshi/tree/main/docs/checks", "The checks"],
     ],
   },
