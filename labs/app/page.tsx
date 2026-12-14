@@ -89,6 +89,7 @@ export default function Home(){
           <h2 className="tk-h2">Does a forecasting rule travel?</h2>
           <p className="copy">We left one data portal out at a time. The others decided whether forecasts should give more weight to the same day of the week. We tested their choice on later counts from the missing portal.</p>
           <a className="tk-sec-more" href="/methods#transfer">How typeshi and Virgil check the result <Right/></a>
+          <a className="tk-sec-more" href="/virgil-replay.html">Replay forecasts and revisions <Right/></a>
         </div><div>
           <h3 className="chart-label">Historical replay · September to November 2026</h3>
           <table><tbody>

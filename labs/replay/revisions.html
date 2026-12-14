@@ -1,0 +1,16 @@
+<section id="rev" hidden>
+<header><div class="mono">US payrolls  /  January 1995 to August 2026</div>
+<h1 id="flipTitle"></h1><p id="flipText"></p></header>
+<div id="revisionStats"></div>
+<div class="layout">
+<article><h2>When the result changed</h2>
+<p>Each square is one reference month. Select a month to see exactly where the decision changes.</p>
+<div id="matrix"></div><small>■ Gray · unchanged &nbsp; <span class="pos">■ Green · gained a win</span> &nbsp; <span class="neg">■ Orange · lost a win</span></small>
+</article>
+<aside><div class="row"><h2 id="period"></h2><select id="months" aria-label="Payroll reference month" style="background:white;color:#172621"></select></div>
+<section id="numbers"></section><section><small>When the three-month forecast wins</small><h2 id="bound"></h2><p>Strictly closer than both alternatives. Ties count as a loss.</p></section>
+<section><div class="row"><label for="actual">Try a revised value</label><input type="number" step="1" id="actual"></div><p id="whatif" aria-live="polite"></p></section>
+</aside></div>
+<details open><summary>What was measured</summary><p>For each month we freeze three simple forecasts from payroll changes published in earlier vintages. We compare the three-month average with the previous observation and the twelve-month average. Averages round down to whole jobs. The winning range uses absolute error. Switching the target from the original release to the December 2, 2026 snapshot can change which forecast wins.</p><p>This historical experiment uses Tickerz’s reconstruction from Philadelphia Fed vintages. It excludes months lacking a third estimate. These are illustrative rules, separate from Virgil’s production forecasts. The proof covers the arithmetic given the inputs. It cannot verify the data publisher.</p></details>
+<footer class="row"><button id="exportCases">Save all cases ↓</button><button id="theorem">Save full Lean replay ↓</button></footer>
+</section>

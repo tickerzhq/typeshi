@@ -1,0 +1,12 @@
+<section id="external" hidden>
+<header><div class="mono">Additional series / January 1995 to August 2026</div>
+<h1>Does it happen elsewhere?</h1>
+<p>We froze the same forecasting rules and changed the target from the earliest available quarterly snapshot to the fourth quarter of 2026. Select a series to inspect each monthly reversal.</p></header>
+<div class="row"><h2 id="externalTitle"></h2><select id="series" aria-label="Choose economic series"><option value="cpi">Consumer prices</option><option value="ruc">Unemployment</option></select></div>
+<p id="summary"></p>
+<div class="layout"><article><h2>Changed decisions</h2><table><thead><tr><th>Month</th><th>Earliest</th><th>Later</th></tr></thead><tbody id="reversals"></tbody></table></article>
+<aside><h2>Same test, new data</h2><section><p>The three-observation average must be closer to the target than both the previous observation and the twelve-observation average. Only months present in earlier snapshots can inform the forecasts. Both averages round down to whole units.</p></section>
+<section><p id="spec"></p></section>
+<section><p>Quarterly files can already contain revisions. The earliest snapshot may differ from the initial release. Months within a snapshot can share the same forecast history. These are historical comparisons of simple rules.</p></section></aside></div>
+<footer><h2>Reproduce the comparison</h2><p>Use the Philadelphia Fed’s quarterly vintage workbooks for monthly data. The JSON lists the SHA-256 of each workbook and every judgment. The checker uses integer absolute errors. The Lean proof checks the decision rule given its inputs.</p>
+<div class="row" style="justify-content:flex-start"><a href="https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/cpi">CPI source</a><a href="https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ruc">Unemployment source</a><a href="/virgil-revisions.json" download>Results JSON</a><a href="/virgil-reproduce.txt" download>Reproduction code</a><button id="rangeProof">Save Lean rule ↓</button></div></footer></section>

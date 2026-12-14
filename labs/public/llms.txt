@@ -4,6 +4,8 @@
 
 ## Research
 
+- [Virgil replay](https://labs.tickerz.com/virgil-replay.html) · [CPI and unemployment verdicts](https://labs.tickerz.com/virgil-revisions.json)
+
 - [Forecast transfer across publishers](https://labs.tickerz.com/transfer.json)
 
 - [Methods and limits](https://labs.tickerz.com/methods)

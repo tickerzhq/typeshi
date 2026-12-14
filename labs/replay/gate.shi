@@ -1,0 +1,3 @@
+pub fn accept(base: u64, selected: u64, fixed: u64, proposal: bool) -> bool {
+    proposal && selected < base && selected < fixed
+}
