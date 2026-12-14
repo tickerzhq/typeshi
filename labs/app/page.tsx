@@ -10,6 +10,7 @@ import neural from "../public/neural.json";
 import memory from "../public/memory.json";
 import audit from "../public/audit.json";
 import rules from "../public/rules.json";
+import {results} from "./results";
 
 
 const ts="https://typeshi.tickerz.com";
@@ -34,7 +35,7 @@ const projects=[
   ["typeshi","Write a rule once. Run it against the original records.","Open playground",ts+"/play"],
   ["First contact","Swap signals between two groups and see what gets lost.","Try a translation",ts+"/world"],
   ["Genesis","Give agents a world and decide what they can sense.","Make a world",ts+"/genesis"]];
-const links=[["Research","Methods","/methods","Results","/#rounds","Source",repo],["Agents","Research index","/research.json","API","/openapi.json","Challenge","/api/challenge"],["Machine text","llms.txt","/llms.txt","Full text","/llms-full.txt","agents.txt","/agents.txt"],["Tickerz","Indexes","https://tickerz.com/x","Developers","https://tickerz.com/docs","typeshi",ts]];
+const links=[["Research","Methods","/methods","Results","/#results","Source",repo],["Agents","Research index","/research.json","API","/openapi.json","Challenge","/api/challenge"],["Machine text","llms.txt","/llms.txt","Full text","/llms-full.txt","agents.txt","/agents.txt"],["Tickerz","Indexes","https://tickerz.com/x","Developers","https://tickerz.com/docs","typeshi",ts]];
 const graph={"@context":"https://schema.org","@graph":[{"@type":"WebSite",name:"Tickerz Labs",url:lab+"/"},
   ...[["transfer","Forecast transfer","Hold one portal out and test a rule learned from the others."],["neural","Can strangers learn each other’s signals?","Four chosen examples versus random examples across independently trained small networks."],["migration","Migration and meaning","Route success after exchanging members in 128 simulated worlds."],["memory","Updating a dictionary","Comparison of translation strategies 120 generations after contact."],["rules","Replaying the claims rule","Comparison of 23 typeshi counter variants against 18 published weeks."]].map(([id,name,description])=>({"@type":"Dataset",name,description,url:lab+"/"+id+".json",creator:{"@type":"Organization",name:"Tickerz",url:"https://tickerz.com"},distribution:{"@type":"DataDownload",encodingFormat:"application/json",contentUrl:lab+"/"+id+".json"}}))]};
 const nav="group relative flex h-14 shrink-0 items-center gap-1 whitespace-nowrap px-3 font-sans text-fs-button font-medium text-stone outline-none transition-colors hover:text-bone focus-visible:text-bone g8:h-16";
@@ -46,7 +47,7 @@ export default function Home(){
       <a href="/" aria-label="Tickerz Labs home" className="-m-2 flex shrink-0 p-2 text-bone">
         <svg viewBox="12.5 222.5 1170 755" className="text-bone h-7 w-auto" aria-hidden="true" fill="currentColor"><path d="M160 320H580A50 50 0 0 1 630 370V830A50 50 0 0 1 530 830V420H160A50 50 0 0 1 160 320Z"/><path d="M726.675 805.041L991.675 345.041A50 50 0 0 1 1078.325 394.959L813.325 854.959A50 50 0 0 1 726.675 805.041Z"/></svg>
       </a>
-      <nav aria-label="Site" className="relative -ml-3"><ul className="flex items-center">{[["Experiments","#evolution"],["Rounds","#rounds"],["Projects","#projects"],["Methods","/methods"]].map(([label,url],i)=><li key={url} className={i>1?"hidden md:block":""}><a className={nav} href={url}>{label}</a></li>)}</ul></nav>
+      <nav aria-label="Site" className="relative -ml-3"><ul className="flex items-center">{[["Results","#results"],["Experiments","#evolution"],["Projects","#projects"],["Methods","/methods"]].map(([label,url],i)=><li key={url} className={i>1?"hidden md:block":""}><a className={nav} href={url}>{label}</a></li>)}</ul></nav>
       <Search/>
       <a className="hidden md:inline-flex tk-hit h-9 items-center whitespace-nowrap rounded-full border border-line-strong px-4 font-sans text-fs-small font-medium text-bone" href="https://tickerz.com">Tickerz</a>
     </div></div></header>
@@ -56,10 +57,19 @@ export default function Home(){
           <a href="#evolution" data-world="virgil" className="group mb-6 inline-flex min-h-11 items-center gap-3 rounded-control border border-line bg-(--tk-bg) py-2 pr-4 pl-3 text-fs-button text-(--tk-text) no-underline transition-colors duration-300 hover:border-(--tk-laurel-dim)"><span className="text-(--tk-laurel)">Tickerz Labs</span> Latest results <Right/></a>
           <h1 id="tk-hero-title" className="tk-h1">Can one AI pick up where another left off?</h1>
           <p className="tk-hero-line">We test how intelligence passes from one AI to another.</p>
-          <div className="tk-actions"><a className="tk-btn tk-btn-fill" href="#evolution">See the latest test</a><a className="tk-btn" href="#agents">Connect your agent</a></div>
+          <div className="tk-actions"><a className="tk-btn tk-btn-fill" href="#results">See the results</a><a className="tk-btn" href="#agents">Connect your agent</a></div>
         </div>
         <Terminal data={data}/></div>
         <Field scores={neural.rows.map(r=>r.random8/r.total)}/>
+      </section>
+      <section id="results" className="tk-sec tk-rule lab-results" aria-labelledby="results-title">
+        <h2 id="results-title" className="tk-h2">Results</h2>
+        <p className="copy">Each experiment asks one question about how knowledge passes between AI systems. Every number below is computed from the data file beside it. <a href="/results.md">Read as Markdown</a>.</p>
+        <ol className="lab-ledger">{results.map(r=><li key={r.id} id={"result-"+r.id}>
+          <div className="lab-ledger-q"><span className="lab-ledger-name">{r.name}</span><h3><a href={r.page}>{r.question}</a></h3><p>{r.method}</p></div>
+          <div className="lab-ledger-r"><strong>{r.value}</strong><span>{r.unit}</span><p>{r.compare}</p><a href={r.data}>{r.data.slice(1)}</a></div>
+          <p className="lab-ledger-m">{r.means}</p>
+        </li>)}</ol>
       </section>
       <section id="neural" className="tk-sec tk-rule tk-rec lab-study">
         <h2 className="tk-h2">Four examples took strangers from {pct(n.strangers)} to {pct(n.chosen4)}.</h2>
