@@ -60,7 +60,7 @@ The research histories above can include revisions. `engine/first-counts.mjs` ru
 first published counts: Tickerz keeps each as `settlement_value` with its `proof_day` at
 [/api/virgil/inputs](https://tickerz.com/api/virgil/inputs). `engine/inputs.json` keeps the daily series of one read
 (December 14, 2026, rows from March 1) with the sha256 of the bytes read and each source host from the Tickerz
-registry. A live forecast may use only counts sealed at least seven days before its day.
+registry. A live forecast may use only counts recorded at least seven days before its day.
 
 ```sh
 node scripts/first-counts.mjs engine/inputs.json > /tmp/transfer-first.json

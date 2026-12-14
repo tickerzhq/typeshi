@@ -17,6 +17,7 @@ const repo="https://github.com/tickerzhq/typeshi/tree/main/labs";
 const format=(x:number)=>x.toLocaleString("en-US");
 const pct=(x:number,total=neural.totals.total)=>(x*100/total).toFixed(1)+"%";
 const claim=first.claim,live=first.result.live;
+const voted=first.voters.weekday>=3&&first.voters.weekend>=3;
 const change=(g:number)=>g>0?g.toFixed(1)+"% lower":g<0?(-g).toFixed(1)+"% higher":"No change";
 const n=neural.totals,m=memory.totals;
 const lab="https://labs.tickerz.com";
@@ -96,11 +97,11 @@ export default function Home(){
           <table><thead><tr><th scope="col">Forecast loss</th><th scope="col">Research histories</th><th scope="col">First published counts</th></tr></thead><tbody>
             <tr><th scope="row">Series</th><td>{claim.series}</td><td>{live.series}</td></tr>
             <tr><th scope="row">Days scored</th><td>{format(claim.n)}</td><td>{format(live.n)}</td></tr>
-            <tr><th scope="row">Lower with the vote</th><td>{claim.transferWins} of {claim.series}</td><td>{live.transferWins} of {live.series}</td></tr>
-            <tr><th scope="row">Average with the vote</th><td>{change(claim.transferGain)}</td><td>{change(live.transferGain)}</td></tr>
+            <tr><th scope="row">Lower with the vote</th><td>{claim.transferWins} of {claim.series}</td><td>{voted?live.transferWins+" of "+live.series:"No vote"}</td></tr>
+            <tr><th scope="row">Average with the vote</th><td>{change(claim.transferGain)}</td><td>{voted?change(live.transferGain):"No vote"}</td></tr>
             <tr><th scope="row">Average, always same weekday</th><td>{change(claim.blendGain)}</td><td>{change(live.blendGain)}</td></tr>
           </tbody></table>
-          <p className="takeaway">On first published counts the gain disappears. {first.research.withFirstCounts?first.research.withFirstCounts+" of the":"None of the"} {first.research.series} research series has a first published count yet. On the {live.series} Tickerz series that do, only {first.voters.weekday} portals had June to August counts to vote, so forecasts kept recent counts. Always adding the same weekday lowered loss for {live.blendWins} of {live.series}.</p>
+          <p className="takeaway">{first.research.withFirstCounts?first.research.withFirstCounts+" of the":"None of the"} {first.research.series} research series has a first published count yet. On the {live.series} Tickerz series that do, only {first.voters.weekday} portals could vote, so the vote never ran. Always adding the same weekday gave {change(live.blendGain).toLowerCase()} average loss and lowered it for {live.blendWins} of {live.series}.</p>
         </div></div>
       </section>
       <section className="tk-sec tk-rule tk-who lab-study" id="projects"><h2 className="tk-h2">Try it yourself.</h2>
