@@ -1,0 +1,657 @@
+{
+  "question": "How few bits per message do two evolved populations need to pass Tickerz readings, against English, JSON and compressed JSON?",
+  "snapshot": {
+    "path": "compression/data/indices-2026-12-14.json",
+    "sha256": "093f337350b614cc792f362f594c344b55e9aeafdf096bdd464eab523621dcf2",
+    "as_of": "2026-12-14T22:17:09.103Z"
+  },
+  "readings": {
+    "train": 1096,
+    "test": 494,
+    "train_states": 263,
+    "test_covered_by_train_states": 457,
+    "indexes": 70
+  },
+  "setup": {
+    "population": 48,
+    "partners": 4,
+    "generations": 10000,
+    "curve": "best pair train hits at generation 0, every 1000, and the end",
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "selection": "top half kept, uniform crossover, one mutation per child"
+  },
+  "floor": {
+    "train_entropy_bits": 7.595,
+    "test_entropy_bits": 7.415
+  },
+  "baselines": [
+    {
+      "name": "English sentence",
+      "bits": 334.3,
+      "test_success": 1,
+      "novel": true
+    },
+    {
+      "name": "JSON object",
+      "bits": 413.4,
+      "test_success": 1,
+      "novel": true
+    },
+    {
+      "name": "JSON stream, gzip -9, per message",
+      "bits": 20.8,
+      "test_success": 1,
+      "novel": true
+    },
+    {
+      "name": "JSON stream, brotli 11, per message",
+      "bits": 18.2,
+      "test_success": 1,
+      "novel": true
+    },
+    {
+      "name": "Designed field code (index, band, direction)",
+      "bits": 12,
+      "test_success": 1,
+      "novel": true
+    }
+  ],
+  "evolved": [
+    {
+      "bits": 1,
+      "optimal_train_hits": 29,
+      "mean_train_success": 0.026,
+      "mean_test_success": 0.022,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_hits": 29,
+          "cross_pair_mean_hits": 22.6,
+          "test_hits": 11,
+          "curve_train_hits": [
+            27,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29
+          ]
+        },
+        {
+          "seed": 2,
+          "train_hits": 29,
+          "cross_pair_mean_hits": 22.7,
+          "test_hits": 11,
+          "curve_train_hits": [
+            26,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29
+          ]
+        },
+        {
+          "seed": 3,
+          "train_hits": 29,
+          "cross_pair_mean_hits": 22,
+          "test_hits": 11,
+          "curve_train_hits": [
+            23,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29
+          ]
+        }
+      ]
+    },
+    {
+      "bits": 2,
+      "optimal_train_hits": 54,
+      "mean_train_success": 0.049,
+      "mean_test_success": 0.043,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_hits": 54,
+          "cross_pair_mean_hits": 46,
+          "test_hits": 21,
+          "curve_train_hits": [
+            37,
+            54,
+            54,
+            54,
+            54,
+            54,
+            54,
+            54,
+            54,
+            54,
+            54
+          ]
+        },
+        {
+          "seed": 2,
+          "train_hits": 54,
+          "cross_pair_mean_hits": 47.2,
+          "test_hits": 21,
+          "curve_train_hits": [
+            39,
+            53,
+            54,
+            54,
+            54,
+            54,
+            54,
+            54,
+            54,
+            54,
+            54
+          ]
+        },
+        {
+          "seed": 3,
+          "train_hits": 54,
+          "cross_pair_mean_hits": 47.3,
+          "test_hits": 21,
+          "curve_train_hits": [
+            33,
+            54,
+            54,
+            54,
+            54,
+            54,
+            54,
+            54,
+            54,
+            54,
+            54
+          ]
+        }
+      ]
+    },
+    {
+      "bits": 3,
+      "optimal_train_hits": 101,
+      "mean_train_success": 0.092,
+      "mean_test_success": 0.075,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_hits": 101,
+          "cross_pair_mean_hits": 93.1,
+          "test_hits": 37,
+          "curve_train_hits": [
+            40,
+            101,
+            101,
+            101,
+            101,
+            101,
+            101,
+            101,
+            101,
+            101,
+            101
+          ]
+        },
+        {
+          "seed": 2,
+          "train_hits": 101,
+          "cross_pair_mean_hits": 92.7,
+          "test_hits": 37,
+          "curve_train_hits": [
+            39,
+            98,
+            101,
+            101,
+            101,
+            101,
+            101,
+            101,
+            101,
+            101,
+            101
+          ]
+        },
+        {
+          "seed": 3,
+          "train_hits": 101,
+          "cross_pair_mean_hits": 93.8,
+          "test_hits": 37,
+          "curve_train_hits": [
+            42,
+            100,
+            100,
+            100,
+            101,
+            101,
+            101,
+            100,
+            101,
+            101,
+            101
+          ]
+        }
+      ]
+    },
+    {
+      "bits": 4,
+      "optimal_train_hits": 189,
+      "mean_train_success": 0.172,
+      "mean_test_success": 0.142,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_hits": 189,
+          "cross_pair_mean_hits": 177.5,
+          "test_hits": 70,
+          "curve_train_hits": [
+            40,
+            187,
+            187,
+            188,
+            188,
+            187,
+            189,
+            188,
+            189,
+            189,
+            189
+          ]
+        },
+        {
+          "seed": 2,
+          "train_hits": 188,
+          "cross_pair_mean_hits": 178.5,
+          "test_hits": 71,
+          "curve_train_hits": [
+            48,
+            185,
+            186,
+            188,
+            188,
+            188,
+            188,
+            188,
+            188,
+            188,
+            188
+          ]
+        },
+        {
+          "seed": 3,
+          "train_hits": 189,
+          "cross_pair_mean_hits": 176.7,
+          "test_hits": 70,
+          "curve_train_hits": [
+            59,
+            186,
+            188,
+            188,
+            188,
+            187,
+            188,
+            188,
+            189,
+            189,
+            189
+          ]
+        }
+      ]
+    },
+    {
+      "bits": 5,
+      "optimal_train_hits": 344,
+      "mean_train_success": 0.314,
+      "mean_test_success": 0.257,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_hits": 344,
+          "cross_pair_mean_hits": 335.3,
+          "test_hits": 129,
+          "curve_train_hits": [
+            58,
+            340,
+            341,
+            341,
+            341,
+            343,
+            343,
+            344,
+            344,
+            344,
+            344
+          ]
+        },
+        {
+          "seed": 2,
+          "train_hits": 343,
+          "cross_pair_mean_hits": 329.8,
+          "test_hits": 124,
+          "curve_train_hits": [
+            45,
+            323,
+            336,
+            340,
+            341,
+            344,
+            343,
+            343,
+            344,
+            343,
+            343
+          ]
+        },
+        {
+          "seed": 3,
+          "train_hits": 344,
+          "cross_pair_mean_hits": 333.1,
+          "test_hits": 128,
+          "curve_train_hits": [
+            51,
+            336,
+            342,
+            343,
+            342,
+            342,
+            342,
+            342,
+            342,
+            343,
+            344
+          ]
+        }
+      ]
+    },
+    {
+      "bits": 6,
+      "optimal_train_hits": 593,
+      "mean_train_success": 0.536,
+      "mean_test_success": 0.465,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_hits": 585,
+          "cross_pair_mean_hits": 573.3,
+          "test_hits": 233,
+          "curve_train_hits": [
+            48,
+            540,
+            567,
+            578,
+            581,
+            581,
+            581,
+            579,
+            583,
+            583,
+            585
+          ]
+        },
+        {
+          "seed": 2,
+          "train_hits": 587,
+          "cross_pair_mean_hits": 574.8,
+          "test_hits": 227,
+          "curve_train_hits": [
+            43,
+            551,
+            575,
+            579,
+            581,
+            581,
+            582,
+            585,
+            586,
+            587,
+            587
+          ]
+        },
+        {
+          "seed": 3,
+          "train_hits": 589,
+          "cross_pair_mean_hits": 575.1,
+          "test_hits": 229,
+          "curve_train_hits": [
+            50,
+            543,
+            565,
+            570,
+            582,
+            587,
+            590,
+            590,
+            590,
+            589,
+            589
+          ]
+        }
+      ]
+    },
+    {
+      "bits": 7,
+      "optimal_train_hits": 889,
+      "mean_train_success": 0.791,
+      "mean_test_success": 0.709,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_hits": 876,
+          "cross_pair_mean_hits": 867.2,
+          "test_hits": 353,
+          "curve_train_hits": [
+            43,
+            696,
+            786,
+            815,
+            828,
+            847,
+            856,
+            864,
+            873,
+            872,
+            876
+          ]
+        },
+        {
+          "seed": 2,
+          "train_hits": 865,
+          "cross_pair_mean_hits": 856.4,
+          "test_hits": 349,
+          "curve_train_hits": [
+            50,
+            721,
+            783,
+            822,
+            840,
+            842,
+            855,
+            856,
+            860,
+            867,
+            865
+          ]
+        },
+        {
+          "seed": 3,
+          "train_hits": 859,
+          "cross_pair_mean_hits": 850.9,
+          "test_hits": 348,
+          "curve_train_hits": [
+            46,
+            690,
+            759,
+            811,
+            823,
+            833,
+            840,
+            845,
+            848,
+            853,
+            859
+          ]
+        }
+      ]
+    },
+    {
+      "bits": 8,
+      "optimal_train_hits": 1089,
+      "mean_train_success": 0.894,
+      "mean_test_success": 0.81,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_hits": 977,
+          "cross_pair_mean_hits": 970.7,
+          "test_hits": 395,
+          "curve_train_hits": [
+            45,
+            724,
+            846,
+            895,
+            910,
+            914,
+            936,
+            956,
+            967,
+            971,
+            977
+          ]
+        },
+        {
+          "seed": 2,
+          "train_hits": 973,
+          "cross_pair_mean_hits": 967.9,
+          "test_hits": 396,
+          "curve_train_hits": [
+            42,
+            725,
+            833,
+            872,
+            904,
+            917,
+            931,
+            948,
+            949,
+            962,
+            973
+          ]
+        },
+        {
+          "seed": 3,
+          "train_hits": 991,
+          "cross_pair_mean_hits": 985.1,
+          "test_hits": 409,
+          "curve_train_hits": [
+            60,
+            728,
+            827,
+            867,
+            898,
+            922,
+            952,
+            961,
+            978,
+            989,
+            991
+          ]
+        }
+      ]
+    },
+    {
+      "bits": 9,
+      "optimal_train_hits": 1096,
+      "mean_train_success": 0.907,
+      "mean_test_success": 0.812,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_hits": 999,
+          "cross_pair_mean_hits": 995.1,
+          "test_hits": 407,
+          "curve_train_hits": [
+            50,
+            708,
+            826,
+            869,
+            917,
+            933,
+            949,
+            966,
+            975,
+            991,
+            999
+          ]
+        },
+        {
+          "seed": 2,
+          "train_hits": 993,
+          "cross_pair_mean_hits": 988.1,
+          "test_hits": 396,
+          "curve_train_hits": [
+            47,
+            701,
+            827,
+            885,
+            915,
+            940,
+            954,
+            964,
+            977,
+            983,
+            993
+          ]
+        },
+        {
+          "seed": 3,
+          "train_hits": 990,
+          "cross_pair_mean_hits": 985.3,
+          "test_hits": 400,
+          "curve_train_hits": [
+            46,
+            679,
+            839,
+            895,
+            933,
+            955,
+            962,
+            967,
+            976,
+            983,
+            990
+          ]
+        }
+      ]
+    }
+  ],
+  "translation": {
+    "bits": 8,
+    "seed": 1,
+    "words": 175,
+    "train_hits": 977,
+    "test_hits": 395
+  }
+}

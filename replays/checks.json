@@ -2,6 +2,7 @@
   "lean": "4.36.0",
   "note": "Written by scripts/lean-check.sh: each file below exits 0 with no warnings under this Lean.",
   "checked": [
+    {"path": "compression/Protocol.lean", "sha256": "ee0c7dfdbca381f26c4d1980b46bb7791492ca2d0852ca00a83b0bf2d0af7019"},
     {"path": "labs/inheritance/Bounds.lean", "sha256": "55a4b5f24b8f0bd3228b65c9181f4e8e30fa30e526f06810b5924c373beb2951"},
     {"path": "labs/replay/Gate.lean", "sha256": "18d1ff3f7ec7dd23f841110e3a8a03109907748f0eb8f25c12613a043753473c"},
     {"path": "labs/replay/Payroll.lean", "sha256": "6f07b74f5026eb3919e1ccc27942e7a554fcc17fd628e3fc5c8f48387a48feaf"},
@@ -16,6 +17,6 @@
     {"path": "replays/perm.lean", "sha256": "7b2737f2b8134e373bb1c7c988c4add34d615edc280d0e90195de0bb9fa34649"},
     {"path": "replays/unemp.lean", "sha256": "11796234c52e9a978646573a8c9cc049c85a7eee57f19b8507ffd9d1a6627cb8"},
     {"path": "site/public/recount/october.lean", "sha256": "7ef6f1403140c564fe9c1c86450f7a9c3d530ecead142d40c58e696dd81d6d23"},
-    {"path": "site/public/site.lean", "sha256": "fbe35e7561b8fe4b4d37f58a1835898ab35bc44eeca4925744ab7229a65e250b"}
+    {"path": "site/public/site.lean", "sha256": "575914911105d24db18aefae8b2ab35af72f7f67e481e6557ec5e800f9ee4733"}
   ]
 }
