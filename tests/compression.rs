@@ -73,12 +73,11 @@ fn typeshi_translation_decodes_every_code_like_the_lean_dictionary() {
     assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
 }
 
-/// The committed results, RESULTS.md, protocol.shi and Protocol.lean are what a fresh run writes.
+/// Rerun one experiment and fail if a committed output differs.
 /// Skipped where node is not installed; CI installs Node 22 before cargo test.
-#[test]
-fn compression_files_match_a_fresh_run() {
+fn rerun(script: &str) {
     let Ok(out) = Command::new("node")
-        .arg("compression/run.mjs")
+        .arg(script)
         .arg("--check")
         .current_dir(root())
         .output()
@@ -92,4 +91,16 @@ fn compression_files_match_a_fresh_run() {
         String::from_utf8_lossy(&out.stdout),
         String::from_utf8_lossy(&out.stderr)
     );
+}
+
+/// results.json, RESULTS.md, protocol.shi and Protocol.lean are what a fresh run.mjs writes.
+#[test]
+fn holistic_files_match_a_fresh_run() {
+    rerun("compression/run.mjs");
+}
+
+/// compose.json, COMPOSE.md and Compose.lean are what a fresh compose.mjs writes.
+#[test]
+fn compose_files_match_a_fresh_run() {
+    rerun("compression/compose.mjs");
 }

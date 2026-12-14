@@ -13,16 +13,13 @@
 //   node compression/run.mjs           regenerate results.json, RESULTS.md, protocol.shi, Protocol.lean
 //   node compression/run.mjs --check   regenerate in memory and fail if a committed file differs
 //
-// Node 22, no dependencies. Every random choice comes from the seeded generator below.
+// Node 22, no dependencies. Every random choice comes from the seeded generator in readings.mjs.
 
-import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
+import { BANDS, DIRECTIONS, SNAPSHOT, entropy, generator, key, mean, round, sha256, snapshot, test, tickers, train } from "./readings.mjs";
 
 const here = new URL("./", import.meta.url);
-const SNAPSHOT = "data/indices-2026-12-14.json";
-const BANDS = ["Quiet", "Normal", "Elevated", "High", "Rare"];
-const DIRECTIONS = ["down", "flat", "up"];
 const BUDGETS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const SEEDS = [1, 2, 3];
 const POPULATION = 48;
@@ -30,27 +27,6 @@ const PARTNERS = 4;
 const GENERATIONS = 10000;
 const CHECKPOINT = 1000; // record the best pair's train hits this often
 const TRANSLATE_BITS = 8; // the protocol written out as typeshi and checked in Lean
-
-// --- data ---------------------------------------------------------------------------
-
-const raw = readFileSync(new URL(SNAPSHOT, here));
-const snapshot = JSON.parse(raw);
-const tickers = snapshot.indices.map(x => x.ticker).sort();
-const train = [];
-const test = [];
-for (const index of snapshot.indices) {
-  const rows = [];
-  for (let i = 1; i < index.spark.length; i++) {
-    const now = index.spark[i];
-    if (!now.band) continue;
-    const step = Math.sign(now.value - index.spark[i - 1].value);
-    rows.push({ ticker: index.ticker, band: now.band, direction: DIRECTIONS[step + 1] });
-  }
-  const cut = Math.ceil((rows.length * 2) / 3);
-  train.push(...rows.slice(0, cut));
-  test.push(...rows.slice(cut));
-}
-const key = r => `${r.ticker} ${r.band} ${r.direction}`;
 
 // Train states, most frequent first; ties by name so the order is fixed.
 const counts = new Map();
@@ -61,19 +37,6 @@ const weight = Int32Array.from(states.map(([, c]) => c));
 const K = states.length;
 const testIds = test.map(r => stateIndex.get(key(r)) ?? -1);
 const covered = testIds.filter(i => i >= 0).length;
-
-// --- generator ----------------------------------------------------------------------
-
-function generator(seed) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
-  };
-}
 
 // Sample a train state in proportion to how often it occurs. Mutation knows the world's
 // frequencies (both agents live in it) but never sees the other population's genome.
@@ -179,19 +142,10 @@ function evolve(bits, seed) {
 const english = r => `${r.ticker} was ${r.band.toLowerCase()} this period and went ${r.direction === "flat" ? "nowhere" : r.direction}.`;
 const json = r => JSON.stringify({ ticker: r.ticker, band: r.band, direction: r.direction });
 const bitsOf = s => Buffer.byteLength(s, "utf8") * 8;
-const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
 const stream = f => Buffer.from(test.map(f).join("\n") + "\n", "utf8");
 const brotli = buf => brotliCompressSync(buf, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length * 8;
 const log2 = Math.log2;
 const fieldBits = Math.ceil(log2(tickers.length)) + Math.ceil(log2(BANDS.length)) + Math.ceil(log2(DIRECTIONS.length));
-function entropy(rows) {
-  const c = new Map();
-  for (const r of rows) c.set(key(r), (c.get(key(r)) ?? 0) + 1);
-  let h = 0;
-  for (const n of c.values()) h -= (n / rows.length) * log2(n / rows.length);
-  return h;
-}
-const round = (x, d = 3) => Math.round(x * 10 ** d) / 10 ** d;
 const baselines = [
   { name: "English sentence", bits: round(mean(test.map(english).map(bitsOf)), 1), test_success: 1, novel: true },
   { name: "JSON object", bits: round(mean(test.map(json).map(bitsOf)), 1), test_success: 1, novel: true },
@@ -235,7 +189,7 @@ const tickerId = t => tickers.indexOf(t);
 
 const results = {
   question: "How few bits per message do two evolved populations need to pass Tickerz readings, against English, JSON and compressed JSON?",
-  snapshot: { path: `compression/${SNAPSHOT}`, sha256: createHash("sha256").update(raw).digest("hex"), as_of: snapshot.as_of },
+  snapshot: { path: `compression/${SNAPSHOT}`, sha256, as_of: snapshot.as_of },
   readings: { train: train.length, test: test.length, train_states: K, test_covered_by_train_states: covered, indexes: tickers.length },
   setup: { population: POPULATION, partners: PARTNERS, generations: GENERATIONS, curve: `best pair train hits at generation 0, every ${CHECKPOINT}, and the end`, seeds: SEEDS, selection: "top half kept, uniform crossover, one mutation per child" },
   floor,
