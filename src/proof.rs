@@ -166,7 +166,14 @@ fn sums(rule: &Rule, bytes: &[u8], since: &str, today: &str) -> Result<DailyRepl
         return Err("Lean replay needs a sum rule with decimals 0 and still_filling 0".into());
     }
     let since_day = days_from_civil(since).ok_or("invalid start date")?;
-    let today_day = days_from_civil(today).ok_or("invalid end date")?;
+    // The first period key that is not over yet, as count's is_over decides: a month is over once
+    // the next month begins, so every month keyed before the first of today's month; any other
+    // period is over once its key is before today.
+    let open_from = match rule.cadence {
+        Cadence::Month => format!("{}01", today.get(..8).ok_or("invalid end date")?),
+        _ => today.to_owned(),
+    };
+    let today_day = days_from_civil(&open_from).ok_or("invalid end date")?;
     let text = String::from_utf8_lossy(bytes);
     let unit = 10i128.pow(EXACT_DIGITS);
     let mut rows = vec![];

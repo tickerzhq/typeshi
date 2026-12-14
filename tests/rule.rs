@@ -1083,3 +1083,44 @@ fn the_october_recount_carries_the_same_seal_the_cli_writes() {
     assert_eq!(typeshi::seal::seal(body, None).unwrap(), october);
     assert_eq!(checked.sha256, rule::hex(&rule::sha256(body.as_bytes())));
 }
+
+#[test]
+fn a_monthly_sum_replay_reports_only_months_that_are_over() {
+    // Mid-December, December is complete in the file but not over: count leaves it out, and so must Lean.
+    let temp = common::scratch("lean-month-sum");
+    let rule = include_str!("../rules/layoffs.shi")
+        .replace("period week ending saturday = rptdate;", "period month = rptdate;")
+        .replace("sum over 53 \"jurisdictions\";", "sum over 2 \"states\";")
+        .replace("open until all 53 in;", "open until all 2 in;");
+    let csv = "st,rptdate,c3\nAL,2026-11-01,5\nAK,2026-11-01,7\nAL,2026-12-01,1\nAK,2026-12-01,2\n";
+    std::fs::write(temp.join("rule.shi"), rule).unwrap();
+    std::fs::write(temp.join("data.csv"), csv).unwrap();
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_typeshi"))
+        .current_dir(&temp)
+        .args([
+            "count",
+            "rule.shi",
+            "data.csv",
+            "--since",
+            "2026-11-01",
+            "--today",
+            "2026-12-14",
+            "--emit",
+            "lean",
+        ])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let proof = String::from_utf8(out.stdout).unwrap();
+    let nov = rule::days_from_civil("2026-11-01").unwrap();
+    assert!(
+        proof.contains(&format!("def reported : List (Int × Int) := [({nov}, 12)]")),
+        "{proof}"
+    );
+    if let Some(lean) = std::env::var_os("TYPESHI_LEAN") {
+        let file = temp.join("Replay.lean");
+        std::fs::write(&file, &proof).unwrap();
+        let ok = std::process::Command::new(&lean).arg(&file).output().unwrap();
+        assert!(ok.status.success(), "{}", String::from_utf8_lossy(&ok.stdout));
+    }
+}
