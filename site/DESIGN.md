@@ -54,7 +54,9 @@ The live page runs locally. Visitors can pause it, inspect past exchanges and sa
    permit proof, show Solana output and display an agent's transfer limit.
 5. **Vision.** One open question leads to a roadmap and three expandable project ideas.
    The roadmap explains which pieces exist today, which are targets and which are long-term projections.
-6. **Playground, exploits, checks and tour.** The Solana editor follows the examples.
+6. **History.** One row leads to `/history`, where typeshi's first life as a Solana language is archived:
+   the playground, the exploits, the checks and the tour, the same blocks the homepage used to end on. The
+   home no longer leads with crypto; the archive is labelled as history, not hidden.
    The homepage leaves 48px before each section rule on desktop and 32px on phones. Cases, checks, tour chapters and footer groups expand in place to keep the experiment within the existing page budget. A phone stacks each interactive example below its introduction.
 
 ## Structure
@@ -108,7 +110,7 @@ tailwindcss.com, Geist and linear.app, is in the pull request that made the chan
 
 ## Proof routes
 
-The header and phone menu link to the playground, proofs and scoreboard. Opinions and roadmap are in the phone menu and footer. The sitemap and `llms.txt` include the proof, benchmark and roadmap routes.
+The header and phone menu link to Tickerz, Genesis, first contact, live, proofs, the scoreboard and history. The Solana pages (tour, playground, exploits, opinions, keywords, the checks) sit under History in the footer. Roadmap is in the phone menu and footer. The sitemap and `llms.txt` include the proof, benchmark and roadmap routes.
 
 The local CSV picker extracts one calendar date per row on the device. It can generate a display-only rule for up to 512 dated rows. The receipt hashes the normalized date column.
 
@@ -157,6 +159,7 @@ share one with `generateStaticParams`, so every card is a static file.
 | `/play`, `/keywords` | lines of `gm_counter` beside the Rust the compiler writes for them (the phrasebook and `keywordPairs`, both checked by `sync.mjs`) |
 | `/tour` | the five chapters and their lesson counts |
 | `/exploits` | `typeshi check` refusing the biggest exploit, with its name and loss in the caption |
+| `/history` | `typeshi check` refusing the last exploit in the ledger, with its name and loss in the caption |
 | `/opinions` | `typeshi check` on a Friday deploy |
 | `/tour/<lesson>` | the line of `lib.rs` the solution writes that the lesson checks for, or the error or warning it is about (`proof` in `content.json`, from `sync.mjs`) |
 | `/built` | `.shi` to `lib.rs` to the wasm, its gzipped size, and the page count |
@@ -177,6 +180,7 @@ home's.
 | `/p/<code>` | a shared program: the playground opened on it. Share makes these (the program is in the path, compressed), so the server can run the compiler and the link preview shows the program's first error as the CLI prints it, or its first lines and wagmi. Rendered per request, the card cached at the edge, kept out of search. Old `/play#code=` links still open |
 | `/tour`, `/tour/<lesson>` | the tour index and its 25 lessons |
 | `/exploits` | the exploit benchmark: every file in `docs/exploits`, biggest loss first. A hairline ledger (name, loss in red, year, check), then one case per exploit: the facts and the source beside the error the compiler prints for it, and a try-it link. `sync.mjs` fails the build if the wasm accepts one or refuses it with another check. It ends on what no compiler stops (stolen keys, prices) |
+| `/history` | the archive of the Solana language: playground, exploits, checks and tour, as the home once ended |
 | `/opinions` | banned moves (each with a try-it link), three real error transcripts, the escalation, codes 0x1 to 0x6, the confessions |
 | `/keywords` | the keyword table with search, and how the compiler works |
 | `/built` | how it's built: from `.shi` to the screen, the stack with versions read at build, the design system, the checks, the open files |

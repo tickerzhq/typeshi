@@ -82,7 +82,9 @@ for (const width of WIDTHS) {
     expect(new Set(gaps.slice(1)).size, `sections are spaced alike: ${gaps}`).toBe(1);
     for (const g of gaps) expect(onStep(g), `section gap ${g} is a 4px step`).toBe(true);
 
-    // 4. The exploit cards: one size per row, the same gap between every pair, and that gap a 4px step.
+    // 4. The archive keeps the old homepage blocks. The exploit cards: one size per row, the same gap
+    // between every pair, and that gap a 4px step.
+    await page.goto("/history");
     await page.locator("#exploits summary").click();
     await expect(page.locator("#exploits li > a").first()).toBeVisible();
     const cards = await page.evaluate(() =>

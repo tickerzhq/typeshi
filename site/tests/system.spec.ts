@@ -3,9 +3,9 @@ import { expect, type Page, test } from "@playwright/test";
 import content from "../src/generated/content.json" with { type: "json" };
 import { WASM_URL } from "../src/generated/wasm";
 
-const PAGES = ["/", "/genesis", "/world", "/play", "/tour", "/tour/cap-table", "/exploits", "/opinions", "/keywords", "/built", "/tour/1"];
+const PAGES = ["/", "/genesis", "/world", "/history", "/play", "/tour", "/tour/cap-table", "/exploits", "/opinions", "/keywords", "/built", "/tour/1"];
 /** The pages that run the compiler; wait for its first verdict there. */
-const LIVE = new Set(["/", "/play", "/tour/cap-table"]);
+const LIVE = new Set(["/history", "/play", "/tour/cap-table"]);
 const ready = (page: Page) =>
   expect(page.getByRole("log", { name: "compiler output" }).first()).toContainText(/wagmi|ngmi/, { timeout: 15_000 });
 
@@ -44,7 +44,7 @@ test("on a phone, every control is at least 44 px tall", async ({ page }, info) 
 });
 
 test("the light theme turns on, survives a reload, and passes axe", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/history");
   await ready(page);
   const toggle = page.getByRole("button", { name: "light theme" });
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
@@ -74,10 +74,10 @@ test("a light reader gets light before the first paint, not after hydration", as
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
-test("/play, /tour, /exploits, /opinions, /keywords, /built and the 404 have no accessibility violations", async ({ page }) => {
-  for (const path of ["/play", "/tour", "/exploits", "/opinions", "/keywords", "/built", "/tour/1"]) {
+test("/history, /play, /tour, /exploits, /opinions, /keywords, /built and the 404 have no accessibility violations", async ({ page }) => {
+  for (const path of ["/history", "/play", "/tour", "/exploits", "/opinions", "/keywords", "/built", "/tour/1"]) {
     await page.goto(path);
-    if (path === "/play") await ready(page);
+    if (LIVE.has(path)) await ready(page);
     const results = await new AxeBuilder({ page }).disableRules(["scrollable-region-focusable"]).analyze();
     expect(results.violations.map((v) => `${path} ${v.id}: ${v.nodes.length} (${v.help})`)).toEqual([]);
   }
@@ -110,7 +110,7 @@ test("a lesson's terminal and lib.rs have room on every screen", async ({ page }
 });
 
 test("the program is in the HTML, so it paints before the editor loads", async ({ request }) => {
-  for (const path of ["/", "/play"]) {
+  for (const path of ["/history", "/play"]) {
     const html = await (await request.get(path)).text();
     expect(html, path).toContain("stealth_launch gm_counter {");
   }
@@ -147,7 +147,7 @@ test("the playground loads the compiler by its content hash, and the bare URL is
 
 test("llms.txt and the design tokens are public", async ({ request }) => {
   const llms = await (await request.get("/llms.txt")).text();
-  expect(llms).toMatch(/^# typeshi\n\n> typeshi is a programming language for people and AI agents/);
+  expect(llms).toMatch(/^# typeshi\n\n> typeshi is a language machines can learn, change and check\./);
   for (const part of ["## Rules", "$LAYOFFS", "## Agent spending policies", "`pocket_money`", "## Keywords", "`rug!`", "0x1", "## The tour", "SHI009", WASM_URL, "/play/lean)", "/scoreboard)", "/roadmap)"]) expect(llms).toContain(part);
   const resolver = await (await request.get("/tokens/typeshi.resolver.json")).json();
   expect(Object.keys(resolver.modifiers)).toEqual(["theme", "contrast"]);
@@ -234,7 +234,7 @@ test("every page has its own share card, its own title, and a large-image card f
   test.skip(info.project.name !== "desktop", "one run is enough");
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
-  expect(pages.length).toBe(content.tour.length + 14);
+  expect(pages.length).toBe(content.tour.length + 15);
   const images = new Set<string>();
   const titles = new Set<string>();
   for (const path of pages) {
@@ -262,7 +262,7 @@ test("/built is linked from the footer and names what the site really ships", as
   await expect(page.getByText(`typeshi v${content.version}`)).toBeVisible();
   const sitemap = await (await page.request.get("/sitemap.xml")).text();
   const pageCount = sitemap.match(/<loc>/g)?.length;
-  expect(pageCount).toBe(content.tour.length + 14);
+  expect(pageCount).toBe(content.tour.length + 15);
   await expect(page.getByText(`${pageCount} pages`)).toBeVisible();
   await expect(page.getByRole("link", { name: "Download the Lean proof" })).toHaveAttribute("href", "/site.lean");
   const certificate = await (await page.request.get("/site.lean")).text();
