@@ -328,6 +328,14 @@ export function Cases({ title, href, description, more }: MoreProps) {
   );
 }
 
+export function History({ title, href, description }: SectionProps & { description: string }) {
+  return (
+    <Guide id="history" title={title} href={href}>
+      <p className="m-0 max-w-[52ch] text-pretty text-body text-ink-2">{description}</p>
+    </Guide>
+  );
+}
+
 export function Checks({ title, href }: SectionProps) {
   return (
     <Guide id="checks" title={title} href={href}>
