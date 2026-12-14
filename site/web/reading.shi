@@ -6,7 +6,7 @@ deadass OPINIONS: Page = Page::new(
 
 deadass EXPLOITS: Page = Page::new(
     "/exploits", 80, "exploits",
-    "{exploitCount} real exploits, about {exploitTotal} of losses, rewritten in typeshi. None of them compile: each is refused by the check that would have stopped it.",
+    "{exploitCount} real exploits, about {exploitTotal} of losses, rewritten in typeshi. None of them compile, a fixed version of each does, and near misses that still compile show where the checks stop.",
     &[Block::Ledger, Block::Cases, Block::Limits],
 );
 

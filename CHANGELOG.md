@@ -4,6 +4,12 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Exploit benchmark
+
+- Every exploit in `docs/exploits` has a fixed version in `docs/exploits/fixed` that must compile with no error, so a refusal cannot come from a check that refuses everything.
+- `docs/exploits/gaps` keeps five near misses the checks do not catch yet (Cashio, Crema, Morpho, Moonwell, Qubit), each with what a check would need. A test fails when a check starts catching one.
+- The Crema entry now says what happened: the program had an owner check on the tick account, and the attacker got around it.
+
 ### Counting rules
 
 - Added `read bls` for four monthly series. The compiler checks the release and transform against the chosen series. Native and TypeScript recounts share fixtures for missing months, revisions and rounding.
