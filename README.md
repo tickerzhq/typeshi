@@ -362,6 +362,22 @@ program vault {
 
 A plain word is a keyword only where it starts an item, a fn, a macro call or an attribute. Anywhere else it stays a name, so a field called `unit`, a variable called `errors` or a `mint != expected` still works, and so does a path like `anchor_lang::prelude::require!`. A bare `const` or `type` is Rust's own, in either dialect.
 
+### Neuralese
+
+A third dialect, found by a search instead of designed. A dialect is data (`dialect::Table`): a word for each slang keyword, at the place where that keyword counts, and which of the Rust forms the slang renames (`if`, `Result<()>`, `Ok(())`, ...) it writes as Rust. `node bench/native/neuralese.mjs` (seeded, deterministic, about 25 seconds) proposes candidates for the 29 keywords and the 14 Rust forms, writes the 13 fixtures and the 4 shipped examples in each candidate with the compiler's own rewrite, and counts o200k tokens. It accepts a table only if (a) its side conditions hold: every word a Rust identifier, not a Rust keyword, not a name the compiler already uses, no word used twice, no word of the table where a keyword counts in a program unless the table wrote it there, and an invented word no identifier anywhere in the corpus; and (b) the compiler, as WebAssembly, emits byte-identical Rust for all 10 accepted programs and the same SHI codes for all 7 rejected ones.
+
+Two coordinate-descent runs from the plain dialect, two generations each. With only words the compiler already reads: 88 candidates, 84 no better, 4 accepted. With invented words too: 2,785 candidates, 119 refused by (a), 2,472 no better, 188 better but not compiled because a better one passed first, none refused by (b), 6 accepted. Invented words (`a!` for `not_before!`, `bn!` for `declare_id!`, ...) save 3 tokens more, but a file that uses one must opt in with `#![dialect(neuralese)]`, 8 tokens a file and 136 on these 17, so the search keeps none.
+
+| o200k tokens | slang | plain | neuralese |
+|---|---|---|---|
+| 17 programs (13 fixtures, 4 examples) | 10,019 | 9,446 | 9,381 |
+| 13 fixtures | 4,630 | 4,400 | 4,364 |
+| the 6 accepted fixtures | 2,052 | 1,946 | 1,930 |
+
+Neuralese uses 0.69% fewer tokens than plain and 6.37% fewer than slang on the 17 programs. It is the plain dialect with `gm!` for `declare_id!`, `wen!` for `not_before!`, `bags!` for `lamports!` and `-> W` for `-> Result<()>`, and with one word for `ticker`, so a price is written `unit SOL_USDC = 8 USDC / SOL;`. Every word in it is one the compiler already reads, so a neuralese file compiles the same with or without the opt-in line. The table is [`src/neuralese.json`](src/neuralese.json); a file whose first line is `#![dialect(neuralese)]` is read through it, and no other file is. Not measured: whether a model writes correct programs in it more often or more cheaply. The counts are text token counts, not billed usage, on one small corpus.
+
+[`lean/Dialect.lean`](lean/Dialect.lean) (Lean 4 core, no Mathlib, recorded in `replays/checks.json`) models a dialect as a finite table applied only where a keyword counts, and proves `read_back`: if no two entries give the same word at the same place, and the program has no word of the table where a keyword counts that the table did not write there, then reading back the program written in the dialect gives the program, token for token and span for span; `read_back_of_disjoint` gives the same when the table's words are disjoint from the program's identifiers, and `same_output` that the compiler then emits the same output. The proof covers the model, not the Rust: that `place_of` in `src/dialect.rs` depends only on the kinds of the neighbouring tokens and on `fn`, so renaming leaves every keyword place where it was, is argued, not proved. `Table::check` and `Table::check_program` are the side conditions, and `tests/dialect.rs` checks the committed table against every shipped program, tokens and compiled output both.
+
 ## Keywords
 
 | typeshi | Rust / Anchor |

@@ -192,7 +192,7 @@ const editor = {
     place,
   ]),
 };
-if (editor.dialect.length !== Number(read("src/dialect.rs").match(/pub const WORDS: \[\(&str, &str, Place\); (\d+)\]/)?.[1])) {
+if (editor.dialect.length !== Number(read("src/dialect.rs").match(/pub const WORDS: \[(?:\(&str, &str, Place\)|Word<'static>); (\d+)\]/)?.[1])) {
   throw new Error("sync: the plain dialect's WORDS in src/dialect.rs didn't parse");
 }
 // The grammar and the compiler must agree on what's banned.

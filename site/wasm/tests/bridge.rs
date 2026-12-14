@@ -162,3 +162,33 @@ fn lean_replay_reports_unsupported_rules_and_oversize_inputs() {
         assert!(result.get("proof").is_none());
     }
 }
+
+#[test]
+fn a_dialect_table_rewrites_checks_and_compiles() {
+    let table = r#"{"words": [["inc", "number_go_up", "Macro"]], "rust": ["Result<()>"]}"#;
+    assert_eq!(parse(&typeshi_wasm::table_check(table, ""))["ok"], true);
+    assert_eq!(parse(&typeshi_wasm::table_check(table, GOOD))["ok"], true);
+    let written = parse(&typeshi_wasm::rewrite_with(GOOD, table));
+    assert_eq!(written["ok"], true);
+    let source = written["source"].as_str().unwrap();
+    assert!(
+        source.contains("inc!(counter.n);") && source.contains("-> Result<()>"),
+        "{source}"
+    );
+    let a = parse(&typeshi_wasm::transpile_with(source, table, false));
+    let b = parse(&typeshi_wasm::transpile(GOOD, false));
+    assert_eq!(a["ok"], true);
+    assert_eq!(a["rust"], b["rust"]);
+    // a word that is already a name in the program, a keyword, and a table that does not parse
+    let taken = parse(&typeshi_wasm::table_check(table, &GOOD.replace("Counter", "inc")));
+    assert_eq!(taken["ok"], false);
+    let kw = parse(&typeshi_wasm::table_check(
+        r#"{"words": [["fn", "lock_in", "Fn"]], "rust": []}"#,
+        "",
+    ));
+    assert!(kw["error"].as_str().unwrap().contains("Rust keyword"));
+    assert_eq!(parse(&typeshi_wasm::transpile_with(GOOD, "[", false))["ok"], false);
+    assert_eq!(parse(&typeshi_wasm::rewrite_with(GOOD, "{}"))["ok"], true);
+    let committed = parse(&typeshi_wasm::neuralese());
+    assert!(!committed["words"].as_array().unwrap().is_empty());
+}

@@ -42,7 +42,7 @@ pub mod transpile;
 
 pub use diag::{Diag, Level};
 pub use sourcemap::{Pos, SourceMap};
-pub use transpile::{transpile, Options, Output, BANNED, FIXED_ERRORS};
+pub use transpile::{transpile, transpile_with, Options, Output, BANNED, FIXED_ERRORS};
 
 /// wen moon?
 pub fn wen_moon() -> &'static str {

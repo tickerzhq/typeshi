@@ -106,6 +106,23 @@ export function lean_replay(src, csv, since, today) {
 }
 
 /**
+ * The committed neuralese table, as JSON.
+ * @returns {string}
+ */
+export function neuralese() {
+    let deferred1_0;
+    let deferred1_1;
+    try {
+        const ret = wasm.neuralese();
+        deferred1_0 = ret[0];
+        deferred1_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+    }
+}
+
+/**
  * The escalating verdict after `streak` failed builds in a row.
  * The same program in the plain dialect: `{"ok":true,"plain":"..."}`, or `{"ok":false,"error":"..."}`.
  * @param {string} src
@@ -123,6 +140,36 @@ export function plain(src) {
         return getStringFromWasm0(ret[0], ret[1]);
     } finally {
         wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
+ * A slang source in the dialect `table` describes: `{"ok":true,"source":"..."}`, or `{"ok":false,"error":"..."}`.
+ * @param {string} src
+ * @param {string} table
+ * @returns {string}
+ */
+export function rewrite_with(src, table) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(src, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(table, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.rewrite_with(ptr0, len0, ptr1, len1);
+        deferred3_0 = ret[0];
+        deferred3_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
     }
 }
 
@@ -159,6 +206,37 @@ export function rule(src, file) {
 }
 
 /**
+ * The side conditions: the table's own (`Table::check`) and, when `src` is not empty, that no
+ * word of the table is an identifier in `src`. `{"ok":true}` or `{"ok":false,"error":"..."}`.
+ * @param {string} table
+ * @param {string} src
+ * @returns {string}
+ */
+export function table_check(table, src) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(table, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(src, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.table_check(ptr0, len0, ptr1, len1);
+        deferred3_0 = ret[0];
+        deferred3_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
  * Transpile `.shi` source. Returns JSON:
  * `{ ok, rust, program, fns: [[name, lines]], diags: [...] }`.
  * @param {string} src
@@ -178,6 +256,40 @@ export function transpile(src, strip_logs) {
         return getStringFromWasm0(ret[0], ret[1]);
     } finally {
         wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
+ * Transpile with a dialect table read first, the way `#![dialect(neuralese)]` reads the
+ * neuralese one. `table` is the JSON of `typeshi::dialect::Table`. The same JSON as
+ * [`transpile`], or `{"ok":false,"error":"..."}` when the table does not parse.
+ * @param {string} src
+ * @param {string} table
+ * @param {boolean} strip_logs
+ * @returns {string}
+ */
+export function transpile_with(src, table, strip_logs) {
+    let deferred4_0;
+    let deferred4_1;
+    try {
+        const val3 = +strip_logs;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(src, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(table, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.transpile_with(ptr0, len0, ptr1, len1, val3);
+        deferred4_0 = ret[0];
+        deferred4_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
     }
 }
 

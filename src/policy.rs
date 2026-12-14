@@ -435,7 +435,7 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Allowance>, Vec<Diag>) {
 /// Every `pocket_money` block in a file, at the top or inside a `stealth_launch`.
 pub fn from_source(src: &str) -> Result<Vec<Allowance>, Vec<Diag>> {
     let toks: Vec<TokenTree> = match src.parse::<TokenStream>() {
-        Ok(t) => crate::dialect::canonical(t).into_iter().collect(),
+        Ok(t) => crate::dialect::read(t).0.into_iter().collect(),
         Err(e) => return Err(vec![Diag::error(format!("this doesn't tokenize: {e}"), 0, 0, 1, "")]),
     };
     let mut found = vec![];
