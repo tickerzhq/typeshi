@@ -1,0 +1,153 @@
+{
+  "question": "What does a code that names the parts of a reading cost in bits, and what does it buy on readings never seen?",
+  "snapshot": {
+    "sha256": "093f337350b614cc792f362f594c344b55e9aeafdf096bdd464eab523621dcf2",
+    "as_of": "2026-12-14T22:17:09.103Z"
+  },
+  "readings": {
+    "train": 1096,
+    "test": 494,
+    "new_test_readings": 37
+  },
+  "entropy_bits": {
+    "whole_readings": 7.595,
+    "parts": {
+      "index": 5.895,
+      "band": 1.144,
+      "direction": 1.183
+    },
+    "sum_of_parts": 8.222,
+    "price_of_naming_the_parts": 0.628
+  },
+  "designed": [
+    {
+      "name": "Huffman over whole readings, escape to the parts for a new one",
+      "bits": 8.646,
+      "test_success": 1,
+      "compositional": "only on escape"
+    },
+    {
+      "name": "Huffman per part (index, band, direction)",
+      "bits": 8.862,
+      "test_success": 1,
+      "compositional": "yes"
+    },
+    {
+      "name": "Fixed field code",
+      "bits": 12,
+      "test_success": 1,
+      "compositional": "yes"
+    }
+  ],
+  "setup": {
+    "population": 48,
+    "partners": 4,
+    "generations": 10000,
+    "seeds": [
+      1,
+      2,
+      3
+    ]
+  },
+  "evolved": [
+    {
+      "bits": 8,
+      "split": {
+        "index": 6,
+        "band": 1,
+        "direction": 1
+      },
+      "split_ceiling_train_success": 0.896,
+      "train_success": 0.831,
+      "test_success": 0.831,
+      "new_reading_success": 0.441,
+      "holistic_test_success": 0.81,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_hits": 923,
+          "test_hits": 414,
+          "new_reading_hits": 17
+        },
+        {
+          "seed": 2,
+          "train_hits": 901,
+          "test_hits": 407,
+          "new_reading_hits": 16
+        },
+        {
+          "seed": 3,
+          "train_hits": 909,
+          "test_hits": 410,
+          "new_reading_hits": 16
+        }
+      ]
+    },
+    {
+      "bits": 10,
+      "split": {
+        "index": 6,
+        "band": 2,
+        "direction": 2
+      },
+      "split_ceiling_train_success": 0.995,
+      "train_success": 0.881,
+      "test_success": 0.874,
+      "new_reading_success": 0.649,
+      "holistic_test_success": null,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_hits": 956,
+          "test_hits": 428,
+          "new_reading_hits": 24
+        },
+        {
+          "seed": 2,
+          "train_hits": 993,
+          "test_hits": 443,
+          "new_reading_hits": 24
+        },
+        {
+          "seed": 3,
+          "train_hits": 949,
+          "test_hits": 424,
+          "new_reading_hits": 24
+        }
+      ]
+    },
+    {
+      "bits": 12,
+      "split": {
+        "index": 7,
+        "band": 3,
+        "direction": 2
+      },
+      "split_ceiling_train_success": 1,
+      "train_success": 0.955,
+      "test_success": 0.949,
+      "new_reading_success": 0.676,
+      "holistic_test_success": null,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_hits": 1037,
+          "test_hits": 465,
+          "new_reading_hits": 25
+        },
+        {
+          "seed": 2,
+          "train_hits": 1050,
+          "test_hits": 470,
+          "new_reading_hits": 25
+        },
+        {
+          "seed": 3,
+          "train_hits": 1053,
+          "test_hits": 472,
+          "new_reading_hits": 25
+        }
+      ]
+    }
+  ]
+}

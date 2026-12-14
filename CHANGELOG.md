@@ -7,6 +7,7 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 ### Compression
 
 - `compression/`: two populations evolve a shared code for real Tickerz readings under budgets of 1 to 9 bits, scored against English, JSON, gzip and brotli JSON, a designed field code and the entropy floor. The 8 bit protocol is written out as `protocol.shi` and checked in `Protocol.lean`; `tests/compression.rs` compiles the typeshi decoder against the Lean dictionary and reruns the experiment.
+- `compression/compose.mjs`: the price of a code that names the parts of a reading. 0.628 bits of entropy, 0.216 bits per test reading between the best designed codes, and at 8 bits an evolved code by parts beats the holistic one on test (83.1% against 81.0%) and passes 44.1% of readings never seen. `Compose.lean` proves the per part Huffman code decodes every test reading back.
 
 ### Exploit benchmark
 

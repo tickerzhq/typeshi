@@ -55,8 +55,28 @@ can observe from the world; nothing else is shared.
   test reading that never occurred in training fails, while the 12 bit designed code, which
   spends a field on each part, handles every combination. 7.5% of test readings are new.
 
-That last point is where the next experiment starts: pressure toward a compositional code
-(one that names the parts) should buy generalization at a few bits over the floor.
+That last point is where the second experiment starts.
+
+## Naming the parts (second run)
+
+[compose.mjs](compose.mjs) measures a compositional code, one field each for the index, the band
+and the direction, three ways. Numbers in [COMPOSE.md](COMPOSE.md) and [compose.json](compose.json).
+
+- **Exactly.** Whole train readings carry 7.595 bits; the three parts carry 8.222 bits between
+  them. With ideal coding of each, naming the parts costs exactly that 0.628 bit difference
+  over coding whole readings, because the parts are not independent (an index has its usual bands).
+- **Designed.** On the test readings a Huffman code per part averages 8.862 bits and gets every
+  reading through, new ones included. A Huffman code over whole readings, escaping to the parts
+  for a new one, averages 8.646. Naming the parts costs 0.216 bits a message here, against 18.2
+  for brotli over the JSON stream. [Compose.lean](Compose.lean) checks the per part code: each
+  part's words are prefix free, and the 494 test readings encode to exactly the stated number of
+  bits and decode back to themselves.
+- **Evolved.** With the same reward, populations and 10,000 generations as the holistic run, at
+  8 bits the code that names the parts gets 83.1% of test readings through against 81.0%, and
+  44.1% of the readings never seen in training against none. At 12 bits it reaches 94.9%.
+
+So the language the agents should evolve toward is not a list of whole messages. Naming the
+parts costs a fraction of a bit and is the only way to say something new.
 
 ## The translation
 
@@ -79,6 +99,8 @@ file here is what a fresh run writes.
 ```sh
 node compression/run.mjs           # about 75 seconds, rewrites the four outputs
 node compression/run.mjs --check   # the same run, fails if a committed file differs
+node compression/compose.mjs       # about 100 seconds, the second run
 lean compression/Protocol.lean     # Lean 4.36.0, as lean-toolchain pins
+lean compression/Compose.lean
 cargo test --test compression
 ```
