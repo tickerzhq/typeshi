@@ -1,4 +1,10 @@
--- New Orleans, October 2026. Check with Lean 4.8.0.
+-- typeshi seal v1: sha256 and ML-DSA-65 (FIPS 204) over every byte after these six lines.
+-- sha256 82c916cfcdf622b2fbe94e76df06631ba4a868e9f09977b49e70c7288be9f5d5
+-- context typeshi-lean-replay-v1
+-- public_key_sha256 none
+-- public_key none
+-- signature none
+-- New Orleans, October 2026. Check with Lean 4.36.0.
 -- A day is an October day of month. The supplied lists contain one day per filing.
 -- Lean checks the tally against all archived readings, including which days are absent.
 -- The source files, JSON parsing, date extraction and hashes are outside this proof.
@@ -32,8 +38,8 @@ theorem tally_conserves_rows (day : Int) (count : Nat) (dates : List Int) :
   | nil => simp [tally, total]
   | cons date dates ih =>
     by_cases same : (date == day) = true
-    · simp [tally, same, ih, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
-    · simp [tally, same, total, ih, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+    · simp [tally, same, ih, Nat.add_comm, Nat.add_left_comm]
+    · simp [tally, same, total, ih, Nat.add_comm]
 
 /-- Replay all reported days from `since` up to but excluding `today`. -/
 def replay (since today : Int) (datedRows : List Int) : List (Int × Nat) :=

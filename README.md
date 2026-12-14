@@ -40,7 +40,7 @@ cargo install --locked --git https://github.com/tickerzhq/typeshi
 typeshi demo
 ```
 
-The offline demo counts permit filings twice, removing a row on the second pass. With Lean 4.8.0 installed, check the original totals over the supplied dates.
+The offline demo counts permit filings twice, removing a row on the second pass. With Lean 4.36.0 installed, check the original totals over the supplied dates.
 
 ```sh
 typeshi demo --emit lean > Replay.lean

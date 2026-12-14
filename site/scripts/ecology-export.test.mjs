@@ -49,7 +49,7 @@ test("both exports reject missing or malformed signal and direction values", () 
 
 const lean = process.env.TYPESHI_LEAN;
 test("Lean accepts exact imperfect and perfect scores and rejects an inflated score", {
-  skip: lean ? false : "Set TYPESHI_LEAN to the Lean 4.8.0 executable",
+  skip: lean ? false : "Set TYPESHI_LEAN to the Lean 4.36.0 executable",
 }, () => {
   function check(input) {
     const result = spawnSync(lean, ["--stdin"], { input, encoding: "utf8", timeout: 30000 });

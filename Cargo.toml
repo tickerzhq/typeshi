@@ -18,7 +18,7 @@ include = [
     "docs/checks/**",
     "docs/exploits/**",
     "docs/rules.md",
-    "lean/DailyRows.lean",
+    "lean/*.lean",
     "site/fixtures/lean/perm.shi",
     "site/fixtures/lean/perm.csv",
     "rules/**",
@@ -43,6 +43,12 @@ path = "src/main.rs"
 proc-macro2 = { version = "1", features = ["span-locations"] }
 syn = { version = "3", default-features = false, features = ["full", "parsing", "printing"] }
 prettyplease = "0.3"
+fips204 = { version = "0.5.1", default-features = false, features = ["ml-dsa-65"], optional = true }
+
+[features]
+default = ["seal"]
+# ML-DSA-65 signatures on Lean replays. The browser compiler leaves it out.
+seal = ["dep:fips204"]
 
 [dev-dependencies]
 serde_json = "1.0.154"

@@ -131,7 +131,7 @@ export default function LeanReplay({ example }: { example: LeanReplayRequest }) 
             {!result.readings.length && <p className={s.note}>No dated rows fall inside this window.</p>}
           </div>
           <p className={s.note}>The unsigned receipt bundles the date range, readings, hashes and Lean proof. The browser exports these files without running Lean.</p>
-          <p className={s.note}>To check the proof, run <code>lean replay.lean</code> with Lean 4.8.0. {SCOPE}</p>
+          <p className={s.note}>To check the proof, run <code>lean replay.lean</code> with Lean 4.36.0. {SCOPE}</p>
           <pre className={s.proof} aria-label="Generated Lean source" tabIndex={0}><code>{result.proof}</code></pre>
           <details className={s.details}>
             <summary>Replay hashes</summary>

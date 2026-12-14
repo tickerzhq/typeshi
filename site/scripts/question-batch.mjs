@@ -1,7 +1,7 @@
 // From the repository root, using Node 22.18+:
 // SIGNAL_OUTPUT=$(mktemp -d) node --experimental-strip-types site/scripts/question-batch.mjs [offset]
 // Use a fresh directory per run. If omitted, the output directory is created in
-// the system temp folder. Check translations.lean (when present) with Lean 4.8.0.
+// the system temp folder. Check translations.lean (when present) with Lean 4.36.0.
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

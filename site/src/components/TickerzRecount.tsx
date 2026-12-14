@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Glyph from "@/components/ui/Glyph";
+import ReplaySeal from "@/components/ReplaySeal";
 import permits from "../../public/recount/perm.json";
 import rentals from "../../public/recount/strpa.json";
 import permitRows from "../../public/recount/perm.rows.json";
@@ -150,6 +151,7 @@ export default function TickerzRecount() {
       <p className="mt-1 mb-0 text-small text-ink-2">
         <a href="/recount/october.lean" download>Download the Lean proof</a> to check the original daily counts against the archived dates.
         {run?.omitted && " Your edit stays outside the proof."}
+        <ReplaySeal />
       </p>
       {index.reported.length < month.length && <p className="mt-1 mb-0 text-small text-ink-2">Gaps are dates without a reported count.</p>}
     </div>

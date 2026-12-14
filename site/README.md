@@ -34,7 +34,7 @@ this build adapter. The CLI still targets Anchor and the documented rule outputs
 
 Commit the generated `src/app/**/page.tsx`, `src/generated/web.json` and `public/site.lean`
 with the source changes. `npm test` checks reproducibility. Run `lean public/site.lean` with
-Lean 4.8.0 to check uniqueness of the concrete public paths and membership of the internal
+Lean 4.36.0 to check uniqueness of the concrete public paths and membership of the internal
 navigation targets. The web build supplies these lists. Lean does not check extraction, HTML,
 fragment identifiers or network availability.
 
@@ -53,7 +53,7 @@ The README's playground picture (`brand/playground-*.png`) is the real site: `BA
 
 Open `/play/lean` from the playground to count daily CSV rows with the browser compiler. The default sample is two days of date-only records from the City of New Orleans [Permits dataset](https://data.nola.gov/d/rcm3-fn58). The full city source uses CC0 1.0.
 
-Generate and download `replay.lean`, then run `lean replay.lean` with Lean 4.8.0. The playground also exports an unsigned `receipt.json` containing the date window, readings, hashes for the rule, counter bindings and supplied CSV, and the Lean source. Both downloads stay local. The receipt has `checked: false` because the browser exports the proof without running Lean. Lean checks that its tally from normalized dates agrees with the list of reported readings. It does not check CSV parsing or the authenticity of the supplied source.
+Generate and download `replay.lean`, then run `lean replay.lean` with Lean 4.36.0. The playground also exports an unsigned `receipt.json` containing the date window, readings, hashes for the rule, counter bindings and supplied CSV, and the Lean source. Both downloads stay local. The receipt has `checked: false` because the browser exports the proof without running Lean. Lean checks that its tally from normalized dates agrees with the list of reported readings. It does not check CSV parsing or the authenticity of the supplied source.
 
 ## Deploy
 

@@ -56,14 +56,20 @@ jobs:
       - run: |
           cd "$RUNNER_TEMP"
           curl --fail --silent --show-error --location --retry 3 --max-time 120 \
-            https://github.com/leanprover/lean4/releases/download/v4.8.0/lean-4.8.0-linux.tar.zst \
+            https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst \
             -o lean.tar.zst
-          echo 'c1c6b8c431e0358de4ee75be3a1ced682fb6cedcef63c153adf268d267711a20  lean.tar.zst' | sha256sum --check
+          echo '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  lean.tar.zst' | sha256sum --check
           tar --zstd -xf lean.tar.zst
       - run: |
-          export TYPESHI_LEAN="$RUNNER_TEMP/lean-4.8.0-linux/bin/lean"
+          export TYPESHI_LEAN="$RUNNER_TEMP/lean-4.36.0-linux/bin/lean"
           cargo test --locked --test rule lean_replay_checks_every_closed_period
           node site/scripts/check-lean-sample.mjs
+      # Every committed .lean file (the models, the labs, the production replays in replays/ and the
+      # site's downloads) exits 0 with no warning under the pinned Lean, and the record of that
+      # check (replays/checks.json) is the one committed.
+      - run: |
+          LEAN="$RUNNER_TEMP/lean-4.36.0-linux/bin/lean" ./scripts/lean-check.sh
+          git diff --exit-code replays/checks.json
 
   msrv:
     name: msrv (1.85)

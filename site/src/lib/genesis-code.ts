@@ -100,7 +100,7 @@ deadass READ: [u8; ${read.length}] = [${read.join(", ")}];
   }
 
   const hits = inputs.filter(x => outputs[x] === target(genome, x)).length;
-  const proof = `-- Genesis / Lean 4.8.0. One frozen culture and its score on all 32 windows.
+  const proof = `-- Genesis / Lean 4.36.0. One frozen culture and its score on all 32 windows.
 namespace Genesis
 
 def send : List Nat := [${send.join(", ")}]

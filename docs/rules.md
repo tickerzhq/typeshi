@@ -58,7 +58,7 @@ A feed still needs a signed final report.
 
 ## Lean replay for daily row counts
 
-The native CLI can export a Lean 4.8.0 proof for a daily `count rows` rule that reads CSV,
+The native CLI can export a Lean 4.36.0 proof for a daily `count rows` rule that reads CSV,
 uses `decimals 0`, and sets `still_filling 0`. The input may contain up to 512 validly dated rows.
 Use a bounded publisher export for a larger series.
 
@@ -75,6 +75,37 @@ of the supplied CSV.
 Regenerate it from the original inputs to check that those hashes and the normalized dates agree.
 The scope begins at the normalized dates and ends at the reported counts. Source completeness,
 CSV decoding, the TypeScript emitter and Anchor settlement lie outside this proof.
+
+## Lean replay for sums and monthly series
+
+`--emit lean` also covers a sum over members per period in whole units (`decimals 0`,
+`still_filling 0`, up to 2,048 member rows) and the BLS monthly series. For a sum, Lean groups the
+rows by period, keeps a period only when all members are present, and checks every sum. For a BLS
+series the levels are the published figures in thousandths, and Lean recomputes each reading with
+the rule's transform: the figure to one decimal, the change in units, or the percent change to one
+decimal, half away from zero. Reading the file, matching members and the day a period ends on stay
+outside the proof, as CSV parsing does for row counts.
+
+`replays/` holds the replay of every production counter on its committed source file
+(`scripts/replays.sh` writes them; a test fails when one is stale). `scripts/lean-check.sh` checks every
+`.lean` file in the repository with the Lean in `lean-toolchain`, fails on any warning, and writes
+`replays/checks.json`.
+
+## The seal
+
+Every replay starts with six comment lines: the SHA-256 of every byte after them, the FIPS 204
+context `typeshi-lean-replay-v1`, and an ML-DSA-65 public key and signature over the same bytes.
+With `TICKERZ_MLDSA_SEED` (base64 of the 32-byte FIPS 204 seed) in the environment, the CLI signs;
+without it the key and signature read `none`. Signing is deterministic, so the same replay gets the
+same signature wherever it is signed. tickerz.com signs the committed replays with the company key:
+`https://tickerz.com/api/typeshi/replays/<name>?as=lean` is the signed file, for october, perm, jobs,
+unemp, cpi, corecpi and layoffs.
+
+```bash
+curl -s 'https://tickerz.com/api/typeshi/replays/jobs?as=lean' > jobs.lean
+typeshi verify jobs.lean   # the sha256, then the signature, pinned to the Tickerz key c215a5f1...
+lean jobs.lean             # the readings themselves
+```
 
 ## A whole rule
 

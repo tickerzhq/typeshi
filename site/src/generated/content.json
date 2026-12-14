@@ -5,7 +5,7 @@
   "msrv": "1.85",
   "crates": {
    "proc-macro2": "1.0.107",
-   "syn": "3.0.10",
+   "syn": "2.0.119",
    "prettyplease": "0.3.0",
    "wasm-bindgen": "0.2.130"
   }

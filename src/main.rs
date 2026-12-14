@@ -30,6 +30,7 @@ usage:
   typeshi allowance <file> an agent's pocket_money as wallet policy JSON: Coinbase CDP, Turnkey, Privy
   typeshi rule <file>      a no_cap counting rule in plain English, with its hash (--emit for the rest)
   typeshi count <file> <data> count a CSV or JSON source file under a no_cap rule: one line per closed period
+  typeshi verify <replay>  check a sealed Lean replay's sha256 and ML-DSA-65 signature
   typeshi fud [dir]        a roast of your code (also: typeshi --fud)
   typeshi wen moon         answers the question
 
@@ -49,7 +50,12 @@ count flags:
   --since <YYYY-MM-DD>     periods from this day
   --today <YYYY-MM-DD>     count as if on this day: later periods are not closed yet (default: today, UTC)
   --json                   one JSON object per period
-  --emit lean              a Lean replay proof for daily CSV row counts (check with `lean Proof.lean`)
+  --emit lean              a sealed Lean replay of the readings (check with `lean Replay.lean`): daily row
+                           counts, sums over members, BLS monthly series. Signed ML-DSA-65 when
+                           TICKERZ_MLDSA_SEED is set
+
+verify flags:
+  --key <sha256>           the public key a signature must be by (default: the Tickerz company key)
 
 build flags:
   --emit-only              write the .rs files and stop
@@ -77,6 +83,7 @@ struct Flags {
     emit: Option<String>,
     since: Option<String>,
     today: Option<String>,
+    key: Option<String>,
 }
 
 struct Out {
@@ -137,6 +144,7 @@ fn run() -> i32 {
         emit: None,
         since: None,
         today: None,
+        key: None,
     };
     let mut pos: Vec<String> = vec![];
     let mut args = env::args().skip(1).peekable();
@@ -177,6 +185,13 @@ fn run() -> i32 {
                 }
             },
             "--locked" => flags.locked = true,
+            "--key" => match args.next() {
+                Some(k) if k.len() == 64 && k.bytes().all(|b| b.is_ascii_hexdigit()) => flags.key = Some(k),
+                _ => {
+                    eprintln!("error: --key takes the sha256 of a public key, 64 hex digits");
+                    return NGMI;
+                }
+            },
             "--emit" => match args.next() {
                 Some(t)
                     if matches!(
@@ -293,6 +308,13 @@ fn run() -> i32 {
             (Some(f), Some(data)) => cmd_count(Path::new(f), Path::new(data), &flags),
             _ => {
                 eprintln!("error: count what, ser? `typeshi count rules/layoffs.shi ar539.csv`");
+                NGMI
+            }
+        },
+        "verify" => match pos.get(1) {
+            Some(f) => cmd_verify(Path::new(f), &flags),
+            None => {
+                eprintln!("error: verify what, ser? `typeshi verify replays/jobs.lean`");
                 NGMI
             }
         },
@@ -1139,7 +1161,8 @@ fn cmd_demo(args: &[String]) -> Result<(), String> {
     let replay = |csv: &str| typeshi::proof::daily_rows(rule, csv.as_bytes(), "2026-12-05", "2026-12-08");
     let original = replay(CSV)?;
     if emit {
-        print!("{}", original.proof);
+        let seed = env::var(typeshi::seal::SEED_ENV).ok();
+        print!("{}", typeshi::seal::seal(&original.proof, seed.as_deref())?);
         return Ok(());
     }
 
@@ -1163,7 +1186,7 @@ fn cmd_demo(args: &[String]) -> Result<(), String> {
     println!("\nRemove one row in memory and run the same rule again.");
     println!("  {date}   {before} -> {after} filings\n");
     println!("Rule hash (SHA-256)\n{}\n", original.rule_hash);
-    println!("Check the original counts with Lean 4.8.0");
+    println!("Check the original counts with Lean 4.36.0");
     println!("  typeshi demo --emit lean > Replay.lean");
     println!("  lean Replay.lean\n");
     println!("Lean checks the totals over the supplied dates.");
@@ -1193,11 +1216,18 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
     });
     let since = flags.since.as_deref().unwrap_or("0000-01-01");
     if flags.emit.as_deref() == Some("lean") {
-        return match typeshi::proof::daily_rows(&r, &bytes, since, &today) {
-            Ok(replay) => {
-                print!("{}", replay.proof);
-                WAGMI
-            }
+        return match typeshi::proof::replay(&r, &bytes, since, &today) {
+            // Sealed with its sha256 always, and signed when the seed is in this environment.
+            Ok(replay) => match typeshi::seal::seal(&replay.proof, env::var(typeshi::seal::SEED_ENV).ok().as_deref()) {
+                Ok(sealed) => {
+                    print!("{sealed}");
+                    WAGMI
+                }
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    NGMI
+                }
+            },
             Err(error) => {
                 eprintln!("error: {error}");
                 NGMI
@@ -1222,6 +1252,38 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
         }
         Err(e) => {
             eprintln!("error: {e}");
+            NGMI
+        }
+    }
+}
+
+/// Check a sealed Lean replay: its sha256, and its ML-DSA-65 signature by the Tickerz key (or `--key`).
+fn cmd_verify(file: &Path, flags: &Flags) -> i32 {
+    let text = match fs::read_to_string(file) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("error: can't read {}: {e}", file.display());
+            return NGMI;
+        }
+    };
+    let pin = flags.key.as_deref().unwrap_or(typeshi::seal::COMPANY_KEY_SHA256);
+    match typeshi::seal::check(&text, Some(pin)) {
+        Ok(typeshi::seal::Checked {
+            sha256,
+            signer: Some(key),
+        }) => {
+            println!("sha256 {sha256}");
+            println!("ML-DSA-65 signature holds, key {key}");
+            println!("now check the replay itself: lean {}", file.display());
+            WAGMI
+        }
+        Ok(typeshi::seal::Checked { sha256, signer: None }) => {
+            println!("sha256 {sha256}");
+            eprintln!("unsigned: the hash holds, but no key signed this replay");
+            NGMI
+        }
+        Err(error) => {
+            eprintln!("error: {error}");
             NGMI
         }
     }
