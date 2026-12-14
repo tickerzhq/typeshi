@@ -25,7 +25,7 @@ const goals = [
     text: <>
       <Link href="/scoreboard#views-h">Six programs</Link> round-trip through English, code and JSON.
       New syntax must preserve each program and help agents solve more tasks per 1,000 tokens.
-      Our <Link href="/scoreboard#evolution">first Codex pilot</Link> tested a shorter grammar and feedback from parser errors on separate batches.
+      Our <Link href="/scoreboard#evolution">agent pilot</Link> tested a shorter typeshi grammar that the compiler had to agree with before any agent saw it.
     </>,
   },
   {

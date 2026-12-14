@@ -13,3 +13,17 @@ for (const script of ["syntax/experiment", "syntax/feedback", "repair/experiment
     });
   });
 }
+
+// The gate: a grammar ships only if the compiler agrees with it. A keyword typeshi does not know is
+// refused, and the frozen pilot grammar still passes against today's compiler.
+test("the syntax pilot's gate refuses a grammar the compiler rejects", async () => {
+  const assert = (await import("node:assert/strict")).default;
+  const { codeView } = await import("../../bench/evolve/tree.mjs");
+  const { gate } = await import("../experiments/syntax/experiment.mjs");
+  const { readFileSync } = await import("node:fs");
+  const bad = gate(codeView("code/bad", { add: "pump_it" }));
+  assert.equal(bad.ok, false);
+  assert.ok(bad.soundPass < bad.sound);
+  const plan = JSON.parse(readFileSync(new URL("../experiments/syntax/plan.json", import.meta.url), "utf8"));
+  for (const v of [plan.views.A, plan.views.B]) assert.equal(gate(v).ok, true, v.id);
+});
