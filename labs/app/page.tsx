@@ -5,6 +5,7 @@ import Study from "./Study";
 import Terminal from "./Terminal";
 import Rounds from "./Rounds";
 import transfer from "../public/transfer.json";
+import first from "../public/transfer-first.json";
 import neural from "../public/neural.json";
 import memory from "../public/memory.json";
 import audit from "../public/audit.json";
@@ -15,9 +16,8 @@ const ts="https://typeshi.tickerz.com";
 const repo="https://github.com/tickerzhq/typeshi/tree/main/labs";
 const format=(x:number)=>x.toLocaleString("en-US");
 const pct=(x:number,total=neural.totals.total)=>(x*100/total).toFixed(1)+"%";
-const series=transfer.scores;
-const wins=series.filter(s=>s.transfer<s.base).length;
-const gain=(key:"transfer"|"alwaysBlend")=>(100*series.reduce((v,s)=>v+(s.base-s[key])/s.base,0)/series.length).toFixed(1)+"%";
+const claim=first.claim,live=first.result.live;
+const change=(g:number)=>g>0?g.toFixed(1)+"% lower":g<0?(-g).toFixed(1)+"% higher":"No change";
 const n=neural.totals,m=memory.totals;
 const lab="https://labs.tickerz.com";
 const wrong=rules.candidates[3].first!;
@@ -92,14 +92,15 @@ export default function Home(){
           <a className="tk-sec-more" href="/virgil-replay.html">Replay forecasts and revisions <Right/></a>
           <a className="tk-sec-more" href="/inheritance">When is an old answer still right? <Right/></a>
         </div><div>
-          <h3 className="chart-label">Historical replay · September to November 2026</h3>
-          <table><tbody>
-            <tr><th>Reported days across all series</th><td>{format(series.reduce((v,r)=>v+r.n,0))}</td></tr>
-            <tr><th>Series with lower loss</th><td>{wins} of {series.length}</td></tr>
-            <tr><th>Average loss reduction</th><td>{gain("transfer")}</td></tr>
-            <tr><th>Always include the same weekday</th><td>{gain("alwaysBlend")}</td></tr>
+          <h3 className="chart-label">September to November 2026</h3>
+          <table><thead><tr><th scope="col">Forecast loss</th><th scope="col">Research histories</th><th scope="col">First published counts</th></tr></thead><tbody>
+            <tr><th scope="row">Series</th><td>{claim.series}</td><td>{live.series}</td></tr>
+            <tr><th scope="row">Days scored</th><td>{format(claim.n)}</td><td>{format(live.n)}</td></tr>
+            <tr><th scope="row">Lower with the vote</th><td>{claim.transferWins} of {claim.series}</td><td>{live.transferWins} of {live.series}</td></tr>
+            <tr><th scope="row">Average with the vote</th><td>{change(claim.transferGain)}</td><td>{change(live.transferGain)}</td></tr>
+            <tr><th scope="row">Average, always same weekday</th><td>{change(claim.blendGain)}</td><td>{change(live.blendGain)}</td></tr>
           </tbody></table>
-          <p className="takeaway">The weekday pattern helped. Asking other portals led to the same choice every time. Both comparisons use the last 28 reported counts as the baseline.</p>
+          <p className="takeaway">On first published counts the gain disappears. {first.research.withFirstCounts?first.research.withFirstCounts+" of the":"None of the"} {first.research.series} research series has a first published count yet. On the {live.series} Tickerz series that do, only {first.voters.weekday} portals had June to August counts to vote, so forecasts kept recent counts. Always adding the same weekday lowered loss for {live.blendWins} of {live.series}.</p>
         </div></div>
       </section>
       <section className="tk-sec tk-rule tk-who lab-study" id="projects"><h2 className="tk-h2">Try it yourself.</h2>

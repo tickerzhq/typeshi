@@ -1,4 +1,5 @@
 import {rates,percentages} from "../rates";
+import first from "../../public/transfer-first.json";
 const title="How we test what agents remember · Tickerz Labs";
 const description="What happened when two groups mixed in 128 simulated worlds, plus a running test of when to update a dictionary.";
 export const metadata={title,description,alternates:{canonical:"/methods"},openGraph:{title,description,url:"/methods",images:["/social.png"]},twitter:{card:"summary_large_image",title,description,images:["/social.png"]}};
@@ -25,6 +26,10 @@ export default function Methods(){
     <p>For each reported day, we kept observations dated at least seven days earlier. The baseline takes the 10th, 50th and 90th percentiles of the last 28 counts. The alternative averages each of those with its counterpart from the last eight matching weekdays. We require at least four matches.</p>
     <p>From June through August we scored weekdays and weekends separately. Each series with eight or more comparisons votes for the lower average pinball loss. A portal goes with its majority. Ties abstain. The alternative needs three supporting portals and more votes for than against, excluding the entire target portal.</p>
     <p>We froze those decisions for September through November. For each series we measured the percentage reduction in loss relative to its baseline, then averaged those percentages equally. Virgil tests the rule separately from published forecasts. These research counts cannot settle a market.</p>
+    <h3 id="first-counts">First published counts</h3>
+    <p>Research histories can include revisions, so we ran the same code again on first published counts. Tickerz keeps each one as the settlement value with the day it was sealed, at <a href="https://tickerz.com/api/virgil/inputs">/api/virgil/inputs</a>. We read it on {first.read_at.slice(0,10)}. {first.research.withFirstCounts?first.research.withFirstCounts+" of the":"None of the"} {first.research.series} research series has a first count there, so the published result cannot be checked on them yet.</p>
+    <p>{first.result.live.series} daily Tickerz series have first counts from September to November. A forecast may use only counts sealed at least seven days before its day. The vote needs three portals with eight June to August comparisons and found {first.voters.weekday}, so every forecast kept recent counts: {first.result.live.transferWins} of {first.result.live.series} series changed. Always adding the same weekday lowered loss for {first.result.live.blendWins} of {first.result.live.series} and raised the average by {-first.result.live.blendGain}% over {first.result.live.n} days. Scoring every sealed count, sealed late or not, gives {-first.result.sealed.blendGain}% over {first.result.sealed.n} days.</p>
+    <a href="/transfer-first.json">First count scores ↗</a><a href="https://github.com/tickerzhq/typeshi/blob/main/labs/engine/first-counts.mjs">First count code ↗</a>
     <a href="/transfer.json">Votes and scores ↗</a><a href="https://tickerz.com/gym#transfer">Reality Gym ↗</a><a href="https://github.com/tickerzhq/typeshi/blob/main/labs/engine/transfer.mjs">Replay code ↗</a>
     <h2>When good advice goes stale</h2>
     <p>Imagine your GPS remembers every road perfectly. Then the city changes which streets are one way. A perfect memory of the old map can get you lost.</p>

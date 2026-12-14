@@ -53,3 +53,24 @@ See /methods#transfer. The two date ranges are half open. The loss fields sum 60
 pinball loss over the three quantiles. Divide by 60 times n for the average. Input hashes identify the snapshot
 and rule bindings. They cannot attest to publisher completeness. Consumers should verify a reviewed copy before
 using the decisions. No executable code is taken from a public feed.
+
+## Forecast transfer on first counts
+
+The research histories above can include revisions. `engine/first-counts.mjs` runs the same scoring and vote on
+first published counts: Tickerz keeps each as `settlement_value` with its `proof_day` at
+[/api/virgil/inputs](https://tickerz.com/api/virgil/inputs). `engine/inputs.json` keeps the daily series of one read
+(December 14, 2026, rows from March 1) with the sha256 of the bytes read and each source host from the Tickerz
+registry. A live forecast may use only counts sealed at least seven days before its day.
+
+```sh
+node scripts/first-counts.mjs engine/inputs.json > /tmp/transfer-first.json
+cmp /tmp/transfer-first.json public/transfer-first.json
+```
+
+## Design tokens
+
+Every token value comes from tickerz `packages/tokens/tokens.json`. Run `npm run tokens` in the tickerz checkout, then
+`npm run tokens` here (`TICKERZ_DIR` names the checkout, default `../../tickerz`). It copies the generated
+`src/app/tokens.css` to `app/tokens.css` and removes every token value from `public/tickerz.css`, which keeps only the
+homepage component rules. `npm test` fails when `app/style.css` sets a color, spacing or type size by hand, and when
+the copy no longer matches the checkout.
