@@ -11,7 +11,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "e2e": "playwright test",
     "prebuild": "node scripts/rates.mjs",
-    "predev": "node scripts/rates.mjs"
+    "predev": "node scripts/rates.mjs",
+    "tokens": "node scripts/tokens.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

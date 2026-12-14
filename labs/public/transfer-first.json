@@ -1,0 +1,1106 @@
+{
+  "schema": "tickerz-transfer-first/1",
+  "read_at": "2026-12-14T19:49:12.057Z",
+  "inputs_sha256": "6b83e25719d5f05f8c76ec6a17e9cc5395eb9aac3732dc18a3f641a6d202ba5f",
+  "claim": {
+    "snapshot": "2026-12-13",
+    "series": 14,
+    "n": 1054,
+    "transferWins": 11,
+    "transferGain": 5.3,
+    "blendWins": 11,
+    "blendGain": 5.3
+  },
+  "research": {
+    "series": 14,
+    "withFirstCounts": 0
+  },
+  "training": [
+    "2026-06-01",
+    "2026-09-01"
+  ],
+  "test": [
+    "2026-09-01",
+    "2026-12-01"
+  ],
+  "lagDays": 7,
+  "loss": "mean pinball x 60",
+  "withFirstCounts": 11,
+  "voters": {
+    "weekday": 2,
+    "weekend": 2
+  },
+  "liveVoters": {
+    "weekday": 0,
+    "weekend": 0
+  },
+  "sources": [
+    {
+      "ticker": "SHELTER",
+      "domain": "data.cityofnewyork.us",
+      "firstCounts": 129,
+      "fit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 59,
+          "base": 367278,
+          "blend": 373520
+        },
+        "weekend": {
+          "n": 24,
+          "base": 152600,
+          "blend": 161048
+        }
+      },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "live": {
+        "weekday": {
+          "n": 7,
+          "base": 89088,
+          "blend": 102019
+        },
+        "weekend": {
+          "n": 4,
+          "base": 50576,
+          "blend": 58842
+        }
+      }
+    },
+    {
+      "ticker": "DARKWEB",
+      "domain": "metrics.torproject.org",
+      "firstCounts": 270,
+      "fit": {
+        "weekday": {
+          "n": 66,
+          "base": 66160412,
+          "blend": 67250570
+        },
+        "weekend": {
+          "n": 26,
+          "base": 36860206,
+          "blend": 32059074
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 65,
+          "base": 74749042,
+          "blend": 78675302
+        },
+        "weekend": {
+          "n": 26,
+          "base": 29372604,
+          "blend": 31078384
+        }
+      },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "live": {
+        "weekday": {
+          "n": 7,
+          "base": 5247956,
+          "blend": 8328856
+        },
+        "weekend": {
+          "n": 4,
+          "base": 3269304,
+          "blend": 4724594
+        }
+      }
+    },
+    {
+      "ticker": "ICE",
+      "domain": "nsidc.org",
+      "firstCounts": 287,
+      "fit": {
+        "weekday": {
+          "n": 66,
+          "base": 2027190000,
+          "blend": 2228313000
+        },
+        "weekend": {
+          "n": 26,
+          "base": 811736000,
+          "blend": 891558000
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 65,
+          "base": 1559982000,
+          "blend": 1681654000
+        },
+        "weekend": {
+          "n": 26,
+          "base": 607860000,
+          "blend": 668290000
+        }
+      },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "live": {
+        "weekday": {
+          "n": 7,
+          "base": 186102000,
+          "blend": 265701000
+        },
+        "weekend": {
+          "n": 4,
+          "base": 104232000,
+          "blend": 150605000
+        }
+      }
+    },
+    {
+      "ticker": "MWH",
+      "domain": "www.ercot.com",
+      "firstCounts": 35,
+      "fit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "live": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      }
+    },
+    {
+      "ticker": "H100",
+      "domain": "cloud.google.com",
+      "firstCounts": 7,
+      "fit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "live": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      }
+    },
+    {
+      "ticker": "STRPA",
+      "domain": "data.nola.gov",
+      "firstCounts": 1,
+      "fit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "live": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      }
+    },
+    {
+      "ticker": "NAIRA",
+      "domain": "celoscan.io",
+      "firstCounts": 41,
+      "fit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "live": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      }
+    },
+    {
+      "ticker": "REAIS",
+      "domain": "polygonscan.com",
+      "firstCounts": 43,
+      "fit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "live": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      }
+    },
+    {
+      "ticker": "YESNO",
+      "domain": "defillama.com",
+      "firstCounts": 129,
+      "fit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 59,
+          "base": 95861837418,
+          "blend": 107625071032
+        },
+        "weekend": {
+          "n": 24,
+          "base": 77460114810,
+          "blend": 66762076117
+        }
+      },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "live": {
+        "weekday": {
+          "n": 38,
+          "base": 72091963568,
+          "blend": 87963107843
+        },
+        "weekend": {
+          "n": 16,
+          "base": 47395685142,
+          "blend": 45266395434
+        }
+      }
+    },
+    {
+      "ticker": "TRENCHES",
+      "domain": "defillama.com",
+      "firstCounts": 130,
+      "fit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 59,
+          "base": 944456689.6,
+          "blend": 1012232975.4000001
+        },
+        "weekend": {
+          "n": 24,
+          "base": 449321189.28,
+          "blend": 432923016.38
+        }
+      },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "live": {
+        "weekday": {
+          "n": 44,
+          "base": 659203995.6,
+          "blend": 754119032.8000001
+        },
+        "weekend": {
+          "n": 18,
+          "base": 394106353.28,
+          "blend": 346571744.28
+        }
+      }
+    },
+    {
+      "ticker": "MINTS",
+      "domain": "github.com",
+      "firstCounts": 112,
+      "fit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 46,
+          "base": 6602096,
+          "blend": 6257184
+        },
+        "weekend": {
+          "n": 19,
+          "base": 2994234,
+          "blend": 2608789
+        }
+      },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "live": {
+        "weekday": {
+          "n": 43,
+          "base": 6180548,
+          "blend": 6023319
+        },
+        "weekend": {
+          "n": 18,
+          "base": 3075024,
+          "blend": 2721797
+        }
+      }
+    }
+  ],
+  "policies": {
+    "celoscan.io": {
+      "weekday": {
+        "yes": [],
+        "no": [
+          "metrics.torproject.org",
+          "nsidc.org"
+        ],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [
+          "metrics.torproject.org"
+        ],
+        "no": [
+          "nsidc.org"
+        ],
+        "method": "base"
+      }
+    },
+    "cloud.google.com": {
+      "weekday": {
+        "yes": [],
+        "no": [
+          "metrics.torproject.org",
+          "nsidc.org"
+        ],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [
+          "metrics.torproject.org"
+        ],
+        "no": [
+          "nsidc.org"
+        ],
+        "method": "base"
+      }
+    },
+    "data.cityofnewyork.us": {
+      "weekday": {
+        "yes": [],
+        "no": [
+          "metrics.torproject.org",
+          "nsidc.org"
+        ],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [
+          "metrics.torproject.org"
+        ],
+        "no": [
+          "nsidc.org"
+        ],
+        "method": "base"
+      }
+    },
+    "data.nola.gov": {
+      "weekday": {
+        "yes": [],
+        "no": [
+          "metrics.torproject.org",
+          "nsidc.org"
+        ],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [
+          "metrics.torproject.org"
+        ],
+        "no": [
+          "nsidc.org"
+        ],
+        "method": "base"
+      }
+    },
+    "defillama.com": {
+      "weekday": {
+        "yes": [],
+        "no": [
+          "metrics.torproject.org",
+          "nsidc.org"
+        ],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [
+          "metrics.torproject.org"
+        ],
+        "no": [
+          "nsidc.org"
+        ],
+        "method": "base"
+      }
+    },
+    "github.com": {
+      "weekday": {
+        "yes": [],
+        "no": [
+          "metrics.torproject.org",
+          "nsidc.org"
+        ],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [
+          "metrics.torproject.org"
+        ],
+        "no": [
+          "nsidc.org"
+        ],
+        "method": "base"
+      }
+    },
+    "metrics.torproject.org": {
+      "weekday": {
+        "yes": [],
+        "no": [
+          "nsidc.org"
+        ],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [
+          "nsidc.org"
+        ],
+        "method": "base"
+      }
+    },
+    "nsidc.org": {
+      "weekday": {
+        "yes": [],
+        "no": [
+          "metrics.torproject.org"
+        ],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [
+          "metrics.torproject.org"
+        ],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "polygonscan.com": {
+      "weekday": {
+        "yes": [],
+        "no": [
+          "metrics.torproject.org",
+          "nsidc.org"
+        ],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [
+          "metrics.torproject.org"
+        ],
+        "no": [
+          "nsidc.org"
+        ],
+        "method": "base"
+      }
+    },
+    "www.ercot.com": {
+      "weekday": {
+        "yes": [],
+        "no": [
+          "metrics.torproject.org",
+          "nsidc.org"
+        ],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [
+          "metrics.torproject.org"
+        ],
+        "no": [
+          "nsidc.org"
+        ],
+        "method": "base"
+      }
+    }
+  },
+  "livePolicies": {
+    "celoscan.io": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "cloud.google.com": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "data.cityofnewyork.us": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "data.nola.gov": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "defillama.com": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "github.com": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "metrics.torproject.org": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "nsidc.org": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "polygonscan.com": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "www.ercot.com": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    }
+  },
+  "scores": [
+    {
+      "ticker": "SHELTER",
+      "n": 83,
+      "base": 519878,
+      "transfer": 519878,
+      "alwaysBlend": 534568
+    },
+    {
+      "ticker": "DARKWEB",
+      "n": 91,
+      "base": 104121646,
+      "transfer": 104121646,
+      "alwaysBlend": 109753686
+    },
+    {
+      "ticker": "ICE",
+      "n": 91,
+      "base": 2167842000,
+      "transfer": 2167842000,
+      "alwaysBlend": 2349944000
+    },
+    {
+      "ticker": "MWH",
+      "n": 0,
+      "base": 0,
+      "transfer": 0,
+      "alwaysBlend": 0
+    },
+    {
+      "ticker": "H100",
+      "n": 0,
+      "base": 0,
+      "transfer": 0,
+      "alwaysBlend": 0
+    },
+    {
+      "ticker": "STRPA",
+      "n": 0,
+      "base": 0,
+      "transfer": 0,
+      "alwaysBlend": 0
+    },
+    {
+      "ticker": "NAIRA",
+      "n": 0,
+      "base": 0,
+      "transfer": 0,
+      "alwaysBlend": 0
+    },
+    {
+      "ticker": "REAIS",
+      "n": 0,
+      "base": 0,
+      "transfer": 0,
+      "alwaysBlend": 0
+    },
+    {
+      "ticker": "YESNO",
+      "n": 83,
+      "base": 173321952228,
+      "transfer": 173321952228,
+      "alwaysBlend": 174387147149
+    },
+    {
+      "ticker": "TRENCHES",
+      "n": 83,
+      "base": 1393777878.88,
+      "transfer": 1393777878.88,
+      "alwaysBlend": 1445155991.7800002
+    },
+    {
+      "ticker": "MINTS",
+      "n": 65,
+      "base": 9596330,
+      "transfer": 9596330,
+      "alwaysBlend": 8865973
+    }
+  ],
+  "live": [
+    {
+      "ticker": "SHELTER",
+      "n": 11,
+      "base": 139664,
+      "transfer": 139664,
+      "alwaysBlend": 160861
+    },
+    {
+      "ticker": "DARKWEB",
+      "n": 11,
+      "base": 8517260,
+      "transfer": 8517260,
+      "alwaysBlend": 13053450
+    },
+    {
+      "ticker": "ICE",
+      "n": 11,
+      "base": 290334000,
+      "transfer": 290334000,
+      "alwaysBlend": 416306000
+    },
+    {
+      "ticker": "MWH",
+      "n": 0,
+      "base": 0,
+      "transfer": 0,
+      "alwaysBlend": 0
+    },
+    {
+      "ticker": "H100",
+      "n": 0,
+      "base": 0,
+      "transfer": 0,
+      "alwaysBlend": 0
+    },
+    {
+      "ticker": "STRPA",
+      "n": 0,
+      "base": 0,
+      "transfer": 0,
+      "alwaysBlend": 0
+    },
+    {
+      "ticker": "NAIRA",
+      "n": 0,
+      "base": 0,
+      "transfer": 0,
+      "alwaysBlend": 0
+    },
+    {
+      "ticker": "REAIS",
+      "n": 0,
+      "base": 0,
+      "transfer": 0,
+      "alwaysBlend": 0
+    },
+    {
+      "ticker": "YESNO",
+      "n": 54,
+      "base": 119487648710,
+      "transfer": 119487648710,
+      "alwaysBlend": 133229503277
+    },
+    {
+      "ticker": "TRENCHES",
+      "n": 62,
+      "base": 1053310348.88,
+      "transfer": 1053310348.88,
+      "alwaysBlend": 1100690777.08
+    },
+    {
+      "ticker": "MINTS",
+      "n": 61,
+      "base": 9255572,
+      "transfer": 9255572,
+      "alwaysBlend": 8745116
+    }
+  ],
+  "result": {
+    "sealed": {
+      "series": 6,
+      "n": 496,
+      "transferWins": 0,
+      "transferGain": 0,
+      "blendWins": 1,
+      "blendGain": -2.2
+    },
+    "live": {
+      "series": 6,
+      "n": 210,
+      "transferWins": 0,
+      "transferGain": 0,
+      "blendWins": 1,
+      "blendGain": -20.4
+    }
+  }
+}

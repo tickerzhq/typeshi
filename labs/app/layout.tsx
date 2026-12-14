@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import "./tokens.css";
 import "./style.css";
 
 const sans = localFont({src:"../public/fonts/Geist-Latin.woff2",weight:"100 900",variable:"--sans",display:"swap"});
