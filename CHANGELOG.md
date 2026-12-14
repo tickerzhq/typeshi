@@ -17,6 +17,14 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 - `compression/`: two populations evolve a shared code for real Tickerz readings under budgets of 1 to 9 bits, scored against English, JSON, gzip and brotli JSON, a designed field code and the entropy floor. The 8 bit protocol is written out as `protocol.shi` and checked in `Protocol.lean`; `tests/compression.rs` compiles the typeshi decoder against the Lean dictionary and reruns the experiment.
 
+### Neuralese
+
+- A dialect is data: `dialect::Table` (words, the slang keyword each stands for and where it counts, and the Rust forms it writes as Rust), with `canonical_with`, `to_dialect`, `Table::check` and `Table::check_program`. `canonical` and `to_plain` are the plain table and are unchanged.
+- `bench/native/neuralese.mjs` searches for a table, seeded, scoring o200k tokens over the 13 fixtures and the shipped examples and accepting a table only if the compiler emits byte-identical Rust and the same SHI codes. The winner, `src/neuralese.json`, uses 0.69% fewer tokens than plain and 6.37% fewer than slang; invented words did not pay for their opt-in line.
+- `#![dialect(neuralese)]` as a file's first line reads it through the table. No other file is affected.
+- `lean/Dialect.lean` proves that writing a program in an injective dialect and reading it back gives the program, under the side conditions the search checks.
+- The browser compiler exports `transpile_with`, `rewrite_with`, `table_check` and `neuralese`.
+
 ### Exploit benchmark
 
 - Every exploit in `docs/exploits` has a fixed version in `docs/exploits/fixed` that must compile with no error, so a refusal cannot come from a check that refuses everything.

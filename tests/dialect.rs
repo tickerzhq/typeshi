@@ -374,3 +374,184 @@ program vault {
     assert!(verdict(plain).is_ok(), "{:?}", verdict(plain));
     assert_eq!(verdict(&slang), verdict(plain));
 }
+
+// ---------------------------------------------------------------------------------------------
+// Neuralese: a dialect as data, found by bench/native/neuralese.mjs, read behind an opt-in.
+
+use typeshi::dialect::{canonical_with, neuralese, read, to_dialect, Table};
+
+fn table(json: &str) -> Table {
+    Table::parse(json).unwrap_or_else(|e| panic!("{e}: {json}"))
+}
+
+#[test]
+fn the_neuralese_table_is_the_committed_file_and_holds_its_own_conditions() {
+    let file = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/neuralese.json")).unwrap();
+    let t = neuralese();
+    assert_eq!(
+        t.json(),
+        file,
+        "Table::json must write src/neuralese.json byte for byte"
+    );
+    assert_eq!(&Table::parse(&t.json()).unwrap(), t);
+    t.check().unwrap();
+    assert_eq!((t.words.len(), t.rust.len()), (26, 13));
+    // what the search changed from the plain dialect: `gm!`, `wen!`, `bags!`, `-> W`, and one word for `ticker`
+    for (plain, slang, place) in WORDS {
+        let mine = t
+            .words
+            .iter()
+            .find(|(_, s, p)| s == slang && *p == place)
+            .map(|(w, _, _)| w.as_str());
+        let want = match plain {
+            "declare_id" | "not_before" | "lamports" | "price" => None,
+            _ => Some(plain),
+        };
+        if plain != "price" {
+            assert_eq!(mine, want, "{plain}");
+        }
+    }
+    assert!(!t.rust.iter().any(|r| r == "Result<()>"), "{:?}", t.rust);
+}
+
+#[test]
+fn every_shipped_program_reads_back_from_neuralese_token_for_token() {
+    let t = neuralese();
+    let words: Vec<_> = t.word_refs();
+    let keep = Table {
+        words: vec![],
+        rust: t.rust.clone(),
+    };
+    let (mut programs, mut rules) = (0, 0);
+    for f in shipped() {
+        let slang = to_slang(&fs::read_to_string(&f).unwrap()).unwrap();
+        t.check_program(&slang)
+            .unwrap_or_else(|e| panic!("{}: the side condition fails: {e}", f.display()));
+        let written = to_dialect(&slang, t).unwrap();
+        // the theorem in lean/Dialect.lean, on the real tokens: reading back what was written is the
+        // program with the same Rust forms and its keywords in the slang
+        let back = canonical_with(written.parse().unwrap(), &words).to_string();
+        let same: proc_macro2::TokenStream = to_dialect(&slang, &keep).unwrap().parse().unwrap();
+        assert_eq!(back, same.to_string(), "{}: did not read back", f.display());
+        if slang.contains("stealth_launch") {
+            let opted = format!("#![dialect(neuralese)]\n{written}");
+            let shift = |v: Result<String, Vec<String>>| {
+                v.map_err(|c| {
+                    c.iter()
+                        .map(|x| {
+                            let (l, code) = x.split_once(':').unwrap();
+                            format!("{}:{code}", l.parse::<usize>().unwrap() - 1)
+                        })
+                        .collect::<Vec<_>>()
+                })
+            };
+            assert_eq!(verdict(&written), verdict(&slang), "{}: neuralese differs", f.display());
+            assert_eq!(
+                shift(verdict(&opted)),
+                verdict(&slang),
+                "{}: opted in, it differs",
+                f.display()
+            );
+            programs += 1;
+        }
+        if slang.contains("no_cap") {
+            let json = |s: &str| -> Vec<String> {
+                typeshi::rule::from_source(s)
+                    .unwrap_or_else(|d| panic!("{}: {d:?}", f.display()))
+                    .iter()
+                    .map(|r| r.json())
+                    .collect()
+            };
+            assert_eq!(json(&written), json(&slang), "{}: the rule differs", f.display());
+            rules += 1;
+        }
+    }
+    assert!(programs >= 13 && rules >= 5, "{programs} programs, {rules} rules");
+}
+
+#[test]
+fn only_the_opt_in_line_reads_neuralese() {
+    let first = |src: &str| read(src.parse().unwrap()).1;
+    assert!(first("#![dialect(neuralese)]\nstealth_launch p {}"));
+    for ordinary in [
+        "stealth_launch p {}",
+        "#![dialect(plain)]\nstealth_launch p {}",
+        "#![allow(unused)]\nstealth_launch p {}",
+        "stealth_launch p {}\n#![dialect(neuralese)]",
+    ] {
+        assert!(!first(ordinary), "{ordinary}");
+    }
+}
+
+#[test]
+fn a_table_is_tried_without_committing_it() {
+    // an invented word for `per_my_last_email`, read through the table first
+    let t = table(r#"{"words": [["fetch", "per_my_last_email", "Macro"]], "rust": []}"#);
+    t.check().unwrap();
+    let slang = format!(
+        "{HEAD}\nstealth_launch probe {{\n    frame Feed {{ n: u64 }}\n    cap_table Touch {{\n        #[account(mut)]\n        feed: Account<Feed>,\n        ser,\n    }}\n    lock_in fn touch(ctx, n: u64) -> W {{\n        mark_to_market!(feed.n = per_my_last_email!(feed.n) + n);\n        were_so_back!()\n    }}\n}}\n"
+    );
+    t.check_program(&slang).unwrap();
+    let written = to_dialect(&slang, &t).unwrap();
+    assert!(
+        written.contains("mark_to_market!(feed.n = fetch!(feed.n) + n);"),
+        "{written}"
+    );
+    let with = typeshi::transpile_with(&written, &Options::default(), &t.word_refs()).unwrap();
+    assert_eq!(with.rust, rust_of(&slang));
+    // the default compiler does not know the word: `fetch!` stays the user's own macro
+    assert_ne!(
+        transpile(&written, &Options::default()).map(|o| o.rust).ok(),
+        Some(rust_of(&slang))
+    );
+}
+
+#[test]
+fn a_table_that_breaks_a_side_condition_is_refused() {
+    let one =
+        |w: &str, slang: &str, place: &str| format!(r#"{{"words": [["{w}", "{slang}", "{place}"]], "rust": []}}"#);
+    for (json, why) in [
+        (one("fn", "lock_in", "Fn"), "Rust keyword"),
+        (one("match", "per_my_last_email", "Macro"), "Rust keyword"),
+        (one("2x", "per_my_last_email", "Macro"), "not a Rust identifier"),
+        (one("bull", "per_my_last_email", "Macro"), "already means something"),
+        (one("rug", "per_my_last_email", "Macro"), "already means something"),
+        (one("fetch", "per_my_last_email", "Block"), "not a keyword at Block"),
+        (one("fetch", "nonsense", "Macro"), "not a keyword"),
+        (one("per_my_last_email", "per_my_last_email", "Macro"), "another keyword's word"),
+        (one("set", "per_my_last_email", "Macro"), "another keyword's word"),
+        (one("gm", "per_my_last_email", "Macro"), "another keyword's word"),
+        (
+            r#"{"words": [["fetch", "per_my_last_email", "Macro"], ["fetch", "mark_to_market", "Macro"]], "rust": []}"#
+                .into(),
+            "used twice",
+        ),
+        (
+            r#"{"words": [["fetch", "per_my_last_email", "Macro"], ["read", "per_my_last_email", "Macro"]], "rust": []}"#
+                .into(),
+            "two words",
+        ),
+        (r#"{"words": [], "rust": ["unless"]}"#.into(), "not a Rust form"),
+    ] {
+        let e = table(&json).check().unwrap_err();
+        assert!(e.contains(why), "{json}: {e}");
+    }
+    for bad in [
+        "",
+        "[]",
+        r#"{"words": [["a", "b"]]}"#,
+        r#"{"words": [], "extra": []}"#,
+        r#"{"words": [] } x"#,
+    ] {
+        assert!(Table::parse(bad).is_err(), "{bad}");
+    }
+    // the program's side: an invented word already a name, and a table word where a keyword counts
+    let t = table(&one("fetch", "per_my_last_email", "Macro"));
+    let e = t.check_program("let fetch = 1;").unwrap_err();
+    assert!(e.contains("already an identifier"), "{e}");
+    let plain = table(&one("get", "per_my_last_email", "Macro"));
+    plain.check_program("let get = 1; x!(get);").unwrap();
+    let e = plain.check_program("fn f() { get!(a.b) }").unwrap_err();
+    assert!(e.contains("would be read as `per_my_last_email`"), "{e}");
+    plain.check_program("fn f() { per_my_last_email!(a.b) }").unwrap();
+}

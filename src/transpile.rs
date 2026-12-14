@@ -117,6 +117,17 @@ pub struct Output {
 }
 
 pub fn transpile(src: &str, opts: &Options) -> Result<Output, Vec<Diag>> {
+    compile(src, opts, None)
+}
+
+/// [`transpile`] with a dialect table read first, as `#![dialect(neuralese)]` reads the
+/// neuralese one: each word of `words` at a place where it counts becomes its slang name, then
+/// the plain words do. For trying a table before it is committed; [`transpile`] is unchanged.
+pub fn transpile_with(src: &str, opts: &Options, words: &[crate::dialect::Word]) -> Result<Output, Vec<Diag>> {
+    compile(src, opts, Some(words))
+}
+
+fn compile(src: &str, opts: &Options, words: Option<&[crate::dialect::Word]>) -> Result<Output, Vec<Diag>> {
     let ts: TokenStream = match src.parse() {
         Ok(t) => t,
         Err(e) => {
@@ -130,12 +141,24 @@ pub fn transpile(src: &str, opts: &Options) -> Result<Output, Vec<Diag>> {
             )]);
         }
     };
-    let toks: Vec<TokenTree> = crate::dialect::canonical(ts).into_iter().collect();
+    let neuralese;
+    let (ts, table): (TokenStream, &[crate::dialect::Word]) = match words {
+        Some(w) => (crate::dialect::canonical(crate::dialect::canonical_with(ts, w)), w),
+        None => match crate::dialect::read(ts) {
+            (ts, true) => {
+                neuralese = crate::dialect::neuralese().word_refs();
+                (ts, &neuralese)
+            }
+            (ts, false) => (ts, &[]),
+        },
+    };
+    let toks: Vec<TokenTree> = ts.into_iter().collect();
     let mut cx = Cx::new(src, opts);
     cx.anchor = toks.first().map(|t| t.span());
     let out = cx.run(&toks);
     for d in cx.diags.iter_mut() {
         d.width = crate::dialect::plain_width(src, d.line, d.col, d.width);
+        d.width = crate::dialect::width_in(src, d.line, d.col, d.width, table);
     }
     let has_errors = cx.diags.iter().any(|d| d.is_error());
     match out {

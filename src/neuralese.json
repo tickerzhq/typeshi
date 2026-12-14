@@ -1,0 +1,31 @@
+{
+  "words": [
+    ["program", "stealth_launch", "Block"],
+    ["account", "frame", "Block"],
+    ["accounts", "cap_table", "Block"],
+    ["event", "alpha_leak", "Block"],
+    ["rule", "no_cap", "Block"],
+    ["allowance", "pocket_money", "Block"],
+    ["errors", "cope", "BareBlock"],
+    ["unit", "ticker", "Alias"],
+    ["instruction", "lock_in", "Fn"],
+    ["entry", "ape", "Fn"],
+    ["internal", "few_understand", "Fn"],
+    ["transfer", "send_it", "Macro"],
+    ["transfer_lamports", "full_send", "Macro"],
+    ["mint", "printer_go_brrr", "Macro"],
+    ["burn", "lp_burned", "Macro"],
+    ["get", "per_my_last_email", "Macro"],
+    ["set", "mark_to_market", "Macro"],
+    ["add", "number_go_up", "Macro"],
+    ["require", "trust_me_bro", "Macro"],
+    ["forbid", "margin_call", "Macro"],
+    ["not_after", "touch_grass", "Macro"],
+    ["log", "probably_nothing", "Macro"],
+    ["fail", "its_so_over", "Macro"],
+    ["mints", "printer_go_brrr", "Attr"],
+    ["owed", "iou", "Attr"],
+    ["immutable", "on_god", "Attr"]
+  ],
+  "rust": ["if", "else", ">", "true", "false", "init", "close", "Result<T>", "Ok(())", "pub const", "pub type", "\"why\"", "// moves money"]
+}
