@@ -1,0 +1,84 @@
+# Compression: agents that stop speaking words
+
+What happens to a message between two agents when nobody makes them use human words? This
+folder measures it. Two populations evolve a shared code under a fixed bit budget, and the
+result is scored against English, JSON, compressed JSON and the information floor, on real
+Tickerz readings. The code they end up with is translated back into typeshi so a person can
+read it, and Lean checks the translation.
+
+The numbers are in [RESULTS.md](RESULTS.md) and [results.json](results.json). Both are written
+by `node compression/run.mjs`; nothing in them is typed by hand.
+
+## The task
+
+A reading is what one agent would tell another about a Tickerz index: which index, the band
+its period fell in (Quiet, Normal, Elevated, High, Rare) and whether the value went up, down
+or nowhere. The readings come from the public `GET https://tickerz.com/api/indices`, saved
+byte for byte in [data/](data/) on 2026-12-14; its sha256 is in results.json. For every index
+the earlier two thirds of its banded periods train and the last third test, so the test holds
+combinations the agents never saw.
+
+A sender sees one reading and sends a message of B bits. A receiver sees only the message and
+names a reading. Success is an exact match.
+
+## The agents
+
+Each sender is a table from reading to code, each receiver a table from code to reading. Neither
+sees the other's table. Every generation each sender talks to four random receivers; both sides
+score by the readings that got through. The better half of each population survives and
+breeds by uniform crossover and one mutation. 48 of each, 10,000 generations, 3 seeds, budgets
+1 to 9 bits. Mutations draw readings in proportion to how often they occur, which both sides
+can observe from the world; nothing else is shared.
+
+## Baselines
+
+- **English**: one sentence per reading, UTF-8.
+- **JSON**: `{"ticker":..., "band":..., "direction":...}`, UTF-8.
+- **gzip and brotli**: the whole test stream of JSON compressed at the highest setting, divided
+  by the number of readings. This is the strongest general purpose baseline: the compressor
+  sees all the messages at once, which a single message never does.
+- **Designed field code**: 7 bits for the index, 3 for the band, 2 for the direction. What a
+  person would write first.
+- **Entropy**: the Shannon entropy of the readings' frequencies. No lossless code for draws
+  from them averages fewer bits.
+
+## What it shows (first run)
+
+- Evolution finds the best possible code at small budgets: from 1 to 5 bits every seed ends
+  within one reading of the ceiling (the most frequent 2^B readings). At 8 bits it reaches 89.4% of train
+  readings against a ceiling of 99.4%. The gap is the long tail: a rare reading needs a sender
+  and a receiver to agree on it by chance, and the learning curve in results.json is still
+  rising at 10,000 generations.
+- At 8 bits, close to the 7.6 bit entropy floor, the evolved code passes 81% of test readings.
+  JSON needs 413 bits for the same message, English 334, and brotli over the whole stream 18.2.
+- The evolved code cannot say anything new. It is holistic: one code per whole reading, so a
+  test reading that never occurred in training fails, while the 12 bit designed code, which
+  spends a field on each part, handles every combination. 7.5% of test readings are new.
+
+That last point is where the next experiment starts: pressure toward a compositional code
+(one that names the parts) should buy generalization at a few bits over the floor.
+
+## The translation
+
+The 8 bit protocol from seed 1 is written out as [protocol.shi](protocol.shi): a dictionary of
+code to reading and a `decode` function. [Protocol.lean](Protocol.lean) holds the same
+dictionary with the sender's table and proves, by evaluation in the Lean kernel, that the
+dictionary is a function, every code fits in 8 bits, the protocol gets exactly the stated
+number of train readings through, and that number is at most the ceiling for 8 bits.
+`tests/compression.rs` compiles the Rust that protocol.shi expands to and checks that its
+`decode` gives back exactly the Lean dictionary for all 256 codes, and that every committed
+file here is what a fresh run writes.
+
+## Prior work
+
+- Tucker, Levy, Shah, Zaslavsky, [Trading off utility, informativeness and complexity in emergent communication](https://proceedings.neurips.cc/paper_files/paper/2022/hash/8bb5f66371c7e4cbf6c223162c62c0f4-Abstract-Conference.html) (NeurIPS 2022), and Chaabouni et al., [Communicating artificial neural networks develop efficient color-naming systems](https://www.pnas.org/doi/10.1073/pnas.2016569118) (PNAS 2021): emergent codes sit near the information bottleneck frontier, and discreteness pushes them there.
+- Zou et al., [Latent collaboration in multi-agent systems](https://arxiv.org/abs/2511.20639) (2025), Du et al., [Enabling agents to communicate entirely in latent space](https://arxiv.org/abs/2511.09149) (2025), Zheng et al., [Thought communication in multiagent collaboration](https://arxiv.org/abs/2510.20733) (NeurIPS 2025), and Ramesh and Li, [Communicating activations between language model agents](https://proceedings.mlr.press/v267/ramesh25a.html) (ICML 2025): LLM agents that exchange hidden states instead of tokens. They report savings against text; this folder adds the comparison they leave out, against compressed text and the entropy floor.
+
+## Reproduce
+
+```sh
+node compression/run.mjs           # about 75 seconds, rewrites the four outputs
+node compression/run.mjs --check   # the same run, fails if a committed file differs
+lean compression/Protocol.lean     # Lean 4.36.0, as lean-toolchain pins
+cargo test --test compression
+```
