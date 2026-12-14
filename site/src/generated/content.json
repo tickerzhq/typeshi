@@ -799,16 +799,6 @@
     "Alias"
    ],
    [
-    "type",
-    "type_shi",
-    "Alias"
-   ],
-   [
-    "const",
-    "deadass",
-    "Constant"
-   ],
-   [
     "instruction",
     "lock_in",
     "Fn"
