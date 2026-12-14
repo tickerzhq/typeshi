@@ -4,6 +4,7 @@
 
 ## Research
 
+- [Results: question, method, number and data file for each experiment](https://labs.tickerz.com/results.md)
 - [Virgil replay](https://labs.tickerz.com/virgil-replay.html) · [CPI, industrial production and unemployment verdicts](https://labs.tickerz.com/virgil-revisions.json)
 - [Check an old answer](https://labs.tickerz.com/inheritance) · [Results and checks](https://labs.tickerz.com/inheritance.json)
 
