@@ -270,7 +270,7 @@ Also: every successful build prints a fake market cap that is down since you sta
 
 ## Plain dialect
 
-Every program also reads in plain words. The compiler takes either, or both in one file, and produces the same Anchor Rust. `cargo test` rewrites every program and every exploit in this repository in the plain dialect and requires byte-identical Rust and identical refusals ([tests/dialect.rs](tests/dialect.rs)). `typeshi plain lib.shi` does the rewrite.
+Every program also reads in plain words. The compiler takes either, or both in one file, and produces the same Anchor Rust. `cargo test` rewrites every program and every exploit in this repository in the plain dialect and requires byte-identical Rust and identical refusals ([tests/dialect.rs](tests/dialect.rs)). `typeshi plain lib.shi` does the rewrite. The full reference, with where each word counts and how to migrate: [`docs/plain.md`](docs/plain.md).
 
 ```rust
 program vault {
@@ -370,6 +370,7 @@ The output is ordinary Rust that you can read, audit and build with stock Anchor
 |---|---|
 | [The tour](https://typeshi.tickerz.com/tour) | 25 short lessons in five chapters, each checked by the real compiler as you type |
 | [The playground](https://typeshi.tickerz.com/play) | write typeshi, see the Rust, share a link (the code rides in the URL) |
+| [`docs/plain.md`](docs/plain.md) | the plain dialect: every word, where it counts, how to migrate, and the tests that prove it compiles to the same Rust |
 | [`degen_desk.shi`](examples/trenches/programs/degen_desk/src/lib.shi) | every keyword in one program, with the Rust it becomes next to it |
 | [`llms.txt`](https://typeshi.tickerz.com/llms.txt) | the whole language on one page, for an AI agent asked to write typeshi |
 | [`site/`](site) | the website: how it stays honest ([`site/README.md`](site/README.md)) and how it looks ([`site/DESIGN.md`](site/DESIGN.md)) |

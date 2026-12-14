@@ -3,7 +3,7 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use typeshi::dialect::{canonical, to_plain, WORDS};
+use typeshi::dialect::{canonical, to_plain, Place, WORDS};
 use typeshi::{transpile, Options};
 
 fn shi_files(dir: &Path, out: &mut Vec<PathBuf>) {
@@ -106,4 +106,49 @@ fn every_plain_word_reaches_a_word_the_compiler_knows() {
         let ts: proc_macro2::TokenStream = slang.parse().unwrap();
         assert_eq!(canonical(ts).to_string(), slang, "slang must pass through unchanged");
     }
+}
+
+/// How a word is written where it counts, in the word table of docs/plain.md.
+fn form(word: &str, place: Place) -> String {
+    match place {
+        Place::Block => format!("`{word} Name {{ }}`"),
+        Place::BareBlock => format!("`{word} {{ }}`"),
+        Place::Alias => format!("`{word} Name = ...;`"),
+        Place::Constant => format!("`{word} NAME: T = v;`"),
+        Place::Fn => format!("`{word} fn`"),
+        Place::Macro => format!("`{word}!`"),
+        Place::Attr => format!("`#[{word}]`"),
+    }
+}
+
+#[test]
+fn the_word_table_in_docs_is_words() {
+    let doc = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/plain.md")).unwrap();
+    let section = doc
+        .split("\n## The words\n")
+        .nth(1)
+        .and_then(|s| s.split("\n## ").next())
+        .expect("docs/plain.md has no `## The words` section");
+    let table: Vec<&str> = section
+        .lines()
+        .skip_while(|l| !l.starts_with("| plain | slang | what it is |"))
+        .skip(2)
+        .take_while(|l| l.starts_with('|'))
+        .collect();
+    let rows: Vec<(String, String)> = table
+        .iter()
+        .map(|l| {
+            let cells: Vec<&str> = l.split(" | ").collect();
+            assert!(cells.len() >= 3, "a short row in docs/plain.md: {l}");
+            (cells[0].trim_start_matches("| ").to_string(), cells[1].to_string())
+        })
+        .collect();
+    let want: Vec<(String, String)> = WORDS
+        .iter()
+        .map(|(plain, slang, place)| (form(plain, *place), form(slang, *place)))
+        .collect();
+    assert_eq!(
+        rows, want,
+        "docs/plain.md and dialect::WORDS disagree: the table lists every word, in order"
+    );
 }

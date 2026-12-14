@@ -9,6 +9,8 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 - Every keyword has a plain form: `program`, `account`, `accounts`, `unit`, `price`, `instruction fn`, `transfer!`, `require!`, `get!`, `set!`, `add!`, `#[mints]`, `#[owed]`, and Rust's own `if`, `else`, `>`, `Result<()>`, `Ok(())`. Slang and plain words compile to the same Rust and can share a file.
 - `typeshi plain <file>` rewrites a program in the plain dialect. `tests/dialect.rs` requires byte-identical Rust and identical refusals for every program and exploit in the repository.
 - `// moves money` works where `// not financial advice` does.
+- `docs/plain.md` is the reference: every word, where it counts, how to migrate. `cargo test` fails if its word table and `dialect::WORDS` disagree.
+- Every check page (`docs/checks/SHI001.md` to `SHI009.md`, and so `typeshi explain`) shows its refused example and its fix in the plain dialect, exactly as `typeshi plain` writes them, and `tests/checks.rs` requires the same verdict in both dialects for every example on every page.
 
 ### Exploit benchmark
 
