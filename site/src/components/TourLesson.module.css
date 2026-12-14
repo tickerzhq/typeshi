@@ -176,6 +176,9 @@
 .head {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
   padding: var(--space-2xs) var(--space-xs);
   border-bottom: 1px solid var(--border-default);
   font: var(--weight-medium) var(--step-label) / 1.4 var(--font-mono);
@@ -184,6 +187,22 @@
 }
 .muted {
   color: var(--text-tertiary);
+}
+/* with large text on a narrow phone the switch wraps under the file name, still on the right */
+.headEnd {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  margin-left: auto;
+}
+/* a touch screen has no ⌘↵: the slang/plain switch keeps the room */
+@media (pointer: coarse) {
+  .headEnd .muted {
+    display: none;
+  }
 }
 .code {
   flex: 1 1 58%;

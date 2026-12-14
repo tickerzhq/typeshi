@@ -72,4 +72,11 @@ export type EditorWords = {
   accounts: string[];
   control: string[];
   values: string[];
+  /** The plain dialect: [plain word, slang word, where it counts], from `WORDS` in src/dialect.rs. */
+  dialect: [string, string, DialectPlace][];
 };
+
+export type DialectPlace = "Block" | "BareBlock" | "Alias" | "Constant" | "Fn" | "Macro" | "Attr";
+
+/** `plain()` from the browser compiler. */
+export type PlainResult = { ok: true; plain: string } | { ok: false; error: string };

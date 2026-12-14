@@ -269,11 +269,20 @@
   .pg > .panes {
     flex: none;
   }
+  /* the picker keeps room for a program's name; the dialect switch sits beside it, and the Lean link
+     takes a row of its own when the three don't fit */
   .left {
     flex-basis: 100%;
+    flex-wrap: wrap;
   }
-  .select { flex: 1; }
+  .select { flex: 1 1 9rem; }
+  .left > .dialect { flex: 1 1 auto; }
+  .left > a {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
   .select,
+  .left > .dialect,
   .left > a { height: var(--size-target); }
   .right {
     flex-basis: 100%;
