@@ -18,6 +18,8 @@ export default function Methods(){
     <p>This works because the learned codes are often very similar once you rearrange the bits. We haven’t shown the same result for language models.</p>
     <a href="/neural.json">Neural data ↗</a><a href="/memory.json">Memory data ↗</a><a href="/audit.json">Rule checks ↗</a>
     <h2 id="transfer">Forecasting across publishers</h2>
+    <p><a href="/virgil-replay.html">Check a forecast and replay revisions ↗</a> Compare the same forecasts against earlier and later targets. The payroll example uses monthly vintages. The industrial production example uses monthly vintages. The unemployment and CPI examples use quarterly vintages, which can already contain revisions.</p>
+    <a href="/virgil-revisions.json">Monthly verdicts ↗</a><a href="/virgil-reproduce.txt">Reproduction code ↗</a>
     <p>Each series counts public records by the date in its typeshi rule. We used the December 13 snapshot, including all 14 research series with a history. A day without a recorded count stays missing. Publishers can revise past rows. This replay cannot tell us what was available in real time.</p>
     <p>For each reported day, we kept observations dated at least seven days earlier. The baseline takes the 10th, 50th and 90th percentiles of the last 28 counts. The alternative averages each of those with its counterpart from the last eight matching weekdays. We require at least four matches.</p>
     <p>From June through August we scored weekdays and weekends separately. Each series with eight or more comparisons votes for the lower average pinball loss. A portal goes with its majority. Ties abstain. The alternative needs three supporting portals and more votes for than against, excluding the entire target portal.</p>

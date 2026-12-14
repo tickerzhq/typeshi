@@ -1,0 +1,696 @@
+{
+  "schema": "tickerz-transfer/1",
+  "snapshot": "2026-12-13",
+  "training": [
+    "2026-06-01",
+    "2026-09-01"
+  ],
+  "test": [
+    "2026-09-01",
+    "2026-12-01"
+  ],
+  "lagDays": 7,
+  "loss": "mean pinball x 60",
+  "sources": [
+    {
+      "ticker": "BPAA",
+      "domain": "data.cambridgema.gov",
+      "rule_hash": "5644ebce9869ebf3cf078f8005912022ff29cecbb918a9c1225ac4d9c473449a",
+      "counter_hash": "1682ec991abb18a11579961dcf73a84345f557c388cda06e860fa0b73826d616",
+      "history_sha256": "61e751a73498507b56c8b83cfaf8253c9382fdfb0c74fef290a82fcbde32730e",
+      "fit": {
+        "weekday": {
+          "n": 62,
+          "base": 3428,
+          "blend": 3533
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 57,
+          "base": 2152,
+          "blend": 2139
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      }
+    },
+    {
+      "ticker": "BPSF",
+      "domain": "data.cambridgema.gov",
+      "rule_hash": "be1c306fad9753989d7c6a5fa6fc71ae7b3a8291997b001fac623a46c88cfaff",
+      "counter_hash": "633cfc640fcfd83e40ff0aad3afac47b32d3bd5747e0b4bd8df7cddc0b743dc3",
+      "history_sha256": "642367826ebd5707252b887bdd37bce96cac8ce68fe9c69a0e28695c4b0f9bf6",
+      "fit": {
+        "weekday": {
+          "n": 11,
+          "base": 266,
+          "blend": 259
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 61,
+          "base": 1880,
+          "blend": 1861
+        },
+        "weekend": {
+          "n": 3,
+          "base": 118,
+          "blend": 65
+        }
+      }
+    },
+    {
+      "ticker": "BSCO",
+      "domain": "data.lacity.org",
+      "rule_hash": "d702581e3924e6658d3f6e08bcb32d7efc16cb28f3eb8579e6785b1260a7f5a4",
+      "counter_hash": "3327a4f3894a4c0b62da7aef3f5bdec4f4f4f3872f06d8392e82c02f1ca085b8",
+      "history_sha256": "5c589740d849ea5ff2a0b0228df56ffd29d013eecf2530ed4025a7d3331edb9f",
+      "fit": {
+        "weekday": {
+          "n": 64,
+          "base": 19368,
+          "blend": 15881
+        },
+        "weekend": {
+          "n": 9,
+          "base": 2802,
+          "blend": 1607
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 60,
+          "base": 14484,
+          "blend": 14660
+        },
+        "weekend": {
+          "n": 12,
+          "base": 4602,
+          "blend": 2768
+        }
+      }
+    },
+    {
+      "ticker": "BSTSET",
+      "domain": "data.lacity.org",
+      "rule_hash": "d858d29a7a266d011923927be1ba31b9acfce7863cbbcaab88de2c858e235702",
+      "counter_hash": "5807af3f26871b9c0e67f1ed6c5413eaf8d457ced244c0336b9e0f208d36895c",
+      "history_sha256": "04cff3ed55e8690dfcf0b87a51b6d21c1ba61a56f74db9f8a5da94d0e15a60fe",
+      "fit": {
+        "weekday": {
+          "n": 53,
+          "base": 2146,
+          "blend": 2082
+        },
+        "weekend": {
+          "n": 23,
+          "base": 852,
+          "blend": 722
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 52,
+          "base": 2112,
+          "blend": 1911
+        },
+        "weekend": {
+          "n": 25,
+          "base": 2734,
+          "blend": 2196
+        }
+      }
+    },
+    {
+      "ticker": "CEC2",
+      "domain": "data.nola.gov",
+      "rule_hash": "b0fd08a06a2edd2dd62bc20be866c474e3b9fa8a431f7408f8818b3243789121",
+      "counter_hash": "5c053c217c17c8bca33967ed1c3df841f8ad38ecc54bd41d95da6229da9e3542",
+      "history_sha256": "10e8f2a3c7db4df36c3f0d516ff25581d8128ad5a4251a71291faebae3bb8469",
+      "fit": {
+        "weekday": {
+          "n": 64,
+          "base": 10952,
+          "blend": 9588
+        },
+        "weekend": {
+          "n": 26,
+          "base": 3168,
+          "blend": 2048
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 61,
+          "base": 11302,
+          "blend": 11022
+        },
+        "weekend": {
+          "n": 22,
+          "base": 3962,
+          "blend": 2406
+        }
+      }
+    },
+    {
+      "ticker": "CEV",
+      "domain": "data.nola.gov",
+      "rule_hash": "6bd9eabe4ad28f381f535ff5c39107d219868cfcb4a6a4677594e4b3a93a008e",
+      "counter_hash": "7415900ae74bfcb602916fa0ac01ae873467e6289bc3d1b60b291aeaa53f1d83",
+      "history_sha256": "411ee4cf13bdef732edea0a4dfa3fa8953427dbfc28d4ee24a5e349f96de3380",
+      "fit": {
+        "weekday": {
+          "n": 64,
+          "base": 40288,
+          "blend": 36812
+        },
+        "weekend": {
+          "n": 26,
+          "base": 12606,
+          "blend": 7647
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 61,
+          "base": 32656,
+          "blend": 34477
+        },
+        "weekend": {
+          "n": 13,
+          "base": 8840,
+          "blend": 4860
+        }
+      }
+    },
+    {
+      "ticker": "CPF",
+      "domain": "data.cambridgema.gov",
+      "rule_hash": "7c473da11ac092854cbd4096fbcae2a079562e151cbc69cffccb92b685c90735",
+      "counter_hash": "b4c947509089437a3f1e847a57ac05baa5a3c580d93b325892071d96e38ca01b",
+      "history_sha256": "6319d40f63c73f3fb014cdd707ead8a76cf12357ac9deb4a92c84a096c549269",
+      "fit": {
+        "weekday": {
+          "n": 66,
+          "base": 23842,
+          "blend": 20882
+        },
+        "weekend": {
+          "n": 26,
+          "base": 16472,
+          "blend": 8331
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 64,
+          "base": 17388,
+          "blend": 14101
+        },
+        "weekend": {
+          "n": 26,
+          "base": 13292,
+          "blend": 6697
+        }
+      }
+    },
+    {
+      "ticker": "FEP",
+      "domain": "data.cambridgema.gov",
+      "rule_hash": "00a264e82929e5f127eaa3210b48202af9ebec9b363137dcea2be7f9ad7def46",
+      "counter_hash": "f4239c9baed89a644ca5f79d0325ffb700def3107e0b8f8d0e96d05dbfd038cf",
+      "history_sha256": "81fdfec1dd4bd4b51d032dbc5a9f772fbdc0ab5e75e4bffc1a897f6662f71c29",
+      "fit": {
+        "weekday": {
+          "n": 61,
+          "base": 7978,
+          "blend": 8185
+        },
+        "weekend": {
+          "n": 4,
+          "base": 270,
+          "blend": 128
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 50,
+          "base": 1924,
+          "blend": 2012
+        },
+        "weekend": {
+          "n": 5,
+          "base": 80,
+          "blend": 50
+        }
+      }
+    },
+    {
+      "ticker": "HCDRO",
+      "domain": "data.texas.gov",
+      "rule_hash": "47a2a5ae5472969c274b00c71451ca7fb2b3a6e487bbabc56eb25d740cb3fcce",
+      "counter_hash": "3bcd2ee541861f9e1de36590bb0385aaff8d7e38c0d9b151c81b27492efa2ce7",
+      "history_sha256": "1428ca0f96629e8530ddfc64f69315319196788adfaadcc71dda13e52773e2c7",
+      "fit": {
+        "weekday": {
+          "n": 66,
+          "base": 5470,
+          "blend": 5525
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 62,
+          "base": 3978,
+          "blend": 4048
+        },
+        "weekend": {
+          "n": 1,
+          "base": 162,
+          "blend": 67
+        }
+      }
+    },
+    {
+      "ticker": "LAB",
+      "domain": "data.lacity.org",
+      "rule_hash": "1d23b23b002e17522195fa517fd9ef0cf0014abff5caec722e09f61a114bcfc3",
+      "counter_hash": "902ba2254a69703a6fbf5065e408dc74f84b8bc663d3ccebd7faf0544b22f419",
+      "history_sha256": "5d1dd925c3d2808bcd0a17ed223475a3a65c2be320ad37cd94626812d93fab68",
+      "fit": {
+        "weekday": {
+          "n": 66,
+          "base": 50342,
+          "blend": 50851
+        },
+        "weekend": {
+          "n": 26,
+          "base": 24194,
+          "blend": 18635
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 64,
+          "base": 40492,
+          "blend": 44963
+        },
+        "weekend": {
+          "n": 24,
+          "base": 14858,
+          "blend": 11821
+        }
+      }
+    },
+    {
+      "ticker": "LICLG",
+      "domain": "data.wa.gov",
+      "rule_hash": "7b60bb61485a4251a703f2927abf9c08b5133cd7f92a448914c97f7502db7128",
+      "counter_hash": "9470761ffe7c38c1daf4c3d275fad78ed22e30fc202af59df45ae28a4ea33037",
+      "history_sha256": "256a893293739c4aa60c3f382f218675c02b71a00c46e1a72fe3395ef4b3778f",
+      "fit": {
+        "weekday": {
+          "n": 66,
+          "base": 12156,
+          "blend": 11168
+        },
+        "weekend": {
+          "n": 26,
+          "base": 4574,
+          "blend": 3652
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 65,
+          "base": 16054,
+          "blend": 14570
+        },
+        "weekend": {
+          "n": 26,
+          "base": 6306,
+          "blend": 5890
+        }
+      }
+    },
+    {
+      "ticker": "LICLP",
+      "domain": "data.wa.gov",
+      "rule_hash": "567b827d38ad5d8acbca7482ad43c9698de1fa38c5dcd3835f3319941b30f2ea",
+      "counter_hash": "07e0d555937597860a27abc6cf5e41bb39862acb686e002709d07277e0f63b6d",
+      "history_sha256": "f9c307b5b7143f9a34a6b5f567c0e7ca98057b9d216a437c85d6415ec85780e2",
+      "fit": {
+        "weekday": {
+          "n": 65,
+          "base": 15560,
+          "blend": 15239
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 61,
+          "base": 12398,
+          "blend": 12440
+        },
+        "weekend": {
+          "n": 1,
+          "base": 1672,
+          "blend": 837
+        }
+      }
+    },
+    {
+      "ticker": "MVP",
+      "domain": "data.cambridgema.gov",
+      "rule_hash": "ae79457d271d2e319202c67b422b8fc3ce452e5140e24b5614c44fd17413ac02",
+      "counter_hash": "f3b1eeb3b136eb9e06dad3f49181aa8850f86e8296bb1a1f8354d725a0faa82d",
+      "history_sha256": "c5a0883ad84272614d5549a461d5a35d06f0ed26cd3f73f18ce8bce907c9d730",
+      "fit": {
+        "weekday": {
+          "n": 66,
+          "base": 13458,
+          "blend": 13032
+        },
+        "weekend": {
+          "n": 26,
+          "base": 5370,
+          "blend": 2819
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 63,
+          "base": 5848,
+          "blend": 7787
+        },
+        "weekend": {
+          "n": 24,
+          "base": 3054,
+          "blend": 2448
+        }
+      }
+    },
+    {
+      "ticker": "OPEN",
+      "domain": "data.bloomington.in.gov",
+      "rule_hash": "62716b303732d8a9b755253c40ca45de0e758df788e5011eb7eb97343d12b508",
+      "counter_hash": "29bfba89198c040c98eadc1dddd1175297e8ae1d67765dc6f3b41a5a643792a3",
+      "history_sha256": "7143b8fb536b11a05574d1331a89c7c397d79b0d16e14c669a789e6512b0a4ba",
+      "fit": {
+        "weekday": {
+          "n": 66,
+          "base": 8866,
+          "blend": 8730
+        },
+        "weekend": {
+          "n": 24,
+          "base": 3574,
+          "blend": 3236
+        }
+      },
+      "test": {
+        "weekday": {
+          "n": 65,
+          "base": 7276,
+          "blend": 7926
+        },
+        "weekend": {
+          "n": 26,
+          "base": 4758,
+          "blend": 3897
+        }
+      }
+    }
+  ],
+  "policies": {
+    "data.bloomington.in.gov": {
+      "weekday": {
+        "yes": [
+          "data.cambridgema.gov",
+          "data.lacity.org",
+          "data.nola.gov",
+          "data.wa.gov"
+        ],
+        "no": [
+          "data.texas.gov"
+        ],
+        "method": "blend"
+      },
+      "weekend": {
+        "yes": [
+          "data.cambridgema.gov",
+          "data.lacity.org",
+          "data.nola.gov",
+          "data.wa.gov"
+        ],
+        "no": [],
+        "method": "blend"
+      }
+    },
+    "data.cambridgema.gov": {
+      "weekday": {
+        "yes": [
+          "data.bloomington.in.gov",
+          "data.lacity.org",
+          "data.nola.gov",
+          "data.wa.gov"
+        ],
+        "no": [
+          "data.texas.gov"
+        ],
+        "method": "blend"
+      },
+      "weekend": {
+        "yes": [
+          "data.bloomington.in.gov",
+          "data.lacity.org",
+          "data.nola.gov",
+          "data.wa.gov"
+        ],
+        "no": [],
+        "method": "blend"
+      }
+    },
+    "data.lacity.org": {
+      "weekday": {
+        "yes": [
+          "data.bloomington.in.gov",
+          "data.cambridgema.gov",
+          "data.nola.gov",
+          "data.wa.gov"
+        ],
+        "no": [
+          "data.texas.gov"
+        ],
+        "method": "blend"
+      },
+      "weekend": {
+        "yes": [
+          "data.bloomington.in.gov",
+          "data.cambridgema.gov",
+          "data.nola.gov",
+          "data.wa.gov"
+        ],
+        "no": [],
+        "method": "blend"
+      }
+    },
+    "data.nola.gov": {
+      "weekday": {
+        "yes": [
+          "data.bloomington.in.gov",
+          "data.cambridgema.gov",
+          "data.lacity.org",
+          "data.wa.gov"
+        ],
+        "no": [
+          "data.texas.gov"
+        ],
+        "method": "blend"
+      },
+      "weekend": {
+        "yes": [
+          "data.bloomington.in.gov",
+          "data.cambridgema.gov",
+          "data.lacity.org",
+          "data.wa.gov"
+        ],
+        "no": [],
+        "method": "blend"
+      }
+    },
+    "data.texas.gov": {
+      "weekday": {
+        "yes": [
+          "data.bloomington.in.gov",
+          "data.cambridgema.gov",
+          "data.lacity.org",
+          "data.nola.gov",
+          "data.wa.gov"
+        ],
+        "no": [],
+        "method": "blend"
+      },
+      "weekend": {
+        "yes": [
+          "data.bloomington.in.gov",
+          "data.cambridgema.gov",
+          "data.lacity.org",
+          "data.nola.gov",
+          "data.wa.gov"
+        ],
+        "no": [],
+        "method": "blend"
+      }
+    },
+    "data.wa.gov": {
+      "weekday": {
+        "yes": [
+          "data.bloomington.in.gov",
+          "data.cambridgema.gov",
+          "data.lacity.org",
+          "data.nola.gov"
+        ],
+        "no": [
+          "data.texas.gov"
+        ],
+        "method": "blend"
+      },
+      "weekend": {
+        "yes": [
+          "data.bloomington.in.gov",
+          "data.cambridgema.gov",
+          "data.lacity.org",
+          "data.nola.gov"
+        ],
+        "no": [],
+        "method": "blend"
+      }
+    }
+  },
+  "scores": [
+    {
+      "ticker": "BPAA",
+      "n": 57,
+      "base": 2152,
+      "transfer": 2139,
+      "alwaysBlend": 2139
+    },
+    {
+      "ticker": "BPSF",
+      "n": 64,
+      "base": 1998,
+      "transfer": 1926,
+      "alwaysBlend": 1926
+    },
+    {
+      "ticker": "BSCO",
+      "n": 72,
+      "base": 19086,
+      "transfer": 17428,
+      "alwaysBlend": 17428
+    },
+    {
+      "ticker": "BSTSET",
+      "n": 77,
+      "base": 4846,
+      "transfer": 4107,
+      "alwaysBlend": 4107
+    },
+    {
+      "ticker": "CEC2",
+      "n": 83,
+      "base": 15264,
+      "transfer": 13428,
+      "alwaysBlend": 13428
+    },
+    {
+      "ticker": "CEV",
+      "n": 74,
+      "base": 41496,
+      "transfer": 39337,
+      "alwaysBlend": 39337
+    },
+    {
+      "ticker": "CPF",
+      "n": 90,
+      "base": 30680,
+      "transfer": 20798,
+      "alwaysBlend": 20798
+    },
+    {
+      "ticker": "FEP",
+      "n": 55,
+      "base": 2004,
+      "transfer": 2062,
+      "alwaysBlend": 2062
+    },
+    {
+      "ticker": "HCDRO",
+      "n": 63,
+      "base": 4140,
+      "transfer": 4115,
+      "alwaysBlend": 4115
+    },
+    {
+      "ticker": "LAB",
+      "n": 88,
+      "base": 55350,
+      "transfer": 56784,
+      "alwaysBlend": 56784
+    },
+    {
+      "ticker": "LICLG",
+      "n": 91,
+      "base": 22360,
+      "transfer": 20460,
+      "alwaysBlend": 20460
+    },
+    {
+      "ticker": "LICLP",
+      "n": 62,
+      "base": 14070,
+      "transfer": 13277,
+      "alwaysBlend": 13277
+    },
+    {
+      "ticker": "MVP",
+      "n": 87,
+      "base": 8902,
+      "transfer": 10235,
+      "alwaysBlend": 10235
+    },
+    {
+      "ticker": "OPEN",
+      "n": 91,
+      "base": 12034,
+      "transfer": 11823,
+      "alwaysBlend": 11823
+    }
+  ]
+}
