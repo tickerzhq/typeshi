@@ -64,6 +64,9 @@ with sync_playwright() as w, tempfile.TemporaryDirectory() as tmp:
         p.select_option("#series","ruc")
         assert p.locator("#reversals tr").count()==18
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        p.select_option('#series','ipt')
+        assert p.locator('#reversals tr').count()==78
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors,errors
         print(width,'passed')
         p.close()

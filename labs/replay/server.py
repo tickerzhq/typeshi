@@ -28,4 +28,15 @@ def payroll_replay(month:str)->dict[str,object]:
 def virgil_sample()->dict[str,object]:
     """Recalculate Virgil's archived September through November 2026 comparison from bundled totals."""
     return audit(Path(__file__).with_name('scores.csv').read_bytes())
+@app.tool()
+def economic_replay(series:str,month:str)->dict[str,object]:
+    """Look up a CPI (cpi), unemployment (ruc) or industrial production (ipt) decision by YYYY-MM."""
+    data=json.loads(Path(__file__).with_name('external.json').read_text())
+    if series not in data: raise ValueError('Expected cpi, ruc or ipt')
+    src=data[series]
+    for date,early,late in src['cases']:
+        if date==month:
+            return dict(series=series,month=date,earliest_available_win=early,later_win=late,
+                        changed=early!=late,vintage=src['vintage'],source=src['source'],sha256=src['sha256'])
+    raise ValueError('Month outside comparable data')
 if __name__=='__main__':app.run(transport='stdio')

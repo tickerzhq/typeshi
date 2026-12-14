@@ -2,6 +2,7 @@ __pycache__/
 *-proof.json
 cpi.lean
 ruc.lean
+ipt.lean
 Snapshot.lean
 scores.csv
 example.json

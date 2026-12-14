@@ -32,6 +32,7 @@ Install mcp==1.29.0 in a Python environment. Configure a local stdio MCP server 
 - compare_losses takes csv_text and optional receipt_json as a JSON object.
 - revision_range takes selected, recent, fixed and outcome as integers.
 - payroll_replay takes month in YYYY-MM form.
+- economic_replay accepts series cpi, ruc or ipt and a reference month. A missing month yields an error.
 
 ## Reproduce
 
@@ -48,4 +49,4 @@ Training uses numpy 2.3.5 and scikit-learn 1.8.0. Browser tests use Playwright P
 
 The source lives here. The checked-in browser build and its three companion downloads live in public/ on both domains. Run python build.py from this folder after any UI change. Copy Virgil.html as virgil-replay.html, external.json as virgil-revisions.json, agent.py as virgil-checker.txt and virgil-reproduce.txt as itself. Run python agent.py scores.csv > example.json after building. Tests use the generated files.
 
-To reproduce the two additional studies, fetch the quarterly vintage monthly series workbooks named in external.json from the Philadelphia Fed links there. Check their SHA-256 values. Save them as ruc.xlsx and cpi.xlsx outside this folder. Install openpyxl. Run python extend.py /path/to/workbooks followed by python otherproof.py with Lean on PATH. Generated inputs and proofs stay local. The study records monthly reference dates, earliest available quarterly verdict and 2026 Q4 verdict in each cases array. These early snapshots may already include revisions. Missing October 2025 also prevents the November CPI change. The test uses earlier vintages only, floors averages, rounds CPI changes to basis points and measures unemployment in tenths of a percentage point. No adjustments based on the observed results.
+To reproduce the three additional studies, fetch the quarterly vintage monthly series workbooks named in external.json from the Philadelphia Fed links there. Check their SHA-256 values. Save them as ruc.xlsx, cpi.xlsx and ipt.xlsx outside this folder. Install openpyxl. Run python extend.py /path/to/workbooks followed by python otherproof.py with Lean on PATH. Generated inputs and proofs stay local. The study records monthly reference dates, earliest available quarterly verdict and later verdict (November 2026 for monthly industrial production, 2026 Q4 for the other series) in each cases array. These early snapshots may already include revisions. Missing October 2025 also prevents the November CPI change. The test uses earlier vintages only, floors averages, rounds CPI and industrial production changes to basis points and measures unemployment in tenths of a percentage point. No adjustments based on the observed results.
