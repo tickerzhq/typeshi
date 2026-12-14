@@ -47,8 +47,7 @@ fn typeshi_translation_decodes_every_code_like_the_lean_dictionary() {
     // Only the decoder is under test; it uses nothing from Anchor. Drop the Anchor import
     // and the error enum every program gets, which needs Anchor's attributes.
     let rust = out.rust.replace("use anchor_lang::prelude::*;", "");
-    let rust = &rust[..rust.find("#[error_code").expect("the Cope enum")];
-    let rust = &rust[..rust.rfind("///").filter(|&i| i > rust.len() - 200).unwrap_or(rust.len())];
+    let rust = &rust[..rust.find("/// Error codes.").expect("the Cope enum")];
     let expected: Vec<String> = words
         .iter()
         .map(|w| format!("({}, {}, {}, {})", w[0], w[1], w[2], w[3]))
