@@ -938,3 +938,148 @@ fn a_socrata_feed_counts_rows_by_the_day_of_a_floating_timestamp() {
 
 #[path = "rules/bls.rs"]
 mod bls;
+
+/// The command scripts/replays.sh runs for each committed replay, unsigned.
+fn replay_of(args: &[&str]) -> String {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_typeshi"))
+        .current_dir(root())
+        .env_remove(typeshi::seal::SEED_ENV)
+        .arg("count")
+        .args(args)
+        .args(["--emit", "lean"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    String::from_utf8(out.stdout).unwrap()
+}
+
+#[test]
+fn every_production_counter_has_a_fresh_sealed_replay() {
+    let bls = "tests/fixtures/rules/bls-2026-12-13.json";
+    let ar539 = "tests/fixtures/rules/ar539-from-2026-08-01.csv";
+    let cases: [(&str, Vec<&str>); 6] = [
+        ("jobs", vec!["rules/jobs.shi", bls, "--today", "2026-12-13"]),
+        ("unemp", vec!["rules/unemp.shi", bls, "--today", "2026-12-13"]),
+        ("cpi", vec!["rules/cpi.shi", bls, "--today", "2026-12-13"]),
+        ("corecpi", vec!["rules/corecpi.shi", bls, "--today", "2026-12-13"]),
+        ("layoffs", vec!["rules/layoffs.shi", ar539, "--today", "2026-12-13"]),
+        (
+            "perm",
+            vec![
+                "site/fixtures/lean/perm.shi",
+                "site/fixtures/lean/perm.csv",
+                "--since",
+                "2026-12-05",
+                "--today",
+                "2026-12-08",
+            ],
+        ),
+    ];
+    for (name, args) in cases {
+        let fresh = replay_of(&args);
+        let committed = std::fs::read_to_string(root().join(format!("replays/{name}.lean"))).unwrap();
+        assert_eq!(committed, fresh, "replays/{name}.lean is stale: run scripts/replays.sh");
+        let checked = typeshi::seal::check(&committed, None).unwrap();
+        assert_eq!(checked.signer, None);
+        // Every reading the counter publishes is a claim Lean has to prove.
+        let file = args[1];
+        let rules = rule::from_source(&std::fs::read_to_string(root().join(args[0])).unwrap()).unwrap();
+        let (since, today) = match args.len() {
+            6 => (args[3], args[5]),
+            _ => ("0000-01-01", args[3]),
+        };
+        let data = std::fs::read_to_string(root().join(file)).unwrap();
+        let readings = rule::count(&rules[0], &data, since, today).unwrap();
+        assert!(!readings.is_empty(), "{name}");
+        assert!(committed.contains("def reported"), "{name}");
+    }
+}
+
+#[test]
+fn the_lean_check_record_covers_every_lean_file_as_committed() {
+    let record: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(root().join("replays/checks.json")).unwrap()).unwrap();
+    let toolchain = std::fs::read_to_string(root().join("lean-toolchain")).unwrap();
+    assert_eq!(
+        toolchain.trim().strip_prefix("leanprover/lean4:v"),
+        record["lean"].as_str(),
+        "lean-toolchain and replays/checks.json disagree"
+    );
+    let checked = record["checked"].as_array().unwrap();
+    let paths: Vec<&str> = checked.iter().map(|e| e["path"].as_str().unwrap()).collect();
+    for dir in [
+        "lean",
+        "replays",
+        "labs/replay",
+        "labs/inheritance",
+        "site/public",
+        "site/public/recount",
+    ] {
+        for entry in std::fs::read_dir(root().join(dir)).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_some_and(|e| e == "lean") {
+                let rel = path.strip_prefix(root()).unwrap().to_str().unwrap().to_owned();
+                assert!(
+                    paths.contains(&rel.as_str()),
+                    "{rel} is not in replays/checks.json: run scripts/lean-check.sh"
+                );
+            }
+        }
+    }
+    for entry in checked {
+        let path = entry["path"].as_str().unwrap();
+        let bytes = std::fs::read(root().join(path)).unwrap();
+        assert_eq!(
+            entry["sha256"].as_str().unwrap(),
+            rule::hex(&rule::sha256(&bytes)),
+            "{path} changed after its Lean check: run scripts/lean-check.sh"
+        );
+    }
+}
+
+#[test]
+fn a_signed_replay_holds_only_for_its_bytes_and_its_key() {
+    use typeshi::seal;
+    let replay = std::fs::read_to_string(root().join("replays/jobs.lean")).unwrap();
+    let body = seal::body(&replay).unwrap();
+    // A fixed test seed, never the company key.
+    let seed = seal::b64_encode(&[7u8; 32]);
+    let signed = seal::seal(body, Some(&seed)).unwrap();
+    assert_eq!(
+        signed,
+        seal::seal(body, Some(&seed)).unwrap(),
+        "signing is deterministic"
+    );
+    assert_eq!(seal::body(&signed), Some(body));
+    let key = seal::check(&signed, None).unwrap().signer.unwrap();
+    assert_eq!(
+        seal::check(&signed, Some(&key)).unwrap().signer.as_deref(),
+        Some(key.as_str())
+    );
+    assert!(seal::check(&signed, Some(seal::COMPANY_KEY_SHA256))
+        .unwrap_err()
+        .contains("not the pinned key"));
+    let changed = signed.replacen("(24289, 206000)", "(24289, 206001)", 1);
+    assert!(seal::check(&changed, None).unwrap_err().contains("was changed"));
+    // Change the body and its hash line together: the signature still catches it.
+    let rehashed = seal::seal(seal::body(&changed).unwrap(), None).unwrap();
+    let forged = signed
+        .lines()
+        .take(6)
+        .enumerate()
+        .map(|(i, l)| if i == 1 { rehashed.lines().nth(1).unwrap() } else { l })
+        .collect::<Vec<_>>()
+        .join("\n")
+        + "\n"
+        + seal::body(&changed).unwrap();
+    assert!(seal::check(&forged, None).unwrap_err().contains("does not hold"));
+}
+
+#[test]
+fn the_october_recount_carries_the_same_seal_the_cli_writes() {
+    let october = std::fs::read_to_string(root().join("site/public/recount/october.lean")).unwrap();
+    let checked = typeshi::seal::check(&october, None).unwrap();
+    let body = typeshi::seal::body(&october).unwrap();
+    assert_eq!(typeshi::seal::seal(body, None).unwrap(), october);
+    assert_eq!(checked.sha256, rule::hex(&rule::sha256(body.as_bytes())));
+}

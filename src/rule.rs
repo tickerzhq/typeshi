@@ -1462,6 +1462,64 @@ pub fn count(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<
     Ok(out)
 }
 
+/// A monthly series: its Lean transform and its levels by `YYYY-MM-01`, in thousandths.
+pub type MonthlyLevels = (u8, BTreeMap<String, i128>);
+
+/// For a Lean replay of a BLS rule: its transform (0 figure, 1 change, 2 percent change) and every
+/// monthly level in the release, in thousandths. None for a rule that reads no BLS series.
+pub fn monthly_levels(r: &Rule, text: &str) -> Result<Option<MonthlyLevels>, String> {
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    match r.bls {
+        Some(spec) => Ok(Some((spec.lean_transform(), spec.levels(text)?))),
+        None => Ok(None),
+    }
+}
+
+/// For a Lean replay of a sum rule: one (period, member, exact value) per member and period, after
+/// the counter's own filters, with every period whose members disagree left out, as `count` does.
+pub fn member_rows(r: &Rule, text: &str, since: &str) -> Result<Vec<(String, String, i128)>, String> {
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let rows = if r.json {
+        json_rows(r, text)?
+    } else {
+        csv_rows(r, text)?
+    };
+    let mut periods: BTreeMap<String, (BTreeMap<String, i128>, bool)> = BTreeMap::new();
+    for (period, key, value) in rows {
+        let period: String = period.chars().take(10).collect();
+        let Some(day) = days_from_civil(&period) else { continue };
+        if period.as_str() < since {
+            continue;
+        }
+        if let Cadence::Week(end) = r.cadence {
+            if (day + 4).rem_euclid(7) != end as i64 {
+                continue;
+            }
+        }
+        if matches!(r.cadence, Cadence::Month) && &period[8..10] != "01" {
+            continue;
+        }
+        let key = key.to_uppercase();
+        let Some(v) = exact(&value) else { continue };
+        if key.is_empty() {
+            continue;
+        }
+        let p = periods.entry(period).or_default();
+        match p.0.get(&key) {
+            None => {
+                p.0.insert(key, v);
+            }
+            Some(prev) if *prev != v => p.1 = true,
+            Some(_) => {}
+        }
+    }
+    Ok(periods
+        .into_iter()
+        .filter(|(_, (_, conflict))| !conflict)
+        .flat_map(|(period, (by, _))| by.into_iter().map(move |(k, v)| (period.clone(), k, v)))
+        .collect())
+}
+
 /// The rows of a CSV file as (period, member, value) text, columns found by header name.
 fn csv_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, String> {
     let mut lines = text.lines();

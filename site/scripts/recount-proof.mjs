@@ -47,8 +47,22 @@ end ${name.toUpperCase()}
 `;
 }
 
+/**
+ * The typeshi seal (src/seal.rs): six comment lines, then the replay. The sha256 covers every byte
+ * after them; tickerz.com adds the ML-DSA-65 signature over the same bytes, so the file here is unsigned.
+ */
+export function seal(replay) {
+  return `-- typeshi seal v1: sha256 and ML-DSA-65 (FIPS 204) over every byte after these six lines.
+-- sha256 ${digest(replay)}
+-- context typeshi-lean-replay-v1
+-- public_key_sha256 none
+-- public_key none
+-- signature none
+${replay}`;
+}
+
 export function octoberProof() {
-  return `-- New Orleans, October 2026. Check with Lean 4.8.0.
+  return seal(`-- New Orleans, October 2026. Check with Lean 4.36.0.
 -- A day is an October day of month. The supplied lists contain one day per filing.
 -- Lean checks the tally against all archived readings, including which days are absent.
 -- The source files, JSON parsing, date extraction and hashes are outside this proof.
@@ -60,5 +74,5 @@ set_option maxHeartbeats 8000000
 ${indexProof("perm", "filingdate", 1175, 31)}
 ${indexProof("strpa", "application_date", 117, 25)}
 end NewOrleansOctober2026
-`;
+`);
 }

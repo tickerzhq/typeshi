@@ -16,7 +16,7 @@ pub fn b_to_a(signal: u8) -> Option<u8> {
     REVERSE.get(usize::from(signal)).copied()
 }
 `;
-  const proof = `-- Lean 4.8.0. This checks signal recovery, not route accuracy.
+  const proof = `-- Lean 4.36.0. This checks signal recovery, not route accuracy.
 namespace TypeshiTranslation
 
 def table (a b c d i : Fin 4) : Fin 4 :=

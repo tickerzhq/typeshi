@@ -34,6 +34,8 @@ pub mod proof;
 pub mod remap;
 pub mod rule;
 pub mod scaffold;
+#[cfg(feature = "seal")]
+pub mod seal;
 pub mod sourcemap;
 pub mod transpile;
 

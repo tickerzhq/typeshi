@@ -226,7 +226,8 @@ test("the home stays short: the docs live on their own pages", async ({ page }) 
   const tall = await page.evaluate(() => document.documentElement.scrollHeight);
   // 5,879 px at 1440 and 8,412 px on a phone before Nov 22 2026; about 4,200 and 6,000 on tickerz.com's
   // section system (Nov 24), where the docs are cards and rows that lead to their pages
-  expect(tall).toBeLessThanOrEqual(isPhone(page) ? 6400 : 5000);
+  // Phone 6,400 to 6,450 on Dec 14 2026: the October proof's seal line holds one 44 px control (Check signature).
+  expect(tall).toBeLessThanOrEqual(isPhone(page) ? 6450 : 5000);
   // every section heading on the home leads to its page, as tickerz.com's do
   for (const [name, path] of [["Playground", "/play"], ["Exploits", "/exploits"], ["Tour", "/tour"]] as const) {
     await page.goto("/");

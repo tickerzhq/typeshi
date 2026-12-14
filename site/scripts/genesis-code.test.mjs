@@ -84,7 +84,7 @@ test("execute the emitted Rust on every byte, including the upper three ignored 
 
 const lean = process.env.TYPESHI_LEAN;
 test("Lean verifies every implementation and rejects false predictions and scores", {
-  skip: lean ? false : "Set TYPESHI_LEAN to Lean 4.8.0",
+  skip: lean ? false : "Set TYPESHI_LEAN to Lean 4.36.0",
 }, () => {
   const check = input => spawnSync(lean, ["--stdin"], { input, encoding: "utf8", timeout: 30000 });
   for (const item of cases) {

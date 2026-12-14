@@ -1,11 +1,17 @@
-//! Export the inputs and claims for a Lean replay of a daily row-count rule.
+//! Export the inputs and claims for a Lean replay of a counting rule: daily row counts, sums over
+//! members per period, and monthly series read from a BLS release.
 
-use crate::rule::{count, csv_fields, days_from_civil, hex, sha256, Cadence, Rule};
+use crate::rule::{
+    count, csv_fields, days_from_civil, hex, member_rows, monthly_levels, sha256, Cadence, Rule, EXACT_DIGITS,
+};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 const MODEL: &str = include_str!("../lean/DailyRows.lean");
+const MONTHLY: &str = include_str!("../lean/MonthlySeries.lean");
+const SUMS: &str = include_str!("../lean/PeriodSums.lean");
 const MAX_DATED_ROWS: usize = 512;
+const MAX_MEMBER_ROWS: usize = 2048;
 
 pub struct DailyReplay {
     pub proof: String,
@@ -75,6 +81,132 @@ pub fn daily_rows(rule: &Rule, bytes: &[u8], since: &str, today: &str) -> Result
          theorem readingsAgree : TypeshiDailyRows.ordered datedRows = true ∧\n\
          \x20   TypeshiDailyRows.replay ({since_day}) ({today_day}) datedRows = reported := by\n  decide\n\n\
          end TypeshiReplay"
+    );
+    Ok(DailyReplay {
+        proof: out,
+        readings,
+        rule_hash,
+        code_hash,
+        source_hash,
+    })
+}
+
+/// A Lean replay for any rule it supports: a BLS monthly series, a daily CSV row count, or a sum
+/// over members per period in whole units.
+pub fn replay(rule: &Rule, bytes: &[u8], since: &str, today: &str) -> Result<DailyReplay, String> {
+    let text = String::from_utf8_lossy(bytes);
+    if let Some((transform, levels)) = monthly_levels(rule, &text)? {
+        return monthly(rule, bytes, transform, &levels, since, today);
+    }
+    if rule.count_rows {
+        return daily_rows(rule, bytes, since, today);
+    }
+    sums(rule, bytes, since, today)
+}
+
+/// A month as year * 12 + (month - 1), from `YYYY-MM-DD`.
+fn month_index(date: &str) -> Option<i64> {
+    let year: i64 = date.get(0..4)?.parse().ok()?;
+    let month: i64 = date.get(5..7)?.parse().ok()?;
+    days_from_civil(date)?;
+    Some(year * 12 + month - 1)
+}
+
+fn header(rule: &Rule, bytes: &[u8]) -> (String, String, String) {
+    (rule.hash(), rule.code_hash(), hex(&sha256(bytes)))
+}
+
+fn monthly(
+    rule: &Rule,
+    bytes: &[u8],
+    transform: u8,
+    levels: &std::collections::BTreeMap<String, i128>,
+    since: &str,
+    today: &str,
+) -> Result<DailyReplay, String> {
+    // The counter keeps months whose first day is on or after `since` and whose next month has begun.
+    let since_month = month_index(since).ok_or("invalid start date")? + i64::from(!since.ends_with("-01"));
+    let closed = month_index(today).ok_or("invalid end date")?;
+    let readings = count(rule, &String::from_utf8_lossy(bytes), since, today)?;
+    let (rule_hash, code_hash, source_hash) = header(rule, bytes);
+    let mut out = MONTHLY.to_owned();
+    let pairs: Vec<String> = levels
+        .iter()
+        .map(|(month, level)| Ok(format!("({}, {level})", month_index(month).ok_or("invalid BLS month")?)))
+        .collect::<Result<_, String>>()?;
+    let claims: Vec<String> = readings
+        .iter()
+        .map(|(month, value)| Ok(format!("({}, {value})", month_index(month).ok_or("invalid BLS month")?)))
+        .collect::<Result<_, String>>()?;
+    let _ = writeln!(
+        out,
+        "\nnamespace TypeshiReplay\n\ndef ruleHash : String := \"{rule_hash}\"\n\
+         def codeHash : String := \"{code_hash}\"\n\
+         def sourceHash : String := \"{source_hash}\"\n\
+         def levels : List (Int × Int) := [{}]\n\
+         def reported : List (Int × Int) := [{}]\n\n\
+         set_option maxRecDepth 20000 in\n\
+         theorem readingsAgree : TypeshiMonthly.increasing levels = true ∧\n\
+         \x20   TypeshiMonthly.replay {transform} ({since_month}) ({closed}) levels = reported := by\n  decide\n\n\
+         end TypeshiReplay",
+        pairs.join(", "),
+        claims.join(", ")
+    );
+    Ok(DailyReplay {
+        proof: out,
+        readings,
+        rule_hash,
+        code_hash,
+        source_hash,
+    })
+}
+
+fn sums(rule: &Rule, bytes: &[u8], since: &str, today: &str) -> Result<DailyReplay, String> {
+    if rule.decimals != 0 || rule.still_filling != 0 || rule.all_in == 0 {
+        return Err("Lean replay needs a sum rule with decimals 0 and still_filling 0".into());
+    }
+    let since_day = days_from_civil(since).ok_or("invalid start date")?;
+    let today_day = days_from_civil(today).ok_or("invalid end date")?;
+    let text = String::from_utf8_lossy(bytes);
+    let unit = 10i128.pow(EXACT_DIGITS);
+    let mut rows = vec![];
+    for (period, _, value) in member_rows(rule, &text, since)? {
+        let day = days_from_civil(&period).ok_or("counter returned an invalid date")?;
+        if day >= today_day {
+            continue;
+        }
+        if value % unit != 0 {
+            return Err("Lean replay needs whole-number values".into());
+        }
+        rows.push(format!("({day}, {})", value / unit));
+    }
+    if rows.len() > MAX_MEMBER_ROWS {
+        return Err(format!(
+            "Lean replay supports at most {MAX_MEMBER_ROWS} member rows: pass a later --since"
+        ));
+    }
+    let readings = count(rule, &text, since, today)?;
+    let claims: Vec<String> = readings
+        .iter()
+        .map(|(period, value)| Ok(format!("({}, {value})", days_from_civil(period).ok_or("invalid date")?)))
+        .collect::<Result<_, String>>()?;
+    let (rule_hash, code_hash, source_hash) = header(rule, bytes);
+    let mut out = SUMS.to_owned();
+    let _ = writeln!(
+        out,
+        "\nnamespace TypeshiReplay\n\ndef ruleHash : String := \"{rule_hash}\"\n\
+         def codeHash : String := \"{code_hash}\"\n\
+         def sourceHash : String := \"{source_hash}\"\n\
+         def rows : List (Int × Int) := [{}]\n\
+         def reported : List (Int × Int) := [{}]\n\n\
+         set_option maxRecDepth 20000 in\n\
+         set_option maxHeartbeats 5000000 in\n\
+         theorem readingsAgree : TypeshiPeriodSums.ordered rows = true ∧\n\
+         \x20   TypeshiPeriodSums.replay ({since_day}) ({today_day}) {} rows = reported := by\n  decide\n\n\
+         end TypeshiReplay",
+        rows.join(", "),
+        claims.join(", "),
+        rule.all_in
     );
     Ok(DailyReplay {
         proof: out,

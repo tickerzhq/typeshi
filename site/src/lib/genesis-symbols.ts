@@ -39,7 +39,7 @@ export function compact(era: Era) {
 
   const symbols = witnesses.length;
   read.length = 8 * symbols;
-  const proof = `-- Genesis / Lean 4.8.0. One frozen sender and receiver.
+  const proof = `-- Genesis / Lean 4.36.0. One frozen sender and receiver.
 namespace GenesisSymbols
 
 def originalSend : List Nat := [${original.send.join(", ")}]

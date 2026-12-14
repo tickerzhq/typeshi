@@ -59,3 +59,23 @@ test("replay the monthly Tickerz readings with the four economic counters", asyn
   await expect(row("CORECPI")).toHaveAttribute("href", "https://tickerz.com/x/corecpi");
   await expect(economy.getByRole("link", { name: "BLS data" })).toHaveAttribute("href", "/recount/bls.json");
 });
+
+test("the October proof shows its Lean check and hash, and checks its signature only when asked", async ({ page }) => {
+  // Never reach tickerz.com from a test: answer for it.
+  let answer: { status: number; body?: unknown } = { status: 404 };
+  await page.route("https://tickerz.com/**", (route) =>
+    route.fulfill({ status: answer.status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(answer.body ?? {}) }));
+  await page.goto("/");
+  const panel = page.getByRole("tabpanel", { name: "Tickerz" });
+  await expect(panel).toContainText("Lean 4.36.0: no warnings");
+  await expect(panel.locator("code[title]")).toHaveAttribute("title", /^[0-9a-f]{64}$/);
+  await expect(panel.getByRole("link", { name: "Signed file" })).toHaveAttribute("href", "https://tickerz.com/api/typeshi/replays/october?as=lean");
+  await panel.getByRole("button", { name: "Check signature" }).click();
+  await expect(panel).toContainText("tickerz.com did not answer");
+  answer = {
+    status: 200,
+    body: { pq: { context: "typeshi-lean-replay-v1", message_sha256: "0".repeat(64), public_key: "AA==", public_key_sha256: "0".repeat(64), signature: "AA==" } },
+  };
+  await panel.getByRole("button", { name: "Try again" }).click();
+  await expect(panel).toContainText("The signature does not hold for this file");
+});

@@ -37,7 +37,7 @@ npm run wasm        # rebuild the browser compiler, then sync
 `.github/workflows/ci.yml`, on every PR to main and every push to main:
 
 - `fmt, clippy, test`: `cargo fmt --all --check`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo test --locked`, then `node --experimental-strip-types tests/rules/count.test.mts` (the generated TypeScript counter on the real file).
-- `lean row replay`: generate a proof with the native CLI, check it in Lean 4.8.0 and verify a changed report fails.
+- `lean row replay`: generate a proof with the native CLI, check it in Lean 4.36.0 (the version in `lean-toolchain`) and verify a changed report fails, then `scripts/lean-check.sh` checks every committed `.lean` file with no warnings and the job fails if `replays/checks.json` differs.
 - `msrv (1.85)`: `cargo check --locked --all-targets` on Rust 1.85, so no newer language or library features.
 - `anchor (1.2)`: `cargo check --locked --manifest-path examples/trenches/Cargo.toml`, so the Rust typeshi writes for every example compiles against the real Anchor 1.2 crates, then the tests of the settlement program a `no_cap` rule writes. A new macro belongs in an example.
 - `site (wasm, build, e2e)`: `cargo test --locked --manifest-path site/wasm/Cargo.toml`, then in `site/`: `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, `npm run e2e`.
@@ -51,6 +51,7 @@ Every cargo step uses `--locked`, so commit `Cargo.lock` (and `site/wasm/Cargo.l
 
 ## Generated files: regenerate, never hand edit
 
+- `replays/*.lean`: written by `scripts/replays.sh`; `replays/checks.json` by `scripts/lean-check.sh`. Tests fail when either is stale.
 - `examples/**/src/lib.rs`: written from the `lib.shi` beside it by `cargo run -- build examples/trenches --emit-only`. A test fails when one is stale.
 - `rules/<name>/` (`RULE.md`, `rule.json`, `count.ts`) and `examples/trenches/programs/<ticker>_settle/`: written from `rules/<name>.shi` by `typeshi rule --emit ...` (the commands are in `docs/rules.md`, Regenerating). A test fails when one is stale. `tests/fixtures/rules/` holds the source file and the published record as read on 2026-12-07: refresh them together, never by hand.
 - `site/public/typeshi.wasm` and `site/src/wasm/`: written by `npm run wasm`. When the compiler changes, rebuild and commit them with `site/src/generated/`, or the site keeps running the old compiler.

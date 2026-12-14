@@ -14,7 +14,7 @@ The Forecast check uses a separate Virgil snapshot from public/data/virgil-trans
 
 ## Independent use
 
-Run these commands in this directory with Python 3.12 and Lean 4.12.0 on PATH as needed.
+Run these commands in this directory with Python 3.12 and Lean 4.36.0 on PATH as needed.
 
     python agent.py scores.csv example.json
     python agent.py scores.csv > new.json

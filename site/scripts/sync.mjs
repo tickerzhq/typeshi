@@ -26,7 +26,17 @@ if (!existsSync(join(repo, "src/transpile.rs"))) {
 }
 
 const read = (p) => readFileSync(join(repo, p), "utf8");
-writeFileSync(join(site, "public/recount/october.lean"), octoberProof());
+const october = octoberProof();
+writeFileSync(join(site, "public/recount/october.lean"), october);
+// The Lean check on record for the October proof (replays/checks.json, written by scripts/lean-check.sh), shown
+// beside the file only while it is the file Lean checked.
+{
+  const record = JSON.parse(read("replays/checks.json"));
+  const entry = record.checked.find((c) => c.path === "site/public/recount/october.lean");
+  const sha = createHash("sha256").update(october).digest("hex");
+  const seal = { lean: entry?.sha256 === sha ? record.lean : null, sha256: october.split("\n")[1].slice("-- sha256 ".length) };
+  writeFileSync(join(site, "src/generated/seal.json"), JSON.stringify(seal, null, 2) + "\n");
+}
 for (const name of ["jobs", "unemp", "cpi", "corecpi"]) {
   copyFileSync(join(repo, "rules", name, "count.ts"), join(site, "src/generated/recount", name + ".count.ts"));
 }

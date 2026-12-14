@@ -86,7 +86,17 @@ impl Series {
         }
     }
 
-    pub fn count(self, rule: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<String, i64>, String> {
+    /// The Lean replay's transform: 0 the published figure, 1 the change, 2 the percent change.
+    pub fn lean_transform(self) -> u8 {
+        match self.transform {
+            Transform::Rate => 0,
+            Transform::Payroll => 1,
+            Transform::PriceChange => 2,
+        }
+    }
+
+    /// Every monthly level in the release, `YYYY-MM-01` to thousandths, as the counter reads them.
+    pub fn levels(self, text: &str) -> Result<BTreeMap<String, i128>, String> {
         let doc = Doc::parse(text)?;
         if field(&doc, "status").and_then(Doc::as_member).as_deref() != Some("REQUEST_SUCCEEDED") {
             return Err("bls_request_failed".into());
@@ -130,6 +140,11 @@ impl Series {
                 return Err("bls_conflicting_levels".into());
             }
         }
+        Ok(levels)
+    }
+
+    pub fn count(self, rule: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<String, i64>, String> {
+        let levels = self.levels(text)?;
         let mut out = BTreeMap::new();
         for (period, &level) in &levels {
             if period.as_str() < since || !is_over(rule, period, today) {

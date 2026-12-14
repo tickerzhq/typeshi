@@ -28,8 +28,8 @@ theorem tally_conserves_rows (day : Int) (count : Nat) (dates : List Int) :
   | nil => simp [tally, total]
   | cons date dates ih =>
     by_cases same : (date == day) = true
-    · simp [tally, same, ih, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
-    · simp [tally, same, total, ih, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+    · simp [tally, same, ih, Nat.add_comm, Nat.add_left_comm]
+    · simp [tally, same, total, ih, Nat.add_comm]
 
 /-- Replay all reported days from `since` up to but excluding `today`. -/
 def replay (since today : Int) (datedRows : List Int) : List (Int × Nat) :=
