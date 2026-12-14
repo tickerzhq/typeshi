@@ -130,7 +130,7 @@ pub fn transpile(src: &str, opts: &Options) -> Result<Output, Vec<Diag>> {
             )]);
         }
     };
-    let toks: Vec<TokenTree> = ts.into_iter().collect();
+    let toks: Vec<TokenTree> = crate::dialect::canonical(ts).into_iter().collect();
     let mut cx = Cx::new(src, opts);
     cx.anchor = toks.first().map(|t| t.span());
     let out = cx.run(&toks);
@@ -1447,7 +1447,10 @@ impl<'a> Cx<'a> {
             let to = end.min(lines.len());
             let said = lines[from..to].iter().any(|l| {
                 l.find("//")
-                    .map(|i| l[i..].to_ascii_lowercase().contains("not financial advice"))
+                    .map(|i| {
+                        let c = l[i..].to_ascii_lowercase();
+                        crate::dialect::MOVES_MONEY.iter().any(|m| c.contains(m))
+                    })
                     .unwrap_or(false)
             });
             if !said {

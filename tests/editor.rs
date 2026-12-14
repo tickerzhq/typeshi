@@ -131,6 +131,14 @@ fn grammar_knows_the_slang() {
 }
 
 #[test]
+fn grammar_knows_the_plain_dialect() {
+    let raw = std::fs::read_to_string(root().join("editors/vscode/syntaxes/typeshi.tmLanguage.json")).unwrap();
+    for (plain, _, _) in typeshi::dialect::WORDS {
+        assert!(raw.contains(plain), "the grammar doesn't know the plain word `{plain}`");
+    }
+}
+
+#[test]
 fn extension_wires_up_shi_files() {
     let p = json("editors/vscode/package.json");
     let lang = &p["contributes"]["languages"][0];

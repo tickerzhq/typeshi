@@ -1,0 +1,109 @@
+//! The plain dialect is the same language. Every `.shi` the repository ships, rewritten in plain
+//! words, must compile to byte-identical Rust, or be refused with exactly the same checks.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use typeshi::dialect::{canonical, to_plain, WORDS};
+use typeshi::{transpile, Options};
+
+fn shi_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    for entry in fs::read_dir(dir).unwrap() {
+        let p = entry.unwrap().path();
+        let name = p.file_name().unwrap().to_string_lossy().to_string();
+        if p.is_dir() && !matches!(name.as_str(), "target" | "node_modules" | ".git" | "site") {
+            shi_files(&p, out);
+        } else if name.ends_with(".shi") {
+            out.push(p);
+        }
+    }
+}
+
+fn verdict(src: &str) -> Result<String, Vec<String>> {
+    match transpile(src, &Options::default()) {
+        Ok(o) => Ok(o.rust),
+        Err(d) => {
+            let mut codes: Vec<String> = d
+                .iter()
+                .filter(|x| x.is_error())
+                .map(|x| {
+                    format!(
+                        "{}:{}",
+                        x.line,
+                        x.code.map(str::to_string).unwrap_or_else(|| x.msg.clone())
+                    )
+                })
+                .collect();
+            codes.sort();
+            Err(codes)
+        }
+    }
+}
+
+#[test]
+fn every_shipped_program_compiles_the_same_in_plain_words() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = vec![];
+    for dir in ["examples", "docs", "tests/fixtures"] {
+        shi_files(&root.join(dir), &mut files);
+    }
+    assert!(files.len() >= 20, "only {} .shi files found", files.len());
+    let (mut same, mut refused) = (0, 0);
+    for f in &files {
+        let src = fs::read_to_string(f).unwrap();
+        if !src.contains("stealth_launch") {
+            continue;
+        }
+        let plain = to_plain(&src).unwrap();
+        assert_ne!(plain, src, "{}: nothing changed", f.display());
+        let (a, b) = (verdict(&src), verdict(&plain));
+        if a != b {
+            let (x, y) = (format!("{a:?}"), format!("{b:?}"));
+            let at = x.chars().zip(y.chars()).take_while(|(p, q)| p == q).count();
+            let near = |s: &str| s.chars().skip(at.saturating_sub(80)).take(200).collect::<String>();
+            panic!(
+                "{}: the dialects disagree\nslang: {}\nplain: {}",
+                f.display(),
+                near(&x),
+                near(&y)
+            );
+        }
+        if a.is_ok() {
+            same += 1;
+        } else {
+            refused += 1;
+        }
+    }
+    assert!(same >= 5 && refused >= 8, "{same} compiled, {refused} refused");
+}
+
+#[test]
+fn plain_words_are_names_everywhere_else() {
+    // `program`, `account`, `errors` and `unit` as variables, fields and types stay what they are.
+    let src = r#"
+        declare_id!("Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS");
+        program names {
+            account Book { unit: u64, errors: u64, program: u64 }
+            accounts Touch {
+                #[account(mut)]
+                book: Account<Book>,
+            }
+            instruction fn touch(ctx, unit: u64) -> Result<()> {
+                let errors = get!(book.errors);
+                if errors > unit { set!(book.program = unit); } else { add!(book.unit, unit); }
+                Ok(())
+            }
+        }
+    "#;
+    let out = transpile(src, &Options::default()).unwrap_or_else(|d| panic!("{d:?}"));
+    assert!(out.rust.contains("pub unit: u64"), "{}", out.rust);
+    assert!(out.rust.contains("pub mod names"), "{}", out.rust);
+}
+
+#[test]
+fn every_plain_word_reaches_a_word_the_compiler_knows() {
+    for (plain, slang, _) in WORDS {
+        assert_ne!(plain, slang);
+        let ts: proc_macro2::TokenStream = slang.parse().unwrap();
+        assert_eq!(canonical(ts).to_string(), slang, "slang must pass through unchanged");
+    }
+}

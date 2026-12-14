@@ -4,6 +4,12 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Plain dialect
+
+- Every keyword has a plain form: `program`, `account`, `accounts`, `unit`, `price`, `instruction fn`, `transfer!`, `require!`, `get!`, `set!`, `add!`, `#[mints]`, `#[owed]`, and Rust's own `if`, `else`, `>`, `Result<()>`, `Ok(())`. Slang and plain words compile to the same Rust and can share a file.
+- `typeshi plain <file>` rewrites a program in the plain dialect. `tests/dialect.rs` requires byte-identical Rust and identical refusals for every program and exploit in the repository.
+- `// moves money` works where `// not financial advice` does.
+
 ### Exploit benchmark
 
 - Every exploit in `docs/exploits` has a fixed version in `docs/exploits/fixed` that must compile with no error, so a refusal cannot come from a check that refuses everything.

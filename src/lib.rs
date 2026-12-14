@@ -28,6 +28,7 @@
 
 pub mod banter;
 pub mod diag;
+pub mod dialect;
 pub mod guard;
 pub mod policy;
 pub mod proof;

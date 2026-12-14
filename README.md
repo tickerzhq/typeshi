@@ -57,6 +57,8 @@ node bench/native/optimize.mjs --emit vault > vault.shi
 typeshi expand vault.shi
 ```
 
+The same run rewrites the 13 fixtures in the [plain dialect](#plain-dialect) with the compiler's own rewrite and compiles both. All 13 agree: identical Rust for the six accepted programs, the same check for the seven rejected ones. The plain sources are 3.1% smaller in bytes (7,287 against 7,517) and use 5.2% fewer o200k model tokens (1,946 against 2,052), though 2.6% more lexical tokens, because `Ok(())` and `Result<()>` carry more punctuation than `were_so_back!()` and `W`.
+
 ## Build a Solana program
 
 ```sh
@@ -246,6 +248,7 @@ That is real rustc output against Anchor 1.2, kept in [`tests/fixtures/rustc`](t
 | `typeshi test [dir]` | build, `cargo test`, then a verdict |
 | `typeshi check [dir]` | typeshi's own checks. No Anchor, writes nothing. Built for CI |
 | `typeshi expand <file>` | print the Rust a `.shi` turns into |
+| `typeshi plain <file>` | the same program in the plain dialect. Same Rust, same checks |
 | `typeshi allowance <file>` | every `pocket_money` in the file as wallet policy JSON. `--to cdp`, `turnkey` or `privy` for one |
 | `typeshi rule <file>` | a `no_cap` counting rule in plain English with its hash. `--emit json`, `hash`, `ts`, `anchor` or `manifest` for the other targets |
 | `typeshi count <file> <data>` | count a CSV or JSON source file under a `no_cap` rule: one line per closed period. `--since`, `--today`, `--json`, `--emit lean` for daily CSV row counts |
@@ -264,6 +267,39 @@ That is real rustc output against Anchor 1.2, kept in [`tests/fixtures/rustc`](t
 | `--leverage 100x` | prints "compiling 100x faster". Opt in: a 1 in 100 chance of "liquidated." Max 125x |
 
 Also: every successful build prints a fake market cap that is down since you started typing, and `cortisol: N CU`, the most compute any program used in your last `typeshi test` (goated, mid, or it's over). All tests passing on the first ever run: "this is a honeypot." [`hooks/commit-msg`](hooks/commit-msg) rejects commit messages that don't start with gm, wagmi or "it's so over".
+
+## Plain dialect
+
+Every program also reads in plain words. The compiler takes either, or both in one file, and produces the same Anchor Rust. `cargo test` rewrites every program and every exploit in this repository in the plain dialect and requires byte-identical Rust and identical refusals ([tests/dialect.rs](tests/dialect.rs)). `typeshi plain lib.shi` does the rewrite.
+
+```rust
+program vault {
+    unit USDC = 6;
+
+    // moves money
+    instruction fn withdraw(ctx, amount: USDC) -> Result<()> {
+        require!(amount <= get!(position.usdc), "you can't withdraw what you don't have");
+        set!(position.usdc = get!(position.usdc) - amount);
+        transfer!(vault_tokens => to, amount, vault);
+        Ok(())
+    }
+}
+```
+
+| plain | typeshi |
+|---|---|
+| `program` / `account` / `accounts` / `event` / `errors` | `stealth_launch` / `frame` / `cap_table` / `alpha_leak` / `cope` |
+| `unit USDC = 6;` / `price SOL_USDC = 8 USDC / SOL;` | `ticker` |
+| `rule` / `allowance` / `type` / `const` | `no_cap` / `pocket_money` / `type_shi` / `deadass` |
+| `instruction fn` / `entry fn` / `internal fn` | `lock_in fn` / `ape fn` / `few_understand fn` |
+| `declare_id!` / `transfer!` / `transfer_lamports!` / `mint!` / `burn!` | `gm!` / `send_it!` / `full_send!` / `printer_go_brrr!` / `lp_burned!` |
+| `get!` / `set!` / `add!` / `lamports!` / `log!` | `per_my_last_email!` / `mark_to_market!` / `number_go_up!` / `bags!` / `probably_nothing!` |
+| `require!` / `forbid!` / `not_before!` / `not_after!` / `fail!` | `trust_me_bro!` / `margin_call!` / `wen!` / `touch_grass!` / `its_so_over!` |
+| `#[mints]` / `#[owed]` / `#[immutable]` | `#[printer_go_brrr]` / `#[iou]` / `#[on_god]` |
+| `if` / `else` / `>` / `true` / `false` / `Result<()>` / `Ok(())` / `init` / `close` | Rust as written |
+| `// moves money` | `// not financial advice` |
+
+A plain word is a keyword only where it starts an item, a fn, a macro call or an attribute. Anywhere else it stays a name, so a field called `unit` or a variable called `errors` still works.
 
 ## Keywords
 

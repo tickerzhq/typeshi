@@ -1901,7 +1901,7 @@ pub fn is_over(r: &Rule, period: &str, today: &str) -> bool {
 /// Every `no_cap` rule in a source file.
 pub fn from_source(src: &str) -> Result<Vec<Rule>, Vec<Diag>> {
     let toks: Vec<TokenTree> = match src.parse::<TokenStream>() {
-        Ok(t) => t.into_iter().collect(),
+        Ok(t) => crate::dialect::canonical(t).into_iter().collect(),
         Err(e) => return Err(vec![Diag::error(format!("this doesn't tokenize: {e}"), 0, 0, 1, "")]),
     };
     let mut found = vec![];

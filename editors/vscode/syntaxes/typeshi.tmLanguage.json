@@ -75,7 +75,7 @@
       "patterns": [
         {
           "name": "keyword.other.attribute.typeshi",
-          "match": "\\b(on_god|tokenmaxx|vc_backed|printer_go_brrr|iou)\\b"
+          "match": "\\b(on_god|tokenmaxx|vc_backed|printer_go_brrr|iou|mints|owed|immutable)\\b"
         },
         {
           "name": "keyword.other.constraint.typeshi",
@@ -144,7 +144,7 @@
         },
         {
           "name": "support.function.macro.typeshi",
-          "match": "\\b(per_my_last_email|probably_nothing|hostile_takeover|printer_go_brrr|funds_are_safu|mark_to_market|freeze_revoked|bonding_curve|this_is_fine|were_so_back|trust_me_bro|number_go_up|mint_revoked|its_so_over|margin_call|touch_grass|liquidated|aura_farm|looksmaxx|full_send|lp_burned|send_it|bundled|layoffs|seethe|ascend|fired|rekt|hodl|fren|bags|wen|bps|mew|gm)!"
+          "match": "\\b(transfer_lamports|not_before|declare_id|not_after|lamports|transfer|require|forbid|mint|burn|fail|get|set|add|log|per_my_last_email|probably_nothing|hostile_takeover|printer_go_brrr|funds_are_safu|mark_to_market|freeze_revoked|bonding_curve|this_is_fine|were_so_back|trust_me_bro|number_go_up|mint_revoked|its_so_over|margin_call|touch_grass|liquidated|aura_farm|looksmaxx|full_send|lp_burned|send_it|bundled|layoffs|seethe|ascend|fired|rekt|hodl|fren|bags|wen|bps|mew|gm)!"
         },
         {
           "name": "entity.name.function.macro.typeshi",
@@ -155,7 +155,7 @@
     "declarations": {
       "patterns": [
         {
-          "match": "\\b(stealth_launch)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "\\b(stealth_launch|program)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
               "name": "keyword.declaration.program.typeshi"
@@ -166,7 +166,7 @@
           }
         },
         {
-          "match": "\\b(no_cap)\\s+([A-Za-z_][A-Za-z0-9_.]*)",
+          "match": "\\b(no_cap|rule)\\s+([A-Za-z_][A-Za-z0-9_.]*)",
           "captures": {
             "1": {
               "name": "keyword.declaration.rule.typeshi"
@@ -185,7 +185,7 @@
           }
         },
         {
-          "match": "\\b(pocket_money)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "\\b(pocket_money|allowance)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
               "name": "keyword.declaration.allowance.typeshi"
@@ -196,7 +196,7 @@
           }
         },
         {
-          "match": "\\b(frame|term_sheet|cap_table|alpha_leak)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "\\b(frame|term_sheet|cap_table|alpha_leak|accounts|account|event)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
               "name": "keyword.declaration.struct.typeshi"
@@ -207,7 +207,7 @@
           }
         },
         {
-          "match": "\\b(type_shi|deadass|ticker)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "\\b(type_shi|deadass|ticker|unit|price)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
               "name": "keyword.declaration.typeshi"
@@ -218,7 +218,7 @@
           }
         },
         {
-          "match": "\\b(lock_in|ape|few_understand)\\s+(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "\\b(lock_in|ape|few_understand|instruction|entry|internal)\\s+(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
               "name": "storage.modifier.typeshi"
@@ -255,7 +255,7 @@
         },
         {
           "name": "keyword.declaration.typeshi",
-          "match": "\\bcope\\b"
+          "match": "\\b(cope|errors)\\b(?=\\s*\\{)"
         }
       ]
     },

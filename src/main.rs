@@ -26,6 +26,7 @@ usage:
   typeshi test [dir]       build, then `cargo test`, then a verdict
   typeshi check [dir]      typeshi's own checks only. no anchor, no writes. fast, for CI
   typeshi expand <file>    print the Rust a .shi file turns into
+  typeshi plain <file>     the same program in the plain dialect: same Rust, same checks
   typeshi explain [code]   what a check catches, the exploit behind it, the fix (e.g. SHI001)
   typeshi allowance <file> an agent's pocket_money as wallet policy JSON: Coinbase CDP, Turnkey, Privy
   typeshi rule <file>      a no_cap counting rule in plain English, with its hash (--emit for the rest)
@@ -286,6 +287,26 @@ fn run() -> i32 {
             Some(f) => cmd_expand(&out, Path::new(f), &flags),
             None => {
                 eprintln!("error: expand what, ser? `typeshi expand lib.shi`");
+                NGMI
+            }
+        },
+        "plain" => match pos.get(1).map(std::fs::read_to_string) {
+            Some(Ok(src)) => match typeshi::dialect::to_plain(&src) {
+                Ok(p) => {
+                    print!("{p}");
+                    0
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    NGMI
+                }
+            },
+            Some(Err(e)) => {
+                eprintln!("error: {e}");
+                NGMI
+            }
+            None => {
+                eprintln!("error: plain what? `typeshi plain lib.shi`");
                 NGMI
             }
         },

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { transpile } from "../../site/src/wasm/typeshi_wasm.js";
 import { CORPUS, NEGATIVES, PROGRAM_ID, codeView, renderCode } from "./tree.mjs";
-import { optimizeSource, study } from "./optimize.mjs";
+import { dialects, optimizeSource, study } from "./optimize.mjs";
 
 const original = codeView("n0");
 const rust = source => {
@@ -32,6 +32,14 @@ test("the full native search reproduces the 13-fixture study", () => {
   for (const tree of CORPUS) {
     assert.equal(rust(renderCode(tree, result.shortest)), rust(renderCode(tree, original)));
   }
+});
+
+test("the plain dialect compiles every fixture the same, through the compiler's own rewrite", () => {
+  const result = dialects();
+  assert.equal(result.fixtures, 13);
+  assert.equal(result.agree, 13);
+  assert.deepEqual(result.slang, { sourceBytes: 7517, lexicalTokens: 1676 });
+  assert.deepEqual(result.plain, { sourceBytes: 7287, lexicalTokens: 1719 });
 });
 
 test("an individual program keeps its own logging and account order", () => {

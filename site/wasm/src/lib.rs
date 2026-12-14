@@ -141,6 +141,15 @@ pub fn lean_replay(src: &str, csv: &str, since: &str, today: &str) -> String {
 }
 
 /// The escalating verdict after `streak` failed builds in a row.
+/// The same program in the plain dialect: `{"ok":true,"plain":"..."}`, or `{"ok":false,"error":"..."}`.
+#[wasm_bindgen]
+pub fn plain(src: &str) -> String {
+    match typeshi::dialect::to_plain(src) {
+        Ok(p) => format!("{{\"ok\":true,\"plain\":{}}}", esc(&p)),
+        Err(e) => format!("{{\"ok\":false,\"error\":{}}}", esc(&e)),
+    }
+}
+
 #[wasm_bindgen]
 pub fn escalation(streak: u32) -> String {
     typeshi::banter::escalation(streak as u64).to_string()

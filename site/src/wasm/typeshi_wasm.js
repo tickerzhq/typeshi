@@ -16,7 +16,6 @@ export function banned() {
 }
 
 /**
- * The escalating verdict after `streak` failed builds in a row.
  * @param {number} streak
  * @returns {string}
  */
@@ -103,6 +102,27 @@ export function lean_replay(src, csv, since, today) {
         return getStringFromWasm0(ret[0], ret[1]);
     } finally {
         wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+    }
+}
+
+/**
+ * The escalating verdict after `streak` failed builds in a row.
+ * The same program in the plain dialect: `{"ok":true,"plain":"..."}`, or `{"ok":false,"error":"..."}`.
+ * @param {string} src
+ * @returns {string}
+ */
+export function plain(src) {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        const ptr0 = passStringToWasm0(src, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.plain(ptr0, len0);
+        deferred2_0 = ret[0];
+        deferred2_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
     }
 }
 
