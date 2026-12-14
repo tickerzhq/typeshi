@@ -1,0 +1,63 @@
+/* Slang or plain: one pill holding two words, the chosen one on a raised tint. Mono, like the
+   other things you would type (--gigamaxx, file names). */
+.switch {
+  display: inline-flex;
+  flex: none;
+  align-items: stretch;
+  gap: 2px;
+  height: var(--size-control);
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+}
+
+.option {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-xs);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: var(--weight-medium) var(--step-code) / 1 var(--font-mono);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+.option:hover {
+  color: var(--text-primary);
+  background: var(--overlay-hover);
+}
+.option:active {
+  transform: scale(0.97);
+}
+.option[aria-checked="true"] {
+  color: var(--text-primary);
+  background: var(--overlay-strong);
+}
+.option:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+.option:disabled:active {
+  transform: none;
+}
+
+/* On a touch screen each word is a whole 44 px target: the ring is drawn inside, with no inset. */
+@media (pointer: coarse) {
+  .switch {
+    height: auto;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+  .option {
+    height: var(--size-target);
+  }
+}

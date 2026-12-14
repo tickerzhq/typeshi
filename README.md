@@ -57,6 +57,8 @@ node bench/native/optimize.mjs --emit vault > vault.shi
 typeshi expand vault.shi
 ```
 
+The same run rewrites the 13 fixtures in the [plain dialect](#plain-dialect) with the compiler's own rewrite and compiles both. All 13 agree: identical Rust for the six accepted programs, the same check for the seven rejected ones. The plain sources are 3.1% smaller in bytes (7,287 against 7,517) and use 5.2% fewer o200k model tokens (1,946 against 2,052), though 2.6% more lexical tokens, because `Ok(())` and `Result<()>` carry more punctuation than `were_so_back!()` and `W`.
+
 ## Counting rules
 
 A number a market settles on is counted under a rule, and that rule usually lives in four places that drift: the words a venue quotes, the code that counts, the recount anyone can run, and the contract that pays. A `no_cap` block is all four in one file:
@@ -94,6 +96,8 @@ For a daily CSV `count rows` rule, `typeshi count rule.shi data.csv --emit lean`
 | `typeshi count <file> <data>` | count a CSV or JSON source file under a `no_cap` rule: one line per closed period. `--since`, `--today`, `--json`, `--emit lean` for daily CSV row counts |
 | `typeshi verify <replay>` | check a sealed Lean replay's sha256 and ML-DSA-65 signature |
 | `typeshi expand <file>` | print the Rust a `.shi` turns into |
+| `typeshi plain <file>` | the same program in the plain dialect. Same Rust, same checks |
+| `typeshi slang <file>` | a plain program back in the slang. Same Rust, same checks |
 | `typeshi check [dir]` | typeshi's own checks. Writes nothing. Built for CI (`--json`, `--locked`) |
 
 The Solana commands (`new`, `build`, `test`, `allowance`, `fud`) are listed under [History](#history-where-typeshi-started).
@@ -135,6 +139,7 @@ typeshi began as a Solana language written in crypto slang, whose compiler refus
 |---|---|
 | [The tour](https://typeshi.tickerz.com/tour) | 25 short lessons in five chapters, each checked by the real compiler as you type |
 | [The playground](https://typeshi.tickerz.com/play) | write typeshi, see the Anchor Rust, share a link (the code rides in the URL) |
+| [`docs/plain.md`](docs/plain.md) | the plain dialect: every word, where it counts, how to migrate, and the tests that prove it compiles to the same Rust |
 | [Exploits](https://typeshi.tickerz.com/exploits) | eight real incidents rewritten in typeshi, none of which compile |
 | [`degen_desk.shi`](examples/trenches/programs/degen_desk/src/lib.shi) | every keyword in one program, with the Rust it becomes next to it |
 
@@ -299,6 +304,8 @@ That is real rustc output against Anchor 1.2, kept in [`tests/fixtures/rustc`](t
 | `typeshi test [dir]` | build, `cargo test`, then a verdict |
 | `typeshi check [dir]` | typeshi's own checks. No Anchor, writes nothing. Built for CI |
 | `typeshi expand <file>` | print the Rust a `.shi` turns into |
+| `typeshi plain <file>` | the same program in the plain dialect. Same Rust, same checks |
+| `typeshi slang <file>` | a plain program back in the slang. Same Rust, same checks |
 | `typeshi allowance <file>` | every `pocket_money` in the file as wallet policy JSON. `--to cdp`, `turnkey` or `privy` for one |
 | `typeshi rule <file>` | a `no_cap` counting rule in plain English with its hash. `--emit json`, `hash`, `ts`, `anchor` or `manifest` for the other targets |
 | `typeshi count <file> <data>` | count a CSV or JSON source file under a `no_cap` rule: one line per closed period. `--since`, `--today`, `--json`, `--emit lean` for daily CSV row counts |
@@ -321,6 +328,39 @@ Also: every successful build prints a fake market cap that is down since you sta
 ## How the Solana compiler works
 
 For Solana, typeshi rewrites the slang into plain Anchor. The output is ordinary Rust that you can read, audit and build with stock Anchor. For code that holds money on a public chain, that matters: the code that runs is the code you can see. rustc's errors are mapped back to the `.shi` line that caused them.
+
+## Plain dialect
+
+Every program also reads in plain words. The compiler takes either, or both in one file, and produces the same Anchor Rust. `cargo test` rewrites every program and every exploit in this repository in the plain dialect and requires byte-identical Rust and identical refusals ([tests/dialect.rs](tests/dialect.rs)). `typeshi plain lib.shi` does the rewrite, and `typeshi slang lib.shi` undoes it: every program in the repository comes back from the round trip to the same Rust. The full reference, with where each word counts and how to migrate: [`docs/plain.md`](docs/plain.md).
+
+```rust
+program vault {
+    unit USDC = 6;
+
+    // moves money
+    instruction fn withdraw(ctx, amount: USDC) -> Result<()> {
+        require!(amount <= get!(position.usdc), "you can't withdraw what you don't have");
+        set!(position.usdc = get!(position.usdc) - amount);
+        transfer!(vault_tokens => to, amount, vault);
+        Ok(())
+    }
+}
+```
+
+| plain | typeshi |
+|---|---|
+| `program` / `account` / `accounts` / `event` / `errors` | `stealth_launch` / `frame` / `cap_table` / `alpha_leak` / `cope` |
+| `unit USDC = 6;` / `price SOL_USDC = 8 USDC / SOL;` | `ticker` |
+| `rule` / `allowance` / `pub type` / `pub const` | `no_cap` / `pocket_money` / `type_shi` / `deadass` |
+| `instruction fn` / `entry fn` / `internal fn` | `lock_in fn` / `ape fn` / `few_understand fn` |
+| `declare_id!` / `transfer!` / `transfer_lamports!` / `mint!` / `burn!` | `gm!` / `send_it!` / `full_send!` / `printer_go_brrr!` / `lp_burned!` |
+| `get!` / `set!` / `add!` / `lamports!` / `log!` | `per_my_last_email!` / `mark_to_market!` / `number_go_up!` / `bags!` / `probably_nothing!` |
+| `require!` / `forbid!` / `not_before!` / `not_after!` / `fail!` | `trust_me_bro!` / `margin_call!` / `wen!` / `touch_grass!` / `its_so_over!` |
+| `#[mints]` / `#[owed]` / `#[immutable]` | `#[printer_go_brrr]` / `#[iou]` / `#[on_god]` |
+| `if` / `else` / `>` / `true` / `false` / `Result<()>` / `Ok(())` / `init` / `close` | Rust as written |
+| `// moves money` | `// not financial advice` |
+
+A plain word is a keyword only where it starts an item, a fn, a macro call or an attribute. Anywhere else it stays a name, so a field called `unit`, a variable called `errors` or a `mint != expected` still works, and so does a path like `anchor_lang::prelude::require!`. A bare `const` or `type` is Rust's own, in either dialect.
 
 ## Keywords
 

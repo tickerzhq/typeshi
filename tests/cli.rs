@@ -364,3 +364,24 @@ fn allowance_prints_a_wallet_policy_and_refuses_a_blank_check() {
         text(&o.stdout)
     );
 }
+
+#[test]
+fn plain_and_slang_rewrite_a_file_both_ways() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let lib = "examples/trenches/programs/degen_desk/src/lib.shi";
+    let slang = std::fs::read_to_string(root.join(lib)).unwrap();
+    let plain = typeshi(root, &["plain", lib]);
+    assert!(plain.status.success(), "{}", text(&plain.stderr));
+    let plain = text(&plain.stdout);
+    assert!(plain.contains("program degen_desk"), "{plain}");
+    let dir = scratch("dialects");
+    std::fs::write(dir.join("plain.shi"), &plain).unwrap();
+    let back = typeshi(&dir, &["slang", "plain.shi"]);
+    assert!(back.status.success(), "{}", text(&back.stderr));
+    let back = text(&back.stdout);
+    assert!(back.contains("stealth_launch degen_desk"), "{back}");
+    assert_eq!(transpile(&back).rust, transpile(&slang).rust);
+    let none = typeshi(&dir, &["slang"]);
+    assert!(!none.status.success());
+    assert!(text(&none.stderr).contains("typeshi slang lib.shi"));
+}

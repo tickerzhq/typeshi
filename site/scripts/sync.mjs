@@ -185,7 +185,16 @@ const editor = {
   accounts: words("variable.language.typeshi"),
   control: ["bull", "bear", "mogs", "cuz", "cope", "stealth_launch", "pocket_money", "frame", "term_sheet", "cap_table", "alpha_leak", "type_shi", "deadass", "ticker", "lock_in", "ape", "few_understand"],
   values: ["diamond_hands", "paper_hands", "W", "ebitda", "L", "wen_moon"],
+  // The plain dialect's words, where each counts and the slang it stands for, from the compiler's own table.
+  dialect: [...read("src/dialect.rs").matchAll(/\("([a-z_]+)", "([a-z_]+)", Place::([A-Za-z]+)\)/g)].map(([, plain, slang, place]) => [
+    plain,
+    slang,
+    place,
+  ]),
 };
+if (editor.dialect.length !== Number(read("src/dialect.rs").match(/pub const WORDS: \[\(&str, &str, Place\); (\d+)\]/)?.[1])) {
+  throw new Error("sync: the plain dialect's WORDS in src/dialect.rs didn't parse");
+}
 // The grammar and the compiler must agree on what's banned.
 const bannedNames = banned.map(([n]) => n).sort().join(",");
 if (editor.banned.slice().sort().join(",") !== bannedNames) {

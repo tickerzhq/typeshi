@@ -26,6 +26,8 @@ usage:
   typeshi test [dir]       build, then `cargo test`, then a verdict
   typeshi check [dir]      typeshi's own checks only. no anchor, no writes. fast, for CI
   typeshi expand <file>    print the Rust a .shi file turns into
+  typeshi plain <file>     the same program in the plain dialect: same Rust, same checks
+  typeshi slang <file>     a plain program back in the slang: same Rust, same checks
   typeshi explain [code]   what a check catches, the exploit behind it, the fix (e.g. SHI001)
   typeshi allowance <file> an agent's pocket_money as wallet policy JSON: Coinbase CDP, Turnkey, Privy
   typeshi rule <file>      a no_cap counting rule in plain English, with its hash (--emit for the rest)
@@ -289,6 +291,8 @@ fn run() -> i32 {
                 NGMI
             }
         },
+        "plain" => cmd_dialect(pos.get(1), "plain", typeshi::dialect::to_plain),
+        "slang" => cmd_dialect(pos.get(1), "slang", typeshi::dialect::to_slang),
         "explain" => cmd_explain(pos.get(1).map(|s| s.as_str())),
         "allowance" => match pos.get(1) {
             Some(f) => cmd_allowance(Path::new(f), &flags),
@@ -1349,4 +1353,25 @@ fn cmd_allowance(file: &Path, flags: &Flags) -> i32 {
         }
     }
     WAGMI
+}
+
+/// `typeshi plain` and `typeshi slang`: print the file rewritten in the other dialect.
+fn cmd_dialect(file: Option<&String>, what: &str, rewrite: fn(&str) -> Result<String, String>) -> i32 {
+    let Some(file) = file else {
+        eprintln!("error: {what} what? `typeshi {what} lib.shi`");
+        return NGMI;
+    };
+    match std::fs::read_to_string(file)
+        .map_err(|e| e.to_string())
+        .and_then(|src| rewrite(&src))
+    {
+        Ok(out) => {
+            print!("{out}");
+            0
+        }
+        Err(e) => {
+            eprintln!("error: {e}");
+            NGMI
+        }
+    }
 }

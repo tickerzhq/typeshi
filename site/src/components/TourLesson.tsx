@@ -7,11 +7,13 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { passes } from "@/lib/check.mjs";
 import { compiler } from "@/lib/compiler";
+import { type Dialect, type Memo, rewrite, storedDialect, storeDialect } from "@/lib/dialect";
 import { SLIDE_KEY } from "@/lib/head";
 import type { CompileResult, EditorWords } from "@/lib/types";
 import type { Lesson } from "@/lib/types-tour";
 import { wbr } from "@/lib/wbr";
 import BootCode from "./BootCode";
+import DialectSwitch from "./DialectSwitch";
 import Prose from "./Prose";
 import { useTabs } from "./Tabs";
 import s from "./TourLesson.module.css";
@@ -74,12 +76,18 @@ export default function TourLesson({
   const cm = useRef<Editor | null>(null);
   const seq = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Slang or plain words in the editor, the slang a plain rewrite came from, and the start in plain words. */
+  const dialectRef = useRef<Dialect>("slang");
+  const memo = useRef<Memo>(null);
+  const plainStart = useRef<string | null>(null);
 
   const [result, setResult] = useState<CompileResult | null>(null);
   const [passed, setPassed] = useState(false);
   const [view, setView] = useState<(typeof VIEWS)[number]>("term");
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+  const [dialect, setDialect] = useState<Dialect>("slang");
+  const [notice, setNotice] = useState("");
   const tabs = useTabs(VIEWS, view, setView);
 
   const run = useCallback(
@@ -126,13 +134,27 @@ export default function TourLesson({
     (async () => {
       const ed = await import("./editor");
       if (cancelled || !srcEl.current || !outEl.current) return;
+      // A reader who picked plain words reads every lesson in them.
+      let shown = doc;
+      plainStart.current = null;
+      if (storedDialect() === "plain") {
+        const [r, start] = await Promise.all([rewrite(doc, "plain", null, words), rewrite(lesson.start, "plain", null, words)]);
+        if (cancelled || !srcEl.current || !outEl.current) return;
+        if (start.ok) plainStart.current = start.doc;
+        if (r.ok) {
+          shown = r.doc;
+          memo.current = r.memo;
+          dialectRef.current = "plain";
+          setDialect("plain");
+        }
+      }
       cm.current = ed;
       srcView.current = ed.sourceEditor({
         parent: srcEl.current,
-        doc,
+        doc: shown,
         words,
         onChange: (d) => {
-          store.set(codeKey(lesson.slug), d === lesson.start ? null : d);
+          store.set(codeKey(lesson.slug), d === lesson.start || d === plainStart.current ? null : d);
           if (timer.current) clearTimeout(timer.current);
           timer.current = setTimeout(() => void run(d), 110);
         },
@@ -140,7 +162,7 @@ export default function TourLesson({
       });
       outView.current = ed.outputEditor(outEl.current);
       setReady(true);
-      void run(doc); // again, now there is an editor to put the diagnostics on
+      void run(shown); // again, now there is an editor to put the diagnostics on
     })();
     return () => {
       cancelled = true;
@@ -152,10 +174,41 @@ export default function TourLesson({
     };
   }, [lesson, words, run]);
 
-  const load = (code: string) => {
+  const load = async (code: string) => {
+    let doc = code;
+    memo.current = null;
+    if (dialectRef.current === "plain") {
+      const r = await rewrite(code, "plain", null, words);
+      if (r.ok) {
+        doc = r.doc;
+        memo.current = r.memo;
+      }
+    }
     if (!srcView.current || !cm.current) return;
-    cm.current.replaceDoc(srcView.current, code);
+    cm.current.replaceDoc(srcView.current, doc);
     srcView.current.focus();
+  };
+
+  /** Rewrites the lesson's program in the other dialect. Same program, same Rust, same goal. */
+  const switchDialect = async (next: Dialect) => {
+    const cur = srcView.current?.state.doc.toString();
+    if (cur === undefined) return;
+    const [r, start] = await Promise.all([
+      rewrite(cur, next, memo.current, words),
+      next === "plain" ? rewrite(lesson.start, "plain", null, words) : null,
+    ]);
+    if (!r.ok) {
+      setNotice("plain words need a program that parses. fix the .shi first.");
+      return;
+    }
+    setNotice("");
+    plainStart.current = start?.ok ? start.doc : null;
+    memo.current = r.memo;
+    dialectRef.current = next;
+    setDialect(next);
+    storeDialect(next);
+    track("dialect", { dialect: next });
+    if (srcView.current && cm.current) cm.current.replaceDoc(srcView.current, r.doc);
   };
 
   const errors = result?.diags.filter((d) => d.severity === "error").length ?? 0;
@@ -192,7 +245,7 @@ export default function TourLesson({
         </div>
 
         <div className={s.actions}>
-          <button type="button" className={s.btn} onClick={() => load(lesson.start)}>
+          <button type="button" className={s.btn} onClick={() => void load(lesson.start)}>
             reset
           </button>
           <button
@@ -200,7 +253,7 @@ export default function TourLesson({
             className={s.btn}
             onClick={() => {
               track("solution_shown", { lesson: lesson.slug });
-              load(lesson.solution);
+              void load(lesson.solution);
             }}
           >
             show solution
@@ -233,7 +286,10 @@ export default function TourLesson({
       <section className={s.work} aria-label="editor">
         <div className={s.head}>
           <span>lib.shi</span>
-          <span className={s.muted}>⌘↵ to check</span>
+          <span className={s.headEnd}>
+            <span className={s.muted}>⌘↵ to check</span>
+            <DialectSwitch value={dialect} onChange={(d) => void switchDialect(d)} disabled={!ready} />
+          </span>
         </div>
         <div className={s.code}>
           <div ref={srcEl} className={s.editor} />
@@ -252,6 +308,7 @@ export default function TourLesson({
               <pre className={s.dim}>loading the compiler…</pre>
             ) : (
               <>
+                {notice && <pre className={s.warn}>{notice}</pre>}
                 <pre className={s.dim}>$ typeshi check</pre>
                 {result.diags.map((d, i) => (
                   <pre key={i} className={d.severity === "error" ? s.err : s.warn}>

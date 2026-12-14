@@ -1,6 +1,6 @@
 // One compiler per page. Prefers a Web Worker; falls back to the main thread if the
 // browser won't start one (some privacy modes, old Safari).
-import type { CompileResult, LeanReplayRequest, LeanReplayResult, RuleResult } from "./types";
+import type { CompileResult, LeanReplayRequest, LeanReplayResult, PlainResult, RuleResult } from "./types";
 import { WASM_URL } from "@/generated/wasm";
 
 type Pending = { resolve: (v: unknown) => void; reject: (e: Error) => void };
@@ -88,6 +88,18 @@ class Compiler {
       }
     }
     return JSON.parse((await this.mainThread()).rule(src, file));
+  }
+
+  /** The same program in the plain dialect. Plain words already in it stay as they are. */
+  async plain(src: string): Promise<PlainResult> {
+    if (this.worker) {
+      try {
+        return await this.ask<PlainResult>({ kind: "plain", src });
+      } catch {
+        this.fallBack();
+      }
+    }
+    return JSON.parse((await this.mainThread()).plain(src)) as PlainResult;
   }
 
   async leanReplay(request: LeanReplayRequest): Promise<LeanReplayResult> {

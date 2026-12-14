@@ -2,7 +2,7 @@
 // Offline minimization over the eight binary choices in the native benchmark.
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { initSync, transpile } from "../../site/src/wasm/typeshi_wasm.js";
+import { initSync, plain, transpile } from "../../site/src/wasm/typeshi_wasm.js";
 import { lexTokens } from "../lib/common.mjs";
 import { CODE_CHOICES, CORPUS, NEGATIVES, codeView, parseCode, renderCode, same } from "./tree.mjs";
 
@@ -89,8 +89,32 @@ export function optimizeSource(source) {
   return best;
 }
 
+// The same 13 fixtures in the slang and in the plain dialect, through the compiler's own rewrite.
+// A dialect counts only if every accepted program emits identical Rust and every rejected one
+// fails with the same check.
+export function dialects() {
+  const view = views[0];
+  const rows = [...CORPUS.map(tree => ({ tree })), ...NEGATIVES].map(({ tree, expect }) => {
+    const slang = renderCode(tree, view);
+    const rewrite = JSON.parse(plain(slang));
+    if (!rewrite.ok) throw Error(tree.name + ": " + rewrite.error);
+    const [a, b] = [compile(slang), compile(rewrite.plain)];
+    const codes = o => o.diags.filter(d => d.severity === "error").map(d => d.code).sort().join(",");
+    const agree = expect ? !a.ok && !b.ok && codes(a) === codes(b) && codes(a).includes(expect)
+      : a.ok && b.ok && a.rust === b.rust;
+    return { name: tree.name, expect: expect ?? null, agree, slang, plain: rewrite.plain };
+  });
+  const sum = (key, f) => rows.filter(r => !r.expect).reduce((n, r) => n + f(r[key]), 0);
+  const bytes = s => Buffer.byteLength(s);
+  return {
+    fixtures: rows.length, agree: rows.filter(r => r.agree).length,
+    slang: { sourceBytes: sum("slang", bytes), lexicalTokens: sum("slang", lexTokens) },
+    plain: { sourceBytes: sum("plain", bytes), lexicalTokens: sum("plain", lexTokens) },
+  };
+}
+
 function main(args) {
-  if (!args.length) return JSON.stringify(study(), null, 2) + "\n";
+  if (!args.length) return JSON.stringify({ ...study(), dialects: dialects() }, null, 2) + "\n";
   const usage = "Usage: node bench/native/optimize.mjs [--emit <program> | --file <input.shi>]\nPrograms: " +
     CORPUS.map(t => t.name).join(", ") + "\n--file requires the exact native benchmark syntax and layout.\n";
   if (args.length === 1 && args[0] === "--help") return usage;
