@@ -4,7 +4,8 @@
 -- the INDEXES, BANDS and DIRECTIONS lists of protocol.shi.
 -- Lean checks that each part's code is prefix free, and that encoding the 494 test readings
 -- (37 of them never seen in training) and decoding the stream gives every reading back,
--- in exactly 4378 bits.
+-- in exactly 4378 bits, and that every one of the 1050 readings the parts can form, seen or
+-- not, encodes and decodes back to itself: the code is lossless on its whole domain.
 
 namespace TypeshiCompose
 
@@ -45,12 +46,18 @@ def testReadings : List (Nat × Nat × Nat) := [(22, 0, 0), (22, 0, 2), (22, 0, 
 
 def stream : List Bool := (testReadings.map encode).flatten
 
+/-- Every reading the three parts can form: 70 indexes, 5 bands, 3 directions. -/
+def allReadings : List (Nat × Nat × Nat) :=
+  (List.range 70).flatMap fun i => (List.range 5).flatMap fun b => (List.range 3).map fun d => (i, b, d)
+
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem partCodeChecks :
     prefixFree indexCode = true ∧ prefixFree bandCode = true ∧ prefixFree directionCode = true ∧
     stream.length = 4378 ∧
-    decode 494 stream = some testReadings := by
+    decode 494 stream = some testReadings ∧
+    allReadings.length = 1050 ∧
+    (allReadings.all fun r => decode 1 (encode r) == some [r]) = true := by
   decide
 
 end TypeshiCompose

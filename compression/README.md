@@ -70,7 +70,8 @@ and the direction, three ways. Numbers in [COMPOSE.md](COMPOSE.md) and [compose.
   for a new one, averages 8.646. Naming the parts costs 0.216 bits a message here, against 18.2
   for brotli over the JSON stream. [Compose.lean](Compose.lean) checks the per part code: each
   part's words are prefix free, and the 494 test readings encode to exactly the stated number of
-  bits and decode back to themselves.
+  bits and decode back to themselves, and that all 1,050 readings the parts can form, seen or
+  not, encode and decode back to themselves.
 - **Evolved.** With the same reward, populations and 10,000 generations as the holistic run, at
   8 bits the code that names the parts gets 83.1% of test readings through against 81.0%, and
   44.1% of the readings never seen in training against none. At 12 bits it reaches 94.9%.

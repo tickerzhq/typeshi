@@ -265,7 +265,8 @@ const lean = `-- Written by node compression/compose.mjs. Do not edit by hand.
 -- the INDEXES, BANDS and DIRECTIONS lists of protocol.shi.
 -- Lean checks that each part's code is prefix free, and that encoding the ${test.length} test readings
 -- (${novel} of them never seen in training) and decoding the stream gives every reading back,
--- in exactly ${totalBits} bits.
+-- in exactly ${totalBits} bits, and that every one of the ${tickers.length * BANDS.length * DIRECTIONS.length} readings the parts can form, seen or
+-- not, encodes and decodes back to itself: the code is lossless on its whole domain.
 
 namespace TypeshiCompose
 
@@ -306,12 +307,18 @@ def testReadings : List (Nat × Nat × Nat) := [${testIds.map(t => `(${t[0]}, ${
 
 def stream : List Bool := (testReadings.map encode).flatten
 
+/-- Every reading the three parts can form: ${tickers.length} indexes, ${BANDS.length} bands, ${DIRECTIONS.length} directions. -/
+def allReadings : List (Nat × Nat × Nat) :=
+  (List.range ${tickers.length}).flatMap fun i => (List.range ${BANDS.length}).flatMap fun b => (List.range ${DIRECTIONS.length}).map fun d => (i, b, d)
+
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem partCodeChecks :
     prefixFree indexCode = true ∧ prefixFree bandCode = true ∧ prefixFree directionCode = true ∧
     stream.length = ${totalBits} ∧
-    decode ${test.length} stream = some testReadings := by
+    decode ${test.length} stream = some testReadings ∧
+    allReadings.length = ${tickers.length * BANDS.length * DIRECTIONS.length} ∧
+    (allReadings.all fun r => decode 1 (encode r) == some [r]) = true := by
   decide
 
 end TypeshiCompose
