@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {"source": "/", "headers": [{"key": "Vary", "value": "Accept, rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch"}]},
+    {"source": "/methods", "headers": [{"key": "Vary", "value": "Accept, rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch"}]},
+    {"source": "/inheritance", "headers": [{"key": "Vary", "value": "Accept, rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch"}]}
+  ]
+}
