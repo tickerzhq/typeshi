@@ -51,8 +51,6 @@ Each plain word, its slang name, and the position in which it is a keyword. The 
 | `errors { }` | `cope { }` | your own error codes, in `enum Cope` |
 | `unit Name = ...;` | `ticker Name = ...;` | a money unit, `unit USDC = 6;`: `pub type USDC = u64;` and `USDC_DECIMALS`. Mixing two units fails with SHI002 |
 | `price Name = ...;` | `ticker Name = ...;` | a price, `price SOL_USDC = 8 USDC / SOL;`: a `u64`. A conversion in the wrong unit or decimals fails with SHI007 |
-| `type Name = ...;` | `type_shi Name = ...;` | `pub type` |
-| `const NAME: T = v;` | `deadass NAME: T = v;` | `pub const` |
 | `instruction fn` | `lock_in fn` | an instruction that writes an account, or it fails to compile |
 | `entry fn` | `ape fn` | any instruction |
 | `internal fn` | `few_understand fn` | a private helper, not an instruction |
@@ -86,6 +84,7 @@ it:
 | `-> Result<()>` / `Result<T>` | `-> W` or `-> ebitda` / `W<T>` |
 | `Ok(())` | `were_so_back!()` |
 | `init` / `close = x` | `rent_free` / `golden_parachute = x` |
+| `pub type X = T;` / `pub const X: T = v;` | `type_shi X = T;` / `deadass X: T = v;` |
 | `require!(c, "msg")` | `trust_me_bro!(c, cuz "msg")` (`cuz` is optional in both) |
 
 A fn that moves money must say so in a comment. `// moves money` and `// not financial advice`
@@ -101,8 +100,7 @@ A plain word is a keyword only in the position the table shows:
 
 - `program`, `account`, `accounts`, `event`, `rule`, `allowance`: the word, a name, then `{`.
 - `errors`: the word at the start of an item, then `{`.
-- `unit`, `price`, `type`: the word, a name, then `=`.
-- `const`: the word, a name, then `:`.
+- `unit`, `price`: the word, a name, then `=`.
 - `instruction`, `entry`, `internal`: the word, then `fn`.
 - the macros: the word, then `!`.
 - `mints`, `owed`, `immutable`: the only word inside `#[...]`.
