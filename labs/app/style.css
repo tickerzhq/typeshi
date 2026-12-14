@@ -59,3 +59,19 @@ thead{color:var(--tk-text-2)}
 .tk-home .split.learned{margin-top:var(--tk-space-7);border-top:1px solid var(--tk-line);padding-top:var(--tk-space-6)}
 .tk-home .learned-code{margin-top:var(--tk-space-4);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--tk-panel-2);border-radius:var(--tk-radius-card);padding:var(--tk-space-4);font:400 var(--tk-size-small)/1.65 var(--font-mono)}
 .tk-home .learned details[open]{max-width:100%}
+.tk-home .lab-results{padding-top:var(--tk-space-section)}
+.tk-home .lab-results .copy a{color:var(--tk-text);text-decoration:underline;text-underline-offset:3px}
+.lab-ledger{margin-top:var(--tk-space-6);border-top:1px solid var(--tk-line-strong)}
+.lab-ledger>li{display:grid;grid-template-columns:repeat(var(--tk-grid-cols),minmax(0,1fr));gap:var(--tk-space-3) var(--tk-grid-gap);padding-block:var(--tk-space-6);border-bottom:1px solid var(--tk-line)}
+.lab-ledger-q{grid-column:span 7;min-width:0}
+.lab-ledger-r{grid-column:span 5;min-width:0}
+.lab-ledger-m{grid-column:1/-1;max-width:65ch;color:var(--tk-text)}
+.lab-ledger-name{display:block;font-family:var(--font-mono);font-size:var(--tk-size-label);color:var(--tk-text-2)}
+.lab-ledger h3{margin-top:var(--tk-space-2);font-size:var(--tk-size-h3);line-height:1.2;font-weight:500}
+.lab-ledger h3 a:hover{color:var(--tk-plum-text)}
+.lab-ledger-q p,.lab-ledger-r p{margin-top:var(--tk-space-3);color:var(--tk-text-2);line-height:1.5}
+.lab-ledger-r strong{display:block;font-family:var(--font-mono);font-weight:450;font-size:var(--tk-size-figure);line-height:1.05;font-variant-numeric:tabular-nums}
+.lab-ledger-r span{display:block;margin-top:var(--tk-space-2)}
+.lab-ledger-r a{display:inline-flex;align-items:center;min-height:44px;font-family:var(--font-mono);font-size:var(--tk-size-small);color:var(--tk-plum-text)}
+@media(min-width:901px) and (max-width:1099px){.lab-ledger-q{grid-column:span 5}.lab-ledger-r{grid-column:span 3}}
+@media(max-width:900px){.tk-home .lab-results{padding-top:var(--tk-space-section-sm)}.lab-ledger>li{grid-template-columns:1fr}.lab-ledger-q,.lab-ledger-r{grid-column:1/-1}}

@@ -13,6 +13,9 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 - Every check page (`docs/checks/SHI001.md` to `SHI009.md`, and so `typeshi explain`) shows its refused example and its fix in the plain dialect, exactly as `typeshi plain` writes them, and `tests/checks.rs` requires the same verdict in both dialects for every example on every page.
 - `typeshi slang <file>` undoes `typeshi plain`, and every program and rule in the repository comes back from the round trip to the same Rust and the same rule.
 - A bare `const` or `type`, a variable compared with `!=` (`mint != expected`) and a path like `anchor_lang::prelude::require!` stay Rust in either dialect; the plain forms of `deadass` and `type_shi` are `pub const` and `pub type`. `typeshi plain` leaves strings and `///` doc comments alone, and a plain keyword is underlined for its own length.
+### Compression
+
+- `compression/`: two populations evolve a shared code for real Tickerz readings under budgets of 1 to 9 bits, scored against English, JSON, gzip and brotli JSON, a designed field code and the entropy floor. The 8 bit protocol is written out as `protocol.shi` and checked in `Protocol.lean`; `tests/compression.rs` compiles the typeshi decoder against the Lean dictionary and reruns the experiment.
 
 ### Exploit benchmark
 
