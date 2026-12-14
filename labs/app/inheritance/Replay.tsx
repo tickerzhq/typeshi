@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import observations from "../../public/inheritance.json";
+import { title, question, proof, sources } from "../content/inheritance";
 
 type Row = {
   domain: string;
@@ -85,13 +86,12 @@ export default function Replay() {
           margin: "24px 0",
         }}
       >
-        Checking the
+        {title.split(" last ")[0]}
         <br />
-        last answer
+        last {title.split(" last ")[1]}
       </h1>
       <p style={{ fontSize: 20, maxWidth: "56ch", marginBottom: 28 }}>
-        If a service only says yes or no, how many questions does it take to
-        find the new limit?
+        {question}
       </p>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {labels.map((label, i) => (
@@ -288,52 +288,18 @@ export default function Replay() {
           </p>
         </div>
       </section>
-      <h2 style={{ fontSize: 25, margin: "28px 0 10px" }}>
-        What the checks prove
-      </h2>
-      <p>
-        Each test accepts every integer from zero up to a single limit. We
-        search from 0 to 255. Starting at a guess, we double the distance until
-        we bracket the limit, then halve the remaining range. A jump can cost
-        more than starting fresh. If the rule has gaps, adjacent checks cannot
-        certify it.
-      </p>
-      <p style={{ marginBlock: 16 }}>
-        Median search splits the likely answers near their middle weight. The
-        trees minimize expected checks under assumed weights and a depth limit.
-        Fixed weights favor small moves. Learned weights also count earlier
-        moves. The same currencies repeat, so these are dependent observations.
-      </p>
-      <p>
-        Qwen2.5 0.5B Instruct and SmolLM2 360M Instruct saw the arithmetic and
-        returned three digits. These are historical scenarios using ECB
-        reference rates and IANA rules, with no trades or bookings. No larger
-        models were tested.
-      </p>
+      <h2 style={{ fontSize: 25, margin: "28px 0 10px" }}>{(proof[0] as { h2: string }).h2}</h2>
+      {proof.slice(1).map((b, i) => (
+        <p key={i} style={i === 1 ? { marginBlock: 16 } : undefined}>{(b as { p: string }).p}</p>
+      ))}
       <nav
         style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 18 }}
       >
-        <a style={link} href="/inheritance.json" download>
-          Download checks
-        </a>
-        <a
-          style={link}
-          href="https://github.com/tickerzhq/typeshi/tree/main/labs/inheritance"
-        >
-          Code and Lean proof
-        </a>
-        <a
-          style={link}
-          href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"
-        >
-          ECB
-        </a>
-        <a style={link} href="https://pypi.org/project/tzdata/">
-          Time zone releases
-        </a>
-        <a style={link} href="/virgil-replay.html">
-          Forecast replay
-        </a>
+        {sources.map(([label, url]) => (
+          <a key={url} style={link} href={url} download={url === "/inheritance.json" || undefined}>
+            {label}
+          </a>
+        ))}
       </nav>
     </article>
   );
