@@ -90,6 +90,22 @@ number of train readings through, and that number is at most the ceiling for 8 b
 `decode` gives back exactly the Lean dictionary for all 256 codes, and that every committed
 file here is what a fresh run writes.
 
+## A noisy channel (third run)
+
+[noise.mjs](noise.mjs) flips each bit with probability e and computes every code's exact expected
+success on the test readings. Numbers in [NOISE.md](NOISE.md) and [noise.json](noise.json).
+
+- The 12 bit field code fails on any flip: 88.6% at e = 0.01, 54% at 0.05. Worse, 76.6% of single
+  flips turn one valid reading into another, so the receiver is wrong without knowing it.
+- Spending 9 more bits on three Hamming(7,4) blocks (21 bits) holds 99.4% at e = 0.01 and 87.3% at
+  0.05. [Noise.lean](Noise.lean) proves that a block decodes right exactly when at most one of its
+  seven bits flipped, for all 16 blocks and all 128 error patterns, which gives the closed form.
+- Evolution did not find redundancy by itself. With the same search as the first run, codes
+  trained on a channel that flips 5% or 10% of bits score below the code trained on a clean
+  channel at every noise level, including the noise they lived with (51.5% and 46.7% at 0.05,
+  against 54.1%). Noisy rewards slow the agreement between populations more than they teach
+  robustness. A designed error correcting code still beats anything evolution found here.
+
 ## Prior work
 
 - Tucker, Levy, Shah, Zaslavsky, [Trading off utility, informativeness and complexity in emergent communication](https://proceedings.neurips.cc/paper_files/paper/2022/hash/8bb5f66371c7e4cbf6c223162c62c0f4-Abstract-Conference.html) (NeurIPS 2022), and Chaabouni et al., [Communicating artificial neural networks develop efficient color-naming systems](https://www.pnas.org/doi/10.1073/pnas.2016569118) (PNAS 2021): emergent codes sit near the information bottleneck frontier, and discreteness pushes them there.
@@ -103,5 +119,7 @@ node compression/run.mjs --check   # the same run, fails if a committed file dif
 node compression/compose.mjs       # about 100 seconds, the second run
 lean compression/Protocol.lean     # Lean 4.36.0, as lean-toolchain pins
 lean compression/Compose.lean
+node compression/noise.mjs         # about 75 seconds, the third run
+lean compression/Noise.lean
 cargo test --test compression
 ```

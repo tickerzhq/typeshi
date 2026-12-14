@@ -104,3 +104,9 @@ fn holistic_files_match_a_fresh_run() {
 fn compose_files_match_a_fresh_run() {
     rerun("compression/compose.mjs");
 }
+
+/// noise.json, NOISE.md and Noise.lean are what a fresh noise.mjs writes.
+#[test]
+fn noise_files_match_a_fresh_run() {
+    rerun("compression/noise.mjs");
+}
