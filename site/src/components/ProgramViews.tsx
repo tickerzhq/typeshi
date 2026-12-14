@@ -197,12 +197,14 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
           {VIEWS.map((name) => (
             <div key={name} {...tabs.panel(name)} hidden={view !== name}>
               {view === name && (
-                <textarea
-                  aria-label={`${LABEL[name]} program`} aria-describedby={`${id}-hint ${id}-status`} aria-invalid={!!error}
-                  value={text} onChange={(event) => edit(event.target.value)}
-                  maxLength={8192} spellCheck={false} autoCapitalize="off" autoCorrect="off"
-                  className={`block h-44 w-full resize-y border-0 bg-sunk px-3 py-2 text-body leading-snug text-ink outline-offset-[-2px] @[34rem]:h-36 @[34rem]:px-5 @[34rem]:py-4 @[34rem]:leading-normal ${name === "english" ? "font-sans" : "font-mono"}`}
-                />
+                <div className="bg-sunk py-2 outline-offset-[-2px] outline-brand-text @[34rem]:py-4 has-[textarea:focus-visible]:outline-2">
+                  <textarea
+                    aria-label={`${LABEL[name]} program`} aria-describedby={`${id}-hint ${id}-status`} aria-invalid={!!error}
+                    value={text} onChange={(event) => edit(event.target.value)}
+                    maxLength={8192} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+                    className={`block h-[7lh] w-full resize-y border-0 bg-transparent px-3 py-0 text-body leading-snug text-ink focus-visible:outline-none @[34rem]:h-[5lh] @[34rem]:px-5 @[34rem]:leading-normal ${name === "english" ? "font-sans" : "font-mono"}`}
+                  />
+                </div>
               )}
             </div>
           ))}
@@ -216,7 +218,7 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
             <TreeId program={program} />
           </div>
           <pre role="region" aria-label="Translated program" tabIndex={0}
-            className={`m-0 max-h-24 overflow-auto sm:max-h-32 whitespace-pre-wrap px-3 py-2 leading-snug text-ink [overflow-wrap:anywhere] sm:px-5 sm:py-4 sm:leading-relaxed ${preview === "code" ? "font-mono text-code" : "font-sans text-body"}`}>
+            className={`mx-0 my-2 max-h-[4lh] overflow-auto sm:my-4 sm:max-h-[5lh] whitespace-pre-wrap px-3 py-0 leading-snug text-ink [overflow-wrap:anywhere] sm:px-5 sm:leading-relaxed ${preview === "code" ? "font-mono text-code" : "font-sans text-body"}`}>
             {preview === "code" ? display(program, preview, syntax).split(/(\b(?:gm|stealth_launch|ticker|frame|term_sheet|cap_table|lock_in fn|W|ebitda|send_it|number_go_up|aura_farm|mark_to_market|per_my_last_email|trust_me_bro|printer_go_brrr|iou|were_so_back|cuz)\b)/g)
               .map((part, i) => i % 2 ? <span key={i} className="text-slang">{part}</span> : part) : display(program, preview, syntax)}
           </pre>

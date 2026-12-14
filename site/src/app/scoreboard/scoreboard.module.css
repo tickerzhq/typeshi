@@ -50,3 +50,16 @@
   font-weight: var(--weight-medium);
   color: var(--text-secondary);
 }
+
+.table thead th {
+  white-space: nowrap;
+}
+.table .num {
+  text-align: right;
+  padding-left: var(--space-xs);
+}
+@media (max-width: 23.99rem) {
+  .table .wide {
+    display: none;
+  }
+}
