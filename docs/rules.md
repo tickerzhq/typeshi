@@ -73,11 +73,13 @@ The grouping theorem establishes that the sum of the counts equals the number of
 The artifact records the rule and column-binding hashes and the SHA-256
 of the supplied CSV.
 Regenerate it from the original inputs to check that those hashes and the normalized dates agree.
+The scope begins at the normalized dates and ends at the reported counts. Source completeness,
+CSV decoding, the TypeScript emitter and Anchor settlement lie outside this proof.
 
 ## Lean replay for sums and monthly series
 
 `--emit lean` also covers a sum over members per period in whole units (`decimals 0`,
-`still_filling 0`, up to 2,048 member rows) and the four BLS monthly series. For a sum, Lean groups the
+`still_filling 0`, up to 2,048 member rows) and the BLS monthly series. For a sum, Lean groups the
 rows by period, keeps a period only when all members are present, and checks every sum. For a BLS
 series the levels are the published figures in thousandths, and Lean recomputes each reading with
 the rule's transform: the figure to one decimal, the change in units, or the percent change to one
@@ -104,8 +106,6 @@ curl -s 'https://tickerz.com/api/typeshi/replays/jobs?as=lean' > jobs.lean
 typeshi verify jobs.lean   # the sha256, then the signature, pinned to the Tickerz key c215a5f1...
 lean jobs.lean             # the readings themselves
 ```
-The scope begins at the normalized dates and ends at the reported counts. Source completeness,
-CSV decoding, the TypeScript emitter and Anchor settlement lie outside this proof.
 
 ## A whole rule
 

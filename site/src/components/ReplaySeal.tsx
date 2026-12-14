@@ -46,7 +46,7 @@ async function verify(): Promise<Check> {
 const SAID: Record<Exclude<Check, "idle" | "holds" | "fails">, string> = {
   checking: "Checking",
   unsigned: "Not signed yet",
-  unavailable: "tickerz.com did not answer. Try again shortly",
+  unavailable: "tickerz.com did not answer",
 };
 
 /** The October proof's Lean check, its SHA-256 and its ML-DSA-65 signature by the Tickerz key, inside the proof's line. */
@@ -68,14 +68,14 @@ export default function ReplaySeal() {
       ) : null}
       <span aria-live="polite">
         {check === "holds" ? (
-          <span className="inline-flex items-center gap-1 text-brand-text"><Glyph name="done" />The <code>ML-DSA-65</code> signature by the Tickerz key holds in this browser</span>
+          <span className="inline-flex items-center gap-1 text-brand-text"><Glyph name="done" /><code>ML-DSA-65</code> signature holds in this browser</span>
         ) : check === "fails" ? (
           <span className="inline-flex items-center gap-1 text-error"><Glyph name="warning" />The signature does not hold for this file</span>
         ) : check === "idle" ? null : (
           <span>{check === "unavailable" ? " " : ""}{SAID[check]}</span>
         )}
       </span>
-      {" · "}<a href={`${API}?as=lean`}>Signed file</a>.
+      {" · "}<a href={`${API}?as=lean`}>Signed copy</a>.
     </>
   );
 }

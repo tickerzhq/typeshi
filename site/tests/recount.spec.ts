@@ -69,7 +69,7 @@ test("the October proof shows its Lean check and hash, and checks its signature 
   const panel = page.getByRole("tabpanel", { name: "Tickerz" });
   await expect(panel).toContainText("Lean 4.36.0: no warnings");
   await expect(panel.locator("code[title]")).toHaveAttribute("title", /^[0-9a-f]{64}$/);
-  await expect(panel.getByRole("link", { name: "Signed file" })).toHaveAttribute("href", "https://tickerz.com/api/typeshi/replays/october?as=lean");
+  await expect(panel.getByRole("link", { name: "Signed copy" })).toHaveAttribute("href", "https://tickerz.com/api/typeshi/replays/october?as=lean");
   await panel.getByRole("button", { name: "Check signature" }).click();
   await expect(panel).toContainText("tickerz.com did not answer");
   answer = {
