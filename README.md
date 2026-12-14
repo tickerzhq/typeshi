@@ -106,6 +106,19 @@ The Solana commands (`new`, `build`, `test`, `allowance`, `fud`) are listed unde
 
 typeshi is a source-to-source compiler written in Rust, not a proc macro. It reads `.shi` files as Rust tokens with real line and column numbers, rewrites them into plain Rust, TypeScript or Lean, then parses the result with `syn` and prints it with `prettyplease`. Every token it writes remembers the `.shi` token it came from, so errors point at the line you wrote. The same compiler runs in the browser as WebAssembly, and five `.shi` files in [`site/web`](site/web) define the website's routes and navigation.
 
+## How typeshi differs from Zerolang
+
+[Zerolang](https://zerolang.ai) from Vercel Labs is the closest project: a system built for agents, where the agent writes every byte of a program. As read on 2026-12-14 (v0.10.0), a Zerolang program is x86-64 machine code written directly as hex, with no source language or compiler. A verifier decodes each edit twice, runs public and hidden test cases in an isolated guest, and signs a `receipt.json` for every accepted revision ([README](https://github.com/vercel-labs/zerolang#readme), [artifact contract](https://github.com/vercel-labs/zerolang/blob/main/docs/artifact-contract.md)).
+
+Both put a checker between an agent's edit and its acceptance, and both keep a signed record of what was checked: Zerolang a receipt, typeshi a sealed Lean replay that `typeshi verify` checks against its ML-DSA-65 signature. They differ in four ways.
+
+- **Who designs the language.** Zerolang's authors fix the contract and agents write inside it. In typeshi the language is the experiment: agents propose syntax, and the [syntax search](#run-the-syntax-search) keeps a layout only when accepted programs emit identical Rust and rejected programs still fail their checks.
+- **What a check means.** Zerolang checks structure statically (bounded loops, memory only inside its input) and samples behavior with public and hidden test cases. typeshi proves narrower claims in Lean: a daily count over the supplied rows, or one run's learned translation tables across all 256 inputs.
+- **Beyond code.** Zerolang is about programs. typeshi also studies meaning between agents that share no words: populations that invent signals, and neural networks passing eight bits with no dictionary, with their translations exported as typeshi.
+- **What a person reads.** Zerolang has no source; the bytes are the program. typeshi keeps readable source and writes ordinary Rust, TypeScript and Lean that anyone can audit.
+
+Zerolang's v1 contract covers Linux x86-64 code in named ranges, each at most 128 bytes. typeshi's production use is the counting rules behind Tickerz indexes. Both are experiments.
+
 ## Editor support
 
 - **GitHub** highlights `.shi` as Rust with one line in `.gitattributes`: `*.shi linguist-language=Rust` (this repo has it).
