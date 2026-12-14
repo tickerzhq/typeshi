@@ -49,3 +49,17 @@ test("navigation and the Tickerz grid",async({page})=>{
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
 });
+test("results ledger and its Markdown twin",async({page,request})=>{
+  await page.goto("/");
+  const rows=page.locator(".lab-ledger>li");
+  await expect(rows).toHaveCount(6);
+  for(const width of [390,1440]){
+    await page.setViewportSize({width,height:900});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+  await expect(rows.first().locator("strong")).toHaveText("3.05");
+  const md=await request.get("/results.md");
+  expect(md.headers()["content-type"]).toContain("text/markdown");
+  const text=await md.text();
+  for(const value of await rows.locator("strong").allTextContents())expect(text).toContain("Result: "+value+" ");
+});
