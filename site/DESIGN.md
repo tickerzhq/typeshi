@@ -321,8 +321,8 @@ stay. `tests/share.spec.ts` fails if a page renders all-caps text outside code.
 ## Analytics
 
 Vercel Web Analytics and Speed Insights, on Vercel only (no cookies, nothing to consent to). Events:
-`build` (with `ok`), `share`, `example`, `lesson_passed` (with the lesson), `solution_shown`,
-`tour_finished`. Both have to be turned on in the Vercel project.
+`build` (with `ok`), `share`, `example`, `dialect` (with `slang` or `plain`), `lesson_passed` (with the
+lesson), `solution_shown`, `tour_finished`. Both have to be turned on in the Vercel project.
 
 ## Color with a job
 
@@ -344,6 +344,19 @@ Nothing is colored for decoration. A new color needs a job first.
 - One tabs primitive (`src/components/Tabs.tsx`) for the playground and the lesson, after the WAI-ARIA
   tabs pattern: one tab in the tab order, arrow keys and Home and End move, each tab names its panel.
 - Native elements first: `select`, `button`, `details` where it's enough.
+- One slang/plain switch (`src/components/DialectSwitch.tsx`) wherever the site edits a program: the
+  playground (home, `/play`, `/p/<code>`, every example and every exploit's "try it") and each tour
+  lesson. A pill holding two mono words, `slang` and `plain`, the chosen one on `overlay-strong`; after
+  the WAI-ARIA radio group pattern (one option in the tab order, arrow keys and Home and End move and
+  choose, `aria-checked`). In the playground it sits beside the example picker and takes the rest of that
+  row on a narrow box; in a lesson it ends the `lib.shi` bar, where a touch screen drops the `⌘↵` hint
+  to make room. Plain words come from the compiler's own rewrite (`plain()` in the wasm), so the Rust
+  never changes. Back without an edit gives the exact slang; after an edit `src/lib/dialect.ts` puts the
+  slang words back and keeps them only if the compiler's plain rewrite agrees, else the text stays as
+  typed, which compiles the same. The choice is kept in `localStorage` (`typeshi:dialect`, like the
+  theme) and every program the reader opens follows it. The editor colors a plain keyword like the slang
+  it stands for, only where the compiler reads it as one (`program vault {`, `instruction fn`, not a
+  field called `unit`), from `WORDS` in `src/dialect.rs` via `sync.mjs`. `tests/dialect.spec.ts` checks it.
 - Every control has hover, `:focus-visible` (a 2 px accent outline), active (pressed buttons scale to
   0.97) and disabled. The playground is `aria-busy` and its build button is disabled until the compiler
   and the editor are ready.
@@ -383,6 +396,11 @@ Rust it becomes, the banned moves, the fixed error codes, a whole program and th
   the picker keep their sizes.
 
 ## Changes
+
+- **Dec 14 2026, plain words**: the compiler reads a plain dialect (`program`, `instruction fn`,
+  `transfer!`) as well as the slang, to the same Rust. The playground and the tour gained one slang/plain
+  switch (Components and states). On a narrow playground the example picker keeps at least 9rem, the
+  switch sits beside it, and `/play`'s Lean replay link takes its own row when the three don't fit.
 
 - **Nov 23 2026, large text**: with 200% system text (Android's largest) on a 320 px phone, 30 pages
   scrolled sideways, and three lessons did at 150%: one-word names like `golden_parachute` didn't fit

@@ -20,7 +20,7 @@ import {
 } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 import { v } from "@/lib/tokens";
-import type { Diag, EditorWords } from "@/lib/types";
+import type { DialectPlace, Diag, EditorWords } from "@/lib/types";
 
 const style = HighlightStyle.define([
   { tag: [t.keyword, t.modifier, t.controlKeyword, t.operatorKeyword], color: v("syntax-keyword") },
@@ -96,6 +96,24 @@ const theme = EditorView.theme({
   ".cm-shi-banned, .cm-shi-banned span": { color: v("state-error"), fontWeight: v("weight-bold") },
 });
 
+/**
+ * The plain dialect's keywords, colored as the slang they stand for, only where the compiler reads them
+ * as keywords (`place_of` in src/dialect.rs): `program vault {`, `errors {`, `unit USDC =`,
+ * `instruction fn`. A field called `unit` or a variable called `errors` stays a name. Its macros and
+ * attributes are in the grammar's lists already; `type` and `const` are Rust's and Rust colors them.
+ */
+function plainWords(words: EditorWords): [string, string][] {
+  const at = (...places: DialectPlace[]) =>
+    words.dialect.filter(([plain, , p]) => places.includes(p) && plain !== "type" && plain !== "const").map(([w]) => w);
+  const alt = (xs: string[]) => [...new Set(xs)].sort((a, b) => b.length - a.length).join("|");
+  return [
+    [`\\b(?:${alt(at("Block"))})\\b(?=\\s+[A-Za-z_][\\w.]*\\s*\\{)`, "cm-shi-slang"],
+    [`\\b(?:${alt(at("BareBlock"))})\\b(?=\\s*\\{)`, "cm-shi-slang"],
+    [`\\b(?:${alt(at("Alias"))})\\b(?=\\s+[A-Za-z_]\\w*\\s*=)`, "cm-shi-slang"],
+    [`\\b(?:${alt(at("Fn"))})\\b(?=\\s+fn\\b)`, "cm-shi-slang"],
+  ];
+}
+
 /** Highlights typeshi's own words on top of Rust highlighting, from the same lists the VS Code grammar uses. */
 function slang(words: EditorWords): Extension {
   const alt = (xs: string[]) => [...xs].sort((a, b) => b.length - a.length).join("|");
@@ -106,6 +124,7 @@ function slang(words: EditorWords): Extension {
     [`\\b(?:${alt(words.control)})\\b`, "cm-shi-slang"],
     [`\\b(?:${alt(words.values)})\\b`, "cm-shi-value"],
     [`\\b(?:${alt([...words.accounts, ...words.attributes])})\\b`, "cm-shi-account"],
+    ...plainWords(words),
   ];
   const re = new RegExp(groups.map(([g]) => `(${g})`).join("|"), "g");
   const marks = groups.map(([, cls]) => Decoration.mark({ class: cls }));

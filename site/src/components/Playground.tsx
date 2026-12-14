@@ -4,11 +4,13 @@ import type { EditorView } from "@codemirror/view";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { compiler } from "@/lib/compiler";
+import { type Dialect, type Memo, rewrite, storedDialect, storeDialect } from "@/lib/dialect";
 import { track } from "@vercel/analytics";
 import { codeFromHash, decode, encode } from "@/lib/share";
 import type { CompileResult, EditorWords, Example } from "@/lib/types";
 import BootCode from "./BootCode";
 import CopyButton from "./CopyButton";
+import DialectSwitch from "./DialectSwitch";
 import s from "./Playground.module.css";
 import { useTabs } from "./Tabs";
 
@@ -61,6 +63,9 @@ export default function Playground({
   const strip = useRef(false);
   /** True until the current program has compiled once; its output pane shouldn't show another program's Rust. */
   const fresh = useRef(true);
+  /** Slang or plain words in the editor, and the slang a plain rewrite came from. */
+  const dialectRef = useRef<Dialect>("slang");
+  const memo = useRef<Memo>(null);
 
   const initial = examples.find((e) => e.id === initialId) ?? examples[0];
   const opening = initialSource ?? initial.source;
@@ -71,6 +76,7 @@ export default function Playground({
   const [gigamaxx, setGigamaxx] = useState(false);
   const [toast, setToast] = useState("");
   const [tab, setTab] = useState<(typeof FILES)[number]>("shi");
+  const [dialect, setDialect] = useState<Dialect>("slang");
   const tabs = useTabs(FILES, tab, setTab);
   const selectId = useId();
 
@@ -156,12 +162,24 @@ export default function Playground({
       if (cancelled || !srcEl.current || !outEl.current) return;
       const draft = initialSource === undefined && full ? store.get(DRAFT_KEY) : null;
       const start = initialSource ?? shared ?? draft ?? initial.source;
-      source.current = start;
       if (start !== initial.source) setExampleId("");
+      // A reader who picked plain words gets every program in them, this one included.
+      let doc = start;
+      if (storedDialect() === "plain") {
+        const r = await rewrite(start, "plain", null, words);
+        if (cancelled || !srcEl.current || !outEl.current) return;
+        if (r.ok) {
+          doc = r.doc;
+          memo.current = r.memo;
+          dialectRef.current = "plain";
+          setDialect("plain");
+        }
+      }
+      source.current = doc;
       cm.current = ed;
       srcView.current = ed.sourceEditor({
         parent: srcEl.current,
-        doc: start,
+        doc,
         words,
         onChange: (doc) => {
           source.current = doc;
@@ -175,7 +193,7 @@ export default function Playground({
       });
       outView.current = ed.outputEditor(outEl.current);
       setReady(true);
-      void check(start, "check");
+      void check(doc, "check");
     })();
 
     return () => {
@@ -189,14 +207,24 @@ export default function Playground({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const load = (id: string) => {
+  const load = async (id: string) => {
     const ex = examples.find((e) => e.id === id);
     if (!ex || !srcView.current || !cm.current) return;
     setExampleId(id);
     track("example", { id });
+    let doc = ex.source;
+    memo.current = null;
+    if (dialectRef.current === "plain") {
+      const r = await rewrite(ex.source, "plain", null, words);
+      if (r.ok) {
+        doc = r.doc;
+        memo.current = r.memo;
+      }
+    }
+    if (!srcView.current || !cm.current) return;
     fresh.current = true;
-    source.current = ex.source;
-    cm.current.replaceDoc(srcView.current, ex.source);
+    source.current = doc;
+    cm.current.replaceDoc(srcView.current, doc);
     srcView.current.scrollDOM.scrollTop = 0;
     if (outView.current) outView.current.scrollDOM.scrollTop = 0;
   };
@@ -212,6 +240,21 @@ export default function Playground({
     } catch {
       prompt("copy this link", url);
     }
+  };
+
+  /** Rewrites the program in the editor in the other dialect. Same program, same Rust. */
+  const switchDialect = async (next: Dialect) => {
+    const r = await rewrite(source.current, next, memo.current, words);
+    if (!r.ok) {
+      say("plain words need a program that parses. fix the .shi first.");
+      return;
+    }
+    memo.current = r.memo;
+    dialectRef.current = next;
+    setDialect(next);
+    storeDialect(next);
+    track("dialect", { dialect: next });
+    if (srcView.current && cm.current) cm.current.replaceDoc(srcView.current, r.doc);
   };
 
   const toggleGigamaxx = () => {
@@ -236,7 +279,7 @@ export default function Playground({
               id={selectId}
               className={s.select}
               value={exampleId}
-              onChange={(e) => load(e.target.value)}
+              onChange={(e) => void load(e.target.value)}
               disabled={!ready}
             >
               {exampleId === "" && <option value="">your program</option>}
@@ -247,6 +290,7 @@ export default function Playground({
                 </option>
               ))}
             </select>
+            <DialectSwitch value={dialect} onChange={(d) => void switchDialect(d)} disabled={!ready} className={s.dialect} />
             {full && <Link className={s.btn} href="/play/lean">Lean replay</Link>}
           </div>
           <div className={s.right}>
