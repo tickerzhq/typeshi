@@ -41,7 +41,7 @@ test("bad page, block, data or menu bindings stop the web build", () => {
   };
   bad("home.shi", "Block::Hero", "Block::Unknown", /unknown block/);
   bad("home.shi", "Block::Vision(", "Block::Vision(3,", /arguments/);
-  bad("home.shi", "{exploitCount}", "{other}", /unknown data field/);
+  bad("reading.shi", "{exploitCount}", "{other}", /unknown data field/);
   bad("built.shi", '"/built"', '"/"', /duplicate route/);
   bad("built.shi", '"/built"', '"/somewhere else"', /invalid route/);
   bad("built.shi", "Block::Checks", "Block::Source", /repeated block/);

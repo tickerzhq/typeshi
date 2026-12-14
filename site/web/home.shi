@@ -57,9 +57,9 @@ deadass HOME: Page = Page::new(
                 Idea::new("Beyond code", "Mathematics changed what humans could imagine. What could humans and AI invent together that changes thought itself?"),
             ],
         ),
-        Block::Compiler("Playground", "/play", "Compile typeshi to Anchor Rust in your browser.", Link::new("/keywords", "See the keywords")),
-        Block::Cases("Exploits", "/exploits", "The compiler rejects all {exploitCount} examples based on real incidents.", Link::new("/scoreboard", "See the benchmarks")),
-        Block::Checks("The checks", "https://github.com/tickerzhq/typeshi/tree/main/docs/checks"),
-        Block::Tour("Tour", "/tour"),
+        Block::History(
+            "History", "/history",
+            "typeshi began as a Solana language whose compiler refused the bugs behind real exploits. That work still compiles. It is archived on one page.",
+        ),
     ],
 );

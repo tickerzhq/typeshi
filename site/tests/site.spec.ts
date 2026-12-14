@@ -11,7 +11,7 @@ async function showRust(page: Page) {
 }
 
 test("the real compiler loads and compiles the starter program", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/history");
   await expect(term(page)).toContainText("wagmi", { timeout: 15_000 });
   await showRust(page);
   // CodeMirror only renders the lines on screen, so check what's at the top.
@@ -46,7 +46,7 @@ test("copies Rust for the current program", async ({ page, context }) => {
 });
 
 test("a banned move refuses to compile, with the joke and the line", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/history");
   await expect(term(page)).toContainText("wagmi", { timeout: 15_000 });
   const editor = source(page);
   await editor.click();
@@ -62,7 +62,7 @@ test("a banned move refuses to compile, with the joke and the line", async ({ pa
 });
 
 test("build escalates on repeat failures", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/history");
   await expect(term(page)).toContainText("wagmi", { timeout: 15_000 });
   await page.getByLabel("example program").selectOption("rug");
   const build = page.getByRole("button", { name: /^build/ });
@@ -104,7 +104,7 @@ test("a share link carries the program", async ({ page, context }) => {
 });
 
 test("the page has no accessibility violations", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/history");
   await expect(term(page)).toContainText("wagmi", { timeout: 15_000 });
   const results = await new AxeBuilder({ page }).disableRules(["scrollable-region-focusable"]).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} (${v.help})`)).toEqual([]);
@@ -114,7 +114,7 @@ test("no horizontal scroll and no console errors", async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
-  for (const path of ["/", "/play"]) {
+  for (const path of ["/history", "/play"]) {
     await page.goto(path);
     await expect(term(page)).toContainText(/wagmi|ngmi/, { timeout: 15_000 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -124,7 +124,7 @@ test("no horizontal scroll and no console errors", async ({ page }) => {
 });
 
 test("the terminal is actually visible, not squeezed to nothing", async ({ page }) => {
-  for (const path of ["/", "/play"]) {
+  for (const path of ["/history", "/play"]) {
     await page.goto(path);
     await expect(term(page)).toContainText(/wagmi|ngmi/, { timeout: 15_000 });
     await term(page).scrollIntoViewIfNeeded();
@@ -222,7 +222,6 @@ test("the exploit and opinion pages show the compiler’s own output", async ({ 
 
 test("the home stays short: the docs live on their own pages", async ({ page }) => {
   await page.goto("/");
-  await expect(term(page)).toContainText("wagmi", { timeout: 15_000 });
   const tall = await page.evaluate(() => document.documentElement.scrollHeight);
   // 5,879 px at 1440 and 8,412 px on a phone before Nov 22 2026; about 4,200 and 6,000 on tickerz.com's
   // section system (Nov 24), where the docs are cards and rows that lead to their pages
@@ -230,12 +229,15 @@ test("the home stays short: the docs live on their own pages", async ({ page }) 
   // the phone home measured 6,442 px locally and 6,459 px on the Actions runner, whose fonts set taller.
   expect(tall).toBeLessThanOrEqual(isPhone(page) ? 6480 : 5000);
   // every section heading on the home leads to its page, as tickerz.com's do
+  await page.getByRole("heading", { level: 2, name: "History" }).getByRole("link").click();
+  await expect(page).toHaveURL(/\/history$/);
+  // the archive keeps the Solana blocks, each heading leading to its page
   for (const [name, path] of [["Playground", "/play"], ["Exploits", "/exploits"], ["Tour", "/tour"]] as const) {
-    await page.goto("/");
+    await page.goto("/history");
     await page.getByRole("heading", { level: 2, name }).getByRole("link").click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
   }
-  await page.goto("/");
+  await page.goto("/history");
   await page.getByRole("link", { name: "See the keywords" }).click();
   await expect(page).toHaveURL(/\/keywords$/);
   await expect(page.getByRole("row")).toHaveCount(content.keywords.length + 1);

@@ -88,7 +88,7 @@ function Examples() {
                 </div>
               ))}
             </div>
-            <p className="mb-0 mt-4 text-small"><a href="#play">Edit the program</a></p>
+            <p className="mb-0 mt-4 text-small"><a href="/play">Edit the program</a></p>
           </>
         ),
       },
@@ -324,6 +324,14 @@ export function Cases({ title, href, description, more }: MoreProps) {
           ))}
         </ul>
       </details>
+    </Guide>
+  );
+}
+
+export function History({ title, href, description }: SectionProps & { description: string }) {
+  return (
+    <Guide id="history" title={title} href={href}>
+      <p className="m-0 max-w-[52ch] text-pretty text-body text-ink-2">{description}</p>
     </Guide>
   );
 }

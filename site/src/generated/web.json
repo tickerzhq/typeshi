@@ -1,5 +1,5 @@
 {
-  "sourceHash": "e5fc00ea95b0d3517feef3dd8f85d50a36bd68b4b5ee3d9c6d8d1d2f25bd9731",
+  "sourceHash": "5694cc5ac0f79dfbb12091a7003f07453750377cbb8480f5c7630d65788cf576",
   "home": {
     "title": "typeshi · What if AI could redesign its own programming language?",
     "description": "Can one AI teach another a discovery without words? Translate their signals, evolve a program and replay real Tickerz data."
@@ -68,6 +68,10 @@
     {
       "path": "/scoreboard",
       "priority": 0.8
+    },
+    {
+      "path": "/history",
+      "priority": 0.5
     }
   ],
   "nav": {
@@ -85,22 +89,16 @@
         "icon": "Route"
       },
       {
+        "href": "/world",
+        "label": "First contact",
+        "line": "Two populations, four signals, no dictionary",
+        "icon": "Route"
+      },
+      {
         "href": "/live",
         "label": "Live",
         "line": "Watch neural networks exchange signals",
         "icon": "ChartColumn"
-      },
-      {
-        "href": "/tour",
-        "label": "Tour",
-        "line": "25 lessons in 5 chapters, no install",
-        "icon": "BookOpen"
-      },
-      {
-        "href": "/play",
-        "label": "Playground",
-        "line": "Compile a Solana program to Anchor Rust",
-        "icon": "SquareTerminal"
       },
       {
         "href": "/play/lean",
@@ -111,36 +109,28 @@
       {
         "href": "/scoreboard",
         "label": "Scoreboard",
-        "line": "See the compiler’s benchmark results",
+        "line": "Syntax evolution and benchmark results",
         "icon": "ChartColumn"
       },
       {
-        "href": "/keywords",
-        "label": "Keywords",
-        "line": "37 words, and the Rust they become",
-        "icon": "Code"
+        "href": "/history",
+        "label": "History",
+        "line": "Where typeshi started: a Solana language",
+        "icon": "BookOpen"
       }
     ],
     "more": [
-      {
-        "href": "/world",
-        "label": "First contact"
-      },
       {
         "href": "/#symbols",
         "label": "Symbols"
       },
       {
+        "href": "/lab",
+        "label": "Signal lab"
+      },
+      {
         "href": "/#vision",
         "label": "Vision"
-      },
-      {
-        "href": "/exploits",
-        "label": "Exploits"
-      },
-      {
-        "href": "/opinions",
-        "label": "Opinions"
       },
       {
         "href": "/roadmap",
@@ -196,6 +186,19 @@
             "label": "Signal lab"
           },
           {
+            "href": "/play/lean",
+            "label": "Lean replay"
+          }
+        ]
+      },
+      {
+        "label": "History",
+        "links": [
+          {
+            "href": "/history",
+            "label": "Where it started"
+          },
+          {
             "href": "/tour",
             "label": "Tour"
           },
@@ -203,15 +206,6 @@
             "href": "/play",
             "label": "Playground"
           },
-          {
-            "href": "/play/lean",
-            "label": "Lean replay"
-          }
-        ]
-      },
-      {
-        "label": "Reference",
-        "links": [
           {
             "href": "/exploits",
             "label": "Exploits"
@@ -225,10 +219,6 @@
             "label": "Keywords"
           },
           {
-            "href": "https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md",
-            "label": "Counting rules"
-          },
-          {
             "href": "https://github.com/tickerzhq/typeshi/tree/main/docs/checks",
             "label": "The checks"
           }
@@ -240,6 +230,10 @@
           {
             "href": "/built",
             "label": "How it's built"
+          },
+          {
+            "href": "https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md",
+            "label": "Counting rules"
           },
           {
             "href": "/llms.txt",
