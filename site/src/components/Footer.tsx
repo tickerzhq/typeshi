@@ -30,11 +30,10 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
       </nav>
       <div className="mt-10 flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-line pt-4 font-mono text-label tracking-wide text-ink-2">
         <span className="font-bold text-ink">
-          typeshi <span className="ml-2 font-normal text-ink-3">lock in fn.</span>
+          typeshi <span className="ml-2 font-normal text-ink-3">a language machines can learn, change and check.</span>
         </span>
         <span>MIT</span>
         <span>Not affiliated with TypeScript or Microsoft</span>
-        <span>Not financial advice</span>
         <span>
           A{" "}
           <a href="https://tickerz.com" className="text-ink pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center">
@@ -42,7 +41,6 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
           </a>{" "}
           project
         </span>
-        <span className="text-ink-3 md:ml-auto">wen moon? soon™</span>
       </div>
     </footer>
   );
