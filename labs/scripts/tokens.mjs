@@ -20,9 +20,13 @@ const sha=createHash("sha256").update(readFileSync(json)).digest("hex");
 const tokens=`/* tickerz packages/tokens/tokens.json sha256 ${sha}, copied by labs/scripts/tokens.mjs. Do not edit. */\n`+readFileSync(css,"utf8");
 // The deployed homepage bundle keeps its component rules; every value a token sets comes from tokens.css instead.
 const bundlePath=join(labs,"public/tickerz.css");
-const declared=names(tokens);
-const bundle=readFileSync(bundlePath,"utf8").replace(/(?<=[{;])(--tk-[a-z0-9-]+):[^;}]*;?/g,(all,name)=>declared.has(name)?"":all);
-
+// Strip a declaration only where tokens.css sets the same name under the same selector (quotes and spaces ignored), so an
+// override such as the colour vision rule on :root[data-dir=cvd] stays.
+const norm=sel=>sel.replace(/\/\*[\s\S]*?\*\//g,"").replace(/["'\s]/g,"");
+const declared=new Set();
+for(const [,sel,body] of tokens.matchAll(/([^{}]+)\{([^{}]*)\}/g)) for(const name of names(body)) declared.add(norm(sel)+" "+name);
+const bundle=readFileSync(bundlePath,"utf8").replace(/([^{}]+)\{([^{}]*)\}/g,(all,sel,body)=>
+  sel+"{"+body.replace(/(?<=^|;)(--tk-[a-z0-9-]+):[^;}]*;?/g,(decl,name)=>declared.has(norm(sel)+" "+name)?"":decl)+"}");
 const out=[[join(labs,"app/tokens.css"),tokens],[bundlePath,bundle]];
 const stale=out.filter(([path,text])=>!existsSync(path)||readFileSync(path,"utf8")!==text).map(([path])=>path);
 if(check) {

@@ -17,7 +17,7 @@ const repo="https://github.com/tickerzhq/typeshi/tree/main/labs";
 const format=(x:number)=>x.toLocaleString("en-US");
 const pct=(x:number,total=neural.totals.total)=>(x*100/total).toFixed(1)+"%";
 const claim=first.claim,live=first.result.live;
-const voted=first.voters.weekday>=3&&first.voters.weekend>=3;
+const voted=first.liveVoters.weekday>=3&&first.liveVoters.weekend>=3;
 const change=(g:number)=>g>0?g.toFixed(1)+"% lower":g<0?(-g).toFixed(1)+"% higher":"No change";
 const n=neural.totals,m=memory.totals;
 const lab="https://labs.tickerz.com";
@@ -101,7 +101,7 @@ export default function Home(){
             <tr><th scope="row">Average with the vote</th><td>{change(claim.transferGain)}</td><td>{voted?change(live.transferGain):"No vote"}</td></tr>
             <tr><th scope="row">Average, always same weekday</th><td>{change(claim.blendGain)}</td><td>{change(live.blendGain)}</td></tr>
           </tbody></table>
-          <p className="takeaway">{first.research.withFirstCounts?first.research.withFirstCounts+" of the":"None of the"} {first.research.series} research series has a first published count yet. On the {live.series} Tickerz series that do, only {first.voters.weekday} portals could vote, so the vote never ran. Always adding the same weekday gave {change(live.blendGain).toLowerCase()} average loss and lowered it for {live.blendWins} of {live.series}.</p>
+          <p className="takeaway">{first.research.withFirstCounts?first.research.withFirstCounts+" of the":"None of the"} {first.research.series} research series has a first published count yet. {first.withFirstCounts} Tickerz series do and {live.series} have enough to score, but {first.liveVoters.weekday?"only "+first.liveVoters.weekday+" portals":"no portal"} had June to August counts recorded in time to vote. Always adding the same weekday gave {change(live.blendGain).toLowerCase()} average loss and lowered it for {live.blendWins} of {live.series}.</p>
         </div></div>
       </section>
       <section className="tk-sec tk-rule tk-who lab-study" id="projects"><h2 className="tk-h2">Try it yourself.</h2>

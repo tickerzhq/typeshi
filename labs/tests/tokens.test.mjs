@@ -10,7 +10,12 @@ test("token values come only from the tickerz tokens.json copy",()=>{
   assert.match(tokens.split("\n")[0],/^\/\* tickerz packages\/tokens\/tokens\.json sha256 [0-9a-f]{64}, copied by labs\/scripts\/tokens\.mjs/);
   const set=names(tokens);
   assert.ok(set.has("--tk-bg") && set.has("--tk-space-4") && set.has("--tk-size-ui"));
-  assert.deepEqual([...names(bundle)].filter(n=>set.has(n)),[]);
+  // No selector in the bundle sets a token that tokens.css sets under the same selector. Overrides of their own stay.
+  const norm=sel=>sel.replace(/\/\*[\s\S]*?\*\//g,"").replace(/["'\s]/g,"");
+  const pairs=text=>[...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([,sel,body])=>[...names(body)].map(n=>norm(sel)+" "+n));
+  const own=new Set(pairs(tokens));
+  assert.deepEqual(pairs(bundle).filter(p=>own.has(p)),[]);
+  assert.match(bundle,/:root\[data-dir=cvd\][^{]*\{--tk-up:var\(--tk-dir-up\);--tk-down:var\(--tk-dir-down\)\}/);
   assert.match(read("app/layout.tsx"),/import "\.\/tokens\.css";\nimport "\.\/style\.css";/);
 });
 

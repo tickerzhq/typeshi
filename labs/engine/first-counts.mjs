@@ -1,6 +1,7 @@
 // The transfer replay again, on first published counts only. Tickerz serves them at /api/virgil/inputs as
-// settlement_value and proof_day: the value as first sealed and the UTC day it was sealed. The research
-// histories behind transfer.json can include later revisions; these rows cannot.
+// settlement_value and proof_day: the value as first recorded and the UTC day it was recorded. A count recorded
+// weeks after its day (much of the history was first recorded on November 13) can already hold revisions, so the
+// live column scores only days recorded within seven days and forecasts only from counts recorded in time.
 import assert from "node:assert/strict";
 import {candidates,score,policy} from "./transfer.mjs";
 
@@ -11,11 +12,12 @@ const loss = (y,q) => [1,5,9].reduce((sum,a,i)=>{
 const empty=()=>({n:0,base:0,blend:0});
 const weekend=day=>[0,6].includes(new Date(day+"T00:00:00Z").getUTCDay());
 
-// Stricter than score(): a forecast for a day may use only counts whose proof day is at least seven days earlier.
+// Stricter than score(): a day counts only when it was recorded within seven days, and its forecast may use only
+// counts recorded at least seven days before it.
 export function scoreLive(rows,start,end) {
   const totals={weekday:empty(),weekend:empty()};
-  for(const [day,y] of rows) {
-    if(day<start || day>=end) continue;
+  for(const [day,y,proof] of rows) {
+    if(day<start || day>=end || Date.parse(proof)-Date.parse(day)>7*86400000) continue;
     const cut=Date.parse(day)-7*86400000;
     const q=candidates(rows.filter(r=>Date.parse(r[2])<=cut).map(([d,v])=>[d,v]),day);
     if(!q) continue;
@@ -62,19 +64,25 @@ export function firstCounts(inputs,claim) {
     }
     const points=rows.map(([d,v])=>[d,v]);
     return {ticker:i.ticker,domain:i.domain,firstCounts:rows.length,
-      fit:score(points,...claim.training),test:score(points,...claim.test),live:scoreLive(rows,...claim.test)};
+      fit:score(points,...claim.training),test:score(points,...claim.test),
+      liveFit:scoreLive(rows,...claim.training),live:scoreLive(rows,...claim.test)};
   }).filter(s=>s.firstCounts>0);
   const covered=research.filter(t=>sources.some(s=>s.ticker===t));
   const portals=[...new Set(sources.map(s=>s.domain))].sort();
   const policies=Object.fromEntries(portals.map(host=>[host,policy(sources,host)]));
   const scores=sources.map(s=>({ticker:s.ticker,...total(s.test,policies[s.domain])}));
-  const live=sources.map(s=>({ticker:s.ticker,...total(s.live,policies[s.domain])}));
-  const voters=bucket=>new Set(sources.filter(s=>s.fit[bucket].n>=8).map(s=>s.domain)).size;
+  // The live vote sees only what the live rule allows in June to August.
+  const liveSources=sources.map(s=>({domain:s.domain,fit:s.liveFit}));
+  const livePolicies=Object.fromEntries(portals.map(host=>[host,policy(liveSources,host)]));
+  const live=sources.map(s=>({ticker:s.ticker,...total(s.live,livePolicies[s.domain])}));
+  const voters=(list,bucket)=>new Set(list.filter(s=>s.fit[bucket].n>=8).map(s=>s.domain)).size;
   return {schema:"tickerz-transfer-first/1",read_at:inputs.read_at,inputs_sha256:inputs.sha256,
     claim:{snapshot:claim.snapshot,...summary(claim.scores)},
     research:{series:research.length,withFirstCounts:covered.length},
     training:claim.training,test:claim.test,lagDays:claim.lagDays,loss:claim.loss,
-    voters:{weekday:voters("weekday"),weekend:voters("weekend")},
-    sources,policies,scores,live,
+    withFirstCounts:sources.length,
+    voters:{weekday:voters(sources,"weekday"),weekend:voters(sources,"weekend")},
+    liveVoters:{weekday:voters(liveSources,"weekday"),weekend:voters(liveSources,"weekend")},
+    sources,policies,livePolicies,scores,live,
     result:{sealed:summary(scores),live:summary(live)}};
 }

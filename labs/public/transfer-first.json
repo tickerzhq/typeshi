@@ -25,9 +25,14 @@
   ],
   "lagDays": 7,
   "loss": "mean pinball x 60",
+  "withFirstCounts": 11,
   "voters": {
     "weekday": 2,
     "weekend": 2
+  },
+  "liveVoters": {
+    "weekday": 0,
+    "weekend": 0
   },
   "sources": [
     {
@@ -56,6 +61,18 @@
           "n": 24,
           "base": 152600,
           "blend": 161048
+        }
+      },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
         }
       },
       "live": {
@@ -99,6 +116,18 @@
           "blend": 31078384
         }
       },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
       "live": {
         "weekday": {
           "n": 7,
@@ -140,6 +169,18 @@
           "blend": 668290000
         }
       },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
       "live": {
         "weekday": {
           "n": 7,
@@ -170,6 +211,18 @@
         }
       },
       "test": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "liveFit": {
         "weekday": {
           "n": 0,
           "base": 0,
@@ -222,6 +275,18 @@
           "blend": 0
         }
       },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
       "live": {
         "weekday": {
           "n": 0,
@@ -252,6 +317,18 @@
         }
       },
       "test": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "liveFit": {
         "weekday": {
           "n": 0,
           "base": 0,
@@ -304,6 +381,18 @@
           "blend": 0
         }
       },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
       "live": {
         "weekday": {
           "n": 0,
@@ -334,6 +423,18 @@
         }
       },
       "test": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
+      "liveFit": {
         "weekday": {
           "n": 0,
           "base": 0,
@@ -386,6 +487,18 @@
           "blend": 66762076117
         }
       },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
       "live": {
         "weekday": {
           "n": 38,
@@ -427,6 +540,18 @@
           "blend": 432923016.38
         }
       },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        }
+      },
       "live": {
         "weekday": {
           "n": 44,
@@ -466,6 +591,18 @@
           "n": 19,
           "base": 2994234,
           "blend": 2608789
+        }
+      },
+      "liveFit": {
+        "weekday": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
+        },
+        "weekend": {
+          "n": 0,
+          "base": 0,
+          "blend": 0
         }
       },
       "live": {
@@ -664,6 +801,128 @@
         "no": [
           "nsidc.org"
         ],
+        "method": "base"
+      }
+    }
+  },
+  "livePolicies": {
+    "celoscan.io": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "cloud.google.com": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "data.cityofnewyork.us": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "data.nola.gov": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "defillama.com": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "github.com": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "metrics.torproject.org": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "nsidc.org": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "polygonscan.com": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      }
+    },
+    "www.ercot.com": {
+      "weekday": {
+        "yes": [],
+        "no": [],
+        "method": "base"
+      },
+      "weekend": {
+        "yes": [],
+        "no": [],
         "method": "base"
       }
     }
