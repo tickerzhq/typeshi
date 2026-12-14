@@ -5,6 +5,7 @@
 ## Research
 
 - [Virgil replay](https://labs.tickerz.com/virgil-replay.html) · [CPI, industrial production and unemployment verdicts](https://labs.tickerz.com/virgil-revisions.json)
+- [Check an old answer](https://labs.tickerz.com/inheritance) · [Results and checks](https://labs.tickerz.com/inheritance.json)
 
 - [Forecast transfer across publishers](https://labs.tickerz.com/transfer.json)
 
