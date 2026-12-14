@@ -88,7 +88,7 @@ function Examples() {
                 </div>
               ))}
             </div>
-            <p className="mb-0 mt-4 text-small"><a href="#play">Edit the program</a></p>
+            <p className="mb-0 mt-4 text-small"><a href="/play">Edit the program</a></p>
           </>
         ),
       },
