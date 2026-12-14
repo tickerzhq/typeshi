@@ -19,7 +19,7 @@ test("use the experiment at desktop and phone sizes",async({page})=>{
   await expect(page.locator("#research .takeaway")).toContainText("still helps");
   await page.goto("/?mix=50&g=1000#research");
   await expect(page.locator(".row strong")).toHaveText(["49","33","92"]);
-  await page.locator("summary").click();
+  await page.locator("#research summary").click();
   expect(errors).toEqual([]);
   const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
   expect(axe.violations.map(v=>[v.id,v.nodes.map(n=>n.target).slice(0,4)])).toEqual([]);
@@ -62,4 +62,20 @@ test("results ledger and its Markdown twin",async({page,request})=>{
   expect(md.headers()["content-type"]).toContain("text/markdown");
   const text=await md.text();
   for(const value of await rows.locator("strong").allTextContents())expect(text).toContain("Result: "+value+" ");
+});
+test("Markdown twins by path and by Accept header",async({request})=>{
+  for(const [path,twin,words] of [["/","/md","Can one AI pick up where another left off?"],["/methods","/md/methods","## Can strangers understand each other?"],["/inheritance","/md/inheritance","## What the checks prove"]]){
+    const md=await request.get(twin);
+    expect(md.headers()["content-type"]).toContain("text/markdown");
+    const text=await md.text();
+    expect(text).toContain(words);
+    const negotiated=await request.get(path,{headers:{accept:"text/markdown"}});
+    expect(negotiated.headers()["content-type"]).toContain("text/markdown");
+    expect(await negotiated.text()).toBe(text);
+    const html=await request.get(path);
+    expect(html.headers()["content-type"]).toContain("text/html");
+    expect(html.headers()["vary"]).toContain("Accept");
+  }
+  const llms=await (await request.get("/llms.txt")).text();
+  expect(llms).toContain("](https://typeshi.tickerz.com)");
 });

@@ -11,6 +11,7 @@ import memory from "../public/memory.json";
 import audit from "../public/audit.json";
 import rules from "../public/rules.json";
 import {results} from "./results";
+import {question,line,projects,agents} from "./content/home";
 
 
 const ts="https://typeshi.tickerz.com";
@@ -31,10 +32,6 @@ const data=[
   {name:"typeshi",link:"#typeshi",action:"See the first mismatch",rows:[
     [String(rules.candidates.length),"Versions compiled"],[String(rules.candidates[2].weeks),"Weeks checked per version"],[String(rules.candidates.filter(c=>!c.differences).length),"Matched every week"],[format(audit.tests),"Input checks"],[format(audit.passed),"Checks passed"]]}
 ];
-const projects=[
-  ["typeshi","Write a rule once. Run it against the original records.","Open playground",ts+"/play"],
-  ["First contact","Swap signals between two groups and see what gets lost.","Try a translation",ts+"/world"],
-  ["Genesis","Give agents a world and decide what they can sense.","Make a world",ts+"/genesis"]];
 const links=[["Research","Methods","/methods","Results","/#results","Source",repo],["Agents","Research index","/research.json","API","/openapi.json","Challenge","/api/challenge"],["Machine text","llms.txt","/llms.txt","Full text","/llms-full.txt","agents.txt","/agents.txt"],["Tickerz","Indexes","https://tickerz.com/x","Developers","https://tickerz.com/docs","typeshi",ts]];
 const graph={"@context":"https://schema.org","@graph":[{"@type":"WebSite",name:"Tickerz Labs",url:lab+"/"},
   ...[["transfer","Forecast transfer","Hold one portal out and test a rule learned from the others."],["neural","Can strangers learn each other’s signals?","Four chosen examples versus random examples across independently trained small networks."],["migration","Migration and meaning","Route success after exchanging members in 128 simulated worlds."],["memory","Updating a dictionary","Comparison of translation strategies 120 generations after contact."],["rules","Replaying the claims rule","Comparison of 23 typeshi counter variants against 18 published weeks."]].map(([id,name,description])=>({"@type":"Dataset",name,description,url:lab+"/"+id+".json",creator:{"@type":"Organization",name:"Tickerz",url:"https://tickerz.com"},distribution:{"@type":"DataDownload",encodingFormat:"application/json",contentUrl:lab+"/"+id+".json"}}))]};
@@ -55,8 +52,8 @@ export default function Home(){
       <section className="tk-hero" aria-labelledby="tk-hero-title">
         <div className="tk-hero-row"><div className="tk-hero-copy">
           <a href="#evolution" data-world="virgil" className="group mb-6 inline-flex min-h-11 items-center gap-3 rounded-control border border-line bg-(--tk-bg) py-2 pr-4 pl-3 text-fs-button text-(--tk-text) no-underline transition-colors duration-300 hover:border-(--tk-laurel-dim)"><span className="text-(--tk-laurel)">Tickerz Labs</span> Latest results <Right/></a>
-          <h1 id="tk-hero-title" className="tk-h1">Can one AI pick up where another left off?</h1>
-          <p className="tk-hero-line">We test how intelligence passes from one AI to another.</p>
+          <h1 id="tk-hero-title" className="tk-h1">{question}</h1>
+          <p className="tk-hero-line">{line}</p>
           <div className="tk-actions"><a className="tk-btn tk-btn-fill" href="#results">See the results</a><a className="tk-btn" href="#agents">Connect your agent</a></div>
         </div>
         <Terminal data={data}/></div>
@@ -118,7 +115,7 @@ export default function Home(){
         <ul className="tk-who-grid">{projects.map(([title,copy,cta,url])=><li key={url}><a href={url}><h3>{title}</h3><p>{copy}</p><span className="tk-who-go">{cta}<Right/></span></a></li>)}</ul>
       </section>
       <section className="tk-sec tk-rule tk-rs lab-study" id="agents"><h2 className="tk-h2">Connect your agent.</h2>
-        <ul className="tk-rs-list">{[["Read the experiments and results","/research.json"],["Try a dictionary and get a score","/api/challenge"],["Replay recent rounds","/api/runs"],["Use the forecast rule","/transfer.json"]].map(([label,url])=><li key={url}><a href={url}><h3>{label}</h3></a></li>)}</ul>
+        <ul className="tk-rs-list">{agents.map(([label,url])=><li key={url}><a href={url}><h3>{label}</h3></a></li>)}</ul>
       </section>
     </main></div>
     <footer id="site-footer" className="v2-foot"><nav className="v2-foot-cols" aria-label="Footer">{links.map(([label,...pairs])=><div key={label}><span className="v2-foot-label">{label}</span>{[0,2,4].map(i=><a key={i} href={pairs[i+1]}>{pairs[i]}</a>)}</div>)}</nav></footer>

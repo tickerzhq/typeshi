@@ -59,6 +59,90 @@ typeshi expand vault.shi
 
 The same run rewrites the 13 fixtures in the [plain dialect](#plain-dialect) with the compiler's own rewrite and compiles both. All 13 agree: identical Rust for the six accepted programs, the same check for the seven rejected ones. The plain sources are 3.1% smaller in bytes (7,287 against 7,517) and use 5.2% fewer o200k model tokens (1,946 against 2,052), though 2.6% more lexical tokens, because `Ok(())` and `Result<()>` carry more punctuation than `were_so_back!()` and `W`.
 
+## Counting rules
+
+A number a market settles on is counted under a rule, and that rule usually lives in four places that drift: the words a venue quotes, the code that counts, the recount anyone can run, and the contract that pays. A `no_cap` block is all four in one file:
+
+```text
+no_cap LAYOFFS {
+    version 1 from "2026-10-07";
+    counts "People filing a first claim for unemployment insurance in the week ... The week ends Saturday.";
+    read csv "https://oui.doleta.gov/unemploy/csv/ar539.csv" {
+        one_row_per "state" = st;
+        period week ending saturday = rptdate;
+        value "initial claims" = c3;
+    }
+    sum over 53 "jurisdictions";
+    close { lands about 10 days after "the states' file"; open until all 53 in; never lands => void; corrections append; }
+    settle on solana "838cdWMpb2WeAT4stt7rgaBcwEcJh5ziS9P9RKLeTw7o" when final;
+    // ...
+}
+```
+
+`typeshi rule` writes the rule in plain English, its canonical JSON and sha256, a TypeScript counter, and an Anchor program that settles a market only on a final print and only while the oracle feed's rule hash is this rule's. `typeshi count` runs it on the source file. [`rules/layoffs.shi`](rules/layoffs.shi) is the live Tickerz `$LAYOFFS` rule: it compiles to the exact bytes and hash tickerz.com serves, and both counters reproduce all 18 published weeks since August 2026 from the Labor Department's own file. Words that disagree with the code (the week ends Friday in the sentence, Saturday in the code) fail with [`SHI009`](docs/checks/SHI009.md). The grammar: [`docs/rules.md`](docs/rules.md).
+
+For a capped source, put `row_limit N;` inside `read` to refuse responses that reach the publisher's limit. [Counting rules](docs/rules.md)
+
+[Monthly releases](docs/rules.md#monthly-releases) use `read bls` for published levels, changes in jobs and rounded percent changes. Run the same release through the native recount and the generated TypeScript counter.
+
+For a daily CSV `count rows` rule, `typeshi count rule.shi data.csv --emit lean` exports a replay that Lean checks against the CLI's readings. [Lean replay scope and commands](docs/rules.md#lean-replay-for-daily-row-counts)
+
+## Commands
+
+| command | what it does |
+|---|---|
+| `typeshi demo` | recount archived permit filings offline, then remove one row and count again. `--emit lean` prints the Lean proof |
+| `typeshi rule <file>` | a `no_cap` counting rule in plain English with its hash. `--emit json`, `hash`, `ts`, `anchor` or `manifest` for the other targets |
+| `typeshi count <file> <data>` | count a CSV or JSON source file under a `no_cap` rule: one line per closed period. `--since`, `--today`, `--json`, `--emit lean` for daily CSV row counts |
+| `typeshi verify <replay>` | check a sealed Lean replay's sha256 and ML-DSA-65 signature |
+| `typeshi expand <file>` | print the Rust a `.shi` turns into |
+| `typeshi plain <file>` | the same program in the plain dialect. Same Rust, same checks |
+| `typeshi slang <file>` | a plain program back in the slang. Same Rust, same checks |
+| `typeshi check [dir]` | typeshi's own checks. Writes nothing. Built for CI (`--json`, `--locked`) |
+
+The Solana commands (`new`, `build`, `test`, `allowance`, `fud`) are listed under [History](#history-where-typeshi-started).
+
+## How it works
+
+typeshi is a source-to-source compiler written in Rust, not a proc macro. It reads `.shi` files as Rust tokens with real line and column numbers, rewrites them into plain Rust, TypeScript or Lean, then parses the result with `syn` and prints it with `prettyplease`. Every token it writes remembers the `.shi` token it came from, so errors point at the line you wrote. The same compiler runs in the browser as WebAssembly, and five `.shi` files in [`site/web`](site/web) define the website's routes and navigation.
+
+## Editor support
+
+- **GitHub** highlights `.shi` as Rust with one line in `.gitattributes`: `*.shi linguist-language=Rust` (this repo has it).
+- **VS Code**: [`editors/vscode`](editors/vscode) is a grammar for every keyword, with banned moves marked as errors. Install it with `cd editors/vscode && npx @vscode/vsce package && code --install-extension typeshi-0.1.0.vsix`.
+- **Problems panel**: the extension adds a `$typeshi` problem matcher, so a task that runs `typeshi check` or `typeshi build` puts errors on your `.shi` lines, including the rustc ones.
+- **CI and other editors**: `typeshi check --json --locked`.
+
+## Documentation
+
+| | |
+|---|---|
+| [Genesis](https://typeshi.tickerz.com/genesis) | agent predictions turned into programs, with [every program and proof](https://typeshi.tickerz.com/api/genesis) |
+| [First contact](https://typeshi.tickerz.com/world) | two populations, four signals, no dictionary |
+| [Live](https://typeshi.tickerz.com/live) and [the signal lab](https://typeshi.tickerz.com/lab) | neural networks passing eight bits, translations exported as typeshi and checked in Lean |
+| [Scoreboard](https://typeshi.tickerz.com/scoreboard) | dated results of the syntax experiments and benchmarks |
+| [Lean replay](https://typeshi.tickerz.com/play/lean) | count a CSV and export a proof Lean checks |
+| [`llms.txt`](https://typeshi.tickerz.com/llms.txt) | the whole language on one page, for an AI agent asked to write typeshi |
+| [`docs/rules.md`](docs/rules.md) | counting rules: the grammar and every command |
+| [`site/`](site) | the website: how it stays honest ([`site/README.md`](site/README.md)) and how it looks ([`site/DESIGN.md`](site/DESIGN.md)) |
+| [`brand/`](brand) | the `fn` mark, the colors, the voice |
+
+## Contributing
+
+Bug reports, experiments and better results are welcome. [`CONTRIBUTING.md`](CONTRIBUTING.md) has the four commands CI runs, how to add a keyword or a banned move, and how to work on the site. Report a vulnerability privately, as [`SECURITY.md`](SECURITY.md) says. Install the [`commit-msg`](hooks/commit-msg) hook: every commit starts with gm, wagmi or "it's so over".
+
+## History: where typeshi started
+
+typeshi began as a Solana language written in crypto slang, whose compiler refused the bugs behind eight real exploits. That work still compiles, is still tested on every pull request, and is archived on the site at [/history](https://typeshi.tickerz.com/history). It is no longer the point of the project. The sections from here to Credits belong to it: the Solana programs, the checks that guard money, wallet policies for agents, the compiler's jokes and the keyword table.
+
+| | |
+|---|---|
+| [The tour](https://typeshi.tickerz.com/tour) | 25 short lessons in five chapters, each checked by the real compiler as you type |
+| [The playground](https://typeshi.tickerz.com/play) | write typeshi, see the Anchor Rust, share a link (the code rides in the URL) |
+| [`docs/plain.md`](docs/plain.md) | the plain dialect: every word, where it counts, how to migrate, and the tests that prove it compiles to the same Rust |
+| [Exploits](https://typeshi.tickerz.com/exploits) | eight real incidents rewritten in typeshi, none of which compile |
+| [`degen_desk.shi`](examples/trenches/programs/degen_desk/src/lib.shi) | every keyword in one program, with the Rust it becomes next to it |
+
 ## Build a Solana program
 
 ```sh
@@ -157,34 +241,6 @@ pocket_money trader {
 
 `typeshi allowance agent.shi --to turnkey` prints the policy for that wallet's API: Coinbase CDP, Turnkey and Privy all write policies differently, in raw units (250 USDC is `250000000`), and CDP accepts what no rule mentions where the other two deny it. typeshi writes all three, says what each leaves open, and refuses a blank check at compile time (SHI008). [`docs/checks/SHI008.md`](docs/checks/SHI008.md) shows exactly what each wallet gets.
 
-## No cap: counting rules
-
-A number a market settles on is counted under a rule, and that rule usually lives in four places that drift: the words a venue quotes, the code that counts, the recount anyone can run, and the contract that pays. A `no_cap` block is all four in one file:
-
-```text
-no_cap LAYOFFS {
-    version 1 from "2026-10-07";
-    counts "People filing a first claim for unemployment insurance in the week ... The week ends Saturday.";
-    read csv "https://oui.doleta.gov/unemploy/csv/ar539.csv" {
-        one_row_per "state" = st;
-        period week ending saturday = rptdate;
-        value "initial claims" = c3;
-    }
-    sum over 53 "jurisdictions";
-    close { lands about 10 days after "the states' file"; open until all 53 in; never lands => void; corrections append; }
-    settle on solana "838cdWMpb2WeAT4stt7rgaBcwEcJh5ziS9P9RKLeTw7o" when final;
-    // ...
-}
-```
-
-`typeshi rule` writes the rule in plain English, its canonical JSON and sha256, a TypeScript counter, and an Anchor program that settles a market only on a final print and only while the oracle feed's rule hash is this rule's. `typeshi count` runs it on the source file. [`rules/layoffs.shi`](rules/layoffs.shi) is the live Tickerz `$LAYOFFS` rule: it compiles to the exact bytes and hash tickerz.com serves, and both counters reproduce all 18 published weeks since August 2026 from the Labor Department's own file. Words that disagree with the code (the week ends Friday in the sentence, Saturday in the code) fail with [`SHI009`](docs/checks/SHI009.md). The grammar: [`docs/rules.md`](docs/rules.md).
-
-For a capped source, put `row_limit N;` inside `read` to refuse responses that reach the publisher's limit. [Counting rules](docs/rules.md)
-
-[Monthly releases](docs/rules.md#monthly-releases) use `read bls` for published levels, changes in jobs and rounded percent changes. Run the same release through the native recount and the generated TypeScript counter.
-
-For a daily CSV `count rows` rule, `typeshi count rule.shi data.csv --emit lean` exports a replay that Lean checks against the CLI's readings. [Lean replay scope and commands](docs/rules.md#lean-replay-for-daily-row-counts)
-
 ## The compiler has opinions
 
 ```text
@@ -239,7 +295,7 @@ error[E0308]: mismatched types
 
 That is real rustc output against Anchor 1.2, kept in [`tests/fixtures/rustc`](tests/fixtures/rustc). typeshi reads the compiler's output, so this happens under `anchor build`, `cargo build-sbf` and `typeshi test` alike, usually down to the token.
 
-## Commands
+## Solana commands
 
 | command | what it does |
 |---|---|
@@ -268,6 +324,10 @@ That is real rustc output against Anchor 1.2, kept in [`tests/fixtures/rustc`](t
 | `--leverage 100x` | prints "compiling 100x faster". Opt in: a 1 in 100 chance of "liquidated." Max 125x |
 
 Also: every successful build prints a fake market cap that is down since you started typing, and `cortisol: N CU`, the most compute any program used in your last `typeshi test` (goated, mid, or it's over). All tests passing on the first ever run: "this is a honeypot." [`hooks/commit-msg`](hooks/commit-msg) rejects commit messages that don't start with gm, wagmi or "it's so over".
+
+## How the Solana compiler works
+
+For Solana, typeshi rewrites the slang into plain Anchor. The output is ordinary Rust that you can read, audit and build with stock Anchor. For code that holds money on a public chain, that matters: the code that runs is the code you can see. rustc's errors are mapped back to the `.shi` line that caused them.
 
 ## Plain dialect
 
@@ -367,35 +427,6 @@ Banned moves do not compile: `rug!` (not on our watch, anon), `honeypot!` (ser, 
 Every program gets `enum Cope`. Codes 0x1 to 0x6 are the same in every typeshi program, forever: skill issue, you are exit liquidity, funds are not safu, dev is on vacation, rugged by a 19 year old, wife changing money not found. Every message you write gets the next code, with the message in the IDL.
 
 The full tour is [`degen_desk.shi`](examples/trenches/programs/degen_desk/src/lib.shi), which uses every keyword. It is a toy. Do not run a desk on it.
-
-## Editor support
-
-- **GitHub** highlights `.shi` as Rust with one line in `.gitattributes`: `*.shi linguist-language=Rust` (this repo has it).
-- **VS Code**: [`editors/vscode`](editors/vscode) is a grammar for every keyword, with banned moves marked as errors. Install it with `cd editors/vscode && npx @vscode/vsce package && code --install-extension typeshi-0.1.0.vsix`.
-- **Problems panel**: the extension adds a `$typeshi` problem matcher, so a task that runs `typeshi check` or `typeshi build` puts errors on your `.shi` lines, including the rustc ones.
-- **CI and other editors**: `typeshi check --json --locked`.
-
-## How it works
-
-typeshi is a source-to-source compiler, not a proc macro. It reads `.shi` as Rust tokens with real line and column numbers, rewrites the slang into plain Anchor, then parses the result with `syn` and prints it with `prettyplease`.
-Every token it writes remembers the `.shi` token it came from, which is how rustc's errors find their way back to your line.
-The output is ordinary Rust that you can read, audit and build with stock Anchor. For code that holds money on a public chain, that matters: the code that runs is the code you can see.
-
-## Documentation
-
-| | |
-|---|---|
-| [The tour](https://typeshi.tickerz.com/tour) | 25 short lessons in five chapters, each checked by the real compiler as you type |
-| [The playground](https://typeshi.tickerz.com/play) | write typeshi, see the Rust, share a link (the code rides in the URL) |
-| [`docs/plain.md`](docs/plain.md) | the plain dialect: every word, where it counts, how to migrate, and the tests that prove it compiles to the same Rust |
-| [`degen_desk.shi`](examples/trenches/programs/degen_desk/src/lib.shi) | every keyword in one program, with the Rust it becomes next to it |
-| [`llms.txt`](https://typeshi.tickerz.com/llms.txt) | the whole language on one page, for an AI agent asked to write typeshi |
-| [`site/`](site) | the website: how it stays honest ([`site/README.md`](site/README.md)) and how it looks ([`site/DESIGN.md`](site/DESIGN.md)) |
-| [`brand/`](brand) | the `fn` mark, the colors, the voice |
-
-## Contributing
-
-Bug reports, banned moves and better jokes are welcome. [`CONTRIBUTING.md`](CONTRIBUTING.md) has the four commands CI runs, how to add a keyword or a banned move, and how to work on the site. Report a vulnerability privately, as [`SECURITY.md`](SECURITY.md) says. Install the [`commit-msg`](hooks/commit-msg) hook: every commit starts with gm, wagmi or "it's so over".
 
 ## Credits
 
