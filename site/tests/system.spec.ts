@@ -147,7 +147,7 @@ test("the playground loads the compiler by its content hash, and the bare URL is
 
 test("llms.txt and the design tokens are public", async ({ request }) => {
   const llms = await (await request.get("/llms.txt")).text();
-  expect(llms).toMatch(/^# typeshi\n\n> typeshi is a language machines can learn, change and check\./);
+  expect(llms).toMatch(/^# typeshi\n\n> typeshi is a language any AI can learn, change and teach to another AI\./);
   for (const part of ["## Rules", "$LAYOFFS", "## Agent spending policies", "`pocket_money`", "## Keywords", "`rug!`", "0x1", "## The tour", "SHI009", WASM_URL, "/play/lean)", "/scoreboard)", "/roadmap)"]) expect(llms).toContain(part);
   const resolver = await (await request.get("/tokens/typeshi.resolver.json")).json();
   expect(Object.keys(resolver.modifiers)).toEqual(["theme", "contrast"]);
