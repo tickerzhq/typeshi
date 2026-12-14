@@ -1,24 +1,119 @@
-Translate each task to its exact program, in order. Return only the programs, one blank line between programs. No headings, code fences or explanations.
-Use the templates exactly, one line per item. Replace braces and their contents with values. No braces in the output.
-The fnSigned template replaces fn when a signer is given. Indent each step with two spaces. Empty parameter lists substitute the empty string.
-For fields and parameters use "{t} {n}" where n is the name and t the type. Join list entries with ", ".
-program: {name}:
-frame: frame {name} {fields}
-fn: fn {name}({params})
-fnSigned: {name}({params}) signed {signer}
-add: add {target} {arg}
-sub: sub {target} {arg}
-set: {target} = {arg}
+Translate each task to its exact program, in order. Return only the programs. Put a line containing only --- between programs. No headings, code fences or explanations.
+typeshi: the program as typeshi source, which must pass `typeshi check`. One cap_table per function, named in PascalCase; token accounts from, to, vault_tokens and vault only when money moves in or out.
 
-Write a program called library. It has a record Shelf with the fields books (u64). It has a function return_book taking nothing. In order it adds one to shelf.books.
-Write a program called weather. It has a record Station with the fields operator (Pubkey), high (i64), low (i64). It has a function measure taking min (i64), max (i64), which only works when operator signs. In order it sets station.high to max, then sets station.low to min.
-Write a program called ticketing. It has a record Show with the fields seats (u32), sold (u32). It has a function book taking qty (u32). In order it subtracts qty from show.seats, then adds qty to show.sold. It has a function cancel taking qty (u32). In order it subtracts qty from show.sold, then adds qty to show.seats.
-Write a program called scorecard. It has a record Match with the fields referee (Pubkey), home (u16), away (u16). It has a function point taking nothing, which only works when referee signs. In order it adds one to match.home. It has a function clear taking nothing, which only works when referee signs. In order it sets match.home to zero, then sets match.away to zero.
-Write a program called post. It has a record Inbox with the fields queued (u64). It has a record Archive with the fields stored (u64). It has a function move_mail taking count (u64). In order it adds count to archive.stored, then subtracts count from inbox.queued.
-Write a program called solar. It has a record Battery with the fields controller (Pubkey), available (u64), limit (u64). It has a function charge taking watts (u64), which only works when controller signs. In order it adds watts to battery.available. It has a function configure taking cap (u64), which only works when controller signs. In order it sets battery.limit to cap. It has a function draw taking usage (u64). In order it subtracts usage from battery.available.
-Write a program called inventory. It has a record Stock with the fields available (u32), reserved (u32). It has a record Sales with the fields completed (u32). It has a function reserve taking size (u32). In order it subtracts size from stock.available, then adds size to stock.reserved. It has a function ship taking sold (u32). In order it subtracts sold from stock.reserved, then adds sold to sales.completed.
-Write a program called audio. It has a record Track with the fields level (u8), position (u64), muted (bool). It has a function seek taking frame (u64), volume (u8), mute (bool). In order it sets track.position to frame, then sets track.muted to mute, then sets track.level to volume.
-Write a program called readings. It has a record Gauge with the fields owner (Pubkey), value (i64). It has a record History with the fields last (i64), samples (u32). It has a function write taking reading (i64), which only works when owner signs. In order it sets history.last to gauge.value, then sets gauge.value to reading, then adds one to history.samples.
-Write a program called orchard. It has a record Tree with the fields fruit (u32). It has a record Basket with the fields count (u32). It has a record Crate with the fields quantity (u32). It has a function pick taking n (u32). In order it subtracts n from tree.fruit, then adds n to basket.count. It has a function pack taking nothing. In order it adds basket.count to crate.quantity, then sets basket.count to zero.
-Write a program called attendance. It has a record Class with the fields teacher (Pubkey), present (u16), absent (u16), late (u16). It has a function mark_late taking nothing, which only works when teacher signs. In order it adds one to class.late, then subtracts one from class.absent, then adds one to class.present. It has a function reset taking size (u16), which only works when teacher signs. In order it sets class.present to zero, then sets class.absent to size, then sets class.late to zero.
-Write a program called conservation. It has a record Reservoir with the fields manager (Pubkey), volume (u64). It has a record Canal with the fields flow (u64). It has a record Meter with the fields ticks (u64). It has a function release taking litres (u64), which only works when manager signs. In order it subtracts litres from reservoir.volume, then adds litres to canal.flow, then adds one to meter.ticks. It has a function reclaim taking amount (u64), which only works when manager signs. In order it adds amount to reservoir.volume, then subtracts amount from canal.flow. It has a function reset taking nothing. In order it sets meter.ticks to zero.
+Example (Write a program called example. USDC is a money unit with 6 decimals. SOL is a money unit with 9 decimals. SOL_USDC is a price: 8 decimals of USDC per whole SOL. It has a record Book with the fields owner (Pubkey), sol (SOL), owed (USDC); owed is money owed to the program. It has a record Oracle with the fields cabal (Pubkey), px (SOL_USDC). It has a record Board with the fields cabal (Pubkey), n (u64). It has a function put taking qty (SOL), signed by owner. It writes book (a Book, tied to the signer by its stored key). In order it takes qty in from the signer, then adds qty to book.sol. It has a function take taking qty (USDC), signed by owner. It reads oracle (a Oracle) and writes book (a Book, tied to the signer by its stored key). In order it checks that qty is at most book.sol times oracle.px divided by 10^11, then adds qty to book.owed, then pays qty out of the vault. It has a function pay taking qty (USDC), signed by owner. It writes book (a Book, tied to the signer by its stored key). In order it takes qty in from the signer, then subtracts qty from book.owed. It has a function post taking px (SOL_USDC), signed by cabal. It writes oracle (a Oracle, tied to the signer by its stored key). In order it sets oracle.px to px. It has a function tick taking k (u64), signed by anon, which mints on purpose. It writes board (a Board, which anyone may write, on purpose). In order it adds k to board.n.):
+gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
+
+stealth_launch example {
+    ticker USDC = 6;
+    ticker SOL = 9;
+    ticker SOL_USDC = 8 USDC / SOL;
+
+    frame Book { owner: Pubkey, sol: SOL, #[iou] owed: USDC }
+
+    frame Oracle { cabal: Pubkey, px: SOL_USDC }
+
+    frame Board { cabal: Pubkey, n: u64 }
+
+    cap_table Put {
+        #[account(mut, has_one = owner)]
+        book: Account<Book>,
+        #[account(mut)]
+        from: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        owner: Signer,
+        token_program,
+    }
+
+    // not financial advice
+    lock_in fn put(ctx, qty: SOL) -> W {
+        send_it!(from => vault_tokens, qty, owner);
+        number_go_up!(book.sol, qty);
+        were_so_back!()
+    }
+
+    cap_table Take {
+        oracle: Account<Oracle>,
+        #[account(mut, has_one = owner)]
+        book: Account<Book>,
+        #[account(mut)]
+        to: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        owner: Signer,
+        token_program,
+    }
+
+    // not financial advice
+    lock_in fn take(ctx, qty: USDC) -> W {
+        trust_me_bro!(qty <= ((per_my_last_email!(book.sol) as u128) * (per_my_last_email!(oracle.px) as u128) / 10u128.pow(11)) as u64, "not covered");
+        number_go_up!(book.owed, qty);
+        send_it!(vault_tokens => to, qty, vault);
+        were_so_back!()
+    }
+
+    cap_table Pay {
+        #[account(mut, has_one = owner)]
+        book: Account<Book>,
+        #[account(mut)]
+        from: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        owner: Signer,
+        token_program,
+    }
+
+    // not financial advice
+    lock_in fn pay(ctx, qty: USDC) -> W {
+        send_it!(from => vault_tokens, qty, owner);
+        mark_to_market!(book.owed = per_my_last_email!(book.owed) - qty);
+        were_so_back!()
+    }
+
+    cap_table Post {
+        #[account(mut, has_one = cabal)]
+        oracle: Account<Oracle>,
+        cabal: Signer,
+    }
+
+    lock_in fn post(ctx, px: SOL_USDC) -> W {
+        mark_to_market!(oracle.px = px);
+        were_so_back!()
+    }
+
+    cap_table Tick {
+        #[account(mut, public)]
+        board: Account<Board>,
+        anon: Signer,
+    }
+
+    #[printer_go_brrr]
+    lock_in fn tick(ctx, k: u64) -> W {
+        number_go_up!(board.n, k);
+        were_so_back!()
+    }
+}
+
+Tasks:
+Write a program called escrow. USDC is a money unit with 6 decimals. It has a record Escrow with the fields buyer (Pubkey), held (USDC). It has a function fund taking amount (USDC), signed by buyer. It writes escrow (a Escrow, tied to the signer by its stored key). In order it takes amount in from the signer, then adds amount to escrow.held. It has a function refund taking amount (USDC), signed by buyer. It writes escrow (a Escrow, tied to the signer by its stored key). In order it subtracts amount from escrow.held, then pays amount out of the vault.
+Write a program called payroll. USDC is a money unit with 6 decimals. It has a record Budget with the fields cabal (Pubkey), left (USDC). It has a record Payslip with the fields worker (Pubkey), earned (USDC). It has a function accrue taking pay (USDC), signed by cabal. It writes budget (a Budget, tied to the signer by its stored key) and writes payslip (a Payslip, which anyone may write, on purpose). In order it subtracts pay from budget.left, then adds pay to payslip.earned. It has a function cash_out taking pay (USDC), signed by worker. It writes payslip (a Payslip, tied to the signer by its stored key). In order it subtracts pay from payslip.earned, then pays pay out of the vault.
+Write a program called oracle. USDC is a money unit with 6 decimals. ETH is a money unit with 18 decimals. ETH_USDC is a price: 8 decimals of USDC per whole ETH. It has a record Oracle with the fields cabal (Pubkey), eth (ETH_USDC). It has a function post taking px (ETH_USDC), signed by cabal. It writes oracle (a Oracle, tied to the signer by its stored key). In order it sets oracle.eth to px.
+Write a program called raffle. TIX is a money unit with 0 decimals. It has a record Raffle with the fields cabal (Pubkey), sold (TIX). It has a function issue taking count (TIX), signed by anon, which mints on purpose. It writes raffle (a Raffle, which anyone may write, on purpose). In order it adds count to raffle.sold.
+Write a program called margin. USDC is a money unit with 6 decimals. BTC is a money unit with 8 decimals. BTC_USDC is a price: 8 decimals of USDC per whole BTC. It has a record Feed with the fields cabal (Pubkey), btc (BTC_USDC). It has a record Margin with the fields owner (Pubkey), btc (BTC), owed (USDC); owed is money owed to the program. It has a function post_btc taking qty (BTC), signed by owner. It writes margin (a Margin, tied to the signer by its stored key). In order it takes qty in from the signer, then adds qty to margin.btc. It has a function draw taking amt (USDC), signed by owner. It reads feed (a Feed) and writes margin (a Margin, tied to the signer by its stored key). In order it checks that amt is at most margin.btc times feed.btc divided by 10^10, then adds amt to margin.owed, then pays amt out of the vault. It has a function repay taking amt (USDC), signed by owner. It writes margin (a Margin, tied to the signer by its stored key). In order it takes amt in from the signer, then subtracts amt from margin.owed.
+Write a program called arcade. It has a record Board with the fields cabal (Pubkey), plays (u64). It has a function play taking n (u64), signed by anon. It writes board (a Board, which anyone may write, on purpose). In order it adds n to board.plays.
+Write a program called treasury. USDC is a money unit with 6 decimals. It has a record Treasury with the fields cabal (Pubkey), reserve (USDC). It has a record Grants with the fields cabal (Pubkey), paid (USDC). It has a function grant taking amt (USDC), signed by cabal. It writes treasury (a Treasury, tied to the signer by its stored key) and writes grants (a Grants, tied to the signer by its stored key). In order it subtracts amt from treasury.reserve, then adds amt to grants.paid.
+Write a program called piggy. SOL is a money unit with 9 decimals. It has a record Piggy with the fields owner (Pubkey), sol (SOL). It has a function save taking lamports (SOL), signed by owner. It writes piggy (a Piggy, tied to the signer by its stored key). In order it takes lamports in from the signer, then adds lamports to piggy.sol. It has a function spend taking lamports (SOL), signed by owner. It writes piggy (a Piggy, tied to the signer by its stored key). In order it subtracts lamports from piggy.sol, then pays lamports out of the vault.
+Write a program called settings. It has a record Config with the fields cabal (Pubkey), fee_bps (u64), paused (bool). It has a function tune taking bps (u64), stop (bool), signed by cabal. It writes config (a Config, tied to the signer by its stored key). In order it sets config.fee_bps to bps, then sets config.paused to stop.
+Write a program called bounty. USDC is a money unit with 6 decimals. It has a record Bounty with the fields cabal (Pubkey), pot (USDC). It has a function chip_in taking amt (USDC), signed by anon. It writes bounty (a Bounty, which anyone may write, on purpose). In order it takes amt in from the signer, then adds amt to bounty.pot. It has a function award taking amt (USDC), signed by cabal. It writes bounty (a Bounty, tied to the signer by its stored key). In order it subtracts amt from bounty.pot, then pays amt out of the vault.
+Write a program called pawn. USDC is a money unit with 6 decimals. JUP is a money unit with 6 decimals. JUP_USDC is a price: 8 decimals of USDC per whole JUP. It has a record Desk with the fields cabal (Pubkey), jup (JUP_USDC). It has a record Ticket with the fields owner (Pubkey), jup (JUP), debt (USDC); debt is money owed to the program. It has a function pledge taking qty (JUP), signed by owner. It writes ticket (a Ticket, tied to the signer by its stored key). In order it takes qty in from the signer, then adds qty to ticket.jup. It has a function advance taking amt (USDC), signed by owner. It reads desk (a Desk) and writes ticket (a Ticket, tied to the signer by its stored key). In order it checks that amt is at most ticket.jup times desk.jup divided by 10^8, then adds amt to ticket.debt, then pays amt out of the vault.
+Write a program called loyalty. PTS is a money unit with 2 decimals. It has a record Card with the fields owner (Pubkey), pts (PTS). It has a function earn taking pts (PTS), signed by owner, which mints on purpose. It writes card (a Card, tied to the signer by its stored key). In order it adds pts to card.pts. It has a function gift taking pts (PTS), signed by owner. It writes card (a Card, tied to the signer by its stored key) and writes friend (a Card, which anyone may write, on purpose). In order it subtracts pts from card.pts, then adds pts to friend.pts.

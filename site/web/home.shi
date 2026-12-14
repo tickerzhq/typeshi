@@ -28,7 +28,7 @@ deadass HOME: Page = Page::new(
             "Edit in English, code or JSON. Switch views and watch the ID. It tracks the program beneath the words.",
             "cargo install --git https://github.com/tickerzhq/typeshi",
             Link::new("/built#source-h", "Built with typeshi"),
-            Link::new("/scoreboard#evolution", "Codex syntax results"),
+            Link::new("/scoreboard#evolution", "Syntax pilot results"),
             Link::new("/lab", "Run the experiment"),
         ),
         Block::Recount(
