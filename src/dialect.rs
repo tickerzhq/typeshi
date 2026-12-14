@@ -17,10 +17,8 @@ pub enum Place {
     Block,
     /// `errors { }`: the word, then a block.
     BareBlock,
-    /// `unit USDC = 6;`, `type X = T;`: the word, a name, then `=`.
+    /// `unit USDC = 6;`: the word, a name, then `=`.
     Alias,
-    /// `const X: T = v;`: the word, a name, then `:`.
-    Constant,
     /// `instruction fn`: the word, then `fn`.
     Fn,
     /// `transfer!(...)`: the word, then `!`.
@@ -31,8 +29,10 @@ pub enum Place {
 
 /// Every plain word, its slang name, and where it counts. The slang name is what the rest of the
 /// compiler reads. Rust words that the slang only renames (`if`, `else`, `>`, `true`, `false`,
-/// `Ok(())`, `Result<()>`, `init`, `close`) need no entry: the compiler already reads them.
-pub const WORDS: [(&str, &str, Place); 32] = [
+/// `Ok(())`, `Result<()>`, `init`, `close`) need no entry: the compiler already reads them. Nor do
+/// `pub const` and `pub type`, which are what `deadass` and `type_shi` write: a bare `const` or
+/// `type` is Rust's own, in a slang file too, and in impls, fn bodies and const generics.
+pub const WORDS: [(&str, &str, Place); 30] = [
     ("program", "stealth_launch", Place::Block),
     ("account", "frame", Place::Block),
     ("accounts", "cap_table", Place::Block),
@@ -42,8 +42,6 @@ pub const WORDS: [(&str, &str, Place); 32] = [
     ("errors", "cope", Place::BareBlock),
     ("unit", "ticker", Place::Alias),
     ("price", "ticker", Place::Alias),
-    ("type", "type_shi", Place::Alias),
-    ("const", "deadass", Place::Constant),
     ("instruction", "lock_in", Place::Fn),
     ("entry", "ape", Place::Fn),
     ("internal", "few_understand", Place::Fn),
@@ -70,13 +68,26 @@ pub const WORDS: [(&str, &str, Place); 32] = [
 /// The comment a fn that moves money carries, in either dialect.
 pub const MOVES_MONEY: [&str; 2] = ["not financial advice", "moves money"];
 
+fn punct(x: Option<&TokenTree>, c: char) -> bool {
+    matches!(x, Some(TokenTree::Punct(p)) if p.as_char() == c)
+}
+
+/// `a.word` or `a::word`: a field, a method or a path, never a keyword. The compiler reads a
+/// slang macro after a path as the user's own, so a plain one there is the user's own too.
+fn after_path(t: &[TokenTree], i: usize) -> bool {
+    i > 0 && (punct(t.get(i - 1), '.') || (i > 1 && punct(t.get(i - 1), ':') && punct(t.get(i - 2), ':')))
+}
+
 fn place_of(t: &[TokenTree], i: usize) -> Option<Place> {
     let next = t.get(i + 1);
     let after = t.get(i + 2);
-    let punct = |x: Option<&TokenTree>, c: char| matches!(x, Some(TokenTree::Punct(p)) if p.as_char() == c);
     let ident = |x: Option<&TokenTree>| matches!(x, Some(TokenTree::Ident(_)));
     let block = |x: Option<&TokenTree>| matches!(x, Some(TokenTree::Group(g)) if g.delimiter() == Delimiter::Brace);
-    if punct(next, '!') {
+    if after_path(t, i) {
+        return None;
+    }
+    // `get!(..)` is a macro call; `get != x` is a comparison
+    if punct(next, '!') && matches!(after, Some(TokenTree::Group(_))) {
         return Some(Place::Macro);
     }
     if matches!(next, Some(TokenTree::Ident(n)) if n == "fn") {
@@ -97,10 +108,19 @@ fn place_of(t: &[TokenTree], i: usize) -> Option<Place> {
     if ident(next) && punct(after, '=') {
         return Some(Place::Alias);
     }
-    if ident(next) && punct(after, ':') {
-        return Some(Place::Constant);
-    }
     None
+}
+
+/// The slang name the compiler reads for the plain word at `t[i]`, if it is one there.
+fn rename(t: &[TokenTree], i: usize) -> Option<&'static str> {
+    match &t[i] {
+        TokenTree::Ident(id) => place_of(t, i).and_then(|p| slang_for(&id.to_string(), p)),
+        _ => None,
+    }
+}
+
+fn is_attr(t: &[TokenTree], i: usize) -> bool {
+    matches!(&t[i], TokenTree::Group(g) if g.delimiter() == Delimiter::Bracket) && i > 0 && punct(t.get(i - 1), '#')
 }
 
 fn slang_for(word: &str, place: Place) -> Option<&'static str> {
@@ -117,17 +137,12 @@ pub fn canonical(ts: TokenStream) -> TokenStream {
     let mut out = Vec::with_capacity(t.len());
     for (i, tok) in t.iter().enumerate() {
         match tok {
-            TokenTree::Ident(id) => {
-                let word = id.to_string();
-                let slang = place_of(&t, i).and_then(|p| slang_for(&word, p));
-                out.push(match slang {
-                    Some(s) => TokenTree::Ident(Ident::new(s, id.span())),
-                    None => tok.clone(),
-                });
-            }
+            TokenTree::Ident(id) => out.push(match rename(&t, i) {
+                Some(s) => TokenTree::Ident(Ident::new(s, id.span())),
+                None => tok.clone(),
+            }),
             TokenTree::Group(g) => {
-                let attr = g.delimiter() == Delimiter::Bracket
-                    && matches!(i.checked_sub(1).and_then(|j| t.get(j)), Some(TokenTree::Punct(p)) if p.as_char() == '#');
+                let attr = is_attr(&t, i);
                 let inner: Vec<TokenTree> = g.stream().into_iter().collect();
                 let stream = match (attr, inner.as_slice()) {
                     (true, [TokenTree::Ident(id)]) => match slang_for(&id.to_string(), Place::Attr) {
@@ -172,6 +187,17 @@ fn span_edit(span: proc_macro2::Span, len: usize, text: &str) -> Edit {
     }
 }
 
+/// From the start of `a` to the end of `b`, when both sit on one line.
+fn range_edit(a: proc_macro2::Span, b: proc_macro2::Span, text: &str) -> Option<Edit> {
+    let (s, e) = (a.start(), b.end());
+    (s.line == e.line).then(|| Edit {
+        line: s.line,
+        col: s.column,
+        len: e.column - s.column,
+        text: text.to_string(),
+    })
+}
+
 fn plain_edits(t: &[TokenTree], out: &mut Vec<Edit>) {
     for (i, tok) in t.iter().enumerate() {
         match tok {
@@ -179,8 +205,10 @@ fn plain_edits(t: &[TokenTree], out: &mut Vec<Edit>) {
                 let word = id.to_string();
                 let prev_arrow = i >= 2
                     && matches!((&t[i - 2], &t[i - 1]), (TokenTree::Punct(a), TokenTree::Punct(b)) if a.as_char() == '-' && b.as_char() == '>');
-                let next_lt = matches!(t.get(i + 1), Some(TokenTree::Punct(p)) if p.as_char() == '<');
+                let next_lt = punct(t.get(i + 1), '<');
+                // the compiler leaves `a::bull` and `a.W` alone, so the rewrite does too
                 let simple = match word.as_str() {
+                    _ if after_path(t, i) => None,
                     "bull" => Some("if"),
                     "bear" => Some("else"),
                     "mogs" => Some(">"),
@@ -200,21 +228,27 @@ fn plain_edits(t: &[TokenTree], out: &mut Vec<Edit>) {
                     out.push(span_edit(id.span(), 4, ""));
                     continue;
                 }
-                if word == "were_so_back" {
-                    if let (Some(TokenTree::Punct(_)), Some(TokenTree::Group(g))) = (t.get(i + 1), t.get(i + 2)) {
+                if word == "were_so_back" && punct(t.get(i + 1), '!') {
+                    if let Some(TokenTree::Group(g)) = t.get(i + 2) {
                         if g.stream().is_empty() {
-                            let (s, e) = (id.span().start(), g.span().end());
-                            if s.line == e.line {
-                                out.push(Edit {
-                                    line: s.line,
-                                    col: s.column,
-                                    len: e.column - s.column,
-                                    text: "Ok(())".into(),
-                                });
+                            if let Some(e) = range_edit(id.span(), g.span(), "Ok(())") {
+                                out.push(e);
                                 continue;
                             }
                         }
                     }
+                }
+                // `deadass` and `type_shi` write `pub const` and `pub type`. A bare `const` or
+                // `type` is Rust's own and stays private; `pub(crate) deadass` stays slang.
+                if word == "deadass" || word == "type_shi" {
+                    let kw = if word == "deadass" { "const" } else { "type" };
+                    let text = match i.checked_sub(1).map(|j| &t[j]) {
+                        Some(TokenTree::Ident(p)) if p == "pub" => kw.to_string(),
+                        Some(TokenTree::Group(g)) if g.delimiter() == Delimiter::Parenthesis => continue,
+                        _ => format!("pub {kw}"),
+                    };
+                    out.push(span_edit(id.span(), word.chars().count(), &text));
+                    continue;
                 }
                 let Some(place) = place_of(t, i) else { continue };
                 let plain = if word == "ticker" {
@@ -234,9 +268,7 @@ fn plain_edits(t: &[TokenTree], out: &mut Vec<Edit>) {
             }
             TokenTree::Group(g) => {
                 let inner: Vec<TokenTree> = g.stream().into_iter().collect();
-                let attr = g.delimiter() == Delimiter::Bracket
-                    && matches!(i.checked_sub(1).and_then(|j| t.get(j)), Some(TokenTree::Punct(p)) if p.as_char() == '#');
-                if let (true, [TokenTree::Ident(id)]) = (attr, inner.as_slice()) {
+                if let (true, [TokenTree::Ident(id)]) = (is_attr(t, i), inner.as_slice()) {
                     let word = id.to_string();
                     if let Some(p) = plain_for(&word, Place::Attr) {
                         out.push(span_edit(id.span(), word.chars().count(), p));
@@ -250,13 +282,50 @@ fn plain_edits(t: &[TokenTree], out: &mut Vec<Edit>) {
     }
 }
 
-/// Rewrite a slang source in the plain dialect. Names, comments and layout stay; only the words
-/// the language owns change, and `// not financial advice` becomes `// moves money`.
-pub fn to_plain(src: &str) -> Result<String, String> {
-    let ts: TokenStream = src.parse().map_err(|e: proc_macro2::LexError| e.to_string())?;
-    let toks: Vec<TokenTree> = ts.into_iter().collect();
-    let mut edits = vec![];
-    plain_edits(&toks, &mut edits);
+/// A place in the source: line (1-based) and column (in chars).
+type Pos = (usize, usize);
+
+/// Where the program's text is not code a comment can sit in: every literal, and every
+/// attribute (a doc comment arrives as one), as (line, column) start and end.
+fn quoted(t: &[TokenTree], out: &mut Vec<(Pos, Pos)>) {
+    let at = |s: proc_macro2::Span| ((s.start().line, s.start().column), (s.end().line, s.end().column));
+    for (i, tok) in t.iter().enumerate() {
+        match tok {
+            TokenTree::Literal(l) => out.push(at(l.span())),
+            TokenTree::Group(g) => {
+                if is_attr(t, i) {
+                    out.push(at(g.span()));
+                }
+                quoted(&g.stream().into_iter().collect::<Vec<_>>(), out);
+            }
+            _ => {}
+        }
+    }
+}
+
+/// `from` becomes `to` in every `//` line comment, and nowhere else: not in a string, not in a
+/// `///` doc comment, which is part of the Rust the program turns into.
+fn comment_edits(src: &str, t: &[TokenTree], from: &str, to: &str, out: &mut Vec<Edit>) {
+    let mut q = vec![];
+    quoted(t, &mut q);
+    for (n, line) in src.split('\n').enumerate() {
+        for (b, _) in line.match_indices(from) {
+            let col = line[..b].chars().count();
+            let pos = (n + 1, col);
+            let doc = line[..b].ends_with('/');
+            if !doc && !q.iter().any(|(s, e)| *s <= pos && pos < *e) {
+                out.push(Edit {
+                    line: n + 1,
+                    col,
+                    len: from.chars().count(),
+                    text: to.to_string(),
+                });
+            }
+        }
+    }
+}
+
+fn apply(src: &str, mut edits: Vec<Edit>) -> String {
     let mut lines: Vec<String> = src.split('\n').map(str::to_string).collect();
     edits.sort_by_key(|e| std::cmp::Reverse((e.line, e.col)));
     for e in edits {
@@ -273,6 +342,207 @@ pub fn to_plain(src: &str) -> Result<String, String> {
         };
         line.replace_range(from..to, &e.text);
     }
-    let out = lines.join("\n");
-    Ok(out.replace("// not financial advice", "// moves money"))
+    lines.join("\n")
+}
+
+fn tokens(src: &str) -> Result<Vec<TokenTree>, String> {
+    let ts: TokenStream = src.parse().map_err(|e: proc_macro2::LexError| e.to_string())?;
+    Ok(ts.into_iter().collect())
+}
+
+/// Rewrite a slang source in the plain dialect. Names, comments and layout stay; only the words
+/// the language owns change, and `// not financial advice` becomes `// moves money`.
+pub fn to_plain(src: &str) -> Result<String, String> {
+    let toks = tokens(src)?;
+    let mut edits = vec![];
+    plain_edits(&toks, &mut edits);
+    comment_edits(
+        src,
+        &toks,
+        &format!("// {}", MOVES_MONEY[0]),
+        &format!("// {}", MOVES_MONEY[1]),
+        &mut edits,
+    );
+    Ok(apply(src, edits))
+}
+
+/// What the walk in [`slang_edits`] knows about where it is.
+#[derive(Clone, Copy, Default)]
+struct Scope {
+    /// Inside a fn body, where `if`, `true` and `Ok(())` are the compiler's to rewrite.
+    body: bool,
+    /// At the top of the file or of a program, where `pub const` is an item `deadass` can write.
+    items: bool,
+}
+
+fn slang_edits(t: &[TokenTree], scope: Scope, out: &mut Vec<Edit>) {
+    let mut saw_fn = false;
+    let mut skip = 0;
+    for (i, tok) in t.iter().enumerate() {
+        if skip > 0 {
+            skip -= 1;
+            continue;
+        }
+        match tok {
+            TokenTree::Ident(id) => {
+                let word = id.to_string();
+                if word == "fn" {
+                    saw_fn = true;
+                }
+                if let Some(s) = rename(t, i) {
+                    out.push(span_edit(id.span(), word.chars().count(), s));
+                    continue;
+                }
+                // `pub const X: T = v;` and `pub type X = T;` among the items are `deadass` and `type_shi`
+                if scope.items && word == "pub" {
+                    let kw = match t.get(i + 1) {
+                        Some(TokenTree::Ident(k)) if k == "const" => Some((k, "deadass", ':')),
+                        Some(TokenTree::Ident(k)) if k == "type" => Some((k, "type_shi", '=')),
+                        _ => None,
+                    };
+                    if let Some((k, slang, sep)) = kw {
+                        let named = matches!(t.get(i + 2), Some(TokenTree::Ident(n)) if n != "fn");
+                        if named && punct(t.get(i + 3), sep) {
+                            if let Some(e) = range_edit(id.span(), k.span(), slang) {
+                                out.push(e);
+                                skip = 1;
+                            }
+                        }
+                    }
+                    continue;
+                }
+                let prev_arrow = i >= 2 && punct(t.get(i - 2), '-') && punct(t.get(i - 1), '>');
+                // `-> Result<()>` is `-> W`, and `-> Result<T>` is `-> W<T>`
+                if word == "Result" && prev_arrow && punct(t.get(i + 1), '<') {
+                    let unit = matches!(t.get(i + 2), Some(TokenTree::Group(g)) if g.delimiter() == Delimiter::Parenthesis && g.stream().is_empty());
+                    if unit && punct(t.get(i + 3), '>') {
+                        if let Some(e) = range_edit(id.span(), t[i + 3].span(), "W") {
+                            out.push(e);
+                            skip = 3;
+                            continue;
+                        }
+                    }
+                    out.push(span_edit(id.span(), 6, "W"));
+                    continue;
+                }
+                if !scope.body || after_path(t, i) {
+                    continue;
+                }
+                let text = match word.as_str() {
+                    "if" => "bull",
+                    "else" => "bear",
+                    "true" => "diamond_hands",
+                    "false" => "paper_hands",
+                    "Ok" => {
+                        let unit = matches!(t.get(i + 1), Some(TokenTree::Group(g)) if g.delimiter() == Delimiter::Parenthesis
+                            && matches!(g.stream().into_iter().collect::<Vec<_>>().as_slice(),
+                                [TokenTree::Group(u)] if u.delimiter() == Delimiter::Parenthesis && u.stream().is_empty()));
+                        if unit {
+                            if let Some(e) = range_edit(id.span(), t[i + 1].span(), "were_so_back!()") {
+                                out.push(e);
+                                skip = 1;
+                            }
+                        }
+                        continue;
+                    }
+                    _ => continue,
+                };
+                out.push(span_edit(id.span(), word.chars().count(), text));
+            }
+            TokenTree::Group(g) => {
+                let inner: Vec<TokenTree> = g.stream().into_iter().collect();
+                if is_attr(t, i) {
+                    match inner.as_slice() {
+                        [TokenTree::Ident(id)] => {
+                            let word = id.to_string();
+                            if let Some(s) = slang_for(&word, Place::Attr) {
+                                out.push(span_edit(id.span(), word.chars().count(), s));
+                            }
+                        }
+                        // `#[account(init, close = x)]` is `#[account(rent_free, golden_parachute = x)]`
+                        [TokenTree::Ident(a), TokenTree::Group(args)] if a == "account" => {
+                            let args: Vec<TokenTree> = args.stream().into_iter().collect();
+                            for part in args.split(|x| punct(Some(x), ',')) {
+                                match part {
+                                    [TokenTree::Ident(w)] if w == "init" => {
+                                        out.push(span_edit(w.span(), 4, "rent_free"))
+                                    }
+                                    [TokenTree::Ident(w), TokenTree::Punct(eq), ..]
+                                        if w == "close" && eq.as_char() == '=' =>
+                                    {
+                                        out.push(span_edit(w.span(), 5, "golden_parachute"))
+                                    }
+                                    _ => {}
+                                }
+                            }
+                        }
+                        _ => {}
+                    }
+                    continue;
+                }
+                let brace = g.delimiter() == Delimiter::Brace;
+                let program = i >= 2
+                    && matches!(&t[i - 2], TokenTree::Ident(k) if k == "program" || k == "stealth_launch")
+                    && matches!(&t[i - 1], TokenTree::Ident(_));
+                let inner_scope = Scope {
+                    body: scope.body || (brace && saw_fn),
+                    items: brace && program && !scope.body,
+                };
+                if brace {
+                    saw_fn = false;
+                }
+                slang_edits(&inner, inner_scope, out);
+            }
+            TokenTree::Punct(p) => {
+                if p.as_char() == ';' {
+                    saw_fn = false;
+                }
+            }
+            TokenTree::Literal(_) => {}
+        }
+    }
+}
+
+/// Rewrite a plain source in the slang: the inverse of [`to_plain`]. Every plain keyword becomes
+/// its slang name, `pub const` and `pub type` among the items become `deadass` and `type_shi`,
+/// `-> Result<()>` becomes `-> W`, and in fn bodies `if`, `else`, `true`, `false` and `Ok(())`
+/// become `bull`, `bear`, `diamond_hands`, `paper_hands` and `were_so_back!()`.
+/// `// moves money` becomes `// not financial advice`. `>` stays: it also closes generics.
+pub fn to_slang(src: &str) -> Result<String, String> {
+    let toks = tokens(src)?;
+    let mut edits = vec![];
+    slang_edits(
+        &toks,
+        Scope {
+            body: false,
+            items: true,
+        },
+        &mut edits,
+    );
+    comment_edits(
+        src,
+        &toks,
+        &format!("// {}", MOVES_MONEY[1]),
+        &format!("// {}", MOVES_MONEY[0]),
+        &mut edits,
+    );
+    Ok(apply(src, edits))
+}
+
+/// How wide to underline a message at `line:col` of `src`. The checks know the slang words'
+/// lengths; where the source has the plain word instead, the plain word's length counts.
+pub fn plain_width(src: &str, line: usize, col: usize, width: usize) -> usize {
+    let Some(text) = line.checked_sub(1).and_then(|l| src.split('\n').nth(l)) else {
+        return width;
+    };
+    let word: String = text
+        .chars()
+        .skip(col)
+        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+        .collect();
+    match WORDS.iter().find(|(p, _, _)| *p == word) {
+        Some((p, s, _)) if width == s.len() => p.len(),
+        Some((p, s, _)) if width == s.len() + 1 => p.len() + 1,
+        _ => width,
+    }
 }

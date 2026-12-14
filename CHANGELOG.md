@@ -9,6 +9,8 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 - Every keyword has a plain form: `program`, `account`, `accounts`, `unit`, `price`, `instruction fn`, `transfer!`, `require!`, `get!`, `set!`, `add!`, `#[mints]`, `#[owed]`, and Rust's own `if`, `else`, `>`, `Result<()>`, `Ok(())`. Slang and plain words compile to the same Rust and can share a file.
 - `typeshi plain <file>` rewrites a program in the plain dialect. `tests/dialect.rs` requires byte-identical Rust and identical refusals for every program and exploit in the repository.
 - `// moves money` works where `// not financial advice` does.
+- `typeshi slang <file>` undoes `typeshi plain`, and every program and rule in the repository comes back from the round trip to the same Rust and the same rule.
+- A bare `const` or `type`, a variable compared with `!=` (`mint != expected`) and a path like `anchor_lang::prelude::require!` stay Rust in either dialect; the plain forms of `deadass` and `type_shi` are `pub const` and `pub type`. `typeshi plain` leaves strings and `///` doc comments alone, and a plain keyword is underlined for its own length.
 
 ### Exploit benchmark
 

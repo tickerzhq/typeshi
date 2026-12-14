@@ -249,6 +249,7 @@ That is real rustc output against Anchor 1.2, kept in [`tests/fixtures/rustc`](t
 | `typeshi check [dir]` | typeshi's own checks. No Anchor, writes nothing. Built for CI |
 | `typeshi expand <file>` | print the Rust a `.shi` turns into |
 | `typeshi plain <file>` | the same program in the plain dialect. Same Rust, same checks |
+| `typeshi slang <file>` | a plain program back in the slang. Same Rust, same checks |
 | `typeshi allowance <file>` | every `pocket_money` in the file as wallet policy JSON. `--to cdp`, `turnkey` or `privy` for one |
 | `typeshi rule <file>` | a `no_cap` counting rule in plain English with its hash. `--emit json`, `hash`, `ts`, `anchor` or `manifest` for the other targets |
 | `typeshi count <file> <data>` | count a CSV or JSON source file under a `no_cap` rule: one line per closed period. `--since`, `--today`, `--json`, `--emit lean` for daily CSV row counts |
@@ -270,7 +271,7 @@ Also: every successful build prints a fake market cap that is down since you sta
 
 ## Plain dialect
 
-Every program also reads in plain words. The compiler takes either, or both in one file, and produces the same Anchor Rust. `cargo test` rewrites every program and every exploit in this repository in the plain dialect and requires byte-identical Rust and identical refusals ([tests/dialect.rs](tests/dialect.rs)). `typeshi plain lib.shi` does the rewrite.
+Every program also reads in plain words. The compiler takes either, or both in one file, and produces the same Anchor Rust. `cargo test` rewrites every program and every exploit in this repository in the plain dialect and requires byte-identical Rust and identical refusals ([tests/dialect.rs](tests/dialect.rs)). `typeshi plain lib.shi` does the rewrite, and `typeshi slang lib.shi` undoes it: every program in the repository comes back from the round trip to the same Rust.
 
 ```rust
 program vault {
@@ -290,7 +291,7 @@ program vault {
 |---|---|
 | `program` / `account` / `accounts` / `event` / `errors` | `stealth_launch` / `frame` / `cap_table` / `alpha_leak` / `cope` |
 | `unit USDC = 6;` / `price SOL_USDC = 8 USDC / SOL;` | `ticker` |
-| `rule` / `allowance` / `type` / `const` | `no_cap` / `pocket_money` / `type_shi` / `deadass` |
+| `rule` / `allowance` / `pub type` / `pub const` | `no_cap` / `pocket_money` / `type_shi` / `deadass` |
 | `instruction fn` / `entry fn` / `internal fn` | `lock_in fn` / `ape fn` / `few_understand fn` |
 | `declare_id!` / `transfer!` / `transfer_lamports!` / `mint!` / `burn!` | `gm!` / `send_it!` / `full_send!` / `printer_go_brrr!` / `lp_burned!` |
 | `get!` / `set!` / `add!` / `lamports!` / `log!` | `per_my_last_email!` / `mark_to_market!` / `number_go_up!` / `bags!` / `probably_nothing!` |
@@ -299,7 +300,7 @@ program vault {
 | `if` / `else` / `>` / `true` / `false` / `Result<()>` / `Ok(())` / `init` / `close` | Rust as written |
 | `// moves money` | `// not financial advice` |
 
-A plain word is a keyword only where it starts an item, a fn, a macro call or an attribute. Anywhere else it stays a name, so a field called `unit` or a variable called `errors` still works.
+A plain word is a keyword only where it starts an item, a fn, a macro call or an attribute. Anywhere else it stays a name, so a field called `unit`, a variable called `errors` or a `mint != expected` still works, and so does a path like `anchor_lang::prelude::require!`. A bare `const` or `type` is Rust's own, in either dialect.
 
 ## Keywords
 

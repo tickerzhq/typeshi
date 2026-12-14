@@ -134,6 +134,9 @@ pub fn transpile(src: &str, opts: &Options) -> Result<Output, Vec<Diag>> {
     let mut cx = Cx::new(src, opts);
     cx.anchor = toks.first().map(|t| t.span());
     let out = cx.run(&toks);
+    for d in cx.diags.iter_mut() {
+        d.width = crate::dialect::plain_width(src, d.line, d.col, d.width);
+    }
     let has_errors = cx.diags.iter().any(|d| d.is_error());
     match out {
         Some(rust) if !has_errors => {
