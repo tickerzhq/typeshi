@@ -1,0 +1,185 @@
+// paper_rules.shi: the Tickerz paper record's decision rules, written in typeshi.
+//
+// The one source is tickerz's engine/paper-rules.json. engine/paper.py runs it daily,
+// src/lib/paper/rules.ts mirrors it and lean/Paper.lean proves it. This program states the
+// same rules so an agent can read a strategy, change it and check it against the record:
+// tests/golden.rs runs every function here on a table rules.ts wrote (tests/fixtures/paper).
+//
+// Simulated only. Nothing here places an order, reads a venue's price or moves money: there is
+// no program id, no account and no instruction. All amounts are thousandths of one unit stake.
+
+/// A surprise enters only at |z| of 2.000 or more, in thousandths.
+pub const ENTRY_Z_MILLI: i64 = 2000;
+/// Costs added to every fair price.
+pub const COST_MILLI: i64 = 23;
+/// No stake is priced below 25 or above 975.
+pub const PRICE_FLOOR_MILLI: i64 = 25;
+pub const PRICE_CAP_MILLI: i64 = 975;
+/// A rule stops opening once it is 10 stakes below its own peak.
+pub const DRAWDOWN_LIMIT_MILLI: i64 = 10000;
+/// One stake: a win pays 1000 less the price.
+pub const STAKE_MILLI: i64 = 1000;
+
+/// A revert rule bets against the surprise, a continue rule with it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Revert,
+    Continue,
+}
+
+/// One registered or exploratory rule: its id, its kind and the indexes it may stake on.
+pub struct PaperRule {
+    pub id: &'static str,
+    pub kind: Kind,
+    pub tickers: &'static [&'static str],
+    pub registered: bool,
+}
+
+/// The three rules of paper-1, in the order engine/paper-rules.json lists them.
+pub const RULES: [PaperRule; 3] = [
+    PaperRule { id: "H1", kind: Kind::Revert, tickers: &["YESNO", "TRENCHES"], registered: true },
+    PaperRule { id: "H2", kind: Kind::Continue, tickers: &["ICE"], registered: true },
+    PaperRule {
+        id: "X1",
+        kind: Kind::Continue,
+        tickers: &[
+            "TILT",
+            "SHELTER",
+            "TSA",
+            "GRID",
+            "FORMD",
+            "QFEAR",
+            "AIFIRED",
+            "RESTATED",
+            "CHAPTER11",
+            "DELIST",
+            "GOINGCONCERN",
+            "NAIRA",
+            "REAIS",
+            "LAYOFFS",
+            "MINTS",
+        ],
+        registered: false,
+    },
+];
+
+/// Never staked on, whatever a rule says: they count deaths, guns or dead animals.
+pub const EXCLUDED: [&str; 3] = ["OD", "STRAPPED", "ROADKILL"];
+
+/// The rule that may stake on `ticker`, if any.
+pub fn rule_for(ticker: &str) -> Option<&'static PaperRule> {
+    if EXCLUDED.contains(&ticker) {
+        return None;
+    }
+    RULES.iter().find(|r| r.tickers.contains(&ticker))
+}
+
+/// A surprise is big enough to enter.
+pub fn enters(z_milli: i64) -> bool {
+    z_milli.unsigned_abs() >= ENTRY_Z_MILLI as u64
+}
+
+/// +1 bets the next first print is higher, -1 lower. A z of exactly 0 reads as down, as in rules.ts.
+pub fn side_for(kind: Kind, z_milli: i64) -> i64 {
+    let up = if z_milli > 0 { 1 } else { -1 };
+    match kind {
+        Kind::Revert => -up,
+        Kind::Continue => up,
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Outcome {
+    Win,
+    Loss,
+    Void,
+}
+
+/// No change is void. A change the bet's way wins; any other change loses.
+pub fn outcome_of(side: i64, change: i64) -> Outcome {
+    if change == 0 {
+        Outcome::Void
+    } else if (change > 0) == (side > 0) {
+        Outcome::Win
+    } else {
+        Outcome::Loss
+    }
+}
+
+/// A contract bought at `cost`: a win pays 1000 less it, a loss costs it, a void pays nothing.
+pub fn pnl_milli(outcome: Outcome, cost: i64) -> i64 {
+    match outcome {
+        Outcome::Win => STAKE_MILLI - cost,
+        Outcome::Loss => -cost,
+        Outcome::Void => 0,
+    }
+}
+
+/// `share` of `other` in thousandths, rounded half up. `other` is more than 0.
+pub fn fair_milli(share: i64, other: i64) -> i64 {
+    (2 * STAKE_MILLI * share + other) / (2 * other)
+}
+
+/// The fair chance of a stake: the share of baseline values on the bet's side of the print, among
+/// those that differ from it (a tied next print is void). None when no baseline value differs.
+pub fn fair_of(base: &[i64], value: i64, side: i64) -> Option<i64> {
+    let other = base.iter().filter(|b| **b != value).count() as i64;
+    if other == 0 {
+        return None;
+    }
+    let share = base.iter().filter(|b| if side > 0 { **b > value } else { **b < value }).count() as i64;
+    Some(fair_milli(share, other))
+}
+
+/// The price of one stake: the fair chance plus costs, held between the floor and the cap. None,
+/// so no stake, when costs would take it past the cap: the cap would sell below the fair price.
+pub fn price_milli(base: &[i64], value: i64, side: i64) -> Option<i64> {
+    let fair = fair_of(base, value, side)?;
+    if fair + COST_MILLI > PRICE_CAP_MILLI {
+        return None;
+    }
+    Some((fair + COST_MILLI).clamp(PRICE_FLOOR_MILLI, PRICE_CAP_MILLI))
+}
+
+/// A rule's running record: cumulative P&L, its peak, the worst drawdown and the stop.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Book {
+    pub cum: i64,
+    pub peak: i64,
+    pub max_drawdown: i64,
+    pub stopped: bool,
+}
+
+/// A rule is stopped once its drawdown from its own peak reaches the limit.
+pub fn stops(cum: i64, peak: i64) -> bool {
+    peak - cum >= DRAWDOWN_LIMIT_MILLI
+}
+
+/// One settlement. The stop is absorbing: a stopped rule stays stopped after any recovery.
+pub fn step(book: Book, pnl: i64) -> Book {
+    let cum = book.cum + pnl;
+    let peak = book.peak.max(cum);
+    Book {
+        cum,
+        peak,
+        max_drawdown: book.max_drawdown.max(peak - cum),
+        stopped: book.stopped || stops(cum, peak),
+    }
+}
+
+/// This settlement is the one that crosses the stop: the ledger writes a stop row right after it,
+/// even when more settlements follow in the same day's batch.
+pub fn crosses_stop(book: Book, pnl: i64) -> bool {
+    !book.stopped && step(book, pnl).stopped
+}
+
+/// Every settlement of a rule, in order, from an empty book.
+pub fn fold(pnls: &[i64]) -> Book {
+    pnls.iter().fold(Book::default(), |book, pnl| step(book, *pnl))
+}
+
+/// Expected P&L per stake at hit rate `hit` (thousandths), times 1000. It equals 1000 (hit - cost),
+/// so a rule breaks even exactly when it wins as often as the price it pays.
+pub fn edge_at(hit: i64, cost: i64) -> i64 {
+    hit * (STAKE_MILLI - cost) - (STAKE_MILLI - hit) * cost
+}

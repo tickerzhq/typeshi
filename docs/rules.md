@@ -259,6 +259,46 @@ $T rule rules/layoffs.shi --emit anchor > examples/trenches/programs/layoffs_set
 $T rule rules/layoffs.shi --emit manifest > examples/trenches/programs/layoffs_settle/Cargo.toml
 ```
 
+## The paper record's rules
+
+Tickerz keeps a forward-only paper record: a simulator that stakes on its own indexes on paper, never
+on a venue, and keeps score. The one source of its rules is tickerz's `engine/paper-rules.json`;
+`engine/paper.py` runs it daily, `src/lib/paper/rules.ts` mirrors it and `lean/Paper.lean` proves
+it. [`paper_rules.shi`](../examples/trenches/programs/paper_rules/src/lib.shi) states the same rules
+in typeshi, so an agent can read a strategy, change it and check it against the record. Amounts are
+thousandths of one unit stake.
+
+| rule | in typeshi | what it does |
+|---|---|---|
+| side | `side_for(kind, z_milli)` | a revert rule bets against the surprise (side = -sign z), a continue rule with it. A z of 0 reads as down |
+| entry | `enters(z_milli)` | a surprise enters at abs(z) of 2000 or more |
+| price | `fair_of`, `price_milli` | fair = share of baseline values on the bet's side among those that differ from the print, half up. No stake when fair + 23 > 975; else min(975, max(25, fair + 23)) |
+| outcome | `outcome_of(side, change)` | no change is void; a change the bet's way wins; any other loses |
+| pnl | `pnl_milli(outcome, price)` | a win pays 1000 - price, a loss costs the price, a void pays 0 |
+| stop | `step`, `fold`, `crosses_stop` | cum and peak folded over settlements in order; stopped once peak - cum reaches 10000, checked after every settlement, never lifted |
+| break even | `edge_at(hit, price)` | expected P&L is 1000 (hit - price) |
+
+The rules H1 (revert on YESNO and TRENCHES), H2 (continue on ICE) and X1 (continue on the callable
+non-harm indexes) are `RULES`; OD, STRAPPED and ROADKILL are `EXCLUDED`. The program has no
+program id, no account and no instruction: it places nothing, reads no venue price (Kalshi's and
+Polymarket's terms bar derived statistics without written consent) and moves no money.
+
+The golden tables in `tests/fixtures/paper` come from tickerz's own `rules.ts`, run on
+`paper-rules.json` at the commit `source.json` names: every sign of z and of the change, fair 0, 952,
+953 and 1000, half-up rounding, ties, stops that land mid-batch and seeded cases. The program runs on
+them in its own `tests/golden.rs` against the real Anchor crates (CI, anchor job).
+`lean/PaperTables.lean` checks the price, outcome and side tables and the named stop paths in Lean
+with `decide`, and `tests/paper.rs` fails when the .shi's constants or rules leave
+`paper-rules.json`, or when the Lean tables and the CSVs differ. To refresh them from a tickerz
+checkout:
+
+```sh
+node --experimental-strip-types scripts/paper-golden.mts ../tickerz
+cargo run -- build examples/trenches --emit-only
+cargo test --manifest-path examples/trenches/Cargo.toml -p paper_rules
+./scripts/lean-check.sh
+```
+
 ## The code hash
 
 The rule hash is the hash of the words, in the tickerz-rule/1 form the oracle already publishes,

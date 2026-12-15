@@ -1,0 +1,73 @@
+{
+  "version": "paper-1",
+  "registered": "2026-12-15",
+  "start": "2026-12-16",
+  "z_milli": 2000,
+  "grace_days": 45,
+  "drawdown_limit_milli": 10000,
+  "max_opens_per_run": 10,
+  "lookback": {
+    "day": [
+      30,
+      14
+    ],
+    "week": [
+      26,
+      14
+    ],
+    "month": [
+      24,
+      12
+    ]
+  },
+  "rules": [
+    {
+      "id": "H1",
+      "kind": "revert",
+      "tickers": [
+        "YESNO",
+        "TRENCHES"
+      ],
+      "registered": true
+    },
+    {
+      "id": "H2",
+      "kind": "continue",
+      "tickers": [
+        "ICE"
+      ],
+      "registered": true
+    },
+    {
+      "id": "X1",
+      "kind": "continue",
+      "tickers": [
+        "TILT",
+        "SHELTER",
+        "TSA",
+        "GRID",
+        "FORMD",
+        "QFEAR",
+        "AIFIRED",
+        "RESTATED",
+        "CHAPTER11",
+        "DELIST",
+        "GOINGCONCERN",
+        "NAIRA",
+        "REAIS",
+        "LAYOFFS",
+        "MINTS"
+      ],
+      "registered": false
+    }
+  ],
+  "cost_milli": 23,
+  "price_floor_milli": 25,
+  "price_cap_milli": 975,
+  "excluded": {
+    "OD": "deaths (registry harm; AGENTS.md: nothing about deaths or violence takes calls or bets)",
+    "STRAPPED": "guns (signed, never settled: TICKERZ.md section 2, Nov 11 2026)",
+    "ROADKILL": "dead animals (registry: Tickerz takes no calls on deaths)"
+  },
+  "seal_utc": "12:40"
+}

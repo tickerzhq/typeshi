@@ -103,6 +103,8 @@ jobs:
       # The settlement program a no_cap rule compiles to: its own tests build feed bytes and check
       # it settles only on a final print under the rule it was written against.
       - run: cargo test --locked --manifest-path examples/trenches/Cargo.toml -p layoffs_settle
+      # The paper record's rules in typeshi, run on the golden tables tickerz's rules.ts wrote.
+      - run: cargo test --locked --manifest-path examples/trenches/Cargo.toml -p paper_rules
 
   site:
     name: site (wasm, build, e2e)
