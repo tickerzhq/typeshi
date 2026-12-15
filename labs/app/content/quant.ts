@@ -48,7 +48,7 @@ export const proof: Block[] = [
 export const sources: [string, string][] = [
   ["Download the study's results", "/quant.json"],
   ["The live paper record", "https://tickerz.com/data/paper-record.json"],
-  ["Tickerz research", "https://tickerz.com/research"],
+  ["The study on Tickerz", "https://tickerz.com/research/surprises-persist"],
   ["The rules in typeshi", "https://github.com/tickerzhq/typeshi/blob/main/examples/trenches/programs/paper_rules/src/lib.shi"],
   ["How the rules are checked", "https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md#the-paper-records-rules"],
 ];
