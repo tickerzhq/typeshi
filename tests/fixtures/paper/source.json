@@ -1,0 +1,23 @@
+{
+  "repository": "tickerzhq/tickerz",
+  "commit": "71ddf7f77deeaee8b2b5eedc8cbbfae23b413603",
+  "rules": {
+    "path": "src/lib/paper/rules.ts",
+    "sha256": "c0901346490492d28b253928365c24a9d86495733e64ec5555b265eca2cd7a25"
+  },
+  "runner": {
+    "path": "engine/paper.py",
+    "sha256": "2f0a05bb120ce12b2de5c84a6d88ac8986a05c1832bdb63478b9c958ebb9ccf8"
+  },
+  "spec": {
+    "path": "engine/paper-rules.json",
+    "sha256": "4e0da31b2872355a49a41aaa4b7f09a1ee04cb7978852a812068bd6b8f7706a1",
+    "version": "paper-1"
+  },
+  "derived": {
+    "side.csv enters": "engine/paper.py entry test",
+    "price.csv fair": "the fair line inside rules.ts priceMilli",
+    "stop.csv crosses": "the first step at which rules.ts fold reports stopped"
+  },
+  "written_by": "scripts/paper-golden.mts"
+}

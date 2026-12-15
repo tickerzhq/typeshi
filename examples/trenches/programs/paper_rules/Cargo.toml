@@ -1,0 +1,17 @@
+[package]
+name = "paper_rules"
+version = "0.1.0"
+description = "Written in typeshi. The Tickerz paper record's decision rules. Simulated only: no orders, no money."
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["lib"]
+name = "paper_rules"
+
+[dependencies]
+anchor-lang = "1.2.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

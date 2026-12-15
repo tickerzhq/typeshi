@@ -36,6 +36,11 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 - `docs/exploits/gaps` keeps five near misses the checks do not catch yet (Cashio, Crema, Morpho, Moonwell, Qubit), each with what a check would need. A test fails when a check starts catching one.
 - The Crema entry now says what happened: the program had an owner check on the tick account, and the attacker got around it.
 
+### Paper record
+
+- `examples/trenches/programs/paper_rules/src/lib.shi` states the Tickerz paper record's rules in typeshi: side, entry, price, outcome, P&L, the drawdown stop and break even, with the H1, H2 and X1 rules and the exclusions. It has no program id, account or instruction: simulated only.
+- `scripts/paper-golden.mts` writes golden tables from tickerz's own `src/lib/paper/rules.ts` and `engine/paper-rules.json`, naming the commit. The program's `tests/golden.rs` runs every function on them in CI, `lean/PaperTables.lean` checks the price, outcome and side tables and the named stop paths with `decide`, and `tests/paper.rs` holds the constants, the rules and the Lean tables to the record.
+
 ### Counting rules
 
 - Added `read bls` for four monthly series. The compiler checks the release and transform against the chosen series. Native and TypeScript recounts share fixtures for missing months, revisions and rounding.

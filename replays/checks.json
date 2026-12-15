@@ -15,6 +15,7 @@
     {"path": "lean/DailyRows.lean", "sha256": "8613a14015d68d5f39501e570fecaa6997cbe8e868042e128ee3516b0d196802"},
     {"path": "lean/Dialect.lean", "sha256": "c157954283816356a549f8fe2ac77e24ff3aa689ef6aa697b489872caadc48ee"},
     {"path": "lean/MonthlySeries.lean", "sha256": "ef75ea8a51dde10d40bdbe27b03875cb6b840bca74f393fa5e4756d486b10299"},
+    {"path": "lean/PaperTables.lean", "sha256": "f8af42ef6f791104a4475c0cbec67295f18360092834ca9a714ec34591f47616"},
     {"path": "lean/PeriodSums.lean", "sha256": "e451642cc268aeda5be59ec8010d114e24c7e9d9206ffab2c4a64dcc1e5a3793"},
     {"path": "replays/corecpi.lean", "sha256": "1a88a462d2ef40035b71d38668e86ee86f5ce34fc4780d04ae29c8ebe23a7fc5"},
     {"path": "replays/cpi.lean", "sha256": "876d044855be88cd11c419bc679f430b4b7969f7efd435bed209a0dd5d41a404"},
