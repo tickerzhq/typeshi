@@ -49,7 +49,7 @@ export default function ContactDemo({ worlds }: Pick<Study, "worlds">) {
         </div>
         <div>
           <div className="mx-auto max-w-[36rem] pt-2" aria-live="polite" aria-atomic="true">
-            <ContactArt key={world.seed + round.map} path={path} seed={world.seed} sent={sent} received={received} />
+            <ContactArt path={path} seed={world.seed} align={round.hits / round.total} />
             <div className="grid grid-cols-2 gap-y-1 pb-3 text-center text-small">
               <div><span className="block text-ink-2">Agent A sends</span><span className="text-brand-text">West, then north</span></div>
               <div><span className="block text-ink-2">Agent B reads</span><span className={match ? "text-brand-text" : "text-warn"}>{names[path[0]][0].toUpperCase()+names[path[0]].slice(1)}, then {names[path[1]]}</span></div>
@@ -132,7 +132,7 @@ export function Results({ study, title, description, later, takeaway, explore, g
               <div className="mb-2 flex flex-wrap justify-between gap-1 border-b border-line pb-3 text-small font-medium text-ink-2"><span>Shared examples</span><span>Routes completed</span></div>
               {totals.map((round, n) => <div key={n} className="grid min-h-10 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 font-mono text-small">
                 <span>{n}</span>
-                <span className="block h-3 overflow-hidden rounded-tag bg-raised"><span className={n === 3 ? "block h-full rounded-tag bg-brand" : "block h-full rounded-tag bg-ink-3"} style={{width:rate(round)}} /></span>
+                <span className="block h-2.5 overflow-hidden bg-raised"><span className={n === 3 ? "block h-full bg-brand" : "block h-full bg-ink"} style={{width:rate(round)}} /></span>
                 <span className={`min-w-[6ch] text-right ${n===3 ? "text-brand-text" : ""}`}>{rate(round)}</span>
               </div>)}
               <details className="mt-3 border-t border-line text-small text-ink-2">

@@ -136,8 +136,8 @@ export function Hero({ title, accent, description, world, primary, secondary }: 
   return (
     <section aria-labelledby="hero-h" className="frame grid-page items-center gap-y-6 pt-8 sm:gap-y-8 sm:pt-12 md:gap-y-0 md:pt-14">
       <div className="@container home-copy">
-        <h1 id="hero-h" className="m-0 text-[length:clamp(var(--step-section),9.35cqi,var(--step-heading))] font-[450] leading-[1.08] tracking-[-0.04em]">
-          <span className="block text-balance">{title}</span>{" "}<span className="block text-balance text-brand-text">{accent}</span>
+        <h1 id="hero-h" className="m-0 text-[length:clamp(var(--step-section),9.35cqi,var(--step-heading))] font-[300] leading-[1.04] tracking-[-0.045em]">
+          <span className="block text-balance">{title}</span>{" "}<span className="block text-balance">{accent}</span>
         </h1>
         <p className="mb-0 mt-4 max-w-[44ch] text-pretty text-lede leading-[1.5] sm:mt-5 text-ink-2">{description}</p>
         <div className="mt-6 flex flex-wrap gap-2 sm:gap-3 lg:mt-8">

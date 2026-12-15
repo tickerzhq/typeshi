@@ -25,7 +25,7 @@ small model learning which four examples to ask for, with a chart and numeric co
 The live page runs locally. Visitors can pause it, inspect past exchanges and save the weights. The home links directly to both experiments.
 
 1. **First contact.** The question and the experiment split the grid evenly from 900px.
-   The headline uses weight 450 and scales with the space left after the column padding.
+   The headline is one tone at weight 300 and scales with the space left after the column padding.
    The controls and the question share the first grid row. Opening the proof adds a second
    row under the controls so the question stays in place. Small panels use shorter labels.
    Four signal keys pair a source number with an output number and waveform. Pick two
@@ -33,7 +33,9 @@ The live page runs locally. Visitors can pause it, inspect past exchanges and sa
    Each change updates the route, scores 38,400 attempts and compiles the translator
    locally. A shared link carries just the world and permutation. On request a worker
    runs the same two histories as the published study with this map held fixed.
-   The two shells illustrate agents. The arrows trace the first pair's actual two-step routes.
+   Two point clouds, drawn with three.js, stand for the populations. The right cloud lines up with the
+   mirror of the left one by the share of routes completed, so the links between them run parallel only
+   when the translation works. The arrows trace the first pair's actual two-step routes.
    Amber shows disagreement, teal agreement. Translate applies the selected world's permutation to
    the signal. The percentage covers every pair in that world. The chart below pools all 128 worlds.
    The follow-up compares fresh and inherited translators over nine snapshots. The underlying tables, program and proof are available at /api/contact/results.
