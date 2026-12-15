@@ -107,3 +107,5 @@ section's right column starts. From 1280px the meaning sits beside the number; b
 /* Icons through Glyph.tsx, as on tickerz.com: inline after a link's words they sit on the text, not the baseline. */
 .tk-glyph{vertical-align:-.2em}
 .lab-back{display:inline-flex;align-items:center;gap:var(--tk-space-1);min-height:44px}
+/* The bar's way back to Tickerz is a control: tickerz's control height. */
+.lab-to-tickerz{height:var(--tk-space-control)}

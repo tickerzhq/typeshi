@@ -47,7 +47,7 @@ export default function Home(){
       </a>
       <nav aria-label="Site" className="relative -ml-3"><ul className="flex items-center">{[["Results","#results"],["Experiments","#evolution"],["Projects","#projects"],["Methods","/methods"]].map(([label,url],i)=><li key={url} className={i>1?"hidden md:block":""}><a className={nav} href={url}>{label}</a></li>)}</ul></nav>
       <Search/>
-      <a className="hidden md:inline-flex tk-hit h-9 items-center whitespace-nowrap rounded-full border border-line-strong px-4 font-sans text-fs-small font-medium text-bone" href="https://tickerz.com">Tickerz</a>
+      <a className="lab-to-tickerz hidden md:inline-flex tk-hit items-center whitespace-nowrap rounded-full border border-line-strong px-4 font-sans text-fs-small font-medium text-bone" href="https://tickerz.com">Tickerz</a>
     </div></div></header>
     <main id="main" tabIndex={-1} className="tk-home">
       <section className="tk-hero" aria-labelledby="tk-hero-title">
