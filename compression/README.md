@@ -131,6 +131,28 @@ seeds and 10,000 generations:
 typeshi; `tests/compression.rs` compiles it and checks its encoder and decoder against the Lean
 tables on every value and every code, and recounts the 945.
 
+## Learning on a noisy channel (fifth run)
+
+[noisylearn.mjs](noisylearn.mjs) puts the fourth run's Lamarckian learning on the third run's
+noisy channel: every message the agents are scored on and every lesson flips each bit with
+probability 5%. A lesson about a corrupted message teaches the receiver to map the corrupted code
+back to the right reading, so codes near a word can come to mean the same thing, if there are
+spare codes for it. Numbers in [NOISYLEARN.md](NOISYLEARN.md) and [noisylearn.json](noisylearn.json).
+
+- At 12 bits (7, 3, 2) there is almost no spare room: Lamarckian learning gets 60.4% of test
+  readings through at 5% flips against 58.2% for evolution alone, and corrects 11.3% of single
+  flips against 6.9%.
+- At 16 bits (10, 4, 2) it grows error correction by itself: 71.7% at 5% flips against 52.6% for
+  evolution alone, and 33.4% of single flips still decode right against 9.4%. That beats the
+  unprotected 12 bit field code (54.0%) but not three Hamming(7,4) blocks, which spend 21 bits for
+  87.3% and correct every single flip.
+- [NoisyLearn.lean](NoisyLearn.lean) holds the best 16 bit protocol (seed 3) and proves that 732
+  of the 945 domain readings come back with no flip and 6,376 of the 15,120 single flips still
+  decode right. `tests/compression.rs` recounts both from the Lean tables.
+
+So learning finds part of what a designed code gives, in fewer bits than Hamming spends, but
+not all of it within 10,000 generations.
+
 ## Prior work
 
 - Tucker, Levy, Shah, Zaslavsky, [Trading off utility, informativeness and complexity in emergent communication](https://proceedings.neurips.cc/paper_files/paper/2022/hash/8bb5f66371c7e4cbf6c223162c62c0f4-Abstract-Conference.html) (NeurIPS 2022), and Chaabouni et al., [Communicating artificial neural networks develop efficient color-naming systems](https://www.pnas.org/doi/10.1073/pnas.2016569118) (PNAS 2021): emergent codes sit near the information bottleneck frontier, and discreteness pushes them there.
@@ -147,6 +169,8 @@ lean compression/Compose.lean
 node compression/noise.mjs         # about 75 seconds, the third run
 node compression/converge.mjs      # about 100 seconds, the fourth run
 lean compression/Converge.lean
+node compression/noisylearn.mjs    # about 4 minutes, the fifth run
+lean compression/NoisyLearn.lean   # about 75 seconds
 lean compression/Noise.lean
 cargo test --test compression
 ```
