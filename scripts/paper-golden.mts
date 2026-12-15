@@ -1,39 +1,63 @@
 // Write the paper record's golden tables from tickerz's own rules: src/lib/paper/rules.ts run on
-// engine/paper-rules.json, at the tickerz commit checked out in the path given.
+// engine/paper-rules.json, both read at the commit checked out in the path given (HEAD, not the
+// working tree, and the script refuses a checkout with local changes to either).
 //
 //   node --experimental-strip-types scripts/paper-golden.mts ../tickerz
 //
 // Writes tests/fixtures/paper/ (the tables, a copy of paper-rules.json and source.json naming the
 // commit) and lean/PaperTables.lean (the price, outcome and side tables and the named stop paths,
-// checked in Lean). Then
-// run scripts/lean-check.sh. examples/trenches/programs/paper_rules/tests/golden.rs runs the typeshi
-// program on these tables; tests/paper.rs fails when the Lean file and the tables disagree.
+// checked in Lean). Then run scripts/lean-check.sh.
+// examples/trenches/programs/paper_rules/tests/golden.rs runs the typeshi program on these tables;
+// tests/paper.rs fails when the Lean file and the tables disagree.
+//
+// Every column comes from a rules.ts function except three, which rules.ts does not export:
+// side.csv `enters` (engine/paper.py's entry test, whose line is checked below), price.csv `fair`
+// (the fair line inside rules.ts priceMilli, checked below) and stop.csv `crosses` (the first step
+// at which rules.ts fold reports stopped). source.json lists them.
 // Simulated only: nothing here reads a venue's price or places an order.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const tickerz = resolve(process.argv[2] ?? "../tickerz");
-const root = resolve(new URL("..", import.meta.url).pathname);
-const rulesTs = readFileSync(join(tickerz, "src/lib/paper/rules.ts"), "utf8");
-const specText = readFileSync(join(tickerz, "engine/paper-rules.json"), "utf8");
-const commit = execFileSync("git", ["-C", tickerz, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const root = fileURLToPath(new URL("..", import.meta.url));
+const git = (...args: string[]) => execFileSync("git", ["-C", tickerz, ...args], { encoding: "utf8" });
+const files = ["src/lib/paper/rules.ts", "engine/paper-rules.json", "engine/paper.py"];
+const dirty = git("status", "--porcelain", "--", ...files);
+if (dirty) throw new Error(`tickerz has local changes to the paper rules; commit or stash them first:\n${dirty}`);
+const commit = git("rev-parse", "HEAD").trim();
+const [rulesTs, specText, paperPy] = files.map((f) => git("show", `HEAD:${f}`));
 const sha = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
 
+// The two rules rules.ts does not export, tied to the lines that state them.
+const fairLine = "const fair = Math.floor((2000 * share + other.length) / (2 * other.length));";
+if (!rulesTs.includes(fairLine)) throw new Error(`rules.ts priceMilli no longer has: ${fairLine}`);
+const entryLine = 'if z is None or abs(round(z * 1000)) < SPEC["z_milli"]:';
+if (!paperPy.includes(entryLine)) throw new Error(`engine/paper.py no longer enters on: ${entryLine}`);
+
 // rules.ts imports its JSON without an import attribute, which a bundler accepts and Node does not.
-// Run the same file with only that line changed: the attribute added, the path made absolute.
+// Run the same file with only that line changed: the attribute added, the path made absolute (to a
+// copy of the JSON at HEAD). Any other relative import would not resolve from the copy: refuse it.
 const importLine = 'import spec from "../../../engine/paper-rules.json";';
 if (!rulesTs.includes(importLine)) throw new Error(`rules.ts no longer has: ${importLine}`);
+const others = rulesTs.replace(importLine, "").match(/from\s+["']\.{1,2}\//g);
+if (others) throw new Error("rules.ts imports another local module; teach scripts/paper-golden.mts to load it");
 const tmp = mkdtempSync(join(tmpdir(), "paper-golden-"));
-const runnable = rulesTs.replace(
-  importLine,
-  `import spec from ${JSON.stringify(pathToFileURL(join(tickerz, "engine/paper-rules.json")).href)} with { type: "json" };`,
-);
-writeFileSync(join(tmp, "rules.ts"), runnable);
-const R = await import(pathToFileURL(join(tmp, "rules.ts")).href);
+let R;
+try {
+  writeFileSync(join(tmp, "paper-rules.json"), specText);
+  const runnable = rulesTs.replace(
+    importLine,
+    `import spec from ${JSON.stringify(pathToFileURL(join(tmp, "paper-rules.json")).href)} with { type: "json" };`,
+  );
+  writeFileSync(join(tmp, "rules.ts"), runnable);
+  R = await import(pathToFileURL(join(tmp, "rules.ts")).href);
+} finally {
+  rmSync(tmp, { recursive: true, force: true });
+}
 const PAPER = R.PAPER;
 
 // Seeded like tickerz's own paper.test.ts, so a rerun at the same commit writes the same bytes.
@@ -73,7 +97,7 @@ const runsOf = (base: number[]) => {
   }
   return out;
 };
-// The fair chance as rules.ts computes it inside priceMilli, for the table's reader; the price column is rules.ts's.
+// The fair chance: rules.ts computes it inside priceMilli with fairLine (checked above) and does not export it.
 const fairOf = (base: number[], value: number, s: number) => {
   const other = base.filter((b) => b !== value);
   if (!other.length) return null;
@@ -182,7 +206,13 @@ writeFileSync(join(dir, "source.json"), JSON.stringify({
   repository: "tickerzhq/tickerz",
   commit,
   rules: { path: "src/lib/paper/rules.ts", sha256: sha(rulesTs) },
+  runner: { path: "engine/paper.py", sha256: sha(paperPy) },
   spec: { path: "engine/paper-rules.json", sha256: sha(specText), version: PAPER.version },
+  derived: {
+    "side.csv enters": "engine/paper.py entry test",
+    "price.csv fair": "the fair line inside rules.ts priceMilli",
+    "stop.csv crosses": "the first step at which rules.ts fold reports stopped",
+  },
   written_by: "scripts/paper-golden.mts",
 }, null, 2) + "\n");
 

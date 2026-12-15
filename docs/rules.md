@@ -285,7 +285,11 @@ Polymarket's terms bar derived statistics without written consent) and moves no 
 
 The golden tables in `tests/fixtures/paper` come from tickerz's own `rules.ts`, run on
 `paper-rules.json` at the commit `source.json` names: every sign of z and of the change, fair 0, 952,
-953 and 1000, half-up rounding, ties, stops that land mid-batch and seeded cases. The program runs on
+953 and 1000, half-up rounding, ties, stops that land mid-batch and seeded cases. Three columns
+`rules.ts` does not export come from the lines that state them, and the script refuses to run when
+those lines change: `enters` (the entry test in `engine/paper.py`), `fair` (the fair line inside
+`priceMilli`) and `crosses` (the first step `fold` reports stopped). The script reads every file at
+the checkout's HEAD and refuses local changes to them. The program runs on
 them in its own `tests/golden.rs` against the real Anchor crates (CI, anchor job).
 `lean/PaperTables.lean` checks the price, outcome and side tables and the named stop paths in Lean
 with `decide`, and `tests/paper.rs` fails when the .shi's constants or rules leave

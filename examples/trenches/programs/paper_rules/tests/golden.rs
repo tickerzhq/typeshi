@@ -1,6 +1,9 @@
 //! Runs every rule in paper_rules.shi on the golden tables that tickerz's own src/lib/paper/rules.ts
 //! wrote from engine/paper-rules.json (tests/fixtures/paper, written by scripts/paper-golden.mts at
-//! the commit in source.json). A row that disagrees fails with its line.
+//! the commit in source.json). A row that disagrees fails with its line. Three columns rules.ts does
+//! not export come from the lines that state them (source.json, `derived`): `enters` from
+//! engine/paper.py's entry test, `fair` from the fair line in rules.ts priceMilli and `crosses` from
+//! the first step rules.ts fold reports stopped.
 
 use paper_rules::*;
 
@@ -37,7 +40,7 @@ fn boolean(s: &str) -> bool {
 }
 
 #[test]
-fn side_and_entry_match_rules_ts() {
+fn side_matches_rules_ts_and_entry_the_runner() {
     for (line, r) in table("side.csv") {
         let kind = match r[0].as_str() {
             "revert" => Kind::Revert,
@@ -45,7 +48,7 @@ fn side_and_entry_match_rules_ts() {
             k => panic!("kind {k}"),
         };
         let z = int(&r[1]);
-        assert_eq!(enters(z), boolean(&r[2]), "side.csv:{line} enters");
+        assert_eq!(enters(z), boolean(&r[2]), "side.csv:{line} enters (engine/paper.py)");
         assert_eq!(side_for(kind, z), int(&r[3]), "side.csv:{line} side");
     }
 }
@@ -80,7 +83,7 @@ fn price_matches_rules_ts() {
         assert_eq!(
             fair_of(&base, value, side),
             opt(&r[4]),
-            "price.csv:{line} fair ({})",
+            "price.csv:{line} fair, the line in priceMilli ({})",
             r[0]
         );
         assert_eq!(
@@ -166,4 +169,6 @@ fn rules_name_no_excluded_index() {
         assert!(rule_for(t).is_none());
     }
     assert!(rule_for("SPX").is_none());
+    assert_eq!(fair_milli(1, 0), None);
+    assert_eq!(fair_milli(1, -1), None);
 }

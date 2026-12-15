@@ -109,25 +109,37 @@ fn the_rules_and_exclusions_are_the_rules_file() {
 fn the_program_places_nothing() {
     // Simulated only: no program id, no accounts, no instructions, nothing that moves money.
     let shi = shi();
-    let src: String = shi
+    let code: String = shi
         .lines()
         .filter(|l| !l.trim_start().starts_with("//"))
         .collect::<Vec<_>>()
-        .join("\n");
+        .join("\n")
+        .to_lowercase();
     for word in [
         "gm!",
-        "declare_id!",
+        "declare_id",
         "stealth_launch",
-        "program ",
+        "program",
         "cap_table",
-        "accounts ",
-        "lock_in fn",
-        "instruction fn",
-        "send_it!",
-        "transfer!",
-        "full_send!",
+        "accounts",
+        "context<",
+        "lock_in",
+        "ape fn",
+        "instruction",
+        "entry fn",
+        "send_it",
+        "full_send",
+        "transfer",
+        "invoke",
+        "cpi",
+        "lamports",
+        "signer",
+        "pubkey",
+        "printer_go_brrr",
+        "mint!",
+        "burn!",
     ] {
-        assert!(!src.contains(word), "{SHI} contains {word}");
+        assert!(!code.contains(word), "{SHI} contains {word}");
     }
 }
 

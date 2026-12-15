@@ -115,20 +115,20 @@ pub fn pnl_milli(outcome: Outcome, cost: i64) -> i64 {
     }
 }
 
-/// `share` of `other` in thousandths, rounded half up. `other` is more than 0.
-pub fn fair_milli(share: i64, other: i64) -> i64 {
-    (2 * STAKE_MILLI * share + other) / (2 * other)
+/// `share` of `other` in thousandths, rounded half up. None when `other` is not more than 0.
+pub fn fair_milli(share: i64, other: i64) -> Option<i64> {
+    if other <= 0 {
+        return None;
+    }
+    Some((2 * STAKE_MILLI * share + other) / (2 * other))
 }
 
 /// The fair chance of a stake: the share of baseline values on the bet's side of the print, among
 /// those that differ from it (a tied next print is void). None when no baseline value differs.
 pub fn fair_of(base: &[i64], value: i64, side: i64) -> Option<i64> {
     let other = base.iter().filter(|b| **b != value).count() as i64;
-    if other == 0 {
-        return None;
-    }
     let share = base.iter().filter(|b| if side > 0 { **b > value } else { **b < value }).count() as i64;
-    Some(fair_milli(share, other))
+    fair_milli(share, other)
 }
 
 /// The price of one stake: the fair chance plus costs, held between the floor and the cap. None,
