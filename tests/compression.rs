@@ -189,3 +189,58 @@ fn converged_typeshi_protocol_matches_the_lean_tables() {
 fn converge_files_match_a_fresh_run() {
     rerun("compression/converge.mjs");
 }
+
+/// The noisy channel protocol in NoisyLearn.lean, recounted here from its own tables: readings
+/// that come back with no flip, and (reading, bit) pairs that survive one flip, must match what
+/// noisylearn.json reports and Lean proves.
+#[test]
+fn noisy_learned_protocol_recounts_like_lean() {
+    let lean = read("compression/NoisyLearn.lean");
+    let results: serde_json::Value = serde_json::from_str(&read("compression/noisylearn.json")).unwrap();
+    let proved = &results["proved"];
+    let send = [
+        lean_list(&lean, "sendIndex"),
+        lean_list(&lean, "sendBand"),
+        lean_list(&lean, "sendDirection"),
+    ];
+    let reads = [
+        lean_list(&lean, "readIndex"),
+        lean_list(&lean, "readBand"),
+        lean_list(&lean, "readDirection"),
+    ];
+    let bits: Vec<u32> = reads.iter().map(|t| t.len().trailing_zeros()).collect();
+    let back = |r: [u64; 3], flip: Option<(usize, u32)>| {
+        (0..3).all(|p| {
+            let mut code = send[p][r[p] as usize];
+            if let Some((q, b)) = flip {
+                if q == p {
+                    code ^= 1 << b;
+                }
+            }
+            reads[p][code as usize] == r[p]
+        })
+    };
+    let (mut clean, mut corrected) = (0u64, 0u64);
+    for &i in &lean_list(&lean, "seenIndexes") {
+        for b in 0..send[1].len() as u64 {
+            for d in 0..send[2].len() as u64 {
+                let r = [i, b, d];
+                clean += back(r, None) as u64;
+                for (p, &n) in bits.iter().enumerate() {
+                    for bit in 0..n {
+                        corrected += back(r, Some((p, bit))) as u64;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(clean, proved["domain_clean"].as_u64().unwrap());
+    assert_eq!(corrected, proved["single_flips_corrected"].as_u64().unwrap());
+    assert_eq!(bits.iter().sum::<u32>() as u64, proved["bits"].as_u64().unwrap());
+}
+
+/// noisylearn.json, NOISYLEARN.md and NoisyLearn.lean are what a fresh noisylearn.mjs writes.
+#[test]
+fn noisylearn_files_match_a_fresh_run() {
+    rerun("compression/noisylearn.mjs");
+}

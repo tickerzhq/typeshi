@@ -37,7 +37,7 @@ export default function NotFound() {
                     <span className="text-lede leading-[1.3]">{p.label}</span>
                     <small className="text-small text-ink-2">{p.line}</small>
                   </span>
-                  <span className="grid size-7 place-items-center rounded-full border border-line-strong text-ink-2 group-hover:text-ink">
+                  <span className="grid size-7 place-items-center rounded-control border border-line-strong text-ink-2 group-hover:text-ink">
                     <Glyph name="out" />
                   </span>
                 </Link>

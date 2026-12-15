@@ -48,7 +48,7 @@ export default function CsvPicker({ onApply }: { onApply: (input: LeanReplayRequ
         <label className="grid min-w-0 max-w-full gap-2 text-small text-ink-2">
           Local CSV file
           <input type="file" accept=".csv,text/csv" onChange={(event) => select(event.target.files?.[0])}
-            className="min-h-11 w-full min-w-0 cursor-pointer truncate font-sans text-body text-ink file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-full file:border file:border-line-strong file:bg-sunk file:px-4 file:font-sans file:text-small file:text-ink file:hover:bg-hover" />
+            className="min-h-11 w-full min-w-0 cursor-pointer truncate font-sans text-body text-ink file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-control file:border file:border-line-strong file:bg-sunk file:px-4 file:font-sans file:text-small file:text-ink file:hover:bg-hover" />
         </label>
         {column && (
           <label className="grid min-w-0 max-w-full gap-2 text-small text-ink-2">

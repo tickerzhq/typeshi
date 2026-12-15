@@ -125,7 +125,7 @@ export default function TickerzRecount() {
       <Chart key={slug} index={index} run={run} />
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
         <button type="button" onClick={() => setRun(recount(index, !!run && !run.omitted))}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-0 bg-brand px-4 text-body font-medium text-on-brand hover:bg-brand-hover">
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border-0 bg-brand px-4 text-body font-medium text-on-brand hover:bg-brand-hover">
           <Glyph name={!run ? "play" : run.omitted ? "reset" : "remove"} />{!run ? "Run recount" : run.omitted ? "Restore row" : "Remove one row"}
         </button>
         <div role="status" className="min-w-0 text-small">

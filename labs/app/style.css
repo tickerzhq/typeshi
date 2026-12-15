@@ -63,18 +63,28 @@ thead{color:var(--tk-text-2)}
 .tk-home .lab-results .copy a{color:var(--tk-text);text-decoration:underline;text-underline-offset:3px}
 .lab-ledger{margin-top:var(--tk-space-6);border-top:1px solid var(--tk-line-strong)}
 .lab-ledger>li{display:grid;grid-template-columns:repeat(var(--tk-grid-cols),minmax(0,1fr));gap:var(--tk-space-3) var(--tk-grid-gap);padding-block:var(--tk-space-6);border-bottom:1px solid var(--tk-line)}
-.lab-ledger-q{grid-column:span 7;min-width:0}
-.lab-ledger-r{grid-column:span 5;min-width:0}
-.lab-ledger-m{grid-column:1/-1;max-width:65ch;color:var(--tk-text)}
 .lab-ledger-name{display:block;font-family:var(--font-mono);font-size:var(--tk-size-label);color:var(--tk-text-2)}
 .lab-ledger h3{margin-top:var(--tk-space-2);font-size:var(--tk-size-h3);line-height:1.2;font-weight:500}
 .lab-ledger h3 a:hover{color:var(--tk-plum-text)}
 .lab-ledger-q p,.lab-ledger-r p{margin-top:var(--tk-space-3);color:var(--tk-text-2);line-height:1.5}
-.lab-ledger-r strong{display:block;font-family:var(--font-mono);font-weight:450;font-size:var(--tk-size-figure);line-height:1.05;font-variant-numeric:tabular-nums}
+.lab-ledger-r strong{display:block;font-family:var(--font-mono);font-weight:450;font-size:var(--tk-size-display);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lab-ledger-r span{display:block;margin-top:var(--tk-space-2)}
 .lab-ledger-r a{display:inline-flex;align-items:center;min-height:44px;font-family:var(--font-mono);font-size:var(--tk-size-small);color:var(--tk-plum-text)}
-@media(min-width:901px) and (max-width:1099px){.lab-ledger-q{grid-column:span 5}.lab-ledger-r{grid-column:span 3}}
 @media(max-width:900px){.tk-home .lab-results{padding-top:var(--tk-space-section-sm)}.lab-ledger>li{grid-template-columns:1fr}.lab-ledger-q,.lab-ledger-r{grid-column:1/-1}}
+/* One grid with the rest of the page: the question takes the left half and the number starts where every other
+section's right column starts. From 1280px the meaning sits beside the number; below that, under it. */
+.lab-ledger-q{grid-column:1/span 6;grid-row:span 2;min-width:0}
+.lab-ledger-r,.lab-ledger-m{grid-column:7/span 6;min-width:0}
+.lab-ledger-m{color:var(--tk-text);line-height:1.5}
+@media(min-width:1280px){.lab-ledger-q{grid-row:auto}.lab-ledger-r{grid-column:7/span 3}.lab-ledger-m{grid-column:10/span 3}}
+.lab-ledger>li:last-child{border-bottom:0}
+@media(min-width:901px) and (max-width:1099px){.lab-ledger-q{grid-column:1/span 4;grid-row:span 2}.lab-ledger-r,.lab-ledger-m{grid-column:5/span 4}}
+@media(max-width:900px){.lab-ledger-q,.lab-ledger-r,.lab-ledger-m{grid-column:1/-1;grid-row:auto}}
+/* Section links stack with a fixed step instead of running into each other on one line. */
+.tk-home .split .tk-sec-more{display:flex;width:fit-content}
+.tk-home .split .tk-sec-more+.tk-sec-more{margin-top:var(--tk-space-2)}
+/* A plain link beside a button gets the button's height, so both sit on one line. */
+.tk-home .tk-actions>a:not(.tk-btn){display:inline-flex;align-items:center;min-height:44px}
 /* Result figures. Motion follows exa.ai's measured grammar: a 1.2s ease-out fill when the row arrives, staggered. */
 .lab-fig{margin-top:var(--tk-space-4)}
 .lab-bars{display:grid;gap:var(--tk-space-2)}

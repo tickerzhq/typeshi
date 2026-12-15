@@ -26,7 +26,7 @@ export function Signals({ title, description, prompt, source, results }: {
             <span className="text-brand-text">typeshi / Signal lab</span>
             <a className="inline-flex min-h-11 items-center gap-1 text-ink-2" href="#agents">For agents <Glyph name="next" /></a>
           </div>
-          <h1 id="signals-h" className="m-0 max-w-[13ch] text-heading [overflow-wrap:anywhere] font-normal leading-[1.05] tracking-tight">{title}</h1>
+          <h1 id="signals-h" className="m-0 max-w-[13ch] text-heading [overflow-wrap:anywhere] font-[300] leading-[1.05] tracking-tight">{title}</h1>
           <p className="mt-4 mb-0 max-w-[40ch] text-lede text-ink-2">{description}</p>
           <p className="mt-4 mb-0 max-w-[40ch] text-lede text-ink">{prompt}</p>
           <details className="mt-4 max-w-[48ch] text-small text-ink-2">
@@ -61,7 +61,7 @@ export function Agents({ title, description, joinLink }: { title: string; descri
     <section id="agents" aria-labelledby="agent-h" className="frame pt-12 [overflow-wrap:anywhere] md:pt-20">
       <div className="grid-page items-start gap-y-6 border-t border-line pt-6 md:pt-8">
         <div className="col-span-full min-w-0 md:col-span-4 md:pr-4 lg:col-span-6">
-          <h2 id="agent-h" className="m-0 text-section font-medium leading-tight tracking-tight">{title}</h2>
+          <h2 id="agent-h" className="m-0 text-section font-normal leading-tight tracking-tight">{title}</h2>
           <p className="mt-4 mb-5 max-w-[42ch] text-lede text-ink-2">{description}</p>
           {report.trials.map(({ name, description: meaning, prediction }) => (
             <div key={name} className="grid grid-cols-[1fr_auto] items-center gap-x-3 border-t border-line py-3">
@@ -74,7 +74,7 @@ export function Agents({ title, description, joinLink }: { title: string; descri
           ))}
           <p className="mt-3 mb-0 max-w-[48ch] text-small text-ink-2">A small same-model trial. Instructions were in English. The signals were bytes. Receivers could use arithmetic tools.</p>
           <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
-            <a href={joinLink.href} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-4 text-small font-medium text-on-brand no-underline hover:bg-brand-hover">
+            <a href={joinLink.href} className="inline-flex min-h-11 items-center gap-2 rounded-control bg-brand px-4 text-small font-medium text-on-brand no-underline hover:bg-brand-hover">
               {joinLink.label} <Glyph name="next" />
             </a>
             <a href="/lab/agent-trials.json" className="inline-flex min-h-11 items-center text-small text-ink-2">Inspect the trials</a>

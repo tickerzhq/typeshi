@@ -92,7 +92,7 @@ export function Horizons() {
           <h2 id={id(s.title)} className="m-0 flex flex-wrap items-baseline gap-x-3 text-section font-normal leading-tight tracking-[-0.02em]">
             {s.title}
             {s.label ? (
-              <span className={`rounded-full border px-2 font-mono text-label tracking-wide ${LABEL[s.label] ?? LABEL.projection}`}>
+              <span className={`rounded-tag border px-2 font-mono text-label tracking-wide ${LABEL[s.label] ?? LABEL.projection}`}>
                 {s.label}
               </span>
             ) : null}

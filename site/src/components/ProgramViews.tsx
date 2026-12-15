@@ -50,7 +50,7 @@ function readProgram(text: string, view: View, syntax: Syntax) {
   }
 }
 
-const TOOL = "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-transparent p-2 text-small hover:bg-hover hover:text-ink";
+const TOOL = "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control border-0 bg-transparent p-2 text-small hover:bg-hover hover:text-ink";
 const INITIAL = { program: VAULT, draft: null as string | null, error: "" };
 
 // Identify the parsed tree, independent of the spelling or whitespace of the current view.
@@ -234,7 +234,7 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
           </p>
         </div>
         <button type="button" onClick={error ? () => setEditor({ program, draft: null, error: "" }) : changeOperation}
-          className="min-h-11 cursor-pointer rounded-full border border-line-strong bg-raised px-4 text-small font-medium text-ink hover:bg-hover">
+          className="min-h-11 cursor-pointer rounded-control border border-line-strong bg-raised px-4 text-small font-medium text-ink hover:bg-hover">
           {error ? "Undo edit" : isVault ? (adding ? "Switch to withdrawal" : "Switch to deposit") : (adding ? "Use subtraction" : "Use addition")}
         </button>
       </div>

@@ -33,7 +33,7 @@ export default function PhoneMenu({
           <Link href="/" onClick={close} className="-m-2 flex min-h-11 min-w-0 items-center p-2 text-ink no-underline">
             <Mark version={version} />
           </Link>
-          <SheetClose className="-mr-3 grid size-(--size-target) shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink-2 hover:text-ink" aria-label="Close the menu">
+          <SheetClose className="-mr-3 grid size-(--size-target) shrink-0 cursor-pointer place-items-center rounded-control border-0 bg-transparent text-ink-2 hover:text-ink" aria-label="Close the menu">
             <Glyph name="close" size="md" />
           </SheetClose>
         </div>
@@ -74,10 +74,10 @@ export default function PhoneMenu({
         </div>
         <div className="shrink-0 border-t border-line">
           <div className="frame grid grid-cols-1 gap-2 @[20rem]:grid-cols-2 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-            <Link href="/tour" onClick={close} className="inline-flex min-h-11 items-center justify-center text-center rounded-full bg-brand px-2 font-medium text-on-brand no-underline hover:bg-brand-hover">
+            <Link href="/tour" onClick={close} className="inline-flex min-h-11 items-center justify-center text-center rounded-control bg-brand px-2 font-medium text-on-brand no-underline hover:bg-brand-hover">
               Take the tour
             </Link>
-            <Link href="/play" onClick={close} className="inline-flex min-h-11 items-center justify-center text-center rounded-full border border-line-strong px-2 font-medium text-ink no-underline hover:bg-hover">
+            <Link href="/play" onClick={close} className="inline-flex min-h-11 items-center justify-center text-center rounded-control border border-line-strong px-2 font-medium text-ink no-underline hover:bg-hover">
               Playground
             </Link>
           </div>

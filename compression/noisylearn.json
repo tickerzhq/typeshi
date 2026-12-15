@@ -1,0 +1,362 @@
+{
+  "question": "On a channel that flips 5% of bits, does Lamarckian learning grow an error correcting code by itself?",
+  "snapshot": {
+    "sha256": "093f337350b614cc792f362f594c344b55e9aeafdf096bdd464eab523621dcf2",
+    "as_of": "2026-12-14T22:17:09.103Z"
+  },
+  "channel_flip_probability": [
+    0,
+    0.01,
+    0.05,
+    0.1
+  ],
+  "noise_during_life": 0.05,
+  "readings": {
+    "test": 494,
+    "domain": 945
+  },
+  "setup": {
+    "population": 48,
+    "partners": 4,
+    "generations": 10000,
+    "lessons_per_generation": 4,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "final_pair_chosen_on": "8 noisy rounds per train reading"
+  },
+  "designed_from_noise_json": [
+    {
+      "code": "Designed field code, no protection",
+      "bits": 12,
+      "test_success": [
+        1,
+        0.8864,
+        0.5404,
+        0.2824
+      ]
+    },
+    {
+      "code": "Designed field code in three Hamming(7,4) blocks",
+      "bits": 21,
+      "test_success": [
+        1,
+        0.9939,
+        0.8727,
+        0.6148
+      ]
+    }
+  ],
+  "evolved": [
+    {
+      "bits": 12,
+      "split": {
+        "index": 7,
+        "band": 3,
+        "direction": 2
+      },
+      "arm": "evolution",
+      "test_success": [
+        0.9062,
+        0.831,
+        0.5821,
+        0.3651
+      ],
+      "domain_success": [
+        0.3598,
+        0.3264,
+        0.2192,
+        0.1305
+      ],
+      "single_flips_corrected": 0.0693,
+      "seeds": [
+        {
+          "seed": 1,
+          "test_success": [
+            0.915,
+            0.8398,
+            0.5903,
+            0.3715
+          ],
+          "domain_success": [
+            0.3746,
+            0.3402,
+            0.2294,
+            0.1371
+          ],
+          "domain_clean": 354,
+          "single_flips_corrected": 856
+        },
+        {
+          "seed": 2,
+          "test_success": [
+            0.9109,
+            0.8354,
+            0.5854,
+            0.3671
+          ],
+          "domain_success": [
+            0.3619,
+            0.3285,
+            0.2209,
+            0.1316
+          ],
+          "domain_clean": 342,
+          "single_flips_corrected": 804
+        },
+        {
+          "seed": 3,
+          "test_success": [
+            0.8927,
+            0.8178,
+            0.5708,
+            0.3566
+          ],
+          "domain_success": [
+            0.3429,
+            0.3106,
+            0.2074,
+            0.1228
+          ],
+          "domain_clean": 324,
+          "single_flips_corrected": 696
+        }
+      ]
+    },
+    {
+      "bits": 12,
+      "split": {
+        "index": 7,
+        "band": 3,
+        "direction": 2
+      },
+      "arm": "lamarckian",
+      "test_success": [
+        0.9177,
+        0.8455,
+        0.6036,
+        0.3873
+      ],
+      "domain_success": [
+        0.5295,
+        0.4815,
+        0.3264,
+        0.1965
+      ],
+      "single_flips_corrected": 0.1126,
+      "seeds": [
+        {
+          "seed": 1,
+          "test_success": [
+            0.9008,
+            0.8317,
+            0.5988,
+            0.3884
+          ],
+          "domain_success": [
+            0.4741,
+            0.4316,
+            0.2939,
+            0.1779
+          ],
+          "domain_clean": 448,
+          "single_flips_corrected": 1192
+        },
+        {
+          "seed": 2,
+          "test_success": [
+            0.9251,
+            0.8513,
+            0.6045,
+            0.3851
+          ],
+          "domain_success": [
+            0.5619,
+            0.5107,
+            0.3452,
+            0.207
+          ],
+          "domain_clean": 531,
+          "single_flips_corrected": 1317
+        },
+        {
+          "seed": 3,
+          "test_success": [
+            0.9271,
+            0.8535,
+            0.6074,
+            0.3883
+          ],
+          "domain_success": [
+            0.5524,
+            0.5022,
+            0.3402,
+            0.2047
+          ],
+          "domain_clean": 522,
+          "single_flips_corrected": 1320
+        }
+      ]
+    },
+    {
+      "bits": 16,
+      "split": {
+        "index": 10,
+        "band": 4,
+        "direction": 2
+      },
+      "arm": "evolution",
+      "test_success": [
+        0.9251,
+        0.8284,
+        0.5258,
+        0.2895
+      ],
+      "domain_success": [
+        0.4444,
+        0.3916,
+        0.2337,
+        0.1198
+      ],
+      "single_flips_corrected": 0.0944,
+      "seeds": [
+        {
+          "seed": 1,
+          "test_success": [
+            0.919,
+            0.8236,
+            0.5256,
+            0.2927
+          ],
+          "domain_success": [
+            0.3683,
+            0.3259,
+            0.1981,
+            0.1041
+          ],
+          "domain_clean": 348,
+          "single_flips_corrected": 1334
+        },
+        {
+          "seed": 2,
+          "test_success": [
+            0.9231,
+            0.8276,
+            0.5266,
+            0.2894
+          ],
+          "domain_success": [
+            0.4741,
+            0.4178,
+            0.2492,
+            0.1275
+          ],
+          "domain_clean": 448,
+          "single_flips_corrected": 1528
+        },
+        {
+          "seed": 3,
+          "test_success": [
+            0.9332,
+            0.834,
+            0.5251,
+            0.2863
+          ],
+          "domain_success": [
+            0.491,
+            0.4312,
+            0.2538,
+            0.1279
+          ],
+          "domain_clean": 464,
+          "single_flips_corrected": 1420
+        }
+      ]
+    },
+    {
+      "bits": 16,
+      "split": {
+        "index": 10,
+        "band": 4,
+        "direction": 2
+      },
+      "arm": "lamarckian",
+      "test_success": [
+        0.9622,
+        0.9136,
+        0.7171,
+        0.4949
+      ],
+      "domain_success": [
+        0.5873,
+        0.5472,
+        0.4003,
+        0.2551
+      ],
+      "single_flips_corrected": 0.3339,
+      "seeds": [
+        {
+          "seed": 1,
+          "test_success": [
+            0.9757,
+            0.9245,
+            0.7203,
+            0.4933
+          ],
+          "domain_success": [
+            0.6,
+            0.5588,
+            0.4085,
+            0.2603
+          ],
+          "domain_clean": 567,
+          "single_flips_corrected": 5130
+        },
+        {
+          "seed": 2,
+          "test_success": [
+            0.9312,
+            0.8873,
+            0.7066,
+            0.497
+          ],
+          "domain_success": [
+            0.3873,
+            0.3639,
+            0.2752,
+            0.1826
+          ],
+          "domain_clean": 366,
+          "single_flips_corrected": 3640
+        },
+        {
+          "seed": 3,
+          "test_success": [
+            0.9798,
+            0.9292,
+            0.7245,
+            0.4943
+          ],
+          "domain_success": [
+            0.7746,
+            0.7189,
+            0.5173,
+            0.3224
+          ],
+          "domain_clean": 732,
+          "single_flips_corrected": 6376
+        }
+      ]
+    }
+  ],
+  "proved": {
+    "arm": "lamarckian",
+    "bits": 16,
+    "seed": 3,
+    "domain_clean": 732,
+    "single_flips_corrected": 6376,
+    "single_flips_total": 15120
+  }
+}

@@ -9,9 +9,9 @@ import { END, historyFor, original, readRun, runPath, type Setup } from "@/lib/w
 import { type World } from "@/lib/ecology";
 import Lineages from "./Lineages";
 
-const primary = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-brand px-5 py-2 text-small font-medium text-on-brand hover:bg-brand-hover";
-const secondary = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-line-strong bg-transparent px-4 py-2 text-small font-medium text-ink no-underline hover:bg-hover";
-const plain = "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-transparent px-2 text-small text-ink-2 no-underline hover:text-ink";
+const primary = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border-0 bg-brand px-5 py-2 text-small font-medium text-on-brand hover:bg-brand-hover";
+const secondary = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-line-strong bg-transparent px-4 py-2 text-small font-medium text-ink no-underline hover:bg-hover";
+const plain = "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control border-0 bg-transparent px-2 text-small text-ink-2 no-underline hover:text-ink";
 const per = (x: number) => (x * 100).toFixed(1) + "%";
 const points = (x: number) => (x > 0 ? "+" : "") + (x * 100).toFixed(1);
 const signals = ["○", "△", "□", "◇"];
@@ -26,7 +26,7 @@ function Pair({ world, stop }: { world: World; stop: () => void }) {
   const [sender, receiver] = reverse ? [b, a] : [a, b];
   return (
     <div className="col-span-full min-w-0 md:col-span-4 lg:col-span-6">
-      <h2 className="m-0 text-subhead font-medium tracking-tight">Read an exchange</h2>
+      <h2 className="m-0 text-subhead font-normal tracking-tight">Read an exchange</h2>
       <p className="mt-2 mb-4 max-w-[46ch] text-small text-ink-2">One agent sees the food. The other gets a two-bit signal. These four shapes show the bits.</p>
       <div className="flex flex-wrap items-center justify-between gap-x-4 border-y border-line">
         <button type="button" className={plain + " pl-0"} onClick={() => { stop(); flip(!reverse); }}>
@@ -63,7 +63,7 @@ function Guest({ world, active, change, pause }: { world: World; active: string;
   const adoption = (ring: World["a"]) => ring.filter(a => a.send.join("") === active && a.send.every((s, i) => a.read[s] === i)).length;
   return (
     <div className="col-span-full min-w-0 md:col-span-4 lg:col-span-5 lg:col-start-8">
-      <h2 className="m-0 text-subhead font-medium tracking-tight">Give them your own code</h2>
+      <h2 className="m-0 text-subhead font-normal tracking-tight">Give them your own code</h2>
       <p className="mt-2 mb-4 max-w-[46ch] text-small text-ink-2">Tap a shape to change its meaning. Eight founders on each side will start with your code. Will their descendants keep it?</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {directions.map((label, i) =>
@@ -156,7 +156,7 @@ export default function Observatory({ title, description, source }: {
     <>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
-          <h1 id="world-title" className="m-0 text-heading font-normal leading-[1.04] tracking-[-0.045em]">{title}</h1>
+          <h1 id="world-title" className="m-0 text-heading font-[300] leading-[1.04] tracking-[-0.045em]">{title}</h1>
           <p className="mt-3 mb-0 max-w-[51ch] text-lede leading-snug text-ink-2">{description}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

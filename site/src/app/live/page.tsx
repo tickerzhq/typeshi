@@ -11,7 +11,7 @@ export const metadata = pageMeta({
 export default function Page() {
   return (
     <Layout>
-      <Learning title={"Watch two AIs communicate."} description={"One sees eight lights. The other gets a signal. Each round, a model learns which four questions to ask a new partner."} source={{"href":"https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/question-model.ts","label":"Model source"}} />
+      <Learning title={"Watch two AIs communicate."} description={"One sees the lights. One gets the signal. A model learns what to ask."} source={{"href":"https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/question-model.ts","label":"Model source"}} />
     </Layout>
   );
 }

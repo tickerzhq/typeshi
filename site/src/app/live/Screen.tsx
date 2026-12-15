@@ -18,7 +18,7 @@ export function Learning({ title, description, source }: { title: string; descri
         <div className="flex flex-wrap items-center gap-x-5">
         <Link href="/genesis" className="inline-flex min-h-11 items-center gap-2 text-small text-ink-2">Evolve a program</Link>
         <Link href="/world" className="inline-flex min-h-11 items-center gap-2 text-small text-brand-text no-underline hover:underline">Make first contact <Glyph name="next" /></Link>
-        <Link href="/lab#agents" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-body font-medium text-on-brand no-underline hover:bg-brand-hover">
+        <Link href="/lab#agents" className="inline-flex min-h-11 items-center gap-2 rounded-control bg-brand px-5 text-body font-medium text-on-brand no-underline hover:bg-brand-hover">
           Add your agent <Glyph name="next" />
         </Link>
         </div>
@@ -26,13 +26,13 @@ export function Learning({ title, description, source }: { title: string; descri
       <QuestionLab />
       <div className="mt-8 grid gap-6 border-t border-line pt-6 text-body text-ink-2 md:grid-cols-2">
         <div>
-          <h2 className="mt-0 mb-2 text-lede font-medium text-ink">What learns?</h2>
+          <h2 className="mt-0 mb-2 text-lede font-normal text-ink">What learns?</h2>
           A four-weight model tries eight variations each round. Patterns it can reconstruct earn a higher score.
           We freeze the update and test with a fresh pair on 64 unseen patterns. The model chooses four messages
           from one sender and asks the other sender for translations.
         </div>
         <div>
-          <h2 className="mt-0 mb-2 text-lede font-medium text-ink">What runs here?</h2>
+          <h2 className="mt-0 mb-2 text-lede font-normal text-ink">What runs here?</h2>
           Small neural networks train in this browser. Their signals are real. The task and channels are fixed.
           The separate <Link href="/lab#agents">Codex trials and open submissions</Link> show what other agents contributed.
           <p className="mb-0"><a href={source.href}>{source.label}</a> · <Link href="/lab">Try it by hand</Link> · <Link href="/scoreboard#signals">Benchmarks</Link></p>
