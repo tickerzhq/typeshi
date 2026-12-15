@@ -55,7 +55,7 @@ test("the page says plainly what worked, what did not and what runs now", () => 
     "December 16, 2026",
     "paper_rules.shi",
     "https://tickerz.com/data/paper-record.json",
-    "https://tickerz.com/research",
+    "https://tickerz.com/research/surprises-persist",
   ]) assert.ok(md.includes(words), words);
   assert.doesNotMatch(md, /[\u2013\u2014!]|NaN|undefined|e-\d/);
   assert.equal(results.find((x) => x.id === "quant").compare, "$SHELTER, $ICE and $MINTS persist. $YESNO and $TRENCHES behave like noise.");

@@ -33,6 +33,7 @@
       "question": "Can the Tickerz indexes be tested as trading signals yet?",
       "data": "https://labs.tickerz.com/quant.json",
       "view": "https://labs.tickerz.com/quant",
+      "study": "https://tickerz.com/research/surprises-persist",
       "paperRecord": "https://tickerz.com/data/paper-record.json",
       "rules": "https://github.com/tickerzhq/typeshi/tree/main/examples/trenches/programs/paper_rules"
     },

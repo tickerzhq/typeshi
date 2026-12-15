@@ -13,7 +13,7 @@ export function llms() {
     "## Data and evidence",
     `- [Results with question, method, number and data file](${lab}/results.md) and [methods and limits](${lab}/methods)`,
     `- [Checking the last answer](${lab}/inheritance), [Virgil replay](${lab}/virgil-replay.html) and [CPI, industrial production and unemployment verdicts](${lab}/virgil-revisions.json)`,
-    `- [The quant layer: can the indexes be tested as signals yet](${lab}/quant), [its data](${lab}/quant.json) and [the paper record that runs forward](https://tickerz.com/data/paper-record.json)`,
+    `- [The quant layer: can the indexes be tested as signals yet](${lab}/quant), [its data](${lab}/quant.json) and [the paper record that runs forward](https://tickerz.com/data/paper-record.json) and [the study on Tickerz](https://tickerz.com/research/surprises-persist)`,
     `- [Forecast transfer across publishers](${lab}/transfer.json) and [on first published counts](${lab}/transfer-first.json)`,
     `- [Research index](${lab}/research.json), [full text](${lab}/llms-full.txt) and [source and reproduction](https://github.com/tickerzhq/typeshi/tree/main/labs)`,
     "",
