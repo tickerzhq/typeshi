@@ -1,5 +1,5 @@
 {
-  "sourceHash": "879db5c4afddb751ed98ba7d18a9aa6c2523ce6410ae762d2e6d81feaee19609",
+  "sourceHash": "7e23675763ff8bb2310a6a49179bf3e9a6f332fd2486b78e3b7fd8d90c859c03",
   "home": {
     "title": "typeshi · What if AI could redesign its own programming language?",
     "description": "Can one AI teach another a discovery without words? Translate their signals, evolve a program and replay real Tickerz data."
@@ -159,6 +159,10 @@
       {
         "href": "https://tickerz.com",
         "label": "Tickerz"
+      },
+      {
+        "href": "https://labs.tickerz.com",
+        "label": "Tickerz Labs"
       }
     ],
     "groups": [
@@ -275,6 +279,10 @@
           {
             "href": "https://tickerz.com",
             "label": "Tickerz"
+          },
+          {
+            "href": "https://labs.tickerz.com",
+            "label": "Tickerz Labs"
           }
         ]
       }
