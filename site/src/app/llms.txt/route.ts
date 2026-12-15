@@ -16,7 +16,7 @@ export function GET() {
   const lines = [
     "# typeshi",
     "",
-    "> typeshi is a language machines can learn, change and check. It asks whether AI can redesign its own language, in code and beyond it: agents evolve programs, two populations invent signals and meet, and small neural networks pass eight bits with no dictionary. Successful translations export as typeshi source and are checked in Lean. Tickerz runs typeshi counters in production.",
+    "> typeshi is a language any AI can learn, change and teach to another AI. It asks whether AI can redesign its own language, in code and beyond it: agents evolve programs, two populations invent signals and meet, and small neural networks pass eight bits with no dictionary. Successful translations export as typeshi source and are checked in Lean. Tickerz runs typeshi counters in production.",
     "",
     `typeshi started as a Solana language written in crypto slang. That work still compiles and is archived at ${base}/history.`,
     "",
