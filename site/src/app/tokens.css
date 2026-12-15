@@ -86,8 +86,8 @@
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   /* font.step */
-  --step-label: clamp(0.7188rem, 0.7079rem + 0.0543vw, 0.75rem);
-  --step-code: clamp(0.7813rem, 0.7595rem + 0.1087vw, 0.8438rem);
+  --step-label: 0.75rem;
+  --step-code: 0.8125rem;
   --step-small: clamp(0.875rem, 0.8533rem + 0.1087vw, 0.9375rem);
   --step-body: 1rem;
   --step-input: 1rem;
@@ -117,17 +117,17 @@
   --space-2xs: 0.5rem;
   --space-xs: 0.75rem;
   --space-s: 1rem;
-  --space-m: clamp(1.25rem, 1.163rem + 0.4348vw, 1.5rem);
-  --space-l: clamp(1.75rem, 1.663rem + 0.4348vw, 2rem);
-  --space-xl: clamp(2.5rem, 2.3261rem + 0.8696vw, 3rem);
-  --space-2xl: clamp(3.5rem, 3.1522rem + 1.7391vw, 4.5rem);
-  --space-3xl: clamp(4.5rem, 3.6304rem + 4.3478vw, 7rem);
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
 
   /* radius */
   --radius-2xs: 2px;
-  --radius-xs: 4px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
+  --radius-xs: 8px;
+  --radius-sm: 999px;
+  --radius-md: 12px;
 
   /* size */
   --size-control: 36px;

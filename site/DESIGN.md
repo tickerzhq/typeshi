@@ -8,7 +8,7 @@ For the brand (the `fn` mark, the compiler's own output, the voice) see [`brand/
 The homepage opens with a failed exchange between agents. The page uses Tickerz’s live
 system: Petrol (the teal-black ground, its text tones and lines, one teal accent, its down red), Geist
 for words and Geist Mono for what you would type or what the compiler prints, headlines light (weight
-300 to 400 at -0.03em and tighter), square-cornered controls (4 px), 6 px cards, a solid bar with a hairline, and no glows, gradients or
+300 to 400 at -0.03em and tighter), pill controls, 12 px cards and 8 px inner corners, the same spacing steps (4, 8, 12, 16, 24, 32, 48, 64, 96 px) and type steps (12, 13, 14, 16 px and up) as tickerz.com (Dec 15 2026), a solid bar with a hairline, and no glows, gradients or
 blur. The values are read from tickerz.com's own tokens (`palette.petrol` and `palette.paper` in
 `tokens/tokens.json` say which variable each came from), not redrawn. What stays typeshi's is the
 register: the slang, the `fn` mark, and the compiler's colors, each with a job: teal means it worked
@@ -101,7 +101,9 @@ provide rendering and interaction. The source view on `/built` reads its own pro
 - **Reading pages** (`ReadingFrame`): from 1100px the site's groups on columns 1 to 3, the page on 4 to 9,
   "On this page" on 10 to 12, both sides held in view. Below 1100px the page alone.
 - **Footer**: a hairline, the groups under 12px mono labels (four across, two on a phone), the legal line.
-- **Icons** use Phosphor through the shared Glyph component. The brand mark and the four
+- **Icons** use Phosphor through the shared Glyph component, with the same glyph as tickerz.com and Labs for every name
+  the sites share (a caret for back and next, an arrow up and right for a link out, an arrow only where one value becomes
+  another). The brand mark and the four
   language diagrams are original artwork. Status icons always accompany readable text.
 
 Before Nov 22 2026 the home also held every banned move, three error transcripts, the escalation, the

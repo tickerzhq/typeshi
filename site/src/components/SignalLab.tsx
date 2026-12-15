@@ -136,9 +136,9 @@ export default function SignalLab() {
       <div className="px-3 py-4 sm:px-5">
         <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1 text-center text-ink-3">
           <Pattern value={input} name="Sender" />
-          <Glyph name="next" />
+          <Glyph name="to" />
           <Pattern value={delivered} name={stage === 3 ? "Translated" : "Signal"} message />
-          <Glyph name="next" />
+          <Glyph name="to" />
           <Pattern value={output} name={stage < 2 ? "Partner" : "Stranger"} />
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2">

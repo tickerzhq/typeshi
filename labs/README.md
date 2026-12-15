@@ -74,6 +74,7 @@ cmp /tmp/transfer-first.json public/transfer-first.json
 Every token value comes from tickerz `packages/tokens/tokens.json`. Run `npm run tokens` in the tickerz checkout, then
 `npm run tokens` here (`TICKERZ_DIR` names the checkout, default `../../tickerz`). It copies the generated
 `src/app/tokens.css` to `app/tokens.css` and removes every token value from `public/tickerz.css`, which keeps only the
-homepage component rules. A step tokens.json retires is renamed in the bundle to what tickerz moved it to (the section
-steps became `--tk-section`, which `app/style.css` sets from the rhythm tokens). `npm test` fails when `app/style.css` sets a color, spacing or type size by hand, and when
+homepage component rules. To refresh those rules (last on Dec 15 2026), build tickerz, join the CSS files its
+`.next/server/app/index.html` links, in order, into `public/tickerz.css` without the `@font-face` rules (Labs loads
+its own fonts), run `npm run tokens`, and check that every class Labs uses is still defined. `npm test` fails when `app/style.css` sets a color, spacing or type size by hand, and when
 the copy no longer matches the checkout.

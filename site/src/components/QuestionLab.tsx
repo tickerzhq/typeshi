@@ -77,7 +77,7 @@ export default function QuestionLab() {
             <>
               <div className="my-6 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1 text-center text-ink-3 sm:my-10">
                 <Pattern value={current.sample} name="Sender" />
-                <Glyph name="next" />
+                <Glyph name="to" />
                 {vector ? (
                   <div className="min-w-0">
                     <p className="m-0 text-small text-ink-2">Vector</p>
@@ -92,7 +92,7 @@ export default function QuestionLab() {
                     <p className="m-0 font-mono text-label text-ink-2">8 values</p>
                   </div>
                 ) : <Pattern value={current.sent} name="Signal" message />}
-                <Glyph name="next" />
+                <Glyph name="to" />
                 <Pattern value={received} name="Receiver" />
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line pt-4">

@@ -1,7 +1,6 @@
-/* The section rhythm from tickerz src/components/v2/fit.css: one space above every section, 96px, 64px below 900px. */
-:root{--tk-section:var(--tk-space-rhythm)}
-@media(max-width:899px){:root{--tk-section:var(--tk-space-rhythm-phone)}}
 html[lang]{--font-sans:var(--sans);--font-mono:var(--mono);scroll-padding-top:72px}
+/* The space between sections, as tickerz.com sets it (fit.css there): 96px, 64px under 900px. */
+:root{--tk-section:var(--tk-space-rhythm);--tk-space-section:var(--tk-section);--tk-space-section-sm:var(--tk-space-7)}@media(max-width:899px){:root{--tk-section:var(--tk-space-rhythm-phone)}}
 html body{background:var(--tk-bg);color:var(--tk-text);font-family:var(--font-sans)}
 .tk-home .tk-tm-tabs[hidden]{display:none}
 .tk-home button,.tk-home summary{cursor:pointer}
@@ -41,7 +40,7 @@ thead{color:var(--tk-text-2)}
 .tk-home .details svg{width:var(--tk-icon-md);height:var(--tk-icon-md)}
 .tk-home .split .chart-label{font-weight:500;font-size:var(--tk-size-ui)}
 @media(min-width:901px) and (max-width:1099px){.tk-home .split>div{grid-column:span 4}}
-@media(max-width:900px){.tk-home .split{grid-template-columns:1fr;gap:var(--tk-space-6)}.tk-home .split>div{grid-column:1/-1}.controls{max-width:none}}
+@media(max-width:900px){.tk-home .split{grid-template-columns:1fr;gap:var(--tk-space-6)}.tk-home .split>div{grid-column:1/-1}.tk-home .lab-study{padding-top:var(--tk-section)}.controls{max-width:none}}
 @media(prefers-reduced-motion:reduce){.track div{transition:none}}
 .tk-home .tk-tm-tabs button,.tk-home .tk-tm-win button,.tk-home .tk-tm-all{color:var(--tk-text-2)}
 .tk-home .tk-tm-tabs button[aria-selected=true]{color:var(--tk-text)}
@@ -73,7 +72,7 @@ thead{color:var(--tk-text-2)}
 .lab-ledger-r strong{display:block;font-family:var(--font-mono);font-weight:450;font-size:var(--tk-size-display);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lab-ledger-r span{display:block;margin-top:var(--tk-space-2)}
 .lab-ledger-r a{display:inline-flex;align-items:center;min-height:44px;font-family:var(--font-mono);font-size:var(--tk-size-small);color:var(--tk-plum-text)}
-@media(max-width:900px){.lab-ledger>li{grid-template-columns:1fr}.lab-ledger-q,.lab-ledger-r{grid-column:1/-1}}
+@media(max-width:900px){.tk-home .lab-results{padding-top:var(--tk-section)}.lab-ledger>li{grid-template-columns:1fr}.lab-ledger-q,.lab-ledger-r{grid-column:1/-1}}
 /* One grid with the rest of the page: the question takes the left half and the number starts where every other
 section's right column starts. From 1280px the meaning sits beside the number; below that, under it. */
 .lab-ledger-q{grid-column:1/span 6;grid-row:span 2;min-width:0}
@@ -105,3 +104,8 @@ section's right column starts. From 1280px the meaning sits beside the number; b
 .lab-fig[data-state=drawn] i::after{transition:transform 1.2s cubic-bezier(.22,1,.36,1) calc(var(--i) * 90ms)}
 .lab-fig[data-state=drawn] span{transition:opacity .4s ease-out calc(var(--i) * 35ms),transform .4s cubic-bezier(.22,1,.36,1) calc(var(--i) * 35ms)}
 .lab-ledger-r .lab-fig span{margin-top:0}
+/* Icons through Glyph.tsx, as on tickerz.com: inline after a link's words they sit on the text, not the baseline. */
+.tk-glyph{vertical-align:-.2em}
+.lab-back{display:inline-flex;align-items:center;gap:var(--tk-space-1);min-height:44px}
+/* The bar's way back to Tickerz is a control: tickerz's control height. */
+.lab-to-tickerz{height:var(--tk-space-control)}

@@ -25,10 +25,7 @@ const bundlePath=join(labs,"public/tickerz.css");
 const norm=sel=>sel.replace(/\/\*[\s\S]*?\*\//g,"").replace(/["'\s]/g,"");
 const declared=new Set();
 for(const [,sel,body] of tokens.matchAll(/([^{}]+)\{([^{}]*)\}/g)) for(const name of names(body)) declared.add(norm(sel)+" "+name);
-// Steps tokens.json retires move to what tickerz moved them to: the fluid section and section-sm steps (retired Dec 15
-// 2026) became --tk-section, the one rhythm app/style.css sets from --tk-space-rhythm and --tk-space-rhythm-phone.
-const retired={"--tk-space-section-sm":"--tk-section","--tk-space-section":"--tk-section"};
-const bundle=readFileSync(bundlePath,"utf8").replace(/var\((--tk-[a-z0-9-]+)\)/g,(all,name)=>retired[name]?`var(${retired[name]})`:all).replace(/([^{}]+)\{([^{}]*)\}/g,(all,sel,body)=>
+const bundle=readFileSync(bundlePath,"utf8").replace(/([^{}]+)\{([^{}]*)\}/g,(all,sel,body)=>
   sel+"{"+body.replace(/(?<=^|;)(--tk-[a-z0-9-]+):[^;}]*;?/g,(decl,name)=>declared.has(norm(sel)+" "+name)?"":decl)+"}");
 const out=[[join(labs,"app/tokens.css"),tokens],[bundlePath,bundle]];
 const stale=out.filter(([path,text])=>!existsSync(path)||readFileSync(path,"utf8")!==text).map(([path])=>path);

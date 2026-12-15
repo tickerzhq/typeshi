@@ -30,7 +30,9 @@ test("the Labs stylesheet sets no color, spacing or type size by hand",()=>{
 
 test("every token the homepage bundle reads without a fallback is defined",()=>{
   // A step tokens.json retires would otherwise leave the bundle reading nothing, and its spacing would drop to zero.
-  const defined=new Set([...names(tokens),...names(bundle),...names(style)]);
+  // Set inline by a tickerz component, not by a token: --tk-stack-dwell by StackShowcase, which Labs does not render.
+  const inline=["--tk-stack-dwell"];
+  const defined=new Set([...names(tokens),...names(bundle),...names(style),...inline]);
   for(const [,name] of bundle.matchAll(/var\((--tk-[a-z0-9-]+)\)/g)) assert.ok(defined.has(name),name);
 });
 

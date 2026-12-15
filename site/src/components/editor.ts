@@ -64,7 +64,7 @@ const theme = EditorView.theme({
   ".cm-tooltip": {
     backgroundColor: v("surface-raised"),
     border: `1px solid ${v("border-strong")}`,
-    borderRadius: v("radius-sm"),
+    borderRadius: v("radius-xs"),
     color: v("text-primary"),
     overflow: "hidden",
   },
