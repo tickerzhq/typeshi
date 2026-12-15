@@ -1,4 +1,5 @@
 "use client";
+import Glyph from "./Glyph";
 import { useState } from "react";
 
 type Change = { mask: number; code: string; from: number; to: number };
@@ -85,7 +86,7 @@ export default function Evolution({ research, failed }: { research?: Research; f
             <a className="tk-btn" href="/methods#evolution">
               How it works
             </a>
-            {replay && <a href={replay}>Replay this test ↗</a>}
+            {replay && <a href={replay}>Replay this test <Glyph name="out"/></a>}
           </div>
         </div>
         <div className="round">
@@ -146,7 +147,7 @@ export default function Evolution({ research, failed }: { research?: Research; f
               </p>
               {trial.wins.length > 0 && (
                 <a className="tk-sec-more" href={optimize(trial.wins[0].mask)}>
-                  Compile a result ↗
+                  Compile a result <Glyph name="out"/>
                 </a>
               )}
             </>
@@ -175,7 +176,7 @@ export default function Evolution({ research, failed }: { research?: Research; f
             </p>
             {example && (
               <a className="tk-sec-more" href={optimize(example.mask)}>
-                Use this shortcut ↗
+                Use this shortcut <Glyph name="out"/>
               </a>
             )}
           </div>
@@ -197,13 +198,13 @@ export default function Evolution({ research, failed }: { research?: Research; f
                     href={"data:text/plain;charset=utf-8," + encodeURIComponent(example.source)}
                     download="predict.shi"
                   >
-                    typeshi ↓
+                    typeshi <Glyph name="download"/>
                   </a>
                   <a
                     href={"data:text/plain;charset=utf-8," + encodeURIComponent(example.proof)}
                     download="predict.lean"
                   >
-                    Lean ↓
+                    Lean <Glyph name="download"/>
                   </a>
                 </div>
               </div>
