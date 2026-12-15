@@ -5,6 +5,7 @@
     {"path": "compression/Compose.lean", "sha256": "ec499bac07f873b7c57d1068e539559d9243291b53b4b02caadf13c169fab2b6"},
     {"path": "compression/Converge.lean", "sha256": "300cab7c7cd359f757e0ef8c1280319feff578bc1f98685c42ff03e8d56c8ce5"},
     {"path": "compression/Noise.lean", "sha256": "a1c1e12d50ad98f51ae4319060fbbcef3454045be4b602216750a81bc07b095d"},
+    {"path": "compression/NoisyLearn.lean", "sha256": "6c3c51a4c58597522a399b0bbfcb623c51cf4a8474ce352593d5fa9d2a6b30a6"},
     {"path": "compression/Protocol.lean", "sha256": "ee0c7dfdbca381f26c4d1980b46bb7791492ca2d0852ca00a83b0bf2d0af7019"},
     {"path": "labs/inheritance/Bounds.lean", "sha256": "55a4b5f24b8f0bd3228b65c9181f4e8e30fa30e526f06810b5924c373beb2951"},
     {"path": "labs/replay/Gate.lean", "sha256": "18d1ff3f7ec7dd23f841110e3a8a03109907748f0eb8f25c12613a043753473c"},
