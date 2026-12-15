@@ -28,6 +28,12 @@ test("the Labs stylesheet sets no color, spacing or type size by hand",()=>{
   for(const [,name] of style.matchAll(/var\((--tk-[a-z0-9-]+)/g)) assert.ok(defined.has(name),name);
 });
 
+test("every token the homepage bundle reads without a fallback is defined",()=>{
+  // A step tokens.json retires would otherwise leave the bundle reading nothing, and its spacing would drop to zero.
+  const defined=new Set([...names(tokens),...names(bundle),...names(style)]);
+  for(const [,name] of bundle.matchAll(/var\((--tk-[a-z0-9-]+)\)/g)) assert.ok(defined.has(name),name);
+});
+
 // Where a tickerz checkout sits beside typeshi (or TICKERZ_DIR names one), Labs must match its tokens.json exactly.
 const tickerz=process.env.TICKERZ_DIR??"../../tickerz";
 test("Labs matches the tickerz checkout",{skip:!existsSync(tickerz+"/packages/tokens/tokens.json")&&"no tickerz checkout"},()=>{
