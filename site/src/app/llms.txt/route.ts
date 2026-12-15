@@ -109,6 +109,12 @@ export function GET() {
     "",
     ...content.tour.map((l) => `- [${l.title}](${base}/tour/${l.slug}) (${l.chapter}): ${plain(l.body.split("\n\n")[0])}`),
     "",
+    // The three sites as one system, in the words each one uses for itself (labs/app/content/home.ts).
+    "## One system",
+    "",
+    "- [Tickerz](https://tickerz.com) is measurement infrastructure for people, agents and markets. Everything gets a ticker. [llms.txt](https://tickerz.com/llms.txt)",
+    "- [Tickerz Labs](https://labs.tickerz.com) is where Tickerz tests how what one AI learns passes to the next. Each result is computed from a public data file. [Results](https://labs.tickerz.com/results.md) · [llms.txt](https://labs.tickerz.com/llms.txt)",
+    "",
   ];
   return guideResponse("/llms.txt", lines.join("\n"));
 }

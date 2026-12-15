@@ -20,6 +20,7 @@ deadass SITE: Navigation = Navigation::new(
         Link::new("https://github.com/tickerzhq/typeshi/releases", "Releases"),
         Link::new("https://github.com/tickerzhq/typeshi", "GitHub"),
         Link::new("https://tickerz.com", "Tickerz"),
+        Link::new("https://labs.tickerz.com", "Tickerz Labs"),
     ],
     &[
         Group::new("Learn", &[
@@ -53,6 +54,7 @@ deadass SITE: Navigation = Navigation::new(
             Link::new("https://github.com/tickerzhq/typeshi", "GitHub"),
             Link::new("https://github.com/tickerzhq/typeshi/blob/main/CHANGELOG.md", "Changelog"),
             Link::new("https://tickerz.com", "Tickerz"),
+            Link::new("https://labs.tickerz.com", "Tickerz Labs"),
         ]),
     ],
 );

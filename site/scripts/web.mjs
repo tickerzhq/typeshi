@@ -44,7 +44,7 @@ function bindings(paths, values) {
     const url = text(value);
     const path = url.split("#")[0];
     check(!/[\s\\]/.test(url) && (paths.has(path) || ["/llms.txt", "/tokens/typeshi.resolver.json", "/lab/join.json"].includes(path)
-      || /^https:\/\/(github\.com|tickerz\.com)(\/|$)/.test(url)), "unknown link " + url);
+      || /^https:\/\/(github\.com|tickerz\.com|labs\.tickerz\.com)(\/|$)/.test(url)), "unknown link " + url);
     return url;
   }
   function link(node) {
