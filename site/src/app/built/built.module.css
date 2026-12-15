@@ -147,7 +147,7 @@
   grid-area: swatch;
   width: var(--size-control);
   height: var(--size-control);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   box-shadow: inset 0 0 0 1px var(--overlay-strong);
 }
 .swatch[data-color="accent-fill"] {

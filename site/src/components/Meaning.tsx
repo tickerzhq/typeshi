@@ -76,7 +76,7 @@ function Picture({ values }: { values: number[] }) {
     ctx.restore();
   }, [motion, spread, scatter, warmth]);
   return (
-    <canvas ref={ref} width={900} height={545} role="img" className="block h-auto w-full rounded-control"
+    <canvas ref={ref} width={900} height={545} role="img" className="block h-auto w-full rounded-tag"
       aria-label={axes.map(([low, high], i) => `${low} to ${high}, ${Math.round(values[i]) + 1} of 5`).join(". ")} />
   );
 }
