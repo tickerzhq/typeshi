@@ -244,3 +244,9 @@ fn noisy_learned_protocol_recounts_like_lean() {
 fn noisylearn_files_match_a_fresh_run() {
     rerun("compression/noisylearn.mjs");
 }
+
+/// sequences.json, SEQUENCES.md and Sequences.lean are what a fresh sequences.mjs writes.
+#[test]
+fn sequences_files_match_a_fresh_run() {
+    rerun("compression/sequences.mjs");
+}

@@ -7,6 +7,7 @@
     {"path": "compression/Noise.lean", "sha256": "a1c1e12d50ad98f51ae4319060fbbcef3454045be4b602216750a81bc07b095d"},
     {"path": "compression/NoisyLearn.lean", "sha256": "6c3c51a4c58597522a399b0bbfcb623c51cf4a8474ce352593d5fa9d2a6b30a6"},
     {"path": "compression/Protocol.lean", "sha256": "ee0c7dfdbca381f26c4d1980b46bb7791492ca2d0852ca00a83b0bf2d0af7019"},
+    {"path": "compression/Sequences.lean", "sha256": "82022f1b044092e8c9847a30f0f1d44bec3a7fb4fe5ec7b093a7dea320cede3f"},
     {"path": "labs/inheritance/Bounds.lean", "sha256": "55a4b5f24b8f0bd3228b65c9181f4e8e30fa30e526f06810b5924c373beb2951"},
     {"path": "labs/replay/Gate.lean", "sha256": "18d1ff3f7ec7dd23f841110e3a8a03109907748f0eb8f25c12613a043753473c"},
     {"path": "labs/replay/Payroll.lean", "sha256": "6f07b74f5026eb3919e1ccc27942e7a554fcc17fd628e3fc5c8f48387a48feaf"},

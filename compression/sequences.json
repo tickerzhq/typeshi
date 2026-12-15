@@ -1,0 +1,210 @@
+{
+  "question": "How many bits per reading when one message carries several readings of one index?",
+  "snapshot": {
+    "sha256": "093f337350b614cc792f362f594c344b55e9aeafdf096bdd464eab523621dcf2",
+    "as_of": "2026-12-14T22:17:09.103Z"
+  },
+  "readings": {
+    "train": 1096,
+    "test": 494,
+    "indexes_with_test_readings": 63
+  },
+  "entropy_bits": {
+    "index": 5.895,
+    "band_and_direction": 2.236,
+    "band_and_direction_given_previous": 1.995
+  },
+  "reference": {
+    "one_reading_per_message_huffman_per_part": 8.862,
+    "json_stream_brotli": 18.2
+  },
+  "designed": [
+    {
+      "window": 1,
+      "messages": 494,
+      "bits_per_reading_no_context": 8.31,
+      "bits_per_reading_with_context": 8.585
+    },
+    {
+      "window": 2,
+      "messages": 275,
+      "bits_per_reading_no_context": 5.672,
+      "bits_per_reading_with_context": 5.789
+    },
+    {
+      "window": 4,
+      "messages": 165,
+      "bits_per_reading_no_context": 4.35,
+      "bits_per_reading_with_context": 4.358
+    },
+    {
+      "window": 8,
+      "messages": 112,
+      "bits_per_reading_no_context": 3.719,
+      "bits_per_reading_with_context": 3.68
+    },
+    {
+      "window": "whole",
+      "messages": 63,
+      "bits_per_reading_no_context": 3.136,
+      "bits_per_reading_with_context": 3.04
+    }
+  ],
+  "setup": {
+    "population": 48,
+    "partners": 4,
+    "generations": 3000,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "note": "evolved codes carry band and direction only; the index is sent once per window outside these bits"
+  },
+  "evolved": [
+    {
+      "bits_per_reading": 2,
+      "memory": false,
+      "ceiling_train_success": 0.896,
+      "train_success": 0.885,
+      "test_success": 0.881,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_steps": 982,
+          "test_steps": 442
+        },
+        {
+          "seed": 2,
+          "train_steps": 964,
+          "test_steps": 432
+        },
+        {
+          "seed": 3,
+          "train_steps": 964,
+          "test_steps": 432
+        }
+      ]
+    },
+    {
+      "bits_per_reading": 2,
+      "memory": true,
+      "ceiling_train_success": 0.93,
+      "train_success": 0.908,
+      "test_success": 0.878,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_steps": 970,
+          "test_steps": 421
+        },
+        {
+          "seed": 2,
+          "train_steps": 1010,
+          "test_steps": 440
+        },
+        {
+          "seed": 3,
+          "train_steps": 1006,
+          "test_steps": 440
+        }
+      ]
+    },
+    {
+      "bits_per_reading": 3,
+      "memory": false,
+      "ceiling_train_success": 0.992,
+      "train_success": 0.924,
+      "test_success": 0.922,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_steps": 1028,
+          "test_steps": 462
+        },
+        {
+          "seed": 2,
+          "train_steps": 1028,
+          "test_steps": 462
+        },
+        {
+          "seed": 3,
+          "train_steps": 982,
+          "test_steps": 442
+        }
+      ]
+    },
+    {
+      "bits_per_reading": 3,
+      "memory": true,
+      "ceiling_train_success": 0.997,
+      "train_success": 0.965,
+      "test_success": 0.942,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_steps": 1049,
+          "test_steps": 460
+        },
+        {
+          "seed": 2,
+          "train_steps": 1075,
+          "test_steps": 473
+        },
+        {
+          "seed": 3,
+          "train_steps": 1049,
+          "test_steps": 463
+        }
+      ]
+    },
+    {
+      "bits_per_reading": 4,
+      "memory": false,
+      "ceiling_train_success": 1,
+      "train_success": 0.984,
+      "test_success": 0.972,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_steps": 1079,
+          "test_steps": 480
+        },
+        {
+          "seed": 2,
+          "train_steps": 1079,
+          "test_steps": 480
+        },
+        {
+          "seed": 3,
+          "train_steps": 1079,
+          "test_steps": 480
+        }
+      ]
+    },
+    {
+      "bits_per_reading": 4,
+      "memory": true,
+      "ceiling_train_success": 1,
+      "train_success": 0.967,
+      "test_success": 0.945,
+      "seeds": [
+        {
+          "seed": 1,
+          "train_steps": 1059,
+          "test_steps": 465
+        },
+        {
+          "seed": 2,
+          "train_steps": 1063,
+          "test_steps": 471
+        },
+        {
+          "seed": 3,
+          "train_steps": 1058,
+          "test_steps": 465
+        }
+      ]
+    }
+  ]
+}

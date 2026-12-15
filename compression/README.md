@@ -153,6 +153,27 @@ spare codes for it. Numbers in [NOISYLEARN.md](NOISYLEARN.md) and [noisylearn.js
 So learning finds part of what a designed code gives, in fewer bits than Hamming spends, but
 not all of it within 10,000 generations.
 
+## Several readings in one message (sixth run)
+
+Every earlier run sent one reading per message. [sequences.mjs](sequences.mjs) lets a message
+carry a window of readings of one index, naming the index once and, optionally, coding each
+reading given the one before. Numbers in [SEQUENCES.md](SEQUENCES.md) and
+[sequences.json](sequences.json).
+
+- The index is the expensive part (5.9 bits of entropy) and a window names it once. A lossless
+  code then costs at best 4.35 bits per reading in windows of 4, 3.68 in windows of 8 and 3.04 over each
+  index's whole test stretch, against 8.86 for one reading per message and 18.2 for brotli over
+  the JSON stream.
+- The previous reading helps less than it seems. It lowers the entropy of band and direction
+  from 2.24 to 2.00 bits, but the designed context code saves only 0.1 bits per reading over the
+  whole stretch, and with one reading per message it costs 0.28 bits more, because the code for the
+  head of a window is learned from few examples.
+- Evolved agents gain from memory only at 3 bits per reading (94.2% of test readings against
+  92.2%). At 2 and 4 bits the larger tables of an agent with memory converge more slowly in 3,000
+  generations, and a receiver that misreads one reading carries the mistake into the next.
+- [Sequences.lean](Sequences.lean) proves the context code prefix free in every context, and that
+  the 63 whole test stretches encode to exactly 1,502 bits and decode back to themselves.
+
 ## Prior work
 
 - Tucker, Levy, Shah, Zaslavsky, [Trading off utility, informativeness and complexity in emergent communication](https://proceedings.neurips.cc/paper_files/paper/2022/hash/8bb5f66371c7e4cbf6c223162c62c0f4-Abstract-Conference.html) (NeurIPS 2022), and Chaabouni et al., [Communicating artificial neural networks develop efficient color-naming systems](https://www.pnas.org/doi/10.1073/pnas.2016569118) (PNAS 2021): emergent codes sit near the information bottleneck frontier, and discreteness pushes them there.
@@ -171,6 +192,8 @@ node compression/converge.mjs      # about 100 seconds, the fourth run
 lean compression/Converge.lean
 node compression/noisylearn.mjs    # about 4 minutes, the fifth run
 lean compression/NoisyLearn.lean   # about 75 seconds
+node compression/sequences.mjs     # about 4 minutes, the sixth run
+lean compression/Sequences.lean
 lean compression/Noise.lean
 cargo test --test compression
 ```
