@@ -1,6 +1,6 @@
 # brand
 
-typeshi's mark is the `fn` tile: `fn` in Geist Mono Bold, dark on a lime tile with corners a sixth of its side.
+typeshi's mark is the `fn` tile: `fn` in Geist Mono Bold, dark on a teal tile with corners a sixth of its side.
 It sits beside the name in the site's header, and it is every icon: the browser tab, the home screen, the
 share cards, the pictures here. Nothing is drawn by hand. The letters are Geist Mono's own outlines, read out of
 the font by [`site/scripts/glyphs.mjs`](../site/scripts/glyphs.mjs), and every color is a design token. The rest
@@ -23,11 +23,12 @@ Every page's share card is drawn at build by `site/src/lib/card.tsx`. Both are i
 
 ## The mark
 
-- The tile is lime (`accent-fill`, `#b6f259`) in both themes, and `fn` on it is `text-on-accent` (`#11190a`), the
-  same pair as the one button on every page. `fn` is the word lime already sets in the headline, `lock in fn.`
+- The tile is teal (`accent-fill`, `#41d3ce`) in both themes, and `fn` on it is `text-on-accent` (`#060e0f`), the
+  same pair as the one button on every page. `fn` is the word the teal already sets in the headline of the README
+  header and the social preview, `lock in fn.`
 - Beside it, the name: `typeshi` in Geist Mono Bold. Nothing else: no tagline in the lockup, no gradient, no outline.
-- In a tab with a light theme the tile gets a hairline in the light theme's green (`#3f7b04`), because lime on
-  white has almost no edge. That is the only variant.
+- In a tab with a light theme the tile gets a hairline in the light theme's dark teal (`#006c6e`), because the
+  teal on white has little edge (about 1.5:1). That is the only variant.
 - Don't redraw it, recolor it or set `fn` in another face. Change the tokens or `icons.mjs` and run `npm run icons`,
   then copy the new `fn` into `mark.svg` and the colors into `brand.tokens.json` and run `npm run brand`
   (`npm test` fails until you do).
@@ -39,11 +40,11 @@ the social preview, is a token from `site/tokens/`:
 
 | | dark | light |
 |---|---|---|
-| page | `#0d1117` (GitHub), `#090a0c` on the social preview (`surface-page`) | `#ffffff` (GitHub) |
-| text (`text-primary`) | `#eeeef0` | `#191a1d` |
-| quiet: `$`, rustc's gutter (`text-tertiary`) | `#87898f` | `#696c73` |
-| error and ngmi (`state-error`) | `#ff6b65` | `#c92324` |
-| `fn` in the headline (`accent-text`) | `#b6f259` | `#3f7b04` |
+| page | `#0d1117` (GitHub), `#060e0f` on the social preview (`surface-page`) | `#ffffff` (GitHub) |
+| text (`text-primary`) | `#eaf2f1` | `#07191d` |
+| quiet: `$`, rustc's gutter (`text-tertiary`) | `#839797` | `#596a6b` |
+| error and ngmi (`state-error`) | `#fd736d` | `#be3313` |
+| `fn` in the headline (`accent-text`) | `#41d3ce` | `#006c6e` |
 
 ## Keeping it true
 

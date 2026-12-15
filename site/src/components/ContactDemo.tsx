@@ -65,7 +65,7 @@ export default function ContactDemo({ worlds }: Pick<Study, "worlds">) {
                 {active && <><span className="text-small font-normal text-ink-2 @[26rem]:text-subhead">{rate(world.rounds[0])}</span><Glyph name="next" className="text-ink-3" /></>}
                 <span className={!active ? "" : round.hits < world.rounds[0].hits ? "text-warn" : "text-brand-text"}>{rate(round)}</span>
               </div>
-              <p className="m-0 text-small text-ink-2"><a href="#findings">Routes completed</a></p>
+              <p className="m-0 text-small text-ink-2"><a href="#findings">{active ? "Routes, before and after" : "Routes, no translator"}</a></p>
             </div>
             <button onClick={() => setTranslated(!translated)} aria-label={translated ? "Undo translation" : "Translate signals"}
               className="inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-line-strong bg-page px-3 text-small font-medium text-ink transition-colors hover:border-brand-text hover:bg-hover @[26rem]:px-4">
