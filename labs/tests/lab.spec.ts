@@ -52,7 +52,7 @@ test("navigation and the Tickerz grid",async({page})=>{
 test("results ledger and its Markdown twin",async({page,request})=>{
   await page.goto("/");
   const rows=page.locator(".lab-ledger>li");
-  await expect(rows).toHaveCount(6);
+  await expect(rows).toHaveCount(7);
   for(const width of [390,1440]){
     await page.setViewportSize({width,height:900});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
@@ -64,7 +64,7 @@ test("results ledger and its Markdown twin",async({page,request})=>{
   for(const value of await rows.locator("strong").allTextContents())expect(text).toContain("Result: "+value+" ");
 });
 test("Markdown twins by path and by Accept header",async({request})=>{
-  for(const [path,twin,words] of [["/","/md","Can one AI pick up where another left off?"],["/methods","/md/methods","## Can strangers understand each other?"],["/inheritance","/md/inheritance","## What the checks prove"]]){
+  for(const [path,twin,words] of [["/","/md","Can one AI pick up where another left off?"],["/methods","/md/methods","## Can strangers understand each other?"],["/inheritance","/md/inheritance","## What the checks prove"],["/quant","/md/quant","## What runs now"]]){
     const md=await request.get(twin);
     expect(md.headers()["content-type"]).toContain("text/markdown");
     const text=await md.text();

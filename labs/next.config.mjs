@@ -1,6 +1,6 @@
 // Pages with a Markdown twin: the same path with Accept: text/markdown gets /md/<path>.
 // beforeFiles, because static pages are served before ordinary rewrites are tried.
-const twins = [["/", "/md"], ["/methods", "/md/methods"], ["/inheritance", "/md/inheritance"]];
+const twins = [["/", "/md"], ["/methods", "/md/methods"], ["/inheritance", "/md/inheritance"], ["/quant", "/md/quant"]];
 const markdown = [{type: "header", key: "accept", value: "(.*)text/markdown(.*)"}];
 export default {
   poweredByHeader: false,

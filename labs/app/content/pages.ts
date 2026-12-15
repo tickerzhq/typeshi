@@ -5,6 +5,7 @@ import {results} from "../results.ts";
 import * as home from "./home.ts";
 import * as methods from "./methods.ts";
 import * as inheritance from "./inheritance.ts";
+import * as quant from "./quant.ts";
 
 const resultBlocks = (heading: (name: string, question: string) => string): Block[] =>
   results.flatMap((r) => [
@@ -34,6 +35,7 @@ export const pages: {path: string; title: string; blocks: Block[]}[] = [
   ]},
   {path: "methods", title: methods.title, blocks: [{p: methods.description}, ...methods.blocks, ...footer]},
   {path: "inheritance", title: inheritance.title, blocks: [{p: inheritance.question}, inheritance.table, ...inheritance.proof, {links: inheritance.sources}, ...footer]},
+  {path: "quant", title: quant.title, blocks: [{p: quant.question}, {p: quant.answer}, quant.table, {p: quant.note}, ...quant.proof, {links: quant.sources}, ...footer]},
 ];
 
 export function page(path: string) {
