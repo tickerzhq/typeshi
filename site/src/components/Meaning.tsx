@@ -5,7 +5,7 @@ import { colors } from "@/lib/tokens";
 import Glyph from "./ui/Glyph";
 
 const axes = [["Quiet", "Turbulent"], ["Compact", "Spreading"], ["Ordered", "Scattered"], ["Cool", "Warm"]];
-const control = "min-h-11 min-w-0 max-w-full cursor-pointer rounded-full border border-line-strong bg-transparent px-3 py-2 font-sans text-small font-medium text-ink hover:bg-hover disabled:cursor-default disabled:text-ink-3 aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-on-brand";
+const control = "min-h-11 min-w-0 max-w-full cursor-pointer rounded-control border border-line-strong bg-transparent px-3 py-2 font-sans text-small font-medium text-ink hover:bg-hover disabled:cursor-default disabled:text-ink-3 aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-on-brand";
 type Round = { weights: number[][]; skip: number; count: number; last: string };
 const initial = (): Round => ({ weights: axes.map(() => Array(5).fill(0.2)), skip: 0, count: 0, last: "" });
 const mean = (row: number[]) => row.reduce((sum, p, i) => sum + p * i, 0);

@@ -25,7 +25,7 @@ export function Mark({ version }: { version: string }) {
 }
 
 const ICON_BUTTON =
-  "grid size-(--size-target) shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-2 no-underline transition-colors hover:bg-hover hover:text-ink aria-pressed:text-ink";
+  "grid size-(--size-target) shrink-0 cursor-pointer place-items-center rounded-control border-0 bg-transparent p-0 text-ink-2 no-underline transition-colors hover:bg-hover hover:text-ink aria-pressed:text-ink";
 
 /**
  * The bar, as tickerz.com's (LiveNav): 56px, 64px from 600px, the ground with a hairline under it. The mark, the pages as

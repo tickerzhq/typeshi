@@ -10,8 +10,8 @@ import { compiler } from "@/lib/compiler";
 import type { CompileResult } from "@/lib/types";
 import Glyph from "@/components/ui/Glyph";
 
-const primary = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-brand px-5 py-2 text-small font-medium text-on-brand hover:bg-brand-hover";
-const button = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-line-strong bg-transparent px-4 py-2 text-small font-medium text-ink no-underline hover:bg-hover";
+const primary = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border-0 bg-brand px-5 py-2 text-small font-medium text-on-brand hover:bg-brand-hover";
+const button = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-line-strong bg-transparent px-4 py-2 text-small font-medium text-ink no-underline hover:bg-hover";
 const download = (text: string) => "data:text/plain;charset=utf-8," + encodeURIComponent(text);
 const bitCount = (num: number) => num === 1 ? "1 bit" : num + " bits";
 const digits = (num: number, length: number) => num.toString(2).padStart(length, "0");
@@ -161,7 +161,7 @@ export default function Experiment() {
         <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Generation">
           <span className="mr-2 text-small text-ink-2">Generation</span>
           {eras.map((_, n) => <button type="button" key={n} aria-pressed={i === n} onClick={() => { run(false); select(n); }}
-            className="min-h-11 min-w-11 cursor-pointer rounded-full border border-transparent bg-transparent px-1 font-mono text-small text-ink-2 hover:bg-hover aria-pressed:border-brand aria-pressed:text-brand-text">{n+1}</button>)}
+            className="min-h-11 min-w-11 cursor-pointer rounded-control border border-transparent bg-transparent px-1 font-mono text-small text-ink-2 hover:bg-hover aria-pressed:border-brand aria-pressed:text-brand-text">{n+1}</button>)}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className={primary} onClick={() => { if (!auto && i >= eras.length - 2) select(0); run(!auto); }}>

@@ -27,7 +27,7 @@ export default function Dictionary({ title, description, data }: { title:string;
     <section id="symbols" aria-labelledby="symbols-h" data-sec="" className="frame pt-8 [overflow-wrap:anywhere] md:pt-12">
       <div className="home-row">
         <div className="home-copy">
-          <h2 className="m-0 text-section font-medium leading-tight tracking-tight" id="symbols-h">{title}</h2>
+          <h2 className="m-0 text-section font-normal leading-tight tracking-tight" id="symbols-h">{title}</h2>
           <p className="mt-3 mb-5 max-w-[44ch] text-lede text-ink-2">{description}</p>
           <div className="grid max-w-[34rem] grid-cols-4 gap-2" role="group" aria-label="Choose a program">
             {data.words.map((w,i) => <button key={w.code} aria-pressed={i===index} aria-label={"Program "+w.code}

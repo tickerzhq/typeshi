@@ -13,7 +13,7 @@ export function Intro({ title, description }: { title: string; description: stri
     <section aria-labelledby="history-h" className="frame grid-page items-start pt-8 sm:pt-12 md:pt-14">
       <div className="home-copy">
         <p className="m-0 font-mono text-label tracking-wide text-ink-3">History</p>
-        <h1 id="history-h" className="mb-0 mt-3 text-heading font-[450] leading-[1.08] tracking-[-0.04em] text-balance">{title}</h1>
+        <h1 id="history-h" className="mb-0 mt-3 text-heading font-[300] leading-[1.08] tracking-[-0.04em] text-balance">{title}</h1>
         <p className="mb-0 mt-4 max-w-[52ch] text-pretty text-lede leading-[1.5] text-ink-2">{description}</p>
       </div>
     </section>

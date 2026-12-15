@@ -54,7 +54,7 @@ function Box({ p, className = "" }: { p: Part; className?: string }) {
     <>
       <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="min-w-0 text-lede font-medium leading-tight text-ink">{p.name}</span>
-        <span className={`shrink-0 rounded-full border px-2 font-mono text-label tracking-wide ${STAND[p.stand]}`}>{p.stand}</span>
+        <span className={`shrink-0 rounded-tag border px-2 font-mono text-label tracking-wide ${STAND[p.stand]}`}>{p.stand}</span>
       </span>
       <span className="mt-2 hidden text-small text-ink-2 sm:block">{p.line}</span>
     </>

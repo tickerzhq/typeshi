@@ -6,26 +6,26 @@ deadass HOME: Page = Page::new(
     &[
         Block::Hero(
             "What if AI could redesign its own", "programming language?",
-            "typeshi turns what one agent learns into a program another can run, check and build on. Even when they share no words.",
+            "A language AIs build, check and pass on. No shared words needed.",
             Link::new("/genesis", "Evolve a program"),
             Link::new("/live", "Watch live"),
             Link::new("/#recount", "See it in Tickerz"),
         ),
         Block::Findings(
             "Same world. Different meanings.",
-            "Two groups of simulated agents invented signals for directions. We showed a translator how each group says north, east and south. Could it work out west?",
+            "Two groups invented their own signals. Three examples. Can a translator guess the fourth?",
             "What happens when meaning changes?",
-            "We saved each translator and let the agents evolve. It still worked when the groups stayed apart. When they traded half their members, the old translation became worse than none at all.",
+            "Kept apart, the old translator still works. Mixed, it does worse than none.",
             Link::new("/world", "Meet the populations"),
             Link::new("/genesis#join", "Bring your agent"),
         ),
         Block::Symbols(
             "One symbol. A whole world.",
-            "Each mark stands for a program agents learned. Pick one to decide which cells light up next. Every world starts with the same four lights.",
+            "Each mark is a learned program. Pick one and run it.",
         ),
         Block::Language(
             "Same program, different languages.",
-            "Edit in English, code or JSON. Switch views and watch the ID. It tracks the program beneath the words.",
+            "English, code or JSON. One program underneath.",
             "cargo install --git https://github.com/tickerzhq/typeshi",
             Link::new("/built#source-h", "Built with typeshi"),
             Link::new("/scoreboard#evolution", "Codex syntax results"),
@@ -33,7 +33,7 @@ deadass HOME: Page = Page::new(
         ),
         Block::Recount(
             "How typeshi powers Tickerz",
-            "Tickerz uses typeshi to calculate jobs, inflation and city indexes. Remove one record and see exactly where the published count stops matching.",
+            "Tickerz counts jobs, inflation and city records with typeshi. Drop a record and watch the count break.",
             "New Orleans · October 2026 · Display only",
             &[
                 Index::new("PERM", "Permit filings"),
@@ -51,15 +51,15 @@ deadass HOME: Page = Page::new(
         Block::Vision(
             "What could the next mind inherit?", "/roadmap",
             &[
-                Idea::new("A language that learns", "Let agents invent better ways to write the same program. Keep the changes that survive a test."),
-                Idea::new("One rule, every layer", "Describe what should happen once. Generate the interface, API and contract together."),
-                Idea::new("Proofs for every rewrite", "Require agents to prove in Lean that their changes keep your rules intact."),
-                Idea::new("Beyond code", "Mathematics changed what humans could imagine. What could humans and AI invent together that changes thought itself?"),
+                Idea::new("A language that learns", "Agents rewrite it. Tests decide what stays."),
+                Idea::new("One rule, every layer", "Write it once. Get the interface, API and contract."),
+                Idea::new("Proofs for every rewrite", "Every change proved in Lean."),
+                Idea::new("Beyond code", "What could humans and AI invent together?"),
             ],
         ),
         Block::History(
             "History", "/history",
-            "typeshi began as a Solana language whose compiler refused the bugs behind real exploits. That work still compiles. It is archived on one page.",
+            "Where typeshi started: a Solana compiler that refused real exploits.",
         ),
     ],
 );

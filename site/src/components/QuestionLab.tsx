@@ -7,7 +7,7 @@ import { Pattern } from "./SignalLab";
 import Glyph from "./ui/Glyph";
 
 type Round = ReturnType<typeof nextRound>;
-const controls = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line-strong bg-transparent px-3 text-small font-medium text-ink no-underline hover:bg-hover cursor-pointer";
+const controls = "inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-line-strong bg-transparent px-3 text-small font-medium text-ink no-underline hover:bg-hover cursor-pointer";
 const labels = [["learned", "Learning model"], ["fixed", "Fixed rule"], ["random", "Random"]] as const;
 const percent = (x: number) => (100 * x).toFixed(1) + "%";
 
@@ -138,8 +138,8 @@ export default function QuestionLab() {
                 <div className="flex flex-wrap justify-between gap-x-2 text-small">
                   <span>{label}</span><code className="tabular-nums">{last ? percent(rate) : "…"}</code>
                 </div>
-                <div aria-hidden="true" className="mt-1 h-2 overflow-hidden rounded-full bg-line">
-                  <div style={{ width: percent(rate) }} className={`h-full rounded-full ${i === 0 ? "bg-brand" : i === 1 ? "bg-ink-2" : "bg-ink-3"}`} />
+                <div aria-hidden="true" className="mt-1 h-2 overflow-hidden bg-line">
+                  <div style={{ width: percent(rate) }} className={`h-full ${i === 0 ? "bg-brand" : i === 1 ? "bg-ink-2" : "bg-ink-3"}`} />
                 </div>
               </div>
             );
@@ -179,7 +179,7 @@ export default function QuestionLab() {
       </div>
     </details>}
     <div className="mt-8 border-t border-line pt-5">
-      <h2 className="m-0 text-lede font-medium">Recent exchanges</h2>
+      <h2 className="m-0 text-lede font-normal">Recent exchanges</h2>
       <p className="mt-1 mb-4 text-small text-ink-2">Select a round to pause and inspect one of its 64 messages. Times are UTC.</p>
       {rows.slice(-8).reverse().map(r => (
         <button type="button" key={r.generation} onClick={() => { setPaused(true); setInspect(r.generation); document.getElementById("exchange")?.scrollIntoView(); }}
