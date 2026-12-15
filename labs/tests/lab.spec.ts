@@ -91,3 +91,18 @@ test("live rounds add up what the program inherited",async({page})=>{
   await expect(block).toContainText("would have found 65.1%");
   await expect(block).toContainText("matched that rule in 1 of 2");
 });
+test("result figures draw to their value when they arrive, and start drawn with reduced motion",async({page})=>{
+  const bar='#result-migration .lab-bars .hit i';
+  const scale=()=>page.evaluate(s=>{const m=getComputedStyle(document.querySelector(s)!,"::after").transform;return m==="none"?1:+m.split("(")[1].split(",")[0]},bar);
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/");
+  await expect(page.locator("#result-migration .lab-fig")).toHaveAttribute("data-state","armed");
+  expect(await scale()).toBe(0);
+  await page.locator("#result-migration").scrollIntoViewIfNeeded();
+  await expect.poll(scale,{timeout:4000}).toBeCloseTo(0.924,3);
+  await expect(page.locator("#result-transfer .lab-ticks .hit")).toHaveCount(11);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await expect(page.locator("#result-migration .lab-fig")).not.toHaveAttribute("data-state","armed");
+  expect(await scale()).toBeCloseTo(0.924,3);
+});

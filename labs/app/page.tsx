@@ -11,6 +11,7 @@ import memory from "../public/memory.json";
 import audit from "../public/audit.json";
 import rules from "../public/rules.json";
 import {results} from "./results";
+import LedgerFigure from "./LedgerFigure";
 import {question,line,projects,agents} from "./content/home";
 
 
@@ -64,7 +65,7 @@ export default function Home(){
         <p className="copy">Each experiment asks one question about how knowledge passes between AI systems. Every number below is computed from the data file beside it. <a href="/results.md">Read as Markdown</a>.</p>
         <ol className="lab-ledger">{results.map(r=><li key={r.id} id={"result-"+r.id}>
           <div className="lab-ledger-q"><span className="lab-ledger-name">{r.name}</span><h3><a href={r.page}>{r.question}</a></h3><p>{r.method}</p></div>
-          <div className="lab-ledger-r"><strong>{r.value}</strong><span>{r.unit}</span><p>{r.compare}</p><a href={r.data}>{r.data.slice(1)}</a></div>
+          <div className="lab-ledger-r"><strong>{r.value}</strong><span>{r.unit}</span>{r.figure.kind==="ticks"&&<p>{r.compare}</p>}<LedgerFigure figure={r.figure}/><a href={r.data}>{r.data.slice(1)}</a></div>
           <p className="lab-ledger-m">{r.means}</p>
         </li>)}</ol>
       </section>

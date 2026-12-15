@@ -75,3 +75,20 @@ thead{color:var(--tk-text-2)}
 .lab-ledger-r a{display:inline-flex;align-items:center;min-height:44px;font-family:var(--font-mono);font-size:var(--tk-size-small);color:var(--tk-plum-text)}
 @media(min-width:901px) and (max-width:1099px){.lab-ledger-q{grid-column:span 5}.lab-ledger-r{grid-column:span 3}}
 @media(max-width:900px){.tk-home .lab-results{padding-top:var(--tk-space-section-sm)}.lab-ledger>li{grid-template-columns:1fr}.lab-ledger-q,.lab-ledger-r{grid-column:1/-1}}
+/* Result figures. Motion follows exa.ai's measured grammar: a 1.2s ease-out fill when the row arrives, staggered. */
+.lab-fig{margin-top:var(--tk-space-4)}
+.lab-bars{display:grid;gap:var(--tk-space-2)}
+.lab-bars>div{display:grid;grid-template-columns:1fr auto;column-gap:var(--tk-space-3);row-gap:var(--tk-space-1);font-size:var(--tk-size-small);color:var(--tk-text-2)}
+.lab-bars b{font-family:var(--font-mono);font-weight:450;font-variant-numeric:tabular-nums}
+.lab-bars i{grid-column:1/-1;height:4px;background:var(--tk-panel-2);position:relative;overflow:hidden}
+.lab-bars i::after{content:"";position:absolute;inset:0;background:var(--tk-text-2);transform-origin:left;transform:scaleX(var(--w))}
+.lab-bars .hit{color:var(--tk-text)}
+.lab-bars .hit i::after{background:var(--tk-plum-text)}
+.lab-ticks{display:flex;flex-wrap:wrap;gap:var(--tk-space-1)}
+.lab-ticks span{width:10px;height:20px;border:1px solid var(--tk-line-strong)}
+.lab-ticks .hit{background:var(--tk-plum-text);border-color:var(--tk-plum-text)}
+.lab-fig[data-state=armed] i::after{transform:scaleX(0)}
+.lab-fig[data-state=armed] span{opacity:0;transform:translateY(4px)}
+.lab-fig[data-state=drawn] i::after{transition:transform 1.2s cubic-bezier(.22,1,.36,1) calc(var(--i) * 90ms)}
+.lab-fig[data-state=drawn] span{transition:opacity .4s ease-out calc(var(--i) * 35ms),transform .4s cubic-bezier(.22,1,.36,1) calc(var(--i) * 35ms)}
+.lab-ledger-r .lab-fig span{margin-top:0}
