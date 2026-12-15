@@ -185,7 +185,7 @@ export default function SignalLab() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-raised px-3 py-3 sm:px-5">
         <button type="button" onClick={advance}
-          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-brand px-4 text-small font-medium text-on-brand hover:bg-brand-hover">
+          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border-0 bg-brand px-4 text-small font-medium text-on-brand hover:bg-brand-hover">
           {next[stage]} <Glyph name={stage === 3 ? "reset" : "next"} />
         </button>
         <button className={button} type="button" onClick={share} aria-label="Copy experiment link">

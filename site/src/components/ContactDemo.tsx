@@ -14,7 +14,7 @@ import Glyph from "./ui/Glyph";
 import ContactArt from "./ContactArt";
 
 const names = ["north", "east", "south", "west"];
-const arrow = "grid size-11 cursor-pointer place-items-center rounded-full border-none bg-transparent text-ink-2 hover:bg-hover hover:text-ink";
+const arrow = "grid size-11 cursor-pointer place-items-center rounded-control border-none bg-transparent text-ink-2 hover:bg-hover hover:text-ink";
 const rate = ({hits,total}: {hits:number;total:number}) => (100 * hits/total).toFixed(1) + "%";
 
 export default function ContactDemo({ worlds }: Pick<Study, "worlds">) {
@@ -68,7 +68,7 @@ export default function ContactDemo({ worlds }: Pick<Study, "worlds">) {
               <p className="m-0 text-small text-ink-2"><a href="#findings">Routes completed</a></p>
             </div>
             <button onClick={() => setTranslated(!translated)} aria-label={translated ? "Undo translation" : "Translate signals"}
-              className="inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-line-strong bg-page px-3 text-small font-medium text-ink transition-colors hover:border-brand-text hover:bg-hover @[26rem]:px-4">
+              className="inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-line-strong bg-page px-3 text-small font-medium text-ink transition-colors hover:border-brand-text hover:bg-hover @[26rem]:px-4">
               <Glyph name={translated ? "reset" : "shuffle"} />
               <span>{translated ? "Undo" : "Translate"}<span className="hidden @[21rem]:inline">{translated ? " translation" : " signals"}</span></span>
             </button>
@@ -98,7 +98,7 @@ export function Results({ study, title, description, later, takeaway, explore, g
     <section id="findings" aria-labelledby="findings-h" data-sec="" className="frame pt-8 md:pt-12">
       <div className="home-row">
         <div className="home-copy">
-          <h2 id="findings-h" className="m-0 text-section font-medium leading-tight tracking-tight">{future ? later : title}</h2>
+          <h2 id="findings-h" className="m-0 text-section font-normal leading-tight tracking-tight">{future ? later : title}</h2>
           <p className="mt-3 mb-2 max-w-[43ch] text-lede text-ink-2">{future ? takeaway : description}</p>
           <div className="flex flex-wrap gap-x-5">
             <button type="button" aria-controls="scores" aria-expanded={future} onClick={() => setFuture(!future)}

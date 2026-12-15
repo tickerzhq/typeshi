@@ -112,9 +112,9 @@ function Examples() {
   );
 }
 
-const BUTTON = "inline-flex min-h-11 items-center justify-center gap-1 rounded-full px-3 py-2 text-center text-small font-medium no-underline transition-colors @[21rem]:gap-2 @[21rem]:px-4 @[21rem]:text-body @[32rem]:px-5";
+const BUTTON = "inline-flex min-h-11 items-center justify-center gap-1 rounded-control px-3 py-2 text-center text-small font-medium no-underline transition-colors @[21rem]:gap-2 @[21rem]:px-4 @[21rem]:text-body @[32rem]:px-5";
 const ROW = "grid min-h-11 grid-cols-[minmax(0,1fr)_28px] items-center gap-4 py-5 text-ink no-underline transition-colors hover:bg-hover";
-const GO = "grid size-7 place-items-center rounded-full border border-line-strong text-ink-2 transition-colors group-hover:text-ink";
+const GO = "grid size-7 place-items-center rounded-control border border-line-strong text-ink-2 transition-colors group-hover:text-ink";
 
 
 type Action = { href: string; label: string };
@@ -175,7 +175,7 @@ export function Language({title, description, install, source, trial, lab}: {
     <section id="language" aria-labelledby="language-h" data-sec="" className="frame pt-8 md:pt-12">
       <div className="home-row md:grid-rows-[auto_1fr]">
         <div className="home-copy">
-          <h2 id="language-h" className="m-0 text-section font-medium leading-tight tracking-tight">{title}</h2>
+          <h2 id="language-h" className="m-0 text-section font-normal leading-tight tracking-tight">{title}</h2>
           <p className="mt-3 mb-0 max-w-[42ch] text-lede text-ink-2">{description}</p>
         </div>
         <div id="views" className="home-half md:row-span-2">
@@ -207,7 +207,7 @@ export function Vision({ title, href, ideas }: SectionProps & { ideas: { title: 
     <section id="vision" aria-labelledby="vision-h" data-sec="" className="frame pt-8 md:pt-12">
       <div className="home-row">
         <div className="home-copy">
-          <h2 id="vision-h" className="m-0 text-section font-medium leading-tight tracking-tight">{title}</h2>
+          <h2 id="vision-h" className="m-0 text-section font-normal leading-tight tracking-tight">{title}</h2>
           <Link href={href} className={smallLink}>Explore the roadmap <Glyph name="next" /></Link>
         </div>
         <div className="home-half">
@@ -236,7 +236,7 @@ export function Recount({ title, description, period, indexes, series, csv, sour
     <section id="recount" aria-labelledby="recount-h" data-sec="" className="frame pt-8 md:pt-12">
       <div className="home-row">
         <div className="home-copy">
-          <h2 id="recount-h" className="m-0 text-section font-medium leading-tight tracking-tight">{title}</h2>
+          <h2 id="recount-h" className="m-0 text-section font-normal leading-tight tracking-tight">{title}</h2>
           <p className="mt-3 mb-0 max-w-[40ch] text-lede text-ink-2">
             {description}
           </p>
@@ -287,7 +287,7 @@ function Guide({ id, title, href, children }: SectionProps & { id:string; childr
   return (
     <section id={id} aria-labelledby={id+"-h"} data-sec="" className="frame pt-8 md:pt-12">
       <div className="grid-page items-start border-t border-line pt-3 md:pt-6">
-        <h2 id={id+"-h"} className="home-half m-0 text-subhead font-medium tracking-tight">
+        <h2 id={id+"-h"} className="home-half m-0 text-subhead font-normal tracking-tight">
           <Link href={href} className="inline-flex min-h-11 items-center gap-2 no-underline hover:text-brand-text">
             {title} <Glyph name="out" />
           </Link>

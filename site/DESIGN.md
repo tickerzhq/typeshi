@@ -8,7 +8,7 @@ For the brand (the `fn` mark, the compiler's own output, the voice) see [`brand/
 The homepage opens with a failed exchange between agents. The page uses Tickerz’s live
 system: Petrol (the teal-black ground, its text tones and lines, one teal accent, its down red), Geist
 for words and Geist Mono for what you would type or what the compiler prints, headlines light (weight
-400 at -0.03em), pill buttons, 12 px cards, a solid bar with a hairline, and no glows, gradients or
+300 to 400 at -0.03em and tighter), square-cornered controls (4 px), 6 px cards, a solid bar with a hairline, and no glows, gradients or
 blur. The values are read from tickerz.com's own tokens (`palette.petrol` and `palette.paper` in
 `tokens/tokens.json` say which variable each came from), not redrawn. What stays typeshi's is the
 register: the slang, the `fn` mark, and the compiler's colors, each with a job: teal means it worked
@@ -91,7 +91,7 @@ provide rendering and interaction. The source view on `/built` reads its own pro
   12 from 1100px, 16px apart. Layout changes only at 600, 900 and 1100 (`globals.css`).
 - **Bar.** The mark, the main sections and pages as plain words (the current one with a 2px teal underline), GitHub and the
   theme. Below 1100px the links move into a full-screen menu with a 44px icon tile per page and one line,
-  the rest in two columns, two pills at the bottom (`SiteHeader`). When large type leaves less than 20rem, the links stack and the actions scroll with the menu. Pages and their lines live in `src/lib/pages.ts`,
+  the rest in two columns, two buttons at the bottom (`SiteHeader`). When large type leaves less than 20rem, the links stack and the actions scroll with the menu. Pages and their lines live in `src/lib/pages.ts`,
   which the bar, the menu, the footer and the side list all read.
 - **Sections** (`.sec`, `SecHead`): a hairline, then a 32px heading that links to its page with an arrow, and
   one line under it.
@@ -345,14 +345,14 @@ Nothing is colored for decoration. A new color needs a job first.
 ## Components and states
 
 - `PageHead` (the top of `/tour`, `/opinions`, `/keywords` and the 404), `SecHead`, `HeroProof`, `Icon`, `SiteHeader`, `ReadingFrame`, `Footer` (every reading page; not the playground or a lesson,
-  which fill the screen) and the global `.button` (the brand-teal pill, the primary action, and `data-quiet` for a second
+  which fill the screen) and the global `.button` (the brand-teal button, the primary action, and `data-quiet` for a second
   way in).
 - One tabs primitive (`src/components/Tabs.tsx`) for the playground and the lesson, after the WAI-ARIA
   tabs pattern: one tab in the tab order, arrow keys and Home and End move, each tab names its panel.
 - Native elements first: `select`, `button`, `details` where it's enough.
 - One slang/plain switch (`src/components/DialectSwitch.tsx`) wherever the site edits a program: the
   playground (home, `/play`, `/p/<code>`, every example and every exploit's "try it") and each tour
-  lesson. A pill holding two mono words, `slang` and `plain`, the chosen one on `overlay-strong`; after
+  lesson. A switch holding two mono words, `slang` and `plain`, the chosen one on `overlay-strong`; after
   the WAI-ARIA radio group pattern (one option in the tab order, arrow keys and Home and End move and
   choose, `aria-checked`). In the playground it sits beside the example picker and takes the rest of that
   row on a narrow box; in a lesson it ends the `lib.shi` bar, where a touch screen drops the `⌘↵` hint
@@ -458,6 +458,12 @@ Rust it becomes, the banned moves, the fixed error codes, a whole program and th
   the card's glow and the bar's blur went; buttons, the select and the theme toggle are pills; the
   primary button's APCA floor is Lc 60, the job's floor for a 16 px label, which Tickerz's own button
   (Lc 69.5) clears.
+- **Dec 15 2026, direction B, the instrument**: the site read as hand-made, so it moved toward a precise
+  instrument. The First contact picture is a three.js scene instead of hand-drawn canvas shells; headlines
+  drop to weight 300 (page titles) and 400 (sections); buttons, tabs, selects and icon buttons lose the
+  pill for the 4 px control radius, cards go from 12 to 6 px, tags are 4 px, and meters and result bars
+  are square. The palette and Geist stay, shared with tickerz.com. Three directions were compared as
+  previews (research paper, instrument, editorial) and B was chosen.
 
 ## First contact
 

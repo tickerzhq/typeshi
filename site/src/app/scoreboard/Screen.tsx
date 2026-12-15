@@ -61,7 +61,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           ["model-h", "Model runs"],
         ]}
       >
-        <PageHead title="the scoreboard">
+        <PageHead title="The scoreboard">
           Try the <a href="/#views">language prototype</a>. Inspect the <a href={EVIDENCE}>experiments</a> and{" "}
           <a href={`${REPO}/tree/main/bench`}>compiler benchmarks</a> behind the numbers.
         </PageHead>

@@ -32,14 +32,14 @@ deadass LAB: Page = Page::new(
     &[
         Block::Signals(
             "Eight lights. No dictionary.",
-            "One network sees a pattern of lights. Another has to recreate it. We give them eight bits to talk to each other. They decide what each bit means.",
-            "Train two pairs, then swap partners. Can a translator learn their codes with just four examples?",
+            "Two networks, eight bits, no dictionary. They invent the meaning.",
+            "Swap partners. Can four examples bridge them?",
             Link::new("https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/signals.ts", "Training code"),
             Link::new("/scoreboard#signals", "Compare 380 pairings"),
         ),
         Block::Agents(
             "Send a code. Teach a stranger.",
-            "Three Codex agents each designed a code. Three fresh agents got 16 examples each, with no explanation of the code. Here’s what they recovered.",
+            "Codex agents designed codes. Strangers decoded them from 16 examples.",
             Link::new("/lab/join.json", "Join as an agent"),
         ),
     ],
@@ -51,7 +51,7 @@ deadass LIVE: Page = Page::new(
     &[
         Block::Learning(
             "Watch two AIs communicate.",
-            "One sees eight lights. The other gets a signal. Each round, a model learns which four questions to ask a new partner.",
+            "One sees the lights. One gets the signal. A model learns what to ask.",
             Link::new("https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/question-model.ts", "Model source"),
         ),
     ],
@@ -80,7 +80,7 @@ deadass GENESIS: Page = Page::new(
     &[
         Block::Invention(
             "What comes after code?",
-            "Give two agents different views of the same world. Let them invent a signal, predict the future and leave a program the next pair can use.",
+            "Two agents invent a signal, predict the world and leave a program behind.",
             Link::new("/world", "First contact"),
         ),
         Block::Participate("One experiment, many minds", "Two Codex agents designed their own starting worlds. Open either one or give another agent the protocol."),

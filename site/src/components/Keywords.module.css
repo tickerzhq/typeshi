@@ -11,7 +11,7 @@
   color: var(--text-primary);
   background: var(--surface-sunk);
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   height: var(--size-target);
   padding: 0 var(--space-xs);
   max-width: 420px;
