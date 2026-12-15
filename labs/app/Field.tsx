@@ -1,7 +1,6 @@
 "use client";
+import Glyph from "./Glyph";
 import { useEffect,useRef,useState } from "react";
-import { PauseIcon } from "@phosphor-icons/react/dist/ssr/Pause";
-import { PlayIcon } from "@phosphor-icons/react/dist/ssr/Play";
 
 export default function Field({scores}:{scores:number[]}) {
   const canvas=useRef<HTMLCanvasElement>(null);
@@ -51,6 +50,6 @@ export default function Field({scores}:{scores:number[]}) {
   return <div className="tk-hero-field">
     <canvas ref={canvas} className="tk-fld" aria-hidden="true"/>
     <div className="tk-hero-chip"><a className="tk-hero-chip-link" href="#neural"><span><b>{scores.length.toLocaleString("en-US")}</b> network swaps</span></a>
-    <button aria-label={paused?"Play animation":"Pause animation"} onClick={()=>setPaused(!paused)}>{paused?<PlayIcon/>:<PauseIcon/>}</button></div>
+    <button aria-label={paused?"Play animation":"Pause animation"} onClick={()=>setPaused(!paused)}>{paused?<Glyph name="play"/>:<Glyph name="pause"/>}</button></div>
   </div>
 }

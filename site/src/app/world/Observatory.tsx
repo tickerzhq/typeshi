@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { PauseIcon } from "@phosphor-icons/react/dist/ssr/Pause";
-import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowsLeftRight";
 import Glyph from "@/components/ui/Glyph";
 import { relayProof, relaySource } from "@/lib/ecology-export";
 import { END, historyFor, original, readRun, runPath, type Setup } from "@/lib/world-run";
@@ -30,7 +28,7 @@ function Pair({ world, stop }: { world: World; stop: () => void }) {
       <p className="mt-2 mb-4 max-w-[46ch] text-small text-ink-2">One agent sees the food. The other gets a two-bit signal. These four shapes show the bits.</p>
       <div className="flex flex-wrap items-center justify-between gap-x-4 border-y border-line">
         <button type="button" className={plain + " pl-0"} onClick={() => { stop(); flip(!reverse); }}>
-          {reverse ? "B → A" : "A → B"} <ArrowsLeftRightIcon size={16} aria-hidden="true" />
+          {reverse ? "B → A" : "A → B"} <Glyph name="swap" />
         </button>
         <button type="button" className={plain + " pr-0"} onClick={() => { stop(); choose((index + 1) % world.a.length); }}>
           Pair {index + 1} of {world.a.length} <Glyph name="next" />
@@ -161,7 +159,7 @@ export default function Observatory({ title, description, source }: {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button className={primary} type="button" onClick={contact === null ? meet : () => { run(false); configure({ ...setup, contact: null }); }}>
-            <ArrowsLeftRightIcon size={18} aria-hidden="true" /> {contact === null ? (time === END ? "Meet at 120" : "Make contact") : "Undo contact"}
+            <Glyph name="swap" /> {contact === null ? (time === END ? "Meet at 120" : "Make contact") : "Undo contact"}
           </button>
           <button className={secondary} type="button" onClick={() => reset({ seed: seed % 99999999 + 1, contact: null, code })}>
             <Glyph name="shuffle" /> New world
@@ -188,7 +186,7 @@ export default function Observatory({ title, description, source }: {
         <div className="flex flex-wrap items-center gap-x-2 border-t border-line bg-raised px-3 py-2 sm:gap-x-4 sm:px-5">
           <button type="button" className={plain + " text-ink"} aria-label={time === END ? "Replay" : paused ? "Play" : "Pause"}
             onClick={() => { if (time === END) seek(0); run(paused); }}>
-            {time === END ? <Glyph name="reset" size="md" /> : paused ? <Glyph name="play" size="md" fill /> : <PauseIcon aria-hidden="true" size={20} weight="fill" />}
+            {time === END ? <Glyph name="reset" size="md" /> : paused ? <Glyph name="play" size="md" fill /> : <Glyph name="pause" size="md" fill />}
           </button>
           <button type="button" className={plain + " font-mono"} aria-label={fast ? "5× playback speed" : "1× playback speed"} aria-pressed={fast}
             onClick={() => speed(!fast)}>{fast ? "5×" : "1×"}</button>

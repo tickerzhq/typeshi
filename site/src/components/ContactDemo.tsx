@@ -62,7 +62,7 @@ export default function ContactDemo({ worlds }: Pick<Study, "worlds">) {
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-raised px-4 py-3 @[26rem]:px-6 @[26rem]:py-4">
             <div>
               <div role="status" className="flex items-center gap-1 text-section font-medium leading-tight tracking-tight tabular-nums @[26rem]:gap-2">
-                {active && <><span className="text-small font-normal text-ink-2 @[26rem]:text-subhead">{rate(world.rounds[0])}</span><Glyph name="next" className="text-ink-3" /></>}
+                {active && <><span className="text-small font-normal text-ink-2 @[26rem]:text-subhead">{rate(world.rounds[0])}</span><Glyph name="to" className="text-ink-3" /></>}
                 <span className={!active ? "" : round.hits < world.rounds[0].hits ? "text-warn" : "text-brand-text"}>{rate(round)}</span>
               </div>
               <p className="m-0 text-small text-ink-2"><a href="#findings">{active ? "Routes, before and after" : "Routes, no translator"}</a></p>

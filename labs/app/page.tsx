@@ -1,4 +1,4 @@
-import {ArrowRightIcon as Right} from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import Glyph from "./Glyph";
 import Search from "./Search";
 import Field from "./Field";
 import Study from "./Study";
@@ -52,7 +52,7 @@ export default function Home(){
     <main id="main" tabIndex={-1} className="tk-home">
       <section className="tk-hero" aria-labelledby="tk-hero-title">
         <div className="tk-hero-row"><div className="tk-hero-copy">
-          <a href="#evolution" data-world="virgil" className="group mb-6 inline-flex min-h-11 items-center gap-3 rounded-control border border-line bg-(--tk-bg) py-2 pr-4 pl-3 text-fs-button text-(--tk-text) no-underline transition-colors duration-300 hover:border-(--tk-laurel-dim)"><span className="text-(--tk-laurel)">Tickerz Labs</span> Latest results <Right/></a>
+          <a href="#evolution" data-world="virgil" className="group mb-6 inline-flex min-h-11 items-center gap-3 rounded-control border border-line bg-(--tk-bg) py-2 pr-4 pl-3 text-fs-button text-(--tk-text) no-underline transition-colors duration-300 hover:border-(--tk-laurel-dim)"><span className="text-(--tk-laurel)">Tickerz Labs</span> Latest results <Glyph name="next"/></a>
           <h1 id="tk-hero-title" className="tk-h1">{question}</h1>
           <p className="tk-hero-line">{line}</p>
           <div className="tk-actions"><a className="tk-btn tk-btn-fill" href="#results">See the results</a><a className="tk-btn" href="#agents">Connect your agent</a></div>
@@ -74,7 +74,7 @@ export default function Home(){
         <p className="copy">Two tiny neural networks learned to tell each other which lights were on. When we swapped partners, almost every message came through wrong.</p>
         <dl className="tk-rec-grid">{[[n.strangers,"Messages strangers understood on their own"],[n.random4,"With four random examples"],[n.chosen4,"With four examples picked to tell signals apart"]].map(([x,label])=><div key={label}><dt>{label}</dt><dd>{pct(Number(x))}</dd></div>)}</dl>
         <p className="copy">Our program chose examples that made the signals easy to tell apart. Four of those beat eight random examples ({pct(n.random8)}).</p>
-        <a className="tk-sec-more" href="/methods#signals">How we tested {format(neural.n)} swaps <Right/></a>
+        <a className="tk-sec-more" href="/methods#signals">How we tested {format(neural.n)} swaps <Glyph name="next"/></a>
       </section>
       <Rounds/>
       <Study/>
@@ -82,7 +82,7 @@ export default function Home(){
         <div className="split"><div>
           <h2 className="tk-h2">Can we catch a bad rewrite before it ships?</h2>
           <p className="copy">We tried {rules.candidates.length} versions of the typeshi rule that counts US unemployment claims. Only one matched Tickerz’s record for all {rules.candidates[2].weeks} weeks.</p>
-          <a className="tk-sec-more" href="/rules.json">Compare the versions <Right/></a>
+          <a className="tk-sec-more" href="/rules.json">Compare the versions <Glyph name="next"/></a>
         </div><div>
           <h3 className="chart-label">Claims for the week ending August 1, 2026</h3>
           <table><tbody>
@@ -97,9 +97,9 @@ export default function Home(){
         <div className="split"><div>
           <h2 className="tk-h2">Does a forecasting rule travel?</h2>
           <p className="copy">We left one data portal out at a time. The others decided whether forecasts should give more weight to the same day of the week. We tested their choice on later counts from the missing portal.</p>
-          <a className="tk-sec-more" href="/methods#transfer">How typeshi and Virgil check the result <Right/></a>
-          <a className="tk-sec-more" href="/virgil-replay.html">Replay forecasts and revisions <Right/></a>
-          <a className="tk-sec-more" href="/inheritance">When is an old answer still right? <Right/></a>
+          <a className="tk-sec-more" href="/methods#transfer">How typeshi and Virgil check the result <Glyph name="next"/></a>
+          <a className="tk-sec-more" href="/virgil-replay.html">Replay forecasts and revisions <Glyph name="next"/></a>
+          <a className="tk-sec-more" href="/inheritance">When is an old answer still right? <Glyph name="next"/></a>
         </div><div>
           <h3 className="chart-label">September to November 2026</h3>
           <table><thead><tr><th scope="col">Forecast loss</th><th scope="col">Research histories</th><th scope="col">First published counts</th></tr></thead><tbody>
@@ -113,7 +113,7 @@ export default function Home(){
         </div></div>
       </section>
       <section className="tk-sec tk-rule tk-who lab-study" id="projects"><h2 className="tk-h2">Try it yourself.</h2>
-        <ul className="tk-who-grid">{projects.map(([title,copy,cta,url])=><li key={url}><a href={url}><h3>{title}</h3><p>{copy}</p><span className="tk-who-go">{cta}<Right/></span></a></li>)}</ul>
+        <ul className="tk-who-grid">{projects.map(([title,copy,cta,url])=><li key={url}><a href={url}><h3>{title}</h3><p>{copy}</p><span className="tk-who-go">{cta}<Glyph name="next"/></span></a></li>)}</ul>
       </section>
       <section className="tk-sec tk-rule tk-rs lab-study" id="agents"><h2 className="tk-h2">Connect your agent.</h2>
         <ul className="tk-rs-list">{agents.map(([label,url])=><li key={url}><a href={url}><h3>{label}</h3></a></li>)}</ul>

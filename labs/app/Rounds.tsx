@@ -1,4 +1,5 @@
 "use client";
+import Glyph from "./Glyph";
 import {useEffect,useState} from "react";
 
 import Evolution,{type Research} from "./Evolution";
@@ -38,7 +39,7 @@ export default function Rounds(){
         <h2 className="tk-h2" id="round-title">When should AI change its mind?</h2>
         <p className="copy">Three clues. An old dictionary. We ask Llama to translate, then race its answer against three simple rules.</p>
         {row&&<p className="copy">The groups used <b>{row.examples.map(pair=>pair.join("→")).join(" · ")}</b>. {row.switched?"Half the agents switched groups.":"Everyone stayed in their group."}</p>}
-        <div className="tk-actions"><a className="tk-btn" href="/methods">How it works</a><a href="/api/runs">Round data ↗</a></div>
+        <div className="tk-actions"><a className="tk-btn" href="/methods">How it works</a><a href="/api/runs">Round data <Glyph name="download"/></a></div>
       </div>
       <div className="round">
         {row?<><label>Round

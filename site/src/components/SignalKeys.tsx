@@ -39,7 +39,7 @@ export default function SignalKeys({ map, examples, onChange }: {
           <button type="button" key={i} onClick={() => choose(i)}
             aria-pressed={picked === i}
             className="group flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-control border border-line-strong bg-raised px-1 py-1 font-mono text-code text-ink transition-colors hover:border-brand-text aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-on-brand @[30rem]:flex-row @[30rem]:gap-3">
-            <span className="inline-flex items-center gap-1"><span className="sr-only">Signal </span>{i}<Glyph name="next" /><span className="sr-only"> sends </span>{value}</span>
+            <span className="inline-flex items-center gap-1"><span className="sr-only">Signal </span>{i}<Glyph name="to" /><span className="sr-only"> sends </span>{value}</span>
             <svg viewBox="0 0 64 20" className="w-10 max-w-full text-brand-text group-aria-pressed:text-on-brand @[30rem]:w-12" aria-hidden="true">
               <polyline points={waves[+value]} fill="none" stroke="currentColor" strokeWidth="2.5" />
             </svg>

@@ -1,11 +1,13 @@
 html[lang]{--font-sans:var(--sans);--font-mono:var(--mono);scroll-padding-top:72px}
+/* The space between sections, as tickerz.com sets it (fit.css there): 96px, 64px under 900px. */
+:root{--tk-section:var(--tk-space-rhythm);--tk-space-section:var(--tk-section);--tk-space-section-sm:var(--tk-space-7)}@media(max-width:899px){:root{--tk-section:var(--tk-space-rhythm-phone)}}
 html body{background:var(--tk-bg);color:var(--tk-text);font-family:var(--font-sans)}
 .tk-home .tk-tm-tabs[hidden]{display:none}
 .tk-home button,.tk-home summary{cursor:pointer}
 .tk-home .tk-tm-lines b{color:var(--tk-text);font-weight:450}
 .tk-home .tk-tm-panel[hidden]{display:none}
 .tk-home .tk-tm-panel a{min-height:26px}
-.tk-home .lab-study{padding-top:var(--tk-space-section)}
+.tk-home .lab-study{padding-top:var(--tk-section)}
 .tk-home .split{display:grid;gap:var(--tk-grid-gap);grid-template-columns:repeat(var(--tk-grid-cols),minmax(0,1fr))}
 .tk-home .copy,.tk-home .takeaway,.methods p,.tk-home .details p{margin-top:var(--tk-space-4);color:var(--tk-text-2);max-width:65ch;line-height:1.5}
 .tk-home .split .copy,.tk-home .split .tk-h2{max-width:42ch}
@@ -34,11 +36,11 @@ thead{color:var(--tk-text-2)}
 .methods a{margin-right:var(--tk-space-5);color:var(--tk-plum-text)}
 .tk-home .tk-tm-lines li a:focus-visible,.tk-home :focus-visible{outline:2px solid var(--tk-text);outline-offset:2px}
 .tk-home .split>div{grid-column:span 6;min-width:0}
-.tk-home #agents{padding-bottom:var(--tk-space-section)}
+.tk-home #agents{padding-bottom:var(--tk-section)}
 .tk-home .details svg{width:var(--tk-icon-md);height:var(--tk-icon-md)}
 .tk-home .split .chart-label{font-weight:500;font-size:var(--tk-size-ui)}
 @media(min-width:901px) and (max-width:1099px){.tk-home .split>div{grid-column:span 4}}
-@media(max-width:900px){.tk-home .split{grid-template-columns:1fr;gap:var(--tk-space-6)}.tk-home .split>div{grid-column:1/-1}.tk-home .lab-study{padding-top:var(--tk-space-section-sm)}.controls{max-width:none}}
+@media(max-width:900px){.tk-home .split{grid-template-columns:1fr;gap:var(--tk-space-6)}.tk-home .split>div{grid-column:1/-1}.tk-home .lab-study{padding-top:var(--tk-section)}.controls{max-width:none}}
 @media(prefers-reduced-motion:reduce){.track div{transition:none}}
 .tk-home .tk-tm-tabs button,.tk-home .tk-tm-win button,.tk-home .tk-tm-all{color:var(--tk-text-2)}
 .tk-home .tk-tm-tabs button[aria-selected=true]{color:var(--tk-text)}
@@ -59,7 +61,7 @@ thead{color:var(--tk-text-2)}
 .tk-home .split.learned{margin-top:var(--tk-space-7);border-top:1px solid var(--tk-line);padding-top:var(--tk-space-6)}
 .tk-home .learned-code{margin-top:var(--tk-space-4);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--tk-panel-2);border-radius:var(--tk-radius-card);padding:var(--tk-space-4);font:400 var(--tk-size-small)/1.65 var(--font-mono)}
 .tk-home .learned details[open]{max-width:100%}
-.tk-home .lab-results{padding-top:var(--tk-space-section)}
+.tk-home .lab-results{padding-top:var(--tk-section)}
 .tk-home .lab-results .copy a{color:var(--tk-text);text-decoration:underline;text-underline-offset:3px}
 .lab-ledger{margin-top:var(--tk-space-6);border-top:1px solid var(--tk-line-strong)}
 .lab-ledger>li{display:grid;grid-template-columns:repeat(var(--tk-grid-cols),minmax(0,1fr));gap:var(--tk-space-3) var(--tk-grid-gap);padding-block:var(--tk-space-6);border-bottom:1px solid var(--tk-line)}
@@ -70,7 +72,7 @@ thead{color:var(--tk-text-2)}
 .lab-ledger-r strong{display:block;font-family:var(--font-mono);font-weight:450;font-size:var(--tk-size-display);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lab-ledger-r span{display:block;margin-top:var(--tk-space-2)}
 .lab-ledger-r a{display:inline-flex;align-items:center;min-height:44px;font-family:var(--font-mono);font-size:var(--tk-size-small);color:var(--tk-plum-text)}
-@media(max-width:900px){.tk-home .lab-results{padding-top:var(--tk-space-section-sm)}.lab-ledger>li{grid-template-columns:1fr}.lab-ledger-q,.lab-ledger-r{grid-column:1/-1}}
+@media(max-width:900px){.tk-home .lab-results{padding-top:var(--tk-section)}.lab-ledger>li{grid-template-columns:1fr}.lab-ledger-q,.lab-ledger-r{grid-column:1/-1}}
 /* One grid with the rest of the page: the question takes the left half and the number starts where every other
 section's right column starts. From 1280px the meaning sits beside the number; below that, under it. */
 .lab-ledger-q{grid-column:1/span 6;grid-row:span 2;min-width:0}
@@ -102,3 +104,6 @@ section's right column starts. From 1280px the meaning sits beside the number; b
 .lab-fig[data-state=drawn] i::after{transition:transform 1.2s cubic-bezier(.22,1,.36,1) calc(var(--i) * 90ms)}
 .lab-fig[data-state=drawn] span{transition:opacity .4s ease-out calc(var(--i) * 35ms),transform .4s cubic-bezier(.22,1,.36,1) calc(var(--i) * 35ms)}
 .lab-ledger-r .lab-fig span{margin-top:0}
+/* Icons through Glyph.tsx, as on tickerz.com: inline after a link's words they sit on the text, not the baseline. */
+.tk-glyph{vertical-align:-.2em}
+.lab-back{display:inline-flex;align-items:center;gap:var(--tk-space-1);min-height:44px}
