@@ -34,6 +34,13 @@ const metric = (name: string) =>
 const matched = rules.candidates.filter((c) => !c.differences).length;
 const claim = first.claim;
 
+// A figure draws the result against what it is compared with. bars: one row per method, the result first.
+// ticks: k of n, one tick per version or series.
+export type Figure = {kind: "bars"; max: number; unit: string; rows: [label: string, value: number][]} | {kind: "ticks"; hit: number; of: number};
+const share = (x: number, total: number) => (x * 100) / total;
+const metricShare = (name: string) =>
+  share(half.reduce((s, r) => s + r[migration.metrics.indexOf(name)], 0), half.length * migration.trialsPerSnapshot);
+
 export type Result = {
   id: string;
   name: string;
@@ -45,6 +52,7 @@ export type Result = {
   means: string;
   data: string;
   page: string;
+  figure: Figure;
 };
 
 export const results: Result[] = [
@@ -58,6 +66,7 @@ export const results: Result[] = [
     compare: `${checks("Binary").toFixed(2)} from scratch. SmolLM2 needed ${asked("Smol").toFixed(2)} without the last answer and ${asked("Smol + history").toFixed(2)} with it.`,
     means: "An AI that inherits a checked answer verifies the next one in fewer steps, and still checks it. The old answer is a starting point, not a verdict.",
     data: "/inheritance.json",
+    figure: {kind: "bars", max: Math.max(checks("Binary"), asked("Smol")), unit: " checks", rows: [["From the last answer", checks("Previous")], ["From scratch", checks("Binary")], ["SmolLM2 with the last answer", asked("Smol + history")], ["SmolLM2 without it", asked("Smol")]]},
     page: "/inheritance",
   },
   {
@@ -70,6 +79,7 @@ export const results: Result[] = [
     compare: `${pct(n.strangers, n.total)} with none, ${pct(n.random4, n.total)} with four random, ${pct(n.random8, n.total)} with eight random.`,
     means: "Which examples an AI shares matters more than how many. A language for agents should carry the cases that separate meanings.",
     data: "/neural.json",
+    figure: {kind: "bars", max: 100, unit: "%", rows: [["Four chosen examples", share(n.chosen4, n.total)], ["Eight random", share(n.random8, n.total)], ["Four random", share(n.random4, n.total)], ["None", share(n.strangers, n.total)]]},
     page: "/#neural",
   },
   {
@@ -82,6 +92,7 @@ export const results: Result[] = [
     compare: `${pct(m.originalHits, m.total)} with the original, ${pct(m.direct, m.total)} with none.`,
     means: "A frozen translation decays as both sides keep changing. What one generation hands down has to be refreshed against current use.",
     data: "/memory.json",
+    figure: {kind: "bars", max: 100, unit: "%", rows: [["Updated dictionary", share(m.freshHits, m.total)], ["Original dictionary", share(m.originalHits, m.total)], ["No dictionary", share(m.direct, m.total)]]},
     page: "/#research",
   },
   {
@@ -94,6 +105,7 @@ export const results: Result[] = [
     compare: `${metric("inherited")} by the frozen inherited one, ${metric("direct")} with no translator.`,
     means: "Inheritance without retraining falls below having nothing once the population changes. Inherited knowledge has to keep a way to update.",
     data: "/migration.json",
+    figure: {kind: "bars", max: 100, unit: "%", rows: [["Keeps learning", metricShare("retrained")], ["No translator", metricShare("direct")], ["Frozen inherited", metricShare("inherited")]]},
     page: "/?mix=50&g=1000#research",
   },
   {
@@ -106,6 +118,7 @@ export const results: Result[] = [
     compare: `${format(audit.passed)} of ${format(audit.tests)} input checks passed.`,
     means: "Compiling is not enough. When an AI rewrites a rule, the archived records decide whether it may ship.",
     data: "/rules.json",
+    figure: {kind: "ticks", hit: matched, of: rules.candidates.length},
     page: "/#typeshi",
   },
   {
@@ -118,6 +131,7 @@ export const results: Result[] = [
     compare: `${claim.transferGain.toFixed(1)}% lower average loss.`,
     means: "A rule learned from other sources can carry to a new one, and the held out data says by how much before anyone relies on it.",
     data: "/transfer.json",
+    figure: {kind: "ticks", hit: claim.transferWins, of: claim.series},
     page: "/#transfer",
   },
 ];
