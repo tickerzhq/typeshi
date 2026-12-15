@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import content from "../src/generated/content.json" with { type: "json" };
 import { WASM_URL } from "../src/generated/wasm";
+import web from "../src/generated/web.json" with { type: "json" };
 
 const PAGES = ["/", "/genesis", "/world", "/history", "/play", "/tour", "/tour/cap-table", "/exploits", "/opinions", "/keywords", "/built", "/tour/1"];
 /** The pages that run the compiler; wait for its first verdict there. */
@@ -153,6 +154,27 @@ test("llms.txt and the design tokens are public", async ({ request }) => {
   expect(Object.keys(resolver.modifiers)).toEqual(["theme", "contrast"]);
   const base = await (await request.get("/tokens/tokens.json")).json();
   expect(base.color.accent.fill.$value).toBe("{palette.petrol.brand}");
+});
+
+test("every page has a Markdown twin, at /md and by Accept: text/markdown", async ({ page, request }) => {
+  const twins = web.pages.filter((p) => "title" in p);
+  expect(twins.length).toBe(15);
+  for (const { path } of twins) {
+    const md = path === "/" ? "/md" : "/md" + path;
+    const res = await request.get(md);
+    expect(res.status(), md).toBe(200);
+    expect(res.headers()["content-type"]).toContain("text/markdown");
+    const body = await res.text();
+    expect(body, md).toMatch(/^# \S/);
+    expect(body).toContain("[typeshi](https://typeshi.tickerz.com) is a language any AI can learn, change and teach to another AI.");
+    const negotiated = await request.get(path, { headers: { Accept: "text/markdown" } });
+    expect(negotiated.headers()["content-type"], path).toContain("text/markdown");
+    expect(await negotiated.text()).toBe(body);
+  }
+  expect((await request.get("/md/not-a-page")).status()).toBe(404);
+  // The HTML page stays HTML for a browser, and points at its twin.
+  await page.goto("/history");
+  await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute("href", /\/md\/history$/);
 });
 
 test("the proof and evidence routes stay public and appear in the sitemap", async ({ page, request }) => {

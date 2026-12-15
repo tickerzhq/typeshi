@@ -1,10 +1,20 @@
 import type { NextConfig } from "next";
+import web from "./src/generated/web.json" with { type: "json" };
+
+// Pages with a Markdown twin, as on tickerz.com and Labs: the same path with Accept: text/markdown gets
+// /md/<path>. beforeFiles, because static pages are served before ordinary rewrites are tried.
+const twins = web.pages.filter((p) => "title" in p).map(({ path }) => [path, path === "/" ? "/md" : "/md" + path]);
+const markdown = [{ type: "header" as const, key: "accept", value: "(.*)text/markdown(.*)" }];
 
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async rewrites() {
+    return { beforeFiles: twins.map(([source, destination]) => ({ source, destination, has: markdown })), afterFiles: [], fallback: [] };
+  },
   async headers() {
     return [
+      ...twins.map(([source]) => ({ source, headers: [{ key: "Vary", value: "Accept" }] })),
       {
         source: "/.well-known/api-catalog",
         headers: [

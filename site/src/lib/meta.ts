@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { TEXT_GUIDES } from "./site";
 import web from "@/generated/web.json" with { type: "json" };
+import { twinPath } from "./markdown";
 
 const LLMS = { "text/plain": TEXT_GUIDES };
+const types = (path: string) => ({ ...LLMS, "text/markdown": twinPath(path) });
 
 /**
  * A page's title, description, canonical address and link preview text. Next merges metadata one level
@@ -14,7 +16,7 @@ export function pageMeta({ path, title, description }: { path: string; title: st
   return {
     title,
     description,
-    alternates: { canonical: path, types: LLMS },
+    alternates: { canonical: path, types: types(path) },
     openGraph: { title: full, description, url: path, siteName: "typeshi", type: "website" },
     twitter: { card: "summary_large_image", title: full, description },
   };
@@ -24,5 +26,5 @@ export function pageMeta({ path, title, description }: { path: string; title: st
 export const homeMeta = {
   ...web.home,
   social: "Two groups of agents invented different signals. Can three examples teach them to understand each other?",
-  alternates: LLMS,
+  alternates: types("/"),
 };

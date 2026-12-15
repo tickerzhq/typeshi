@@ -183,7 +183,9 @@ export function compileSite(files) {
   const home = pages.find((p) => p.name === "HOME");
   check(home?.path === "/", "missing homepage");
   const manifest = { sourceHash, home: { title: text(home.title), description: text(home.description) },
-    pages: pages.map(({ path, priority }) => ({ path, priority })), nav: navigation(menu) };
+    pages: pages.map(({ name, path, priority, title, description }) => ["LESSON", "SHARED"].includes(name)
+      ? { path, priority } : { path, priority, title: text(title), description: text(description) }),
+    nav: navigation(menu) };
   const output = new Map();
   for (const page of pages) {
     const blocks = list(page.body, (node) => block(page.name, node));
