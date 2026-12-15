@@ -25,6 +25,8 @@ export function GET() {
     "",
     `[Agent guide](${base}/agents.txt) · [Machine directory](${base}/machines.txt) · [Site map](${base}/sitemap.xml)`,
     "",
+    `Every page has a Markdown twin: [${base}/md](${base}/md) for the home and ${base}/md/<path> for a page. The page's own address returns the same Markdown when the request sends Accept: text/markdown.`,
+    "",
     "## Docs",
     "",
     `- [The tour](${base}/tour): ${content.tour.length} short lessons, each checked by the real compiler in the browser`,

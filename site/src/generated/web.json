@@ -7,23 +7,33 @@
   "pages": [
     {
       "path": "/built",
-      "priority": 0.5
+      "priority": 0.5,
+      "title": "how it's built",
+      "description": "See how typeshi defines the pages of this Next.js site and how its Rust compiler runs in the browser."
     },
     {
       "path": "/",
-      "priority": 1
+      "priority": 1,
+      "title": "typeshi · What if AI could redesign its own programming language?",
+      "description": "Can one AI teach another a discovery without words? Translate their signals, evolve a program and replay real Tickerz data."
     },
     {
       "path": "/play",
-      "priority": 0.8
+      "priority": 0.8,
+      "title": "playground",
+      "description": "Write typeshi and watch it turn into Anchor Rust, live. The real compiler, running in your browser."
     },
     {
       "path": "/play/lean",
-      "priority": 0.8
+      "priority": 0.8,
+      "title": "Lean replay",
+      "description": "Pick a date column in your CSV. Generate a typeshi rule, daily totals, a receipt and a proof you can check in Lean. Your data stays in your browser."
     },
     {
       "path": "/tour",
-      "priority": 0.9
+      "priority": 0.9,
+      "title": "tour",
+      "description": "Learn typeshi in 25 short lessons, each checked by the real compiler in your browser."
     },
     {
       "path": "/tour/[slug]",
@@ -35,43 +45,63 @@
     },
     {
       "path": "/lab",
-      "priority": 0.9
+      "priority": 0.9,
+      "title": "Signal lab",
+      "description": "Train neural networks to talk without words. Swap partners, learn a translation and watch a model learn which four examples to ask for."
     },
     {
       "path": "/live",
-      "priority": 0.95
+      "priority": 0.95,
+      "title": "Live experiments",
+      "description": "Watch neural networks exchange signals, compare two ways to communicate and see a model learn which questions to ask."
     },
     {
       "path": "/world",
-      "priority": 0.95
+      "priority": 0.95,
+      "title": "First contact",
+      "description": "Two populations evolve a way to communicate. Bring them together, invent your own signals and see what survives."
     },
     {
       "path": "/genesis",
-      "priority": 0.95
+      "priority": 0.95,
+      "title": "Genesis",
+      "description": "Watch agents turn a shared discovery into a working program. Change the world, test what survives and pass it on."
     },
     {
       "path": "/opinions",
-      "priority": 0.6
+      "priority": 0.6,
+      "title": "opinions",
+      "description": "The compiler has opinions: banned moves that don't compile, six error codes that never change, and what typeshi build says when you fail again."
     },
     {
       "path": "/exploits",
-      "priority": 0.8
+      "priority": 0.8,
+      "title": "exploits",
+      "description": "8 real exploits, about $469M and 1,027 SOL of losses, rewritten in typeshi. None of them compile, a fixed version of each does, and near misses that still compile show where the checks stop."
     },
     {
       "path": "/keywords",
-      "priority": 0.6
+      "priority": 0.6,
+      "title": "keywords",
+      "description": "Every typeshi keyword, and the Rust or Anchor it becomes. Plus how the compiler works."
     },
     {
       "path": "/roadmap",
-      "priority": 0.6
+      "priority": 0.6,
+      "title": "roadmap",
+      "description": "What typeshi does today, what it is building next, the targets measured on a public scoreboard, and clearly labeled projections from five to forty years out."
     },
     {
       "path": "/scoreboard",
-      "priority": 0.8
+      "priority": 0.8,
+      "title": "scoreboard",
+      "description": "Can agents use less code and make fewer mistakes? Inspect the programs, agent replies and compiler checks behind the results."
     },
     {
       "path": "/history",
-      "priority": 0.5
+      "priority": 0.5,
+      "title": "history",
+      "description": "Where typeshi started: a Solana language in crypto slang whose compiler refused the bugs behind 8 real exploits. Archived, and it still compiles."
     }
   ],
   "nav": {

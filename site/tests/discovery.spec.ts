@@ -21,7 +21,9 @@ test("the canonical site map covers every public page and lesson", () => {
   expect(sitemap().map(p => p.url).sort()).toEqual(expected.map(p => SITE + p).sort());
   expect(homeMeta.alternates["text/plain"]).toEqual(TEXT_GUIDES);
   const meta = pageMeta({ path: "/play/lean", title: "Proofs", description: "Lean" });
-  expect(meta.alternates).toEqual({ canonical: "/play/lean", types: homeMeta.alternates });
+  // Each page links its own Markdown twin; the plain-text guides are the same everywhere.
+  expect(homeMeta.alternates["text/markdown"]).toBe("/md");
+  expect(meta.alternates).toEqual({ canonical: "/play/lean", types: { ...homeMeta.alternates, "text/markdown": "/md/play/lean" } });
 });
 
 test("agents can reach the original rules, counters and Tickerz evidence without guessing a URL", async () => {
