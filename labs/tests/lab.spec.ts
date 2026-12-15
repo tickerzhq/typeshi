@@ -79,3 +79,15 @@ test("Markdown twins by path and by Accept header",async({request})=>{
   const llms=await (await request.get("/llms.txt")).text();
   expect(llms).toContain("](https://typeshi.tickerz.com)");
 });
+test("live rounds add up what the program inherited",async({page})=>{
+  const round=(seed:number,learned:number,fresh:number,original:number)=>({at:"2026-12-15T00:00:00Z",seed,examples:[[0,1],[1,2],[2,3]],original:"0123",fresh:"0123",code:null,switched:false,conflicts:0,picked:"fresh",total:38400,hits:{original,fresh,direct:0,model:null,learned},neural:{chosen4:64,random4:8},rule:{passed:4}});
+  const feed={count:3,recent:[round(1,30000,30000,20000),round(2,10000,10000,20000)],history:{"0":{original:{n:2,hits:38400},fresh:{n:2,hits:76800},direct:{n:2,hits:0},model:{n:1,hits:0}}}};
+  await page.route("**/api/runs",r=>r.fulfill({json:feed}));
+  await page.goto("/#rounds");
+  const block=page.locator("#rounds .learned");
+  await expect(block.getByRole("heading")).toHaveText("Across all 3 rounds");
+  await expect(block.locator("tbody tr").first()).toHaveText(/0 of 3\s*2\s*50\.0%\s*100\.0%\s*0\.0%\s*0\.0%/);
+  await expect(block).toContainText("it found 52.1% of routes");
+  await expect(block).toContainText("would have found 65.1%");
+  await expect(block).toContainText("matched that rule in 1 of 2");
+});
