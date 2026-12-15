@@ -106,6 +106,31 @@ success on the test readings. Numbers in [NOISE.md](NOISE.md) and [noise.json](n
   against 54.1%). Noisy rewards slow the agreement between populations more than they teach
   robustness. A designed error correcting code still beats anything evolution found here.
 
+## Closing the gap at 12 bits (fourth run)
+
+At 12 bits the code by parts can name every reading, yet evolution alone stopped near 95%.
+[converge.mjs](converge.mjs) tests whether learning during an agent's life closes the gap.
+Numbers in [CONVERGE.md](CONVERGE.md) and [converge.json](converge.json).
+
+Each generation a receiver hears four messages from random senders and is told what each meant,
+as a listener in a referential game learns after a miss. Senders never learn. Three arms, same
+seeds and 10,000 generations:
+
+- **Evolution only**: 95.4% of train readings, 94.8% of test, 70.3% of new test readings. No seed
+  ever gets every train reading through.
+- **Darwinian learning** (receivers are scored after learning, children inherit the tables they
+  were born with): slightly worse, 93.8% train and 93.2% test. Learning hides the differences
+  selection needs, so there is no Baldwin effect here.
+- **Lamarckian learning** (children inherit what was learned): 99.7% train, 99.3% test and 91.0%
+  of new readings. Every seed gets every train reading through at some generation (4,250, 5,750
+  and 2,000). Seed 3 ends lossless on all 945 readings that can be built from values seen in
+  training, including the 37 new test readings.
+
+[Converge.lean](Converge.lean) holds seed 3's six tables and proves, reading by reading, that all
+945 domain readings come back exactly. [converge.shi](converge.shi) is the same protocol in
+typeshi; `tests/compression.rs` compiles it and checks its encoder and decoder against the Lean
+tables on every value and every code, and recounts the 945.
+
 ## Prior work
 
 - Tucker, Levy, Shah, Zaslavsky, [Trading off utility, informativeness and complexity in emergent communication](https://proceedings.neurips.cc/paper_files/paper/2022/hash/8bb5f66371c7e4cbf6c223162c62c0f4-Abstract-Conference.html) (NeurIPS 2022), and Chaabouni et al., [Communicating artificial neural networks develop efficient color-naming systems](https://www.pnas.org/doi/10.1073/pnas.2016569118) (PNAS 2021): emergent codes sit near the information bottleneck frontier, and discreteness pushes them there.
@@ -120,6 +145,8 @@ node compression/compose.mjs       # about 100 seconds, the second run
 lean compression/Protocol.lean     # Lean 4.36.0, as lean-toolchain pins
 lean compression/Compose.lean
 node compression/noise.mjs         # about 75 seconds, the third run
+node compression/converge.mjs      # about 100 seconds, the fourth run
+lean compression/Converge.lean
 lean compression/Noise.lean
 cargo test --test compression
 ```
