@@ -33,6 +33,11 @@ Only column c3 matched the archived weekly US unemployment claims across 18 week
 https://labs.tickerz.com/rules.json
 https://labs.tickerz.com/audit.json
 
+The first published record is too young for a backtest: 934 of 14,573 index periods were sealed on time, with 129 surprises. In sample, surprises in $SHELTER, $ICE and $MINTS persist beyond what noise would give and $YESNO and $TRENCHES behave like noise (shuffle calibrated, Bonferroni over 5 tests). A paper record runs forward from December 16, 2026, under rules written and checked in typeshi. Simulated only.
+https://labs.tickerz.com/quant
+https://labs.tickerz.com/quant.json
+https://tickerz.com/data/paper-record.json
+
 ## Scheduled rounds
 
 The timer asks a model for a dictionary. It also runs neural swaps and checks the compiled claims rule on archived inputs. No answer means the model returned no valid permutation. A selector learns from prior strategy scores grouped by the number of conflicting examples. The language model is not retrained. See timestamps for actual activity. These are lab runs, not visitor counts.

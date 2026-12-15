@@ -35,7 +35,7 @@ export const pages: {path: string; title: string; blocks: Block[]}[] = [
   ]},
   {path: "methods", title: methods.title, blocks: [{p: methods.description}, ...methods.blocks, ...footer]},
   {path: "inheritance", title: inheritance.title, blocks: [{p: inheritance.question}, inheritance.table, ...inheritance.proof, {links: inheritance.sources}, ...footer]},
-  {path: "quant", title: quant.title, blocks: [{p: quant.question}, {p: quant.answer}, quant.table, {p: quant.note}, ...quant.proof, {links: quant.sources}, ...footer]},
+  {path: "quant", title: quant.title, blocks: [...quant.blocks, ...footer]},
 ];
 
 export function page(path: string) {

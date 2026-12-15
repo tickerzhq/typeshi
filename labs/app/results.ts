@@ -8,7 +8,7 @@ import audit from "../public/audit.json" with {type: "json"};
 import first from "../public/transfer-first.json" with {type: "json"};
 import inheritance from "../public/inheritance.json" with {type: "json"};
 import quant from "../public/quant.json" with {type: "json"};
-import {persists, noise} from "./content/quant.ts";
+import {persists, noise, listed, ticker} from "./content/quant.ts";
 
 export const lab = "https://labs.tickerz.com";
 const pct = (x: number, total: number) => ((x * 100) / total).toFixed(1) + "%";
@@ -130,7 +130,7 @@ export const results: Result[] = [
     method: `${format(quant.total.surprises)} surprises among ${format(quant.total.timely_first_prints)} first prints sealed on time, out of ${format(quant.total.rows)} periods on ${quant.indexes} indexes. ${quant.reversion_tests.length} indexes had enough to test: did the next first print move back toward normal more often than noise would? Shuffle calibrated, Bonferroni, in sample.`,
     value: `${persists.length} of ${quant.reversion_tests.length}`,
     unit: "indexes where a surprise persists beyond what noise would give",
-    compare: `${persists.map((t) => t.ticker).join(", ")} persist. ${noise.map((t) => t.ticker).join(" and ")} behave like noise.`,
+    compare: `${listed(persists.map((t) => ticker(t.ticker)))} persist. ${listed(noise.map((t) => ticker(t.ticker)))} behave like noise.`,
     means: "The first print record is too young for a backtest. A paper record runs forward from December 16, 2026, under rules checked in typeshi, and only that will say whether a surprise is worth anything.",
     data: "/quant.json",
     figure: {kind: "ticks", hit: persists.length, of: quant.reversion_tests.length},
