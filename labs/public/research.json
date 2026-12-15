@@ -29,6 +29,14 @@
       "data": "https://labs.tickerz.com/audit.json"
     },
     {
+      "name": "The quant layer",
+      "question": "Can the Tickerz indexes be tested as trading signals yet?",
+      "data": "https://labs.tickerz.com/quant.json",
+      "view": "https://labs.tickerz.com/quant",
+      "paperRecord": "https://tickerz.com/data/paper-record.json",
+      "rules": "https://github.com/tickerzhq/typeshi/tree/main/examples/trenches/programs/paper_rules"
+    },
+    {
       "name": "Migration and meaning",
       "question": "How does a one-time population exchange affect an inherited translator?",
       "data": "https://labs.tickerz.com/migration.json",
