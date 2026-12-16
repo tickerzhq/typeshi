@@ -11,6 +11,10 @@ test("people and agents receive the same program and both Lean certificates", as
   expect(tasks).toHaveLength(3);
   const { program, channel, unseen, final } = tasks[0].eras[4];
   expect([unseen, final, channel.originalBits, channel.bits]).toEqual([1, 1, 2, 1]);
+  // /api/optimize forwards rules the Labs research loop learns live (a Cloudflare Worker), and the page shortens the
+  // program with them, so its download drifts from this static API as the loop learns. Serve no learned rules here:
+  // this test pins the bundled program people and agents both receive, whatever the loop has learned today.
+  await page.route("**/api/optimize", route => route.fulfill({ json: { online: false, recipes: [] } }));
   await page.goto("/genesis");
   await expect(page.getByText("Compiled in this browser")).toBeVisible();
   for (const [name, body] of [["predict.shi", program.source], ["predict.lean", program.proof], ["signal.lean", channel.proof]]) {
