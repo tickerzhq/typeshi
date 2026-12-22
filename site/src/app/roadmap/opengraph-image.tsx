@@ -3,7 +3,7 @@ import { CARD, card } from "@/lib/card";
 
 const { english, code } = content.views;
 
-export const alt = "The typeshi roadmap. A withdrawal in structured English and code from the language prototype.";
+export const alt = "The typeshi roadmap. A deposit in structured English and typeshi from the language prototype.";
 export const size = CARD;
 export const contentType = "image/png";
 
@@ -15,8 +15,8 @@ export default function Image() {
     terminal: {
       caption: "Language prototype · one operation in two views",
       lines: [
-        { text: english.trim().split("\n").at(-1)!.trim() },
-        { text: code.trim().split("\n").at(-1)!.trim(), tone: "slang" },
+        { text: english.split("\n").find((line) => line.includes("Then add"))!.trim() },
+        { text: code.split("\n").find((line) => line.includes("number_go_up!"))!.trim(), tone: "slang" },
       ],
     },
   });

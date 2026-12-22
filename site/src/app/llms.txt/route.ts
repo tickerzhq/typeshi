@@ -67,7 +67,7 @@ export function GET() {
     "",
     "## Language experiments",
     "",
-    `[Edit one program in three views](${base}/#views). The prototype parses structured English, code and JSON into one program tree. Change syntax to try the candidate from the [Codex pilot](${base}/scoreboard#evolution) and three earlier dry generations. The experiment is separate from the .shi compiler. The proof agent sami, general Lean proofs and signed program receipts are planned.`,
+    `[Edit one program in three views](${base}/#views). The prototype parses structured English, real typeshi and JSON into one money tree: units, owners and money moves. Change syntax to try the candidate from the [agent pilot](${base}/scoreboard#evolution) and three earlier dry generations. Every grammar it offers passed the gate: typeshi check passes the sound benchmark programs and refuses the broken ones with the expected code. The proof agent sami, general Lean proofs and signed program receipts are planned.`,
     "",
     "## Agent spending policies",
     "",

@@ -48,6 +48,8 @@ The live page runs locally. Visitors can pause it, inspect past exchanges and sa
    Invalid drafts remain in the editor alongside the last valid translation. Change syntax replays a
    selected grammar from the agent pilot followed by candidates from three dry generations. Each
    switch checks the edited tree. The scoreboard links the prompts, replies, scoring code and limits.
+   The draft and the translation are sized in lines (`lh`), with their padding outside the scrolling
+   box, so each ends on a whole line on every screen instead of a half line.
    The prototype runs locally without calling a model.
 4. **Tickerz.** Another split puts the working examples on the right. The first tab pairs an interactive
    bar chart with the code that Tickerz runs. A line at the baseline means a missing record. The reader
@@ -281,7 +283,7 @@ for their job:
 | `--step-display` | 60 to 132 | lock in fn., one line from 320 px up |
 
 Headings use `text-wrap: balance`; paragraphs and list items use `text-wrap: pretty` (Firefox falls back
-to normal wrapping). Numbers that change use `tabular-nums`. Body copy is held to 56 to 72 characters.
+to normal wrapping). Numbers that change use `tabular-nums`, and number columns in tables align right. Body copy is held to 56 to 72 characters.
 
 **No zoom on a phone.** iOS Safari zooms the page into a text field under 16 px the moment it gets focus,
 and a zoomed page scrolls sideways. So on a touch screen (`pointer: coarse`) every field you type in or

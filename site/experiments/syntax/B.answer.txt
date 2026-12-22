@@ -1,104 +1,461 @@
-library:
-frame Shelf u64 books
-fn return_book()
-  add shelf.books 1
+gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
 
-weather:
-frame Station Pubkey operator, i64 high, i64 low
-measure(i64 min, i64 max) signed operator
-  station.high = max
-  station.low = min
+stealth_launch escrow {
+    ticker USDC = 6;
 
-ticketing:
-frame Show u32 seats, u32 sold
-fn book(u32 qty)
-  sub show.seats qty
-  add show.sold qty
-fn cancel(u32 qty)
-  sub show.sold qty
-  add show.seats qty
+    frame Escrow { buyer: Pubkey, held: USDC }
 
-scorecard:
-frame Match Pubkey referee, u16 home, u16 away
-point() signed referee
-  add match.home 1
-clear() signed referee
-  match.home = 0
-  match.away = 0
+    cap_table Fund {
+        #[account(mut, has_one = buyer)]
+        escrow: Account<Escrow>,
+        #[account(mut)]
+        from: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        buyer: Signer,
+        token_program,
+    }
 
-post:
-frame Inbox u64 queued
-frame Archive u64 stored
-fn move_mail(u64 count)
-  add archive.stored count
-  sub inbox.queued count
+    // not financial advice
+    lock_in fn fund(ctx, amount: USDC) -> W {
+        send_it!(from => vault_tokens, amount, buyer);
+        number_go_up!(escrow.held, amount);
+        were_so_back!()
+    }
 
-solar:
-frame Battery Pubkey controller, u64 available, u64 limit
-charge(u64 watts) signed controller
-  add battery.available watts
-configure(u64 cap) signed controller
-  battery.limit = cap
-fn draw(u64 usage)
-  sub battery.available usage
+    cap_table Refund {
+        #[account(mut, has_one = buyer)]
+        escrow: Account<Escrow>,
+        #[account(mut)]
+        to: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        buyer: Signer,
+        token_program,
+    }
 
-inventory:
-frame Stock u32 available, u32 reserved
-frame Sales u32 completed
-fn reserve(u32 size)
-  sub stock.available size
-  add stock.reserved size
-fn ship(u32 sold)
-  sub stock.reserved sold
-  add sales.completed sold
+    // not financial advice
+    lock_in fn refund(ctx, amount: USDC) -> W {
+        mark_to_market!(escrow.held = per_my_last_email!(escrow.held) - amount);
+        send_it!(vault_tokens => to, amount, vault);
+        were_so_back!()
+    }
+}
+---
+gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
 
-audio:
-frame Track u8 level, u64 position, bool muted
-fn seek(u64 frame, u8 volume, bool mute)
-  track.position = frame
-  track.muted = mute
-  track.level = volume
+stealth_launch payroll {
+    ticker USDC = 6;
 
-readings:
-frame Gauge Pubkey owner, i64 value
-frame History i64 last, u32 samples
-write(i64 reading) signed owner
-  history.last = gauge.value
-  gauge.value = reading
-  add history.samples 1
+    frame Budget { cabal: Pubkey, left: USDC }
 
-orchard:
-frame Tree u32 fruit
-frame Basket u32 count
-frame Crate u32 quantity
-fn pick(u32 n)
-  sub tree.fruit n
-  add basket.count n
-fn pack()
-  add crate.quantity basket.count
-  basket.count = 0
+    frame Payslip { worker: Pubkey, earned: USDC }
 
-attendance:
-frame Class Pubkey teacher, u16 present, u16 absent, u16 late
-mark_late() signed teacher
-  add class.late 1
-  sub class.absent 1
-  add class.present 1
-reset(u16 size) signed teacher
-  class.present = 0
-  class.absent = size
-  class.late = 0
+    cap_table Accrue {
+        #[account(mut, has_one = cabal)]
+        budget: Account<Budget>,
+        #[account(mut, public)]
+        payslip: Account<Payslip>,
+        cabal: Signer,
+    }
 
-conservation:
-frame Reservoir Pubkey manager, u64 volume
-frame Canal u64 flow
-frame Meter u64 ticks
-release(u64 litres) signed manager
-  sub reservoir.volume litres
-  add canal.flow litres
-  add meter.ticks 1
-reclaim(u64 amount) signed manager
-  add reservoir.volume amount
-  sub canal.flow amount
-fn reset()
-  meter.ticks = 0
+    lock_in fn accrue(ctx, pay: USDC) -> W {
+        mark_to_market!(budget.left = per_my_last_email!(budget.left) - pay);
+        number_go_up!(payslip.earned, pay);
+        were_so_back!()
+    }
+
+    cap_table CashOut {
+        #[account(mut, has_one = worker)]
+        payslip: Account<Payslip>,
+        #[account(mut)]
+        to: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        worker: Signer,
+        token_program,
+    }
+
+    // not financial advice
+    lock_in fn cash_out(ctx, pay: USDC) -> W {
+        mark_to_market!(payslip.earned = per_my_last_email!(payslip.earned) - pay);
+        send_it!(vault_tokens => to, pay, vault);
+        were_so_back!()
+    }
+}
+---
+gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
+
+stealth_launch oracle {
+    ticker USDC = 6;
+    ticker ETH = 18;
+    ticker ETH_USDC = 8 USDC / ETH;
+
+    frame Oracle { cabal: Pubkey, eth: ETH_USDC }
+
+    cap_table Post {
+        #[account(mut, has_one = cabal)]
+        oracle: Account<Oracle>,
+        cabal: Signer,
+    }
+
+    lock_in fn post(ctx, px: ETH_USDC) -> W {
+        mark_to_market!(oracle.eth = px);
+        were_so_back!()
+    }
+}
+---
+gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
+
+stealth_launch raffle {
+    ticker TIX = 0;
+
+    frame Raffle { cabal: Pubkey, sold: TIX }
+
+    cap_table Issue {
+        #[account(mut, public)]
+        raffle: Account<Raffle>,
+        anon: Signer,
+    }
+
+    #[printer_go_brrr]
+    lock_in fn issue(ctx, count: TIX) -> W {
+        number_go_up!(raffle.sold, count);
+        were_so_back!()
+    }
+}
+---
+gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
+
+stealth_launch margin {
+    ticker USDC = 6;
+    ticker BTC = 8;
+    ticker BTC_USDC = 8 USDC / BTC;
+
+    frame Feed { cabal: Pubkey, btc: BTC_USDC }
+
+    frame Margin { owner: Pubkey, btc: BTC, #[iou] owed: USDC }
+
+    cap_table PostBtc {
+        #[account(mut, has_one = owner)]
+        margin: Account<Margin>,
+        #[account(mut)]
+        from: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        owner: Signer,
+        token_program,
+    }
+
+    // not financial advice
+    lock_in fn post_btc(ctx, qty: BTC) -> W {
+        send_it!(from => vault_tokens, qty, owner);
+        number_go_up!(margin.btc, qty);
+        were_so_back!()
+    }
+
+    cap_table Draw {
+        feed: Account<Feed>,
+        #[account(mut, has_one = owner)]
+        margin: Account<Margin>,
+        #[account(mut)]
+        to: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        owner: Signer,
+        token_program,
+    }
+
+    // not financial advice
+    lock_in fn draw(ctx, amt: USDC) -> W {
+        trust_me_bro!(amt <= ((per_my_last_email!(margin.btc) as u128) * (per_my_last_email!(feed.btc) as u128) / 10u128.pow(10)) as u64, "not covered");
+        number_go_up!(margin.owed, amt);
+        send_it!(vault_tokens => to, amt, vault);
+        were_so_back!()
+    }
+
+    cap_table Repay {
+        #[account(mut, has_one = owner)]
+        margin: Account<Margin>,
+        #[account(mut)]
+        from: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        owner: Signer,
+        token_program,
+    }
+
+    // not financial advice
+    lock_in fn repay(ctx, amt: USDC) -> W {
+        send_it!(from => vault_tokens, amt, owner);
+        mark_to_market!(margin.owed = per_my_last_email!(margin.owed) - amt);
+        were_so_back!()
+    }
+}
+---
+gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
+
+stealth_launch arcade {
+    frame Board { cabal: Pubkey, plays: u64 }
+
+    cap_table Play {
+        #[account(mut, public)]
+        board: Account<Board>,
+        anon: Signer,
+    }
+
+    lock_in fn play(ctx, n: u64) -> W {
+        number_go_up!(board.plays, n);
+        were_so_back!()
+    }
+}
+---
+gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
+
+stealth_launch treasury {
+    ticker USDC = 6;
+
+    frame Treasury { cabal: Pubkey, reserve: USDC }
+
+    frame Grants { cabal: Pubkey, paid: USDC }
+
+    cap_table Grant {
+        #[account(mut, has_one = cabal)]
+        treasury: Account<Treasury>,
+        #[account(mut, has_one = cabal)]
+        grants: Account<Grants>,
+        cabal: Signer,
+    }
+
+    lock_in fn grant(ctx, amt: USDC) -> W {
+        mark_to_market!(treasury.reserve = per_my_last_email!(treasury.reserve) - amt);
+        number_go_up!(grants.paid, amt);
+        were_so_back!()
+    }
+}
+---
+gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
+
+stealth_launch piggy {
+    ticker SOL = 9;
+
+    frame Piggy { owner: Pubkey, sol: SOL }
+
+    cap_table Save {
+        #[account(mut, has_one = owner)]
+        piggy: Account<Piggy>,
+        #[account(mut)]
+        from: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        owner: Signer,
+        token_program,
+    }
+
+    // not financial advice
+    lock_in fn save(ctx, lamports: SOL) -> W {
+        send_it!(from => vault_tokens, lamports, owner);
+        number_go_up!(piggy.sol, lamports);
+        were_so_back!()
+    }
+
+    cap_table Spend {
+        #[account(mut, has_one = owner)]
+        piggy: Account<Piggy>,
+        #[account(mut)]
+        to: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        owner: Signer,
+        token_program,
+    }
+
+    // not financial advice
+    lock_in fn spend(ctx, lamports: SOL) -> W {
+        mark_to_market!(piggy.sol = per_my_last_email!(piggy.sol) - lamports);
+        send_it!(vault_tokens => to, lamports, vault);
+        were_so_back!()
+    }
+}
+---
+gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
+
+stealth_launch settings {
+    frame Config { cabal: Pubkey, fee_bps: u64, paused: bool }
+
+    cap_table Tune {
+        #[account(mut, has_one = cabal)]
+        config: Account<Config>,
+        cabal: Signer,
+    }
+
+    lock_in fn tune(ctx, bps: u64, stop: bool) -> W {
+        mark_to_market!(config.fee_bps = bps);
+        mark_to_market!(config.paused = stop);
+        were_so_back!()
+    }
+}
+---
+gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
+
+stealth_launch bounty {
+    ticker USDC = 6;
+
+    frame Bounty { cabal: Pubkey, pot: USDC }
+
+    cap_table ChipIn {
+        #[account(mut, public)]
+        bounty: Account<Bounty>,
+        #[account(mut)]
+        from: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        anon: Signer,
+        token_program,
+    }
+
+    // not financial advice
+    lock_in fn chip_in(ctx, amt: USDC) -> W {
+        send_it!(from => vault_tokens, amt, anon);
+        number_go_up!(bounty.pot, amt);
+        were_so_back!()
+    }
+
+    cap_table Award {
+        #[account(mut, has_one = cabal)]
+        bounty: Account<Bounty>,
+        #[account(mut)]
+        to: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        cabal: Signer,
+        token_program,
+    }
+
+    // not financial advice
+    lock_in fn award(ctx, amt: USDC) -> W {
+        mark_to_market!(bounty.pot = per_my_last_email!(bounty.pot) - amt);
+        send_it!(vault_tokens => to, amt, vault);
+        were_so_back!()
+    }
+}
+---
+gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
+
+stealth_launch pawn {
+    ticker USDC = 6;
+    ticker JUP = 6;
+    ticker JUP_USDC = 8 USDC / JUP;
+
+    frame Desk { cabal: Pubkey, jup: JUP_USDC }
+
+    frame Ticket { owner: Pubkey, jup: JUP, #[iou] debt: USDC }
+
+    cap_table Pledge {
+        #[account(mut, has_one = owner)]
+        ticket: Account<Ticket>,
+        #[account(mut)]
+        from: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        owner: Signer,
+        token_program,
+    }
+
+    // not financial advice
+    lock_in fn pledge(ctx, qty: JUP) -> W {
+        send_it!(from => vault_tokens, qty, owner);
+        number_go_up!(ticket.jup, qty);
+        were_so_back!()
+    }
+
+    cap_table Advance {
+        desk: Account<Desk>,
+        #[account(mut, has_one = owner)]
+        ticket: Account<Ticket>,
+        #[account(mut)]
+        to: Account<anchor_spl::token::TokenAccount>,
+        #[account(mut, constraint = vault_tokens.owner == vault.key())]
+        vault_tokens: Account<anchor_spl::token::TokenAccount>,
+        /// CHECK: the program's signer, a PDA that holds no data
+        #[account(seeds = [b"vault"], bump)]
+        vault: UncheckedAccount,
+        owner: Signer,
+        token_program,
+    }
+
+    // not financial advice
+    lock_in fn advance(ctx, amt: USDC) -> W {
+        trust_me_bro!(amt <= ((per_my_last_email!(ticket.jup) as u128) * (per_my_last_email!(desk.jup) as u128) / 10u128.pow(8)) as u64, "not covered");
+        number_go_up!(ticket.debt, amt);
+        send_it!(vault_tokens => to, amt, vault);
+        were_so_back!()
+    }
+}
+---
+gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
+
+stealth_launch loyalty {
+    ticker PTS = 2;
+
+    frame Card { owner: Pubkey, pts: PTS }
+
+    cap_table Earn {
+        #[account(mut, has_one = owner)]
+        card: Account<Card>,
+        owner: Signer,
+    }
+
+    #[printer_go_brrr]
+    lock_in fn earn(ctx, pts: PTS) -> W {
+        number_go_up!(card.pts, pts);
+        were_so_back!()
+    }
+
+    cap_table Gift {
+        #[account(mut, has_one = owner)]
+        card: Account<Card>,
+        #[account(mut, public)]
+        friend: Account<Card>,
+        owner: Signer,
+    }
+
+    lock_in fn gift(ctx, pts: PTS) -> W {
+        mark_to_market!(card.pts = per_my_last_email!(card.pts) - pts);
+        number_go_up!(friend.pts, pts);
+        were_so_back!()
+    }
+}

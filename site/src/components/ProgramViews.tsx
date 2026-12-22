@@ -3,30 +3,30 @@
 import Link from "next/link";
 import Glyph from "@/components/ui/Glyph";
 import { useEffect, useId, useState } from "react";
-import { BASE, CORPUS, parse, parseMachine, render, renderMachine, same } from "@/generated/tree.mjs";
+import { BASE, DEMO, flip, parseAny, renderAny, renderMachine, same } from "@/generated/tree.mjs";
 import CopyButton from "./CopyButton";
 import { useTabs } from "./Tabs";
 
 const VIEWS = ["english", "code", "machine"] as const;
 type View = (typeof VIEWS)[number];
-type Program = (typeof CORPUS)[number];
+type Program = typeof DEMO;
 type Syntax = typeof BASE.code;
-const VAULT = CORPUS.find((p) => p.name === "vault")!;
+const VAULT = DEMO;
 const LABEL = { english: "English", code: "Code", machine: "JSON" };
 const HINT = {
   english: "Try renaming amount to fee.",
-  code: "Try renaming balance to total.",
-  machine: "Operations are add, sub and set.",
+  code: "Try renaming usdc to cash.",
+  machine: "Steps are in, out, add, sub, set and within.",
 };
 
 function display(program: Program, view: View, syntax: Syntax): string {
-  if (view !== "machine") return render(program, view === "code" ? syntax : BASE.english).trimEnd();
+  if (view !== "machine") return renderAny(program, view === "code" ? syntax : BASE.english).trimEnd();
   // The machine renderer emits a single line. Break at arrays to keep the whole example in view.
-  return renderMachine(program, BASE.machine).replace(/,"(frames|fns|steps)":/g, ',\n  "$1":');
+  return renderMachine(program, BASE.machine).replace(/,"(tickers|frames|fns|accounts|steps)":/g, ',\n  "$1":');
 }
 
 function decode(text: string, view: View, syntax: Syntax): Program {
-  return view === "machine" ? parseMachine(text, BASE.machine) : parse(text, view === "code" ? syntax : BASE.english);
+  return parseAny(text, view === "machine" ? BASE.machine : view === "code" ? syntax : BASE.english);
 }
 
 function readProgram(text: string, view: View, syntax: Syntax) {
@@ -36,9 +36,10 @@ function readProgram(text: string, view: View, syntax: Syntax) {
     // that its parsers would silently drop when a visitor switches views.
     if (view === "machine") {
       if (!same(JSON.parse(text), program)) return "Keep the JSON keys in the order shown.";
-    } else {
+    } else if (view === "english") {
+      // The code parser is strict and reads every token; the English one reads line by line.
       const lines = (s: string) => s.split("\n").map((line) => line.trim()).filter(Boolean);
-      if (!same(lines(text), lines(display(program, view, syntax)))) return "Keep one program and put records before functions.";
+      if (!same(lines(text), lines(display(program, view, syntax)))) return "Keep one program, with records before functions and accounts before steps.";
     }
     if (!program.fns[0]?.steps.length) return "Include a function with at least one step.";
     for (const target of VIEWS) {
@@ -46,7 +47,7 @@ function readProgram(text: string, view: View, syntax: Syntax) {
     }
     return program;
   } catch {
-    return view === "machine" ? "Check the JSON structure, names and operations." : "Check the line format, spaces and punctuation.";
+    return view === "machine" ? "Check the JSON structure, names and operations." : view === "code" ? "This is not typeshi the parser can read." : "Check the line format, spaces and punctuation.";
   }
 }
 
@@ -131,7 +132,7 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
   const text = draft ?? display(program, view, syntax);
   const preview = view === "code" ? "english" : "code";
   const first = program.fns[0];
-  const adding = first.steps[0].op === "add";
+  const adding = first.steps.some((s: { op: string }) => s.op === "in" || s.op === "add") && !first.steps.some((s: { op: string }) => s.op === "out");
   const warning = error || (sharing && sharing !== "Program link copied.");
   const isVault = first.name === "withdraw" || first.name === "deposit";
 
@@ -143,10 +144,10 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
   }
 
   function changeOperation() {
+    // Money in and a credit become a debit and money out, or back. Both directions pass typeshi check.
     const updated = structuredClone(program);
-    const fn = updated.fns[0];
-    if (isVault) fn.name = adding ? "withdraw" : "deposit";
-    fn.steps[0].op = adding ? "sub" : "add";
+    updated.fns[0] = flip(updated.fns[0]);
+    if (isVault) updated.fns[0].name = adding ? "withdraw" : "deposit";
     edit(display(updated, view, syntax));
   }
 
@@ -196,12 +197,14 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
           {VIEWS.map((name) => (
             <div key={name} {...tabs.panel(name)} hidden={view !== name}>
               {view === name && (
-                <textarea
-                  aria-label={`${LABEL[name]} program`} aria-describedby={`${id}-hint ${id}-status`} aria-invalid={!!error}
-                  value={text} onChange={(event) => edit(event.target.value)}
-                  maxLength={8192} spellCheck={false} autoCapitalize="off" autoCorrect="off"
-                  className={`block h-44 w-full resize-y border-0 bg-sunk px-3 py-2 text-body leading-snug text-ink outline-offset-[-2px] @[34rem]:h-36 @[34rem]:px-5 @[34rem]:py-4 @[34rem]:leading-normal ${name === "english" ? "font-sans" : "font-mono"}`}
-                />
+                <div className="bg-sunk py-2 outline-offset-[-2px] outline-brand-text @[34rem]:py-4 has-[textarea:focus-visible]:outline-2">
+                  <textarea
+                    aria-label={`${LABEL[name]} program`} aria-describedby={`${id}-hint ${id}-status`} aria-invalid={!!error}
+                    value={text} onChange={(event) => edit(event.target.value)}
+                    maxLength={8192} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+                    className={`block h-[7lh] w-full resize-y border-0 bg-transparent px-3 py-0 text-body leading-snug text-ink focus-visible:outline-none @[34rem]:h-[5lh] @[34rem]:px-5 @[34rem]:leading-normal ${name === "english" ? "font-sans" : "font-mono"}`}
+                  />
+                </div>
               )}
             </div>
           ))}
@@ -215,8 +218,8 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
             <TreeId program={program} />
           </div>
           <pre role="region" aria-label="Translated program" tabIndex={0}
-            className={`m-0 max-h-40 overflow-auto whitespace-pre-wrap px-3 py-2 leading-snug text-ink [overflow-wrap:anywhere] sm:px-5 sm:py-4 sm:leading-relaxed ${preview === "code" ? "font-mono text-code" : "font-sans text-body"}`}>
-            {preview === "code" ? display(program, preview, syntax).split(/(\b(?:stealth_launch|gm|play|only|frame|lock_in fn|fn|signed|add|sub|ser|number_go_up|number_go_down|mark_to_market)\b|-=|\+=)/g)
+            className={`mx-0 my-2 max-h-[4lh] overflow-auto sm:my-4 sm:max-h-[5lh] whitespace-pre-wrap px-3 py-0 leading-snug text-ink [overflow-wrap:anywhere] sm:px-5 sm:leading-relaxed ${preview === "code" ? "font-mono text-code" : "font-sans text-body"}`}>
+            {preview === "code" ? display(program, preview, syntax).split(/(\b(?:gm|stealth_launch|ticker|frame|term_sheet|cap_table|lock_in fn|W|ebitda|send_it|number_go_up|aura_farm|mark_to_market|per_my_last_email|trust_me_bro|printer_go_brrr|iou|were_so_back|cuz)\b)/g)
               .map((part, i) => i % 2 ? <span key={i} className="text-slang">{part}</span> : part) : display(program, preview, syntax)}
           </pre>
         </div>

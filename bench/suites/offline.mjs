@@ -89,7 +89,9 @@ export function tools() {
     tools: probes.map(([lang, cmd, args, binary, source]) => {
       if (!cmd) return { lang, present: false, version: null, binary, source };
       const r = sh(cmd, args, { timeout: 10000 });
-      return { lang, present: !r.missing, version: r.missing ? null : (r.out || r.err).split("\n")[0].slice(0, 80), binary, source };
+      // A binary that exists but cannot report its version (a broken toolchain shim) is not a usable tool.
+      const present = !r.missing && r.ok;
+      return { lang, present, version: present ? (r.out || r.err).split("\n")[0].slice(0, 80) : null, ...(r.missing || r.ok ? {} : { note: (r.out || r.err).split("\n")[0].slice(0, 80) }), binary, source };
     }),
   };
 }
