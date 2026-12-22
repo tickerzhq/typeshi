@@ -162,3 +162,25 @@ test("the site's wasm compiler and the native binary agree on every good and bad
   assert.deepEqual(wasm.good.map((g) => g.passes), native.good.map((g) => g.passes));
   assert.deepEqual(wasm.bad.map((b) => b.codes.sort()), native.bad.map((b) => b.codes.sort()));
 });
+
+test("a source that changes a fixed vault account is refused, never read back as the original", () => {
+  for (const view of [BASE.code, codeView("code/alt", { frame: "term_sheet" }, { indent: 2, inlineFields: true, signerFirst: true })]) {
+    const good = renderCode(SPEC_TREE, view);
+    assert.ok(same(parseCode(good, view), SPEC_TREE));
+    const edits = {
+      "owner check is always false": ["vault_tokens.owner == vault.key()", "false"],
+      "owner check is always true": ["vault_tokens.owner == vault.key()", "1 == 1"],
+      "owner check dropped": [", constraint = vault_tokens.owner == vault.key()", ""],
+      "another vault": ['seeds = [b"vault"]', 'seeds = [b"other"]'],
+      "vault address not checked": ['#[account(seeds = [b"vault"], bump)]', ""],
+      "vault tokens not writable": ["mut, constraint", "constraint"],
+      "token program dropped": ["token_program,", ""],
+      "another program address": ["gm!(\"7", "gm!(\"8"],
+    };
+    for (const [why, [from, to]] of Object.entries(edits)) {
+      const bad = good.replace(from, to);
+      assert.notEqual(bad, good, why);
+      assert.throws(() => parseCode(bad, view), /must declare|program address/, why);
+    }
+  }
+});

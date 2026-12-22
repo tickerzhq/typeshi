@@ -36,6 +36,23 @@ export const codeView = (id, kw = {}, lay = {}) => ({
   lay: { indent: 4, inlineFields: false, blank: true, signerFirst: false, cuz: false, ...lay },
 });
 
+/**
+ * The accounts every money move needs, one [attribute, declaration] each. The tree does not hold them, because they
+ * never vary: the vault's token account belongs to the vault, and the vault is this program's signer. parseCode
+ * refuses a source that changes, drops or adds one, so an edit here is an error and never disappears.
+ */
+function fixedAccounts(fn) {
+  const ins = fn.steps.some((s) => s.op === "in"), outs = fn.steps.some((s) => s.op === "out");
+  const token = "Account<anchor_spl::token::TokenAccount>,";
+  return [
+    ...(ins ? [["#[account(mut)]", `from: ${token}`]] : []),
+    ...(outs ? [["#[account(mut)]", `to: ${token}`]] : []),
+    ...(ins || outs ? [["#[account(mut, constraint = vault_tokens.owner == vault.key())]", `vault_tokens: ${token}`],
+      ['#[account(seeds = [b"vault"], bump)]', "vault: UncheckedAccount,"], ["", "token_program,"]] : []),
+  ];
+}
+const FIXED = ["from", "to", "vault_tokens", "vault", "token_program"];
+
 export function renderCode(t, v) {
   const I = " ".repeat(v.lay.indent), I2 = I + I, I3 = I2 + I;
   const msg = (m) => (v.lay.cuz ? `cuz "${m}"` : `"${m}"`);
@@ -47,19 +64,15 @@ export function renderCode(t, v) {
     else blocks.push([`${I}${v.kw.frame} ${f.name} {`, ...f.fields.flatMap(([n, ty]) => [...(iou(n) ? [`${I2}#[iou]`] : []), `${I2}${n}: ${ty},`]), `${I}}`]);
   }
   for (const fn of t.fns) {
-    const ins = fn.steps.some((s) => s.op === "in"), outs = fn.steps.some((s) => s.op === "out");
+    const fixed = fixedAccounts(fn);
     const signer = fn.signer ? [`${I2}${fn.signer}: Signer,`] : [];
     const accts = fn.accounts.flatMap((a) => {
       const attrs = [...(a.write ? ["mut"] : []), ...(a.tie === "has_one" ? [`has_one = ${fn.signer}`] : []), ...(a.tie === "public" ? ["public"] : [])];
       return [...(attrs.length ? [`${I2}#[account(${attrs.join(", ")})]`] : []), `${I2}${a.name}: Account<${a.frame}>,`];
     });
-    const tokens = [
-      ...(ins ? [`${I2}#[account(mut)]`, `${I2}from: Account<anchor_spl::token::TokenAccount>,`] : []),
-      ...(outs ? [`${I2}#[account(mut)]`, `${I2}to: Account<anchor_spl::token::TokenAccount>,`] : []),
-      ...(ins || outs ? [`${I2}#[account(mut, constraint = vault_tokens.owner == vault.key())]`, `${I2}vault_tokens: Account<anchor_spl::token::TokenAccount>,`,
-        `${I2}/// CHECK: the program's signer, a PDA that holds no data`, `${I2}#[account(seeds = [b"vault"], bump)]`, `${I2}vault: UncheckedAccount,`] : []),
-    ];
-    const tail = ins || outs ? [`${I2}token_program,`] : [];
+    const tokens = fixed.filter(([attr]) => attr).flatMap(([attr, decl]) => [
+      ...(decl.startsWith("vault:") ? [`${I2}/// CHECK: the program's signer, a PDA that holds no data`] : []), I2 + attr, I2 + decl]);
+    const tail = fixed.filter(([attr]) => !attr).map(([, decl]) => I2 + decl);
     blocks.push([`${I}cap_table ${pascal(fn.name)} {`, ...(v.lay.signerFirst ? [...signer, ...accts] : [...accts]), ...tokens, ...(v.lay.signerFirst ? [] : signer), ...tail, `${I}}`]);
     const body = fn.steps.map((s) => {
       switch (s.op) {
@@ -107,7 +120,9 @@ export function parseCode(text, v) {
   const str = () => (/^"/.test(T[i] ?? "") ? T[i++] : fail("a string"));
   const msg = () => { if (v.lay.cuz) eat("cuz"); str(); };
 
-  eat("gm", "!", "("); str(); eat(")", ";", "stealth_launch");
+  eat("gm", "!", "(");
+  if (peek() !== `"${PROGRAM_ID}"`) fail(`the program address "${PROGRAM_ID}"`);
+  i++; eat(")", ";", "stealth_launch");
   const tree = { name: id(), tickers: [], frames: [], fns: [] };
   const tables = {};
   eat("{");
@@ -135,10 +150,11 @@ export function parseCode(text, v) {
     } else if (peek() === "cap_table") {
       eat("cap_table");
       const name = id();
-      const tb = { signer: null, accounts: [] };
+      const tb = { signer: null, accounts: [], fixed: [] };
       eat("{");
       while (peek() !== "}") {
-        const attrs = [];
+        const attrs = [], start = i;
+        const keep = () => tb.fixed.push(T.slice(start, i).join(" "));
         if (peek() === "#[") {
           eat("#[", "account", "(");
           while (peek() !== ")") {
@@ -159,10 +175,10 @@ export function parseCode(text, v) {
           eat(")", "]");
         }
         const n = id();
-        if (n === "token_program") { eat(","); continue; }
+        if (n === "token_program") { eat(","); keep(); continue; }
         eat(":");
-        if (["from", "to", "vault_tokens"].includes(n)) { eat("Account", "<", "anchor_spl", "::", "token", "::", "TokenAccount", ">", ","); continue; }
-        if (n === "vault") { eat("UncheckedAccount", ","); continue; }
+        if (["from", "to", "vault_tokens"].includes(n)) { eat("Account", "<", "anchor_spl", "::", "token", "::", "TokenAccount", ">", ","); keep(); continue; }
+        if (n === "vault") { eat("UncheckedAccount", ","); keep(); continue; }
         if (peek() === "Signer") { eat("Signer", ","); if (tb.signer) fail("one signer"); tb.signer = n; continue; }
         eat("Account", "<"); const frame = id(); eat(">", ",");
         const names = attrs.map((a) => a[0]);
@@ -213,6 +229,9 @@ export function parseCode(text, v) {
   for (const fn of tree.fns) {
     const tb = tables[pascal(fn.name)];
     if (!tb) throw new Error(`no cap_table ${pascal(fn.name)}`);
+    const wanted = fixedAccounts(fn).map(([attr, decl]) => tokenize(`${attr} ${decl}`).join(" "));
+    const off = FIXED.find((n) => { const of = (xs) => xs.filter((x) => new RegExp(`(^|\\] )${n} [:,]`).test(x)).join("\n"); return of(tb.fixed) !== of(wanted); });
+    if (off) throw new Error(`${fn.name} must declare ${off} exactly as a money move needs it`);
     fn.signer = tb.signer;
     fn.accounts = tb.accounts.map(({ _hasOne, ...a }) => { if (_hasOne && _hasOne !== fn.signer) throw new Error(`has_one = ${_hasOne} is not the signer`); return a; });
     fn.steps = fn.steps.map(({ _auth, ...s }) => { if (s.op === "in" && _auth !== fn.signer) throw new Error("money in must be signed by the signer"); return s.op === "in" || s.op === "out" ? { op: s.op, arg: s.arg } : s; });
