@@ -17,7 +17,7 @@ const slim = (r) => {
   const base = { date: r.date, commit: r.commit, mode: r.mode, summary: r.summary ?? null };
   switch (r.suite) {
     case "exploits": return { ...base, cases: r.cases.map(({ exploit, lost, expected, refused, matched }) => ({ exploit, lost, expected, refused, matched })), comparators: r.comparators };
-    case "roundtrip": return { ...base, views: r.views.map(({ view, programs, lossless }) => ({ view, programs, lossless })) };
+    case "roundtrip": return { ...base, views: r.views.map(({ view, programs, lossless }) => ({ view, programs, lossless })), checker: r.checker ? { good: r.checker.good.map(({ tree, passes }) => ({ tree, passes })), bad: r.checker.bad.map(({ tree, property, expect, why, refused, codes, matched }) => ({ tree, property, expect, why, refused, codes, matched })) } : null };
     case "speed": return { ...base, check: r.check, sourceSize: r.sourceSize, unmeasured: r.unmeasured };
     case "targets": return { ...base, rules: r.rules, solanaProgram: r.solanaProgram };
     case "tools": return { ...base, tools: r.tools };

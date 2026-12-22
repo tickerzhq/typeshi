@@ -36,7 +36,10 @@ function NotRun({ what, needs }: { what: string; needs: string }) {
 const yes = (b: unknown) => (b ? "yes" : "no");
 
 const ex = S.exploits as (Run & { cases: { exploit: string; lost: string; expected: string; refused: boolean; matched: boolean }[]; comparators: { lang: string; status: string; reason: string }[] }) | null;
-const rt = S.roundtrip as (Run & { views: { view: string; programs: number; lossless: boolean }[] }) | null;
+const rt = S.roundtrip as (Run & {
+  views: { view: string; programs: number; lossless: boolean }[];
+  checker?: { good: { tree: string; passes: boolean }[]; bad: { tree: string; property: string; expect: string; why: string; refused: boolean; codes: string[]; matched: boolean }[] } | null;
+}) | null;
 const sp = S.speed as (Run & { check: { target: string; runs: number; medianMs: number }[]; sourceSize: { note: string; rows: { example: string; shiTokens: number; rustTokens: number; tokenRatio: number }[] }; unmeasured: { metric: string; reason: string }[] }) | null;
 const tg = S.targets as (Run & { rules: { source: string; outputs: Record<string, number | null>; produced: number; total: number }[] }) | null;
 const tl = S.tools as (Run & { tools: { lang: string; present: boolean; version: string | null; binary?: string; source?: string }[] }) | null;
@@ -72,16 +75,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-type Score = typeof pilot.outputs.A;
-function Scores({ rows }: { rows: [string, Score][] }) {
+type Score = { correct: number; total: number; tokens: number; perThousand: number };
+function Scores({ rows }: { rows: [React.ReactNode, Score][] }) {
   return (
     <div className={s.scroll}>
       <table className={s.table}>
-        <thead><tr><th>View</th><th>Exact</th><th>Tokens</th><th>Exact / 1k</th></tr></thead>
+        <thead><tr><th>view</th><th className={s.num}>exact</th><th className={s.num}>tokens</th><th className={`${s.num} ${s.wide}`}>per 1k tokens</th></tr></thead>
         <tbody>{rows.map(([label, score]) => (
-          <tr key={label}>
-            <th scope="row">{label}</th><td>{score.correct}/{score.total}</td>
-            <td>{score.tokens.toLocaleString("en-US")}</td><td>{score.perThousand.toFixed(2)}</td>
+          <tr key={String(score.tokens)}>
+            <th scope="row">{label}</th><td className={s.num}>{score.correct}/{score.total}</td>
+            <td className={s.num}>{score.tokens.toLocaleString("en-US")}</td><td className={`${s.num} ${s.wide}`}>{score.perThousand.toFixed(2)}</td>
           </tr>
         ))}</tbody>
       </table>
@@ -91,19 +94,21 @@ function Scores({ rows }: { rows: [string, Score][] }) {
 
 export function Pilot() {
   const { A, B, C } = pilot.outputs;
-  const { D, E, F } = followup.outputs;
+  const g = B.gate;
   return (
     <section aria-labelledby="evolution" className={s.section}>
       <h2 id="evolution" className={s.h2}>Can a language improve itself?</h2>
-      <p className={s.stamp}>Codex pilot · Dec 13, 2026 · <a href={`${EVIDENCE}/syntax`}>Prompts, replies and grader</a></p>
-      <p>We tested 128 syntax mutations on six examples. The search kept shorter versions only when all six translated back exactly. Then three fresh Codex sessions each wrote the same {B.total} new programs in a different view.</p>
-      <Scores rows={[["Original code", A], [B.view, B], ["English", C]]} />
-      <p><strong>{((1 - B.tokens / A.tokens) * 100).toFixed(1)}% fewer tokens, same accuracy.</strong> All three sessions missed the same {B.misses.length} programs. They wrote digits where the parser expected the names <code>one</code> and <code>zero</code>.</p>
-      <h3 className={s.h3}>What changed with feedback?</h3>
-      <p>A script detected that pattern and added one instruction to preserve those names. Three more sessions tried {E.total} fresh tasks. Half tested that mistake. The grader stayed the same.</p>
-      <Scores rows={[[D.view, D], [E.view + " + hint", E], ["Original + hint", F]]} />
-      <p>Both grammars reached {E.correct}/{E.total} with the hint. The selected grammar used {F.tokens - E.tokens} fewer tokens. <a href="/#views">Try {E.view} with Change syntax.</a></p>
-      <p className={s.note}>One batch per session. Exact means the entire parsed program matched. Tokens count the visible task and reply using <code>o200k_base</code>. This small grammar test measures neither billed usage nor general coding ability.</p>
+      <p className={s.stamp}>Agent pilot · Dec 14, 2026 · <a href={`${EVIDENCE}/syntax`}>Prompts, replies and grader</a></p>
+      <p>The search made 128 random draws from the keywords and layout the compiler accepts, and all 128 passed the gate. To pass, six money programs had to read back to the same tree, and <code>typeshi check</code> had to pass the {g.sound} sound ones and refuse all {g.broken} broken ones with the code for what each breaks. The cheapest draw changed one thing: a record&apos;s fields go on one line. Then three fresh agent sessions each wrote the same {B.total} new programs: A in original typeshi, B in that cheapest layout, C in English.</p>
+      <Scores rows={[["A · Original typeshi", A], [<>B · <code>{B.view}</code></>, B], ["C · English", C]]} />
+      <p><strong>{((1 - B.tokens / A.tokens) * 100).toFixed(1)}% fewer tokens, same accuracy.</strong> Every typeshi answer had to parse to the exact program and pass <code>typeshi check</code>: A passed {A.compiles}/{A.total} and B {B.compiles}/{B.total}. Inside what the compiler accepts there is little to trim. Structured English used {((1 - C.tokens / A.tokens) * 100).toFixed(0)}% fewer tokens than typeshi, but <code>typeshi check</code> does not read it.</p>
+      {followup.misses.length === 0
+        ? <p><code>{B.view}</code> missed no programs, so the follow-up, which turns the compiler&apos;s messages on B&apos;s misses into one instruction for a fresh batch, had nothing to run.</p>
+        : <>
+          <h3 className={s.h3}>What changed with feedback?</h3>
+          <p>The follow-up turns the compiler&apos;s and parser&apos;s messages on B&apos;s misses into one instruction for a fresh batch. <code>{B.view}</code> missed {followup.misses.length} programs.</p>
+        </>}
+      <p className={s.note}>One batch per session, the first reply saved. Exact means the entire parsed program matched and, for typeshi, the compiler passed it. Per 1k tokens is exact programs per thousand tokens. Tokens count the visible task and reply using <code>o200k_base</code>. This small grammar test measures neither billed usage nor general coding ability.</p>
     </section>
   );
 }
@@ -195,13 +200,29 @@ export function Views() {
       {rt ? (
         <>
           <Stamp run={rt} />
-          <p>One typed tree, three ways to read it. A view ships only if every program reads back to the same tree.</p>
+          <p>One money tree, three ways to read it: typeshi, English and JSON. A view ships only if every program, sound or broken, reads back to the same tree. A typeshi view also has to agree with the compiler.</p>
           <div className={s.scroll}>
             <table className={s.table}>
-              <thead><tr><th>view</th><th>programs</th><th>lossless</th></tr></thead>
-              <tbody>{rt.views.map((v) => <tr key={v.view}><td><code>{v.view}</code></td><td>{v.programs}</td><td>{yes(v.lossless)}</td></tr>)}</tbody>
+              <thead><tr><th>view</th><th className={s.num}>programs</th><th>lossless</th></tr></thead>
+              <tbody>{rt.views.map((v) => <tr key={v.view}><td><code>{v.view}</code></td><td className={s.num}>{v.programs}</td><td>{yes(v.lossless)}</td></tr>)}</tbody>
             </table>
           </div>
+          {rt.checker && (
+            <>
+              <p>
+                {rt.checker.good.filter((g) => g.passes).length} of {rt.checker.good.length} sound programs pass <code>typeshi check</code>;{" "}
+                {rt.checker.bad.filter((b) => b.matched).length} of {rt.checker.bad.length} broken ones are refused with the check for what they break.
+              </p>
+              <div className={s.scroll}>
+                <table className={s.table}>
+                  <thead><tr><th>refused with</th><th>program</th></tr></thead>
+                  <tbody>{rt.checker.bad.map((b) => (
+                    <tr key={b.tree}><td>{b.matched ? <code>{b.expect}</code> : b.refused ? `${b.codes.join(", ")}, not ${b.expect}` : `nothing, expected ${b.expect}`}<br />{b.property}</td><td><code>{b.tree}</code><br />{b.why}</td></tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            </>
+          )}
         </>
       ) : <NotRun what="The round-trip run" needs="a clean run of node bench/run.mjs roundtrip" />}
     </section>
@@ -283,15 +304,17 @@ export function Models() {
       {vf ? (<><Stamp run={vf} /><p>{JSON.stringify(vf.summary)}</p></>) : <NotRun what="AlgoVeri and VerifyThisBench have no published TypeShi pass rate. The VerifyThisBench adapter currently counts input rows." needs="a model key, pinned verifiers and a complete benchmark adapter" />}
       <h3 className={s.h3}>Live syntax benchmark</h3>
       <p>
-        The <a href={`${REPO}/blob/main/bench/evolve/evolve.mjs`}>algorithm</a> mutates the grammar.
-        Every example must translate back to the same program. Then an agent tries each task in both
+        The <a href={`${REPO}/blob/main/bench/evolve/evolve.mjs`}>algorithm</a> mutates the grammar,
+        using only keywords and layout the compiler accepts. Every example must translate back to the same
+        program, and <code>typeshi check</code> must pass the sound ones and refuse the broken ones with the
+        expected code. Then an agent tries each task in both
         the old and new syntax. Only an exact match counts. A variant wins if it produces more correct
         programs per 1,000 tokens across prompts and replies.
       </p>
       {ev ? (<><Stamp run={ev} /><p>{JSON.stringify(ev.summary)}</p></>) : (
         <p className={s.notrun}>
           <strong>Unmeasured.</strong> The original <a href={`${REPO}/tree/main/bench/generations`}>three generations</a> ran
-          without a model. The separate <a href="#evolution">Codex pilot</a> uses saved batches and a public tokenizer.
+          without a model. The separate <a href="#evolution">agent pilot</a> uses saved batches and a public tokenizer.
         </p>
       )}
     </section>

@@ -30,7 +30,7 @@ Give two populations four signals with no assigned meanings. Evolve them apart. 
 
 - **In production** · Tickerz uses typeshi counters for jobs, unemployment, inflation and city records. [Reproduce 44 monthly readings](site/public/recount/economy.json) from the Bureau of Labor Statistics. [Replay 1,292 filings](https://typeshi.tickerz.com/#recount) from New Orleans and remove one to see which day breaks.
 - **Beyond code** · In [20 runs](site/scripts/translate.test.mjs), partners reproduced 1,258 of 1,280 unseen light patterns. Strangers matched 84 of 24,320 across 380 pairings. Four selected translations brought that to 23,902. Four randomly sampled translations scored 4,978 on the fixed shuffle. This tests one fixed eight-bit task.
-- **In the lab** · [Six Codex sessions](https://typeshi.tickerz.com/scoreboard#evolution) tested an experimental grammar. A hint generated from earlier errors lifted exact matches from 6/12 to 12/12 on a fresh batch. With the hint, both grammars scored 12/12 and the selected syntax used 155 fewer visible tokens.
+- **In the lab** · [Three agent sessions](https://typeshi.tickerz.com/scoreboard#evolution) each wrote the same 12 new programs, all exactly. A layout found by search, with a record’s fields on one line, used 1.2% fewer tokens than the original typeshi. Structured English used 41% fewer than typeshi, but `typeshi check` does not read it.
 - **On the web** · [Five `.shi` files](site/web/) define the site’s routes, navigation and page composition. Next.js and React render them.
 
 ## Run it locally

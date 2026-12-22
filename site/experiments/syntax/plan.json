@@ -1,113 +1,135 @@
 {
   "seed": 417,
   "train": 6,
+  "broken": 7,
   "heldOut": 12,
+  "checker": "site/public/typeshi.wasm",
   "steps": [
     {
       "generation": 1,
-      "prior": 859,
-      "passed": 16,
-      "cost": 828,
-      "selected": "code/g12"
+      "prior": 4232,
+      "tried": 16,
+      "passedGate": 16,
+      "cost": 4214,
+      "selected": "code/pilot4"
     },
     {
       "generation": 2,
-      "prior": 828,
-      "passed": 16,
-      "cost": 798,
-      "selected": "code/g21"
+      "prior": 4214,
+      "tried": 16,
+      "passedGate": 16,
+      "cost": 4184,
+      "selected": "code/pilot19"
     },
     {
       "generation": 3,
-      "prior": 798,
-      "passed": 16,
-      "cost": 788,
-      "selected": "code/g37"
+      "prior": 4184,
+      "tried": 16,
+      "passedGate": 16,
+      "cost": 4184,
+      "selected": "code/pilot19"
     },
     {
       "generation": 4,
-      "prior": 788,
-      "passed": 16,
-      "cost": 788,
-      "selected": "code/g37"
+      "prior": 4184,
+      "tried": 16,
+      "passedGate": 16,
+      "cost": 4184,
+      "selected": "code/pilot19"
     },
     {
       "generation": 5,
-      "prior": 788,
-      "passed": 16,
-      "cost": 788,
-      "selected": "code/g37"
+      "prior": 4184,
+      "tried": 16,
+      "passedGate": 16,
+      "cost": 4184,
+      "selected": "code/pilot19"
     },
     {
       "generation": 6,
-      "prior": 788,
-      "passed": 16,
-      "cost": 782,
-      "selected": "code/g84"
+      "prior": 4184,
+      "tried": 16,
+      "passedGate": 16,
+      "cost": 4184,
+      "selected": "code/pilot19"
     },
     {
       "generation": 7,
-      "prior": 782,
-      "passed": 16,
-      "cost": 782,
-      "selected": "code/g84"
+      "prior": 4184,
+      "tried": 16,
+      "passedGate": 16,
+      "cost": 4184,
+      "selected": "code/pilot19"
     },
     {
       "generation": 8,
-      "prior": 782,
-      "passed": 16,
-      "cost": 782,
-      "selected": "code/g84"
+      "prior": 4184,
+      "tried": 16,
+      "passedGate": 16,
+      "cost": 4184,
+      "selected": "code/pilot19"
     }
   ],
   "views": {
     "A": {
       "id": "code/v0",
       "kind": "code",
-      "t": {
-        "program": "stealth_launch {name}",
-        "frame": "frame {name} {fields}",
-        "fn": "lock_in fn {name}({params})",
-        "fnSigned": "lock_in fn {name}({params}) ser {signer}",
-        "add": "number_go_up {target} {arg}",
-        "sub": "number_go_down {target} {arg}",
-        "set": "mark_to_market {target} {arg}"
+      "kw": {
+        "frame": "frame",
+        "ret": "W",
+        "add": "number_go_up"
       },
-      "item": "{n}:{t}",
-      "sep": ", ",
-      "indent": "  "
+      "lay": {
+        "indent": 4,
+        "inlineFields": false,
+        "blank": true,
+        "signerFirst": false,
+        "cuz": false
+      }
     },
     "B": {
-      "id": "code/g84",
+      "id": "code/pilot19",
       "kind": "code",
-      "t": {
-        "program": "{name}:",
-        "frame": "frame {name} {fields}",
-        "fn": "fn {name}({params})",
-        "fnSigned": "{name}({params}) signed {signer}",
-        "add": "add {target} {arg}",
-        "sub": "sub {target} {arg}",
-        "set": "{target} = {arg}"
+      "kw": {
+        "frame": "frame",
+        "ret": "W",
+        "add": "number_go_up"
       },
-      "item": "{t} {n}",
-      "sep": ", ",
-      "indent": "  "
+      "lay": {
+        "indent": 4,
+        "inlineFields": true,
+        "blank": true,
+        "signerFirst": false,
+        "cuz": false
+      }
     },
     "C": {
       "id": "english/v0",
       "kind": "english",
       "t": {
         "program": "Program {name}.",
+        "ticker": "{name} is money with {decimals} decimals.",
+        "price": "{name} is a price with {decimals} decimals of {quote} per {base}.",
         "frame": "Record {name} holds {fields}.",
+        "iou": "{frame}.{field} is money owed to the program.",
         "fn": "Function {name} takes {params}.",
         "fnSigned": "Function {name}, signed by {signer}, takes {params}.",
+        "mints": "It mints on purpose.",
+        "writeTied": "It writes {name}, a {frame} its signer owns.",
+        "writePublic": "It writes {name}, a {frame} anyone may write.",
+        "writeOpen": "It writes {name}, a {frame} nobody is checked against.",
+        "read": "It reads {name}, a {frame}.",
+        "in": "{arg} comes in from the signer.",
+        "out": "{arg} goes out of the vault.",
         "add": "Then add {arg} to {target}.",
         "sub": "Then subtract {arg} from {target}.",
-        "set": "Then set {target} to {arg}."
+        "set": "Then set {target} to {arg}.",
+        "within": "Check {arg} is covered by {target} at {price} over ten to the {shift}."
       },
       "item": "{n} as {t}",
       "sep": " and ",
-      "indent": "  "
+      "indent": "  ",
+      "none": "nothing"
     }
   }
 }

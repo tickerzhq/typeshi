@@ -508,38 +508,44 @@ const allowance = (() => {
   return { src, cap: cap.trim(), error: error.rendered.split("\n")[0] };
 })();
 
-// Show a small example from the language experiments, using their actual renderers and parsers.
-// These views are benchmark syntax, separate from the .shi syntax accepted by the playground.
+// Show the homepage example in three views, using the benchmark's own renderers and parsers. The code view is
+// real typeshi: it must pass the same wasm compiler the playground loads.
 const treeModule = join(repo, "bench/evolve/tree.mjs");
-const { BASE, CORPUS, render, renderMachine, parse, parseMachine, roundTrips, same } = await import(treeModule);
-const program = CORPUS.find((p) => p.name === "vault");
+const { BASE, DEMO, renderAny, parseAny, same } = await import(treeModule);
+const { lossless } = await import(join(repo, "bench/evolve/evolve.mjs"));
+const { wasmCheck } = await import(join(site, "experiments/compiler.mjs"));
 const views = {
-  english: render(program, BASE.english),
-  code: render(program, BASE.code),
-  machine: renderMachine(program, BASE.machine),
+  english: renderAny(DEMO, BASE.english),
+  code: renderAny(DEMO, BASE.code),
+  machine: renderAny(DEMO, BASE.machine),
 };
 for (const [name, text] of Object.entries(views)) {
-  const decoded = name === "machine" ? parseMachine(text, BASE.machine) : parse(text, BASE[name]);
-  if (!same(decoded, program)) throw new Error(`sync: the ${name} view changed the vault program`);
+  if (!same(parseAny(text, BASE[name]), DEMO)) throw new Error(`sync: the ${name} view changed the vault program`);
+}
+{
+  const r = wasmCheck(views.code);
+  if (!r.ok) throw new Error(`sync: typeshi check refuses the homepage vault: ${r.out}`);
 }
 
-// One distinct code mutation per recorded dry generation. Replay each grammar on the full
-// benchmark corpus at build time. No model ran, so these are examples, not winners.
-const syntaxTrials = ["code/g3", "code/g10", "code/g21"].map((id, i) => {
-  const log = JSON.parse(read(`bench/generations/gen-00${i + 1}.json`));
+// Code mutations recorded in the dry generations. A grammar reaches the homepage only through the gate: it
+// reads every benchmark program back to the same tree, and the compiler passes every sound program and
+// refuses every broken one with the expected code. No model ran, so these are examples, not winners.
+const gated = (v) => lossless(v, wasmCheck).ok;
+const syntaxTrials = [["code/g1", 1], ["code/g10", 2], ["code/g12", 2]].map(([id, gen]) => {
+  const log = JSON.parse(read(`bench/generations/gen-00${gen}.json`));
   const trial = log.views.code.candidates.find((candidate) => candidate.id === id);
-  if (!trial?.roundTrip || !roundTrips(trial.template, CORPUS).ok || trial.template.id !== id)
-    throw new Error(`sync: invalid syntax trial ${id}`);
+  if (!trial?.roundTrip || trial.template.id !== id || !gated(trial.template))
+    throw new Error(`sync: syntax trial ${id} does not pass the gate`);
   return trial.template;
 });
-// Only feature the independently scored pilot grammar if it clears the frozen comparison.
+// Only feature the independently scored pilot grammar if it clears the frozen comparison and the gate.
 // This affects the website demo. It cannot change the compiler or the benchmark baseline.
 const plan = JSON.parse(read("site/experiments/syntax/plan.json"));
 const pilot = JSON.parse(read("site/src/app/scoreboard/pilot.json"));
 const { A: baseline, B: candidate } = pilot.outputs;
-if (pilot.pilotPass && candidate.roundTrip && candidate.correct >= baseline.correct &&
+if (pilot.pilotPass && candidate.gate.ok && candidate.correct >= baseline.correct &&
     candidate.correct * baseline.tokens > baseline.correct * candidate.tokens) {
-  if (candidate.view !== plan.views.B.id || !roundTrips(plan.views.B, CORPUS).ok)
+  if (candidate.view !== plan.views.B.id || !gated(plan.views.B))
     throw new Error("sync: pilot grammar and score disagree");
   syntaxTrials.unshift(plan.views.B);
 }

@@ -162,7 +162,7 @@ test("the home checks an edited index rule and shows the compiler’s real outpu
   const hero = page.locator("section[aria-labelledby=hero-h]");
   await expect(hero).toContainText("A language AIs build, check and pass on");
   await expect(page.locator("#language").getByRole("link", { name: "Run the experiment" })).toHaveAttribute("href", "/lab");
-  await expect(page.locator("#language").getByRole("link", { name: "Codex syntax results" })).toHaveAttribute("href", "/scoreboard#evolution");
+  await expect(page.locator("#language").getByRole("link", { name: "Syntax pilot results" })).toHaveAttribute("href", "/scoreboard#evolution");
   const tabs = page.getByRole("tablist", { name: "what the compiler does" });
   const panel = (name: string) => tabs.locator("..").getByRole("tabpanel", { name });
   await tabs.getByRole("tab", { name: "Rules" }).click();

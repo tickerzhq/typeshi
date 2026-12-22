@@ -1,0 +1,29 @@
+{
+  "suite": "targets",
+  "date": "2026-12-09T20:38:34.912Z",
+  "commit": "acfa9e869dd0da083840f7de3b7b36ab49bd366a",
+  "dirty": false,
+  "node": "v22.23.5",
+  "mode": "real",
+  "rules": [
+    {
+      "source": "rules/layoffs.shi",
+      "outputs": {
+        "text": 533,
+        "json": 427,
+        "hash": 1,
+        "bindings": 101,
+        "code-hash": 1,
+        "ts": 2731,
+        "anchor": 2330,
+        "manifest": 187
+      },
+      "produced": 8,
+      "total": 8
+    }
+  ],
+  "solanaProgram": {
+    "source": "examples/trenches/programs/vault/src/lib.shi",
+    "rustExpanded": true
+  }
+}
