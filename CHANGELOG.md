@@ -4,6 +4,14 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Vintages
+
+- `vintage first_published;`, `vintage as_of "2026-12-31";` or `vintage latest;` in a `no_cap` rule says which version of a revised number it uses. It is in the rule's JSON and hash. Rules without the line compile to the same bytes and keep their hash.
+- [`SHI010`](docs/checks/SHI010.md) refuses a market on a number that can still change: `vintage latest`, or no `vintage` in a rule that applies from 2026-12-23. Earlier rules get a note from `typeshi rule`.
+- `typeshi count` and the generated TypeScript counter read dated copies of the source for these rules, never open one recorded after the `as_of` day, and name the copy each number came from. The settlement program settles on the final print and passes over corrections.
+- `lean/Vintage.lean` proves that later copies cannot change either answer a market may settle on. `--emit lean` covers a BLS rule with a vintage.
+- `examples/vintage`: on the Bureau of Labor Statistics' own answers, September 2026 is 29,000 jobs as first published and 3,000 as it stood on 2026-12-13.
+
 ### Plain dialect
 
 - Every keyword has a plain form: `program`, `account`, `accounts`, `unit`, `price`, `instruction fn`, `transfer!`, `require!`, `get!`, `set!`, `add!`, `#[mints]`, `#[owed]`, and Rust's own `if`, `else`, `>`, `Result<()>`, `Ok(())`. Slang and plain words compile to the same Rust and can share a file.

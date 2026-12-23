@@ -53,8 +53,64 @@ typeshi count rules/jobs.shi tests/fixtures/rules/bls-2026-12-13.json --since 20
 
 The input is a [Bureau of Labor Statistics public API](https://www.bls.gov/developers/) response.
 The output uses the first date of each month and integer values in the rule’s precision.
-A recount describes that copy of the source. Later revisions can change the readings.
+A recount describes that copy of the source. Later revisions can change the readings, so a new rule a
+market settles on names the version it means: [Which version of the number](#which-version-of-the-number).
 A feed still needs a signed final report.
+
+## Which version of the number
+
+A publisher revises its past, so one month has several numbers. `vintage` says which one a rule uses:
+
+| statement | the number | final |
+|---|---|---|
+| `vintage first_published;` | from the first dated copy of the source where its period is the newest one counted | once that copy exists |
+| `vintage as_of "YYYY-MM-DD";` | from the newest copy recorded on or before that day (UTC) | once the day is over |
+| `vintage latest;` | from the newest copy there is | never, so [SHI010](checks/SHI010.md) refuses it in a rule a market settles on |
+
+A rule that applies from 2026-12-23 or later and has a `settle on` line must name one of the first two.
+Earlier rules keep their text and their hash, and `typeshi rule` prints a note for them.
+
+The vintage is in the rule's JSON (`vintage`) and in `revision_policy`, so it is in the rule hash. A rule
+without the line compiles to the same bytes as before.
+
+[`examples/vintage`](../examples/vintage) asks one question of the Bureau of Labor Statistics' own answers,
+read on 2026-10-05 and 2026-12-13: were more than 25,000 jobs added in September 2026?
+
+```sh
+$ typeshi count examples/vintage/jobs_first.shi examples/vintage/releases --today 2026-12-23
+2026-09-01 29000 recorded 2026-10-05
+2026-11-01 -6000 recorded 2026-12-13
+$ typeshi count examples/vintage/jobs_as_of.shi examples/vintage/releases --since 2026-09-01 --today 2026-12-23
+2026-09-01 3000 recorded 2026-12-13
+2026-10-01 144000 recorded 2026-12-13
+2026-11-01 -6000 recorded 2026-12-13
+```
+
+Yes under the first rule, no under the second. The first rule leaves October out because neither copy is
+from October's own release. It does not pass the revised 144,000 off as the first number, which was 165,000.
+`tests/vintage.rs` settles October both ways from the daily proofs that recorded each number.
+
+How the counters enforce it:
+
+- They take dated copies of the source, not one file. `typeshi count` reads a folder whose file names start
+  with the day each copy was recorded (`2026-10-05.json`). The TypeScript `count` takes
+  `[{ recorded, text }]`. Its one-file reader is not exported. Two copies with one day, or a day that does
+  not exist, are refused.
+- Each copy is counted as if on the day it was recorded, so a period still open that day is not read from it.
+- For `as_of`, a copy recorded after the day is never opened. Every reading names the day of its copy.
+- The settlement program settles on the final print and passes over corrections, so the answer does not
+  depend on when `settle` runs. For `as_of` the print must also be published after the day is over. Each
+  vintage gets a program of its own name and address.
+
+`lean/Vintage.lean` proves the choice for any copies: `as_of` never reads one recorded after the day
+(`asOf_never_after`), copies recorded later do not change its answer (`asOf_ignores_later`), and they can
+add a period to the numbers as first published but not change one (`firstPublished_only_grows`).
+For a BLS rule `--emit lean` writes the copies, the later ones too, and checks every reading and the day it
+came from (`replays/jobs_first.lean`, `replays/jobs_as_of.lean`).
+
+What the rule cannot know: whether a copy was really recorded on the day it carries, and whether the source
+revised a number before the first copy was kept. Keep a copy on each release day and timestamp it.
+An oracle feed holds one rule hash, so two vintages of one ticker need two feeds.
 
 ## Lean replay for daily row counts
 
@@ -154,7 +210,7 @@ no_cap LAYOFFS {
 ## Statements
 
 Every statement ends with `;` or a `{ ... }` block. Each is said once. All are required except
-`settle`.
+`vintage` and `settle`.
 
 | statement | means | in the JSON |
 |---|---|---|
@@ -176,6 +232,7 @@ Every statement ends with `;` or a `{ ... }` block. Each is said once. All are r
 | `no rounding;` | the sum is not rounded beyond the decimals | `precision` |
 | `still_filling N;` | the newest N closed periods are left out as still filling in | `trailing_partial` |
 | `close { lands about N days after "who"; open until all N in; never lands => void; corrections append; }` (use `lands about 1 day after` for one day. A rule that counts rows writes `open until the day is over;`, or the week, or the month) | when the data lands, when a period is complete, what happens if it never lands, how corrections work | `revision_policy` |
+| `vintage first_published;` / `vintage as_of "YYYY-MM-DD";` / `vintage latest;` | which version of a number the source revises: [Which version of the number](#which-version-of-the-number). Needed with `settle on` in a rule that applies from 2026-12-23 | `vintage` and `revision_policy` when declared |
 | `settle on solana "<oracle program>" when final;` | a market settles on the oracle's feed for this ticker, on a final or corrected print. SHI009 refuses this statement unless the rule has clean rights and reference grade | `settleable` is true when rights are clean and grade is reference |
 
 ## What the counter does
@@ -239,7 +296,8 @@ program address and owned by the oracle program, and settles only when:
 
 - the feed's rule hash, version, decimals and cadence are this rule's;
 - the feed is settleable grade;
-- the newest print for the period is final or corrected, not provisional.
+- the newest print for the period is final or corrected, not provisional. A rule with a `vintage` settles
+  only on the final print, never on a correction.
 
 So a market written against rule version 1 never settles on version 2: the rule a contract was
 written against is the rule it settles on. The program's own tests build feed bytes and check all
@@ -257,6 +315,7 @@ $T rule rules/layoffs.shi --emit json > rules/layoffs/rule.json
 $T rule rules/layoffs.shi --emit ts > rules/layoffs/count.ts
 $T rule rules/layoffs.shi --emit anchor > examples/trenches/programs/layoffs_settle/src/lib.rs
 $T rule rules/layoffs.shi --emit manifest > examples/trenches/programs/layoffs_settle/Cargo.toml
+scripts/vintage-example.sh   # everything written from examples/vintage/*.shi
 ```
 
 ## The paper record's rules

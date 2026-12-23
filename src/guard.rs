@@ -133,6 +133,11 @@ pub const CHECKS: &[Check] = &[
         title: "a counting rule whose words and code disagree",
         doc: include_str!("../docs/checks/SHI009.md"),
     },
+    Check {
+        code: "SHI010",
+        title: "a market that settles on a number that can still change",
+        doc: include_str!("../docs/checks/SHI010.md"),
+    },
 ];
 
 /// The check with this code, any case (`shi001` works).

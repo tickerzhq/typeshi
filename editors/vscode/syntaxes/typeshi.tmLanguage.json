@@ -185,6 +185,20 @@
           }
         },
         {
+          "match": "\\b(vintage)\\s+(?:(first_published|latest)(?=\\s*;)|(as_of)(?=\\s+\"))",
+          "captures": {
+            "1": {
+              "name": "keyword.control.rule.typeshi"
+            },
+            "2": {
+              "name": "constant.language.rule.typeshi"
+            },
+            "3": {
+              "name": "constant.language.rule.typeshi"
+            }
+          }
+        },
+        {
           "match": "\\b(pocket_money|allowance)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
