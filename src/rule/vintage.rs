@@ -2,9 +2,9 @@
 //!
 //! A source that revises its past publishes many versions of one number. A rule that names a
 //! `vintage` is counted over dated copies of the source, and the counters pick the copy: the first
-//! one a period is new in, the newest one recorded by a day, or the newest there is. The last can
-//! always change, so no market may settle on it. `lean/Vintage.lean` proves that a copy recorded
-//! later never changes the first two.
+//! one a period is new in, the one recorded on a day, or the newest there is. The last can always
+//! change, so no market may settle on it. `lean/Vintage.lean` proves that a copy recorded later
+//! never changes the first two.
 
 use super::{count_copy, days_from_civil, is_date, json_string, Json, Rule};
 use std::collections::BTreeMap;
@@ -15,9 +15,10 @@ pub const VINTAGE_REQUIRED_FROM: &str = "2026-12-23";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Vintage {
-    /// The number in the first copy where its period is the newest one counted.
+    /// The number in the first copy where its period is the newest one any copy has counted so far.
     FirstPublished,
-    /// The number as the source stood at the end of this UTC day.
+    /// The number in the copy recorded on this UTC day. An older copy can't stand in for a missing
+    /// one: nothing would show what the source changed in between.
     AsOf(String),
     /// The number in the newest copy. It never becomes final.
     Latest,
@@ -74,28 +75,76 @@ impl Vintage {
         }
     }
 
+    /// Whether the counters open a copy recorded on this day. A copy they do not open can hold anything.
+    pub fn reads(&self, recorded: &str, today: &str) -> bool {
+        match self {
+            Self::AsOf(day) => recorded == day && day.as_str() < today,
+            Self::FirstPublished | Self::Latest => recorded <= today,
+        }
+    }
+
+    /// Why the sentence after `counts` and the `vintage` line can't both be true: what is wrong, and the fix.
+    pub(super) fn disagrees(&self, sentence: &str) -> Option<(&'static str, String)> {
+        let says = |x: &str| sentence.contains(x);
+        let days = || (0..sentence.len()).filter_map(|i| sentence.get(i..i + 10).filter(|d| is_date(d)));
+        match self {
+            Self::FirstPublished if !says("first published") => Some((
+                "the code reads the number as first published, the rule never says so.",
+                "end the sentence with `as first published`".into(),
+            )),
+            Self::FirstPublished if says("revis") || says("latest") => Some((
+                "the code reads the number as first published, the rule also speaks of a later one.",
+                "say only `as first published`: the rule's revision policy already says what a revision does".into(),
+            )),
+            Self::AsOf(_) | Self::Latest if says("first published") => Some((
+                "the rule says first published, the code reads another version.",
+                "change the sentence, or write `vintage first_published;`".into(),
+            )),
+            Self::AsOf(day) if !says(day) || days().any(|d| d != day) || says("latest") => Some((
+                "the code reads the number as it stood on one day, the rule doesn't name that day and only that day.",
+                format!("end the sentence with `as it stood on {day}`, and name no other day"),
+            )),
+            Self::Latest if days().next().is_some() => Some((
+                "the code reads the latest number, the rule names a day.",
+                "take the day out of the sentence, or write `vintage as_of` with it".into(),
+            )),
+            _ => None,
+        }
+    }
+
     /// What the counters do, in words, for a period called `p`.
     pub(super) fn words(&self, p: &str) -> String {
         match self {
-            Self::FirstPublished => format!("The number is the one first published: the {p} is read from the first dated copy of the source where it is the newest {p} counted. A later revision never changes it. A {p} with no such copy is not counted."),
-            Self::AsOf(day) => format!("The number is the one the source showed at the end of {day} (UTC): every {p} is read from the newest copy recorded by then. A copy recorded after that day is never used, and nothing is counted until the day is over."),
+            Self::FirstPublished => format!("The number is the one first published: the {p} is read from the first dated copy kept of the source where it is newer than every {p} counted before. A later revision never changes it. A {p} with no such copy is not counted."),
+            Self::AsOf(day) => format!("The number is the one in the copy of the source recorded on {day} (UTC), and every {p} is read from that copy alone. A change the source made after the copy was taken is not in it. Nothing is counted until the day is over, or when no copy was recorded on it."),
             Self::Latest => format!("The number is the one in the newest copy of the source, so any {p} can change with the next copy. No market may settle on it."),
         }
     }
 }
 
-/// The dated copies a rule may read on `today`, oldest first. Each needs its own real day.
-fn dated<'a>(copies: &'a [Copy], today: &str) -> Result<Vec<&'a Copy>, String> {
+fn real_day(s: &str) -> bool {
+    is_date(s) && days_from_civil(s).is_some()
+}
+
+/// The dated copies a rule reads on `today`, oldest first. Each needs its own real day. For `as_of`
+/// that is the day's own copy, and the others are not looked at.
+pub(crate) fn dated<'a>(v: &Vintage, copies: &'a [Copy], today: &str) -> Result<Vec<&'a Copy>, String> {
+    if !real_day(today) {
+        return Err("bad_today".into());
+    }
+    if !matches!(v, Vintage::AsOf(_)) && copies.iter().any(|c| !real_day(&c.recorded)) {
+        return Err("bad_recorded_day".into());
+    }
     let mut by_day = BTreeMap::new();
-    for c in copies {
-        if !is_date(&c.recorded) || days_from_civil(&c.recorded).is_none() {
-            return Err("bad_recorded_day".into());
-        }
+    for c in copies.iter().filter(|c| v.reads(&c.recorded, today)) {
         if by_day.insert(c.recorded.as_str(), c).is_some() {
             return Err("duplicate_recorded_day".into());
         }
     }
-    Ok(by_day.into_values().filter(|c| c.recorded.as_str() <= today).collect())
+    match v {
+        Vintage::AsOf(day) if day.as_str() < today && by_day.is_empty() => Err("no_copy_on_as_of_day".into()),
+        _ => Ok(by_day.into_values().collect()),
+    }
 }
 
 /// Count dated copies of the source under the rule's vintage. Each copy is counted as if on the
@@ -104,35 +153,29 @@ pub fn count_copies(r: &Rule, copies: &[Copy], since: &str, today: &str) -> Resu
     let Some(vintage) = &r.vintage else {
         return Err("this rule names no vintage: count one file with it, or add `vintage first_published;`".into());
     };
-    let copies = dated(copies, today)?;
-    let mut out = BTreeMap::new();
-    let mut take = |c: &Copy, readings: Vec<(String, i64)>| {
+    let mut copies = dated(vintage, copies, today)?;
+    let first = *vintage == Vintage::FirstPublished;
+    if !first {
+        copies.drain(..copies.len().saturating_sub(1));
+    }
+    let mut out: BTreeMap<String, Reading> = BTreeMap::new();
+    for c in copies {
+        let mut readings = count_copy(r, &c.text, "0000-00-00", &c.recorded)?;
+        if first {
+            // Only a period newer than every one before it. When a copy drops its newest period, the
+            // one before it is a revised number, not a first one.
+            let newest = readings.pop_last();
+            readings = newest
+                .filter(|(p, _)| out.last_key_value().is_none_or(|(seen, _)| p > seen))
+                .into_iter()
+                .collect();
+        }
         for (period, value) in readings {
-            if period.as_str() >= since {
-                let recorded = c.recorded.clone();
-                out.entry(period).or_insert(Reading { value, recorded });
-            }
-        }
-    };
-    let all = |c: &Copy| count_copy(r, &c.text, "0000-00-00", &c.recorded);
-    match vintage {
-        Vintage::FirstPublished => {
-            for c in copies {
-                take(c, all(c)?.into_iter().next_back().into_iter().collect());
-            }
-        }
-        Vintage::AsOf(day) if today <= day.as_str() => {}
-        Vintage::AsOf(day) => {
-            if let Some(c) = copies.into_iter().rfind(|c| c.recorded <= *day) {
-                take(c, all(c)?.into_iter().collect());
-            }
-        }
-        Vintage::Latest => {
-            if let Some(c) = copies.last() {
-                take(c, all(c)?.into_iter().collect());
-            }
+            let recorded = c.recorded.clone();
+            out.insert(period, Reading { value, recorded });
         }
     }
+    out.retain(|period, _| period.as_str() >= since);
     Ok(out)
 }
 
@@ -145,7 +188,7 @@ pub(super) fn typescript(one_file: &str, v: &Vintage) -> String {
         _ => "",
     };
     format!(
-        "{private}\n/** Which version of the number this rule uses. */\nexport const VINTAGE: string = {};\n/** The last day a copy may be recorded on; empty unless VINTAGE is as_of. */\nexport const AS_OF = {};\n{COPIES}",
+        "{private}\n/** Which version of the number this rule uses. */\nexport const VINTAGE: string = {};\n/** The day of the only copy that counts; empty unless VINTAGE is as_of. */\nexport const AS_OF = {};\n{COPIES}",
         json_string(v.kind()),
         json_string(day)
     )
@@ -157,29 +200,39 @@ export interface Copy { recorded: string; text: string }
 /** A counted number and the day of the copy it was read from. */
 export interface Reading { value: number; recorded: string }
 
+/** A day that exists, written YYYY-MM-DD and nothing more: a time would sort after its own day. */
+function realDay(day: unknown): boolean {
+  const t = typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(day + "T00:00:00Z") : NaN;
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === day;
+}
+
 /**
  * Count dated copies of the source under VINTAGE. Each copy is counted as if on the day it was recorded, so a period
- * still open that day is not read from it. For as_of, a copy recorded after AS_OF is never opened.
+ * still open that day is not read from it. For as_of, only the copy recorded on AS_OF is opened.
  */
 export function count(copies: Copy[], opts: { since?: string; today?: string } = {}): Map<string, Reading> {
   const since = opts.since ?? "0000-00-00";
   const today = opts.today ?? new Date().toISOString().slice(0, 10);
   if (!Array.isArray(copies)) throw new Error("dated_copies_needed");
-  for (const { recorded } of copies) {
-    const t = typeof recorded === "string" && /^\d{4}-\d{2}-\d{2}$/.test(recorded) ? Date.parse(recorded + "T00:00:00Z") : NaN;
-    if (Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== recorded) throw new Error("bad_recorded_day");
-  }
-  if (new Set(copies.map((c) => c.recorded)).size !== copies.length) throw new Error("duplicate_recorded_day");
-  let usable = copies.filter((c) => c.recorded <= today).sort((a, b) => (a.recorded < b.recorded ? -1 : 1));
-  if (VINTAGE === "as_of") usable = today <= AS_OF ? [] : usable.filter((c) => c.recorded <= AS_OF);
+  if (!realDay(today)) throw new Error("bad_today");
+  if (VINTAGE !== "as_of" && !copies.every((c) => realDay(c.recorded))) throw new Error("bad_recorded_day");
+  let usable = copies.filter((c) => (VINTAGE === "as_of" ? c.recorded === AS_OF && AS_OF < today : c.recorded <= today));
+  if (new Set(usable.map((c) => c.recorded)).size !== usable.length) throw new Error("duplicate_recorded_day");
+  if (VINTAGE === "as_of" && AS_OF < today && usable.length === 0) throw new Error("no_copy_on_as_of_day");
+  usable.sort((a, b) => (a.recorded < b.recorded ? -1 : 1));
   if (VINTAGE !== "first_published") usable = usable.slice(-1);
   const out = new Map<string, Reading>();
+  let newest = "";
   for (const c of usable) {
-    const readings = [...countCopy(c.text, { today: c.recorded })];
-    for (const [period, value] of VINTAGE === "first_published" ? readings.slice(-1) : readings) {
-      if (period >= since && !out.has(period)) out.set(period, { value, recorded: c.recorded });
+    let readings = [...countCopy(c.text, { today: c.recorded })].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    // Only a period newer than every one before it. When a copy drops its newest period, the one before it
+    // is a revised number, not a first one.
+    if (VINTAGE === "first_published") readings = readings.slice(-1).filter(([period]) => period > newest);
+    for (const [period, value] of readings) {
+      newest = period;
+      if (period >= since) out.set(period, { value, recorded: c.recorded });
     }
   }
-  return new Map([...out].sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+  return out;
 }
 "#;

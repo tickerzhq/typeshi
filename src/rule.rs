@@ -39,6 +39,7 @@
 mod bls;
 mod vintage;
 
+pub(crate) use vintage::dated;
 pub use vintage::{count_copies, Copy, Reading, Vintage, VINTAGE_REQUIRED_FROM};
 
 use crate::diag::Diag;
@@ -817,13 +818,13 @@ fn drift_checks(r: &Rule, spans: &BTreeMap<&'static str, Span>, kw: Span) -> Vec
     if r.settle_on.is_some() {
         d.extend(vintage_check(r, spans, kw));
     }
-    if r.vintage.as_ref().is_some_and(|v| *v != Vintage::FirstPublished) && lower.contains("first published") {
+    if let Some((wrong, fix)) = r.vintage.as_ref().and_then(|v| v.disagrees(&lower)) {
         d.push(drift(
             counts_span,
             1,
-            "the rule says first published, the code reads another version.",
-            "these words and the `vintage` line can't both be true",
-            "change the sentence, or write `vintage first_published;`",
+            wrong,
+            "these words and the `vintage` line don't name the same version",
+            &fix,
         ));
     }
     if r.settle_on.is_some() && !eligible(r) {
@@ -880,14 +881,20 @@ fn eligible(r: &Rule) -> bool {
     r.rights_status == "clean" && r.grade == "reference"
 }
 
-/// Whether a market may settle on the rule. The latest version of a number is never final.
+/// Whether a market may settle on the rule. The latest version of a number is never final, and a
+/// new rule that names no version leaves the answer open.
 pub fn settleable(r: &Rule) -> bool {
-    eligible(r) && r.vintage != Some(Vintage::Latest)
+    eligible(r) && r.vintage != Some(Vintage::Latest) && !vintage_missing(r)
 }
 
-/// Whether a market settles on the rule and nothing says which version of the number counts.
+/// Whether a rule new enough to need a vintage has none.
+fn vintage_missing(r: &Rule) -> bool {
+    r.vintage.is_none() && r.from.as_str() >= VINTAGE_REQUIRED_FROM
+}
+
+/// Whether a market could use the rule but for the version of the number, which nothing names.
 pub fn vintage_unstated(r: &Rule) -> bool {
-    r.settle_on.is_some() && r.vintage.is_none()
+    r.vintage.is_none() && (r.settle_on.is_some() || (eligible(r) && vintage_missing(r)))
 }
 
 /// SHI010: a market that settles on a number that can still change.
@@ -909,7 +916,7 @@ fn vintage_check(r: &Rule, spans: &BTreeMap<&'static str, Span>, kw: Span) -> Op
             "write `vintage first_published;`, or `vintage as_of \"2026-12-31\";` with the last day a revision counts",
         );
     }
-    if vintage_unstated(r) && r.from.as_str() >= VINTAGE_REQUIRED_FROM {
+    if vintage_missing(r) {
         return refuse(
             at("settle"),
             6,
@@ -2147,14 +2154,20 @@ pub fn text(r: &Rule, from_file: &str) -> String {
     );
     if settleable(r) {
         let _ = writeln!(s, "A market may settle on it.");
-    } else if eligible(r) {
+    } else if eligible(r) && r.vintage.is_some() {
         let _ = writeln!(s, "No market may settle on it: the latest number is never final.");
+    } else if eligible(r) {
+        let _ = writeln!(
+            s,
+            "No market may settle on it: the rule never says which version of the number counts if the source revises it."
+        );
     } else {
         let _ = writeln!(s, "Settlement requires reference grade and clean rights.");
     }
     if let Some(o) = &r.settle_on {
         let which = if r.vintage.is_some() {
-            "only on the final print for its {}, never on a correction,".replace("{}", r.cadence_name())
+            "only on the print that closes its {} (the final print, or a correction of a number that was still provisional), never on a later correction,"
+                .replace("{}", r.cadence_name())
         } else {
             format!("only on a final or corrected print for its {},", r.cadence_name())
         };
@@ -2577,15 +2590,7 @@ pub fn settled_value(data: &[u8], period_start: i64) -> Result<i64> {{
     let (head, count) = (d[55] as usize, d[56] as usize);
     require!(head < RING && count <= RING, SettleError::NotAFeed);
     let at = |o: usize| i64::from_le_bytes([d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], d[o + 6], d[o + 7]]);
-    {order}
-    for i in 0..count {{
-        let o = 72 + PRINT_LEN * ((head + RING - i) % RING);
-        if at(o) == period_start{skip} {{
-            require!({is_final}, SettleError::NotFinal);
-            return Ok(at(o + 8));
-        }}
-    }}
-    err!(SettleError::NoPrint)
+{choose}
 }}
 
 #[derive(Accounts)]
@@ -2704,9 +2709,7 @@ mod tests {{
         disc = byte_list(disc),
         which_print = m.which_print,
         statuses = m.statuses,
-        order = m.order,
-        skip = m.skip,
-        is_final = m.is_final,
+        choose = m.choose,
         published_at = m.published_at,
         correction_test = m.correction_test,
     ))
@@ -2716,9 +2719,7 @@ mod tests {{
 struct PrintChoice {
     which_print: &'static str,
     statuses: String,
-    order: &'static str,
-    skip: &'static str,
-    is_final: &'static str,
+    choose: String,
     published_at: &'static str,
     correction_test: String,
 }
@@ -2729,9 +2730,16 @@ impl PrintChoice {
             return Self {
                 which_print: "final (or corrected) print",
                 statuses: String::new(),
-                order: "// Newest first: a correction is newer than what it corrects.",
-                skip: "",
-                is_final: "d[o + 64] != STATUS_PROVISIONAL",
+                choose: r#"    // Newest first: a correction is newer than what it corrects.
+    for i in 0..count {
+        let o = 72 + PRINT_LEN * ((head + RING - i) % RING);
+        if at(o) == period_start {
+            require!(d[o + 64] != STATUS_PROVISIONAL, SettleError::NotFinal);
+            return Ok(at(o + 8));
+        }
+    }
+    err!(SettleError::NoPrint)"#
+                    .into(),
                 published_at: "",
                 correction_test: r#"    #[test]
     fn a_correction_wins() {
@@ -2741,38 +2749,77 @@ impl PrintChoice {
                 .into(),
             };
         };
+        let mut waits = "d[o + 64] == STATUS_PROVISIONAL";
         let mut choice = Self {
-            which_print: "final print and never on a correction",
+            which_print: "closing print (the final one, or a correction of a provisional one)",
             statuses: "\nconst STATUS_FINAL: u8 = 1;\nconst STATUS_CORRECTED: u8 = 2;".into(),
-            order: "// The rule names one version of the number, so a correction is passed over: the answer is the same\n    // whether `settle` runs before one or after it.",
-            skip: " && d[o + 64] != STATUS_CORRECTED",
-            is_final: "d[o + 64] == STATUS_FINAL",
+            choose: String::new(),
             published_at: "",
             correction_test: r#"    #[test]
-    fn a_correction_never_changes_the_answer() {
+    fn a_correction_of_a_final_print_never_changes_the_answer() {
         let before = feed(RULE_HASH, &[(100, 7, 1)]);
         let after = feed(RULE_HASH, &[(100, 7, 1), (100, 8, 2)]);
         assert_eq!(settled_value(&before, 100).unwrap(), 7);
         assert_eq!(settled_value(&after, 100).unwrap(), 7);
-        assert!(settled_value(&feed(RULE_HASH, &[(100, 8, 2)]), 100).is_err(), "only the correction is left");
+        assert!(settled_value(&feed(RULE_HASH, &[(100, 8, 2)]), 100).is_err(), "what it corrected is gone");
+    }
+
+    #[test]
+    fn a_correction_closes_a_period_the_oracle_can_no_longer_finalize() {
+        // Once a newer period prints, the oracle takes only a correction for one still provisional.
+        let mut prints = vec![(100, 7, 0), (200, 1, 1)];
+        assert!(settled_value(&feed(RULE_HASH, &prints), 100).is_err(), "still provisional");
+        prints.push((100, 8, 2));
+        assert_eq!(settled_value(&feed(RULE_HASH, &prints), 100).unwrap(), 8);
+        prints.push((100, 9, 2));
+        assert_eq!(settled_value(&feed(RULE_HASH, &prints), 100).unwrap(), 8, "a later correction");
     }"#
             .into(),
         };
         if let Vintage::AsOf(day) = vintage {
             let over = (days_from_civil(day).unwrap_or(0) + 1) * 86_400;
             choice.statuses += &format!("\n/// The first second after {day} (UTC). The rule's number is not final before it.\nconst VINTAGE_OVER_AT: i64 = {over};");
-            choice.is_final = "d[o + 64] == STATUS_FINAL && at(o + 16) >= VINTAGE_OVER_AT";
+            waits = "d[o + 64] == STATUS_PROVISIONAL || at(o + 16) < VINTAGE_OVER_AT";
             choice.published_at = "\n            b[o + 16..o + 24].copy_from_slice(&VINTAGE_OVER_AT.to_le_bytes());";
             choice.correction_test += r#"
 
     #[test]
     fn a_print_from_before_the_vintage_day_is_over_does_not_settle() {
-        let mut d = feed(RULE_HASH, &[(100, 7, 1)]);
-        let at = 8 + 72 + 16;
-        d[at..at + 8].copy_from_slice(&(VINTAGE_OVER_AT - 1).to_le_bytes());
-        assert!(settled_value(&d, 100).is_err());
+        let early = |d: &mut [u8], i: usize| {
+            let at = 8 + 72 + PRINT_LEN * i + 16;
+            d[at..at + 8].copy_from_slice(&(VINTAGE_OVER_AT - 1).to_le_bytes());
+        };
+        for status in [STATUS_PROVISIONAL, STATUS_FINAL] {
+            let mut d = feed(RULE_HASH, &[(100, 7, status), (200, 1, 1), (100, 8, 2)]);
+            early(&mut d, 0);
+            early(&mut d, 1);
+            assert_eq!(settled_value(&d, 100).unwrap(), 8, "the first number after the day");
+            early(&mut d, 2);
+            assert!(settled_value(&d, 100).is_err());
+        }
     }"#;
         }
+        choice.choose = format!(
+            r#"    // Oldest first: the print that closes the period settles it, so the answer is the same whether
+    // `settle` runs before or after a later correction. A final print closes it. So does a correction of a
+    // print that did not, because the oracle takes no final print once a newer period is on the feed. A
+    // correction whose earlier print has left the feed proves neither, and does not settle.
+    let mut open = false;
+    for i in (0..count).rev() {{
+        let o = 72 + PRINT_LEN * ((head + RING - i) % RING);
+        if at(o) != period_start {{
+            continue;
+        }}
+        if {waits} {{
+            open = true;
+            continue;
+        }}
+        require!(d[o + 64] == STATUS_FINAL || (open && d[o + 64] == STATUS_CORRECTED), SettleError::NoPrint);
+        return Ok(at(o + 8));
+    }}
+    require!(!open, SettleError::NotFinal);
+    err!(SettleError::NoPrint)"#
+        );
         choice
     }
 }

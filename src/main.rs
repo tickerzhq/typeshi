@@ -11,6 +11,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use typeshi::banter;
 use typeshi::remap::{Generated, Remap};
+use typeshi::rule::Vintage;
 
 const WAGMI: i32 = 0;
 const NGMI: i32 = 1;
@@ -1114,7 +1115,12 @@ fn cmd_rule(file: &Path, flags: &Flags) -> i32 {
     };
     let from = rule_path(file);
     if typeshi::rule::vintage_unstated(&r) {
-        eprintln!("note: {from} never says which version of a revised number counts. A new version of the rule must: `typeshi explain SHI010`");
+        let then = if typeshi::rule::settleable(&r) {
+            "A new version of the rule must"
+        } else {
+            "No market may settle on it until it does"
+        };
+        eprintln!("note: {from} never says which version of a revised number counts. {then}: `typeshi explain SHI010`");
     }
     match flags.emit.as_deref().unwrap_or("text") {
         "json" => println!("{}", r.json()),
@@ -1124,7 +1130,7 @@ fn cmd_rule(file: &Path, flags: &Flags) -> i32 {
         "ts" => print!("{}", typeshi::rule::typescript(&r, &from)),
         "anchor" | "manifest" => {
             if !typeshi::rule::settleable(&r) {
-                eprintln!("error: settlement requires `rights clean`, `grade reference` and a number that becomes final (not `vintage latest`) in {from}");
+                eprintln!("error: settlement requires `rights clean`, `grade reference` and a `vintage` that becomes final (`first_published` or `as_of`) in {from}");
                 return NGMI;
             }
             let out = if flags.emit.as_deref() == Some("anchor") {
@@ -1218,8 +1224,9 @@ fn print_sealed(proof: Result<String, String>) -> i32 {
     }
 }
 
-/// Every file in a folder of dated copies: a name starts with the UTC day the copy was recorded, `2026-12-13.json`.
-fn dated_copies(dir: &Path) -> Result<Vec<typeshi::rule::Copy>, String> {
+/// The files the rule reads in a folder of dated copies: a name starts with the UTC day the copy was recorded,
+/// `2026-12-13.json`. A file the vintage does not read is never opened, so nothing in it can stop the count.
+fn dated_copies(v: &Vintage, dir: &Path, today: &str) -> Result<Vec<typeshi::rule::Copy>, String> {
     if !dir.is_dir() {
         return Err(format!(
             "this rule names a vintage, so it needs to know when each copy of the source was recorded. Pass a folder of copies named by the day, like 2026-12-13.json, not {}",
@@ -1233,13 +1240,20 @@ fn dated_copies(dir: &Path) -> Result<Vec<typeshi::rule::Copy>, String> {
         if name.starts_with('.') {
             continue;
         }
-        let day = name
-            .get(..10)
-            .filter(|d| typeshi::rule::days_from_civil(d).is_some())
-            .ok_or(format!(
-                "{} doesn't start with the day it was recorded, like 2026-12-13.json",
-                path.display()
-            ))?;
+        let day = name.get(..10).filter(|d| typeshi::rule::days_from_civil(d).is_some());
+        let day = match (day, v) {
+            (Some(day), _) => day,
+            (None, Vintage::AsOf(_)) => continue,
+            (None, _) => {
+                return Err(format!(
+                    "{} doesn't start with the day it was recorded, like 2026-12-13.json",
+                    path.display()
+                ))
+            }
+        };
+        if !v.reads(day, today) {
+            continue;
+        }
         let bytes = fs::read(&path).map_err(|e| format!("can't read {}: {e}", path.display()))?;
         copies.push(typeshi::rule::Copy {
             recorded: day.to_string(),
@@ -1250,8 +1264,8 @@ fn dated_copies(dir: &Path) -> Result<Vec<typeshi::rule::Copy>, String> {
 }
 
 /// `typeshi count` for a rule with a vintage: every line names the day of the copy it was read from.
-fn count_dated(r: &typeshi::rule::Rule, dir: &Path, since: &str, today: &str, flags: &Flags) -> i32 {
-    let copies = match dated_copies(dir) {
+fn count_dated(r: &typeshi::rule::Rule, v: &Vintage, dir: &Path, since: &str, today: &str, flags: &Flags) -> i32 {
+    let copies = match dated_copies(v, dir, today) {
         Ok(c) => c,
         Err(e) => {
             eprintln!("error: {e}");
@@ -1278,6 +1292,13 @@ fn count_dated(r: &typeshi::rule::Rule, dir: &Path, since: &str, today: &str, fl
             }
             WAGMI
         }
+        Err(e) if e == "no_copy_on_as_of_day" => {
+            eprintln!(
+                "error: {e}: the rule counts the copy of the source recorded on its `as_of` day, and {} has none. An older copy can't show what the source said that day",
+                dir.display()
+            );
+            NGMI
+        }
         Err(e) => {
             eprintln!("error: {e}");
             NGMI
@@ -1298,8 +1319,8 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
         typeshi::rule::civil_from_days((secs / 86_400) as i64)
     });
     let since = flags.since.as_deref().unwrap_or("0000-01-01");
-    if r.vintage.is_some() {
-        return count_dated(&r, data, since, &today, flags);
+    if let Some(v) = &r.vintage {
+        return count_dated(&r, v, data, since, &today, flags);
     }
     let bytes = match fs::read(data) {
         Ok(b) => b,

@@ -2,8 +2,8 @@
 //! members per period, and monthly series read from a BLS release.
 
 use crate::rule::{
-    count, count_copies, csv_fields, days_from_civil, hex, member_rows, monthly_levels, sha256, Cadence, Copy, Rule,
-    Vintage, EXACT_DIGITS,
+    count, count_copies, csv_fields, dated, days_from_civil, hex, member_rows, monthly_levels, sha256, Cadence, Copy,
+    Rule, Vintage, EXACT_DIGITS,
 };
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -227,7 +227,7 @@ fn sums(rule: &Rule, bytes: &[u8], since: &str, today: &str) -> Result<DailyRepl
 }
 
 /// A Lean replay of a BLS monthly rule with a `vintage`, over dated copies of the release. Lean gets every
-/// copy recorded by `today`, the ones after the cutoff too, and checks which copy each reading comes from.
+/// copy the rule reads (one, for `as_of`) and checks which copy each reading comes from.
 pub fn vintage(rule: &Rule, copies: &[Copy], since: &str, today: &str) -> Result<String, String> {
     let since_month = month_index(since).ok_or("invalid start date")? + i64::from(!since.ends_with("-01"));
     let chosen = rule.vintage.as_ref().ok_or("this rule names no vintage")?;
@@ -236,8 +236,7 @@ pub fn vintage(rule: &Rule, copies: &[Copy], since: &str, today: &str) -> Result
     if readings.is_empty() {
         return Err("no reading is final in these copies, so there is nothing to prove".into());
     }
-    let mut dated: Vec<&Copy> = copies.iter().filter(|c| c.recorded.as_str() <= today).collect();
-    dated.sort_by(|a, b| a.recorded.cmp(&b.recorded));
+    let dated = dated(chosen, copies, today)?;
     let day = |d: &str| days_from_civil(d).ok_or("invalid date");
     let mut transform = 0;
     let mut sources = vec![];
@@ -263,15 +262,13 @@ pub fn vintage(rule: &Rule, copies: &[Copy], since: &str, today: &str) -> Result
         })
         .collect::<Result<_, String>>()?;
     let kept = format!("fun r => decide (({since_month} : Int) ≤ r.1)");
-    let from = |cutoff: i64| {
-        format!(
-            "((TypeshiVintage.asOf ({cutoff}) copies).toList.flatMap fun c => (read c.body).map fun r => (r.1, r.2, c.recorded)).filter ({kept})"
-        )
+    let from = |copy: String| {
+        format!("(({copy}).toList.flatMap fun c => (read c.body).map fun r => (r.1, r.2, c.recorded)).filter ({kept})")
     };
     let replayed = match chosen {
         Vintage::FirstPublished => format!("(TypeshiVintage.firstPublished read copies).filter ({kept})"),
-        Vintage::AsOf(cutoff) => from(day(cutoff)?),
-        Vintage::Latest => from(day(today)?),
+        Vintage::AsOf(cutoff) => from(format!("TypeshiVintage.asOf ({}) copies", day(cutoff)?)),
+        Vintage::Latest => from("TypeshiVintage.latest copies".into()),
     };
     let mut out = format!("{MONTHLY}\n{VINTAGE}");
     let _ = writeln!(

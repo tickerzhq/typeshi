@@ -66,10 +66,13 @@ fn copies(dir: &str) -> Vec<Copy> {
 /// A period, its number and the day of the copy it came from.
 type Row = (String, i64, String);
 
-fn counted(r: &Rule, copies: &[Copy], since: &str, today: &str) -> Vec<Row> {
+fn rows(all: BTreeMap<String, Reading>) -> Vec<Row> {
     let flat = |(period, Reading { value, recorded })| (period, value, recorded);
-    let all = rule::count_copies(r, copies, since, today).unwrap_or_else(|e| panic!("{e}"));
     all.into_iter().map(flat).collect()
+}
+
+fn counted(r: &Rule, copies: &[Copy], since: &str, today: &str) -> Vec<Row> {
+    rows(rule::count_copies(r, copies, since, today).unwrap_or_else(|e| panic!("{e}")))
 }
 
 /// The generated TypeScript counter on several archives in one Node process: what each gives, or its error.
@@ -171,6 +174,15 @@ fn the_same_question_has_two_answers_until_the_rule_names_the_version() {
     assert_eq!(periods, ["2026-09-01", "2026-11-01"]);
 }
 
+/// The words a sentence needs to agree with its `vintage` line.
+fn words(vintage: &str) -> String {
+    match vintage.split('"').nth(1) {
+        Some(day) => format!(" As it stood on {day}."),
+        None if vintage.contains("first") => " As first published.".into(),
+        None => String::new(),
+    }
+}
+
 /// The $JOBS rows of two daily proofs (tickerz-open daily-proofs), counted as a JSON source.
 fn proofs(vintage: &str) -> Rule {
     let src = read("rules/layoffs.shi");
@@ -191,7 +203,7 @@ fn proofs(vintage: &str) -> Rule {
     {vintage}
 }}"#,
         head.replace("LAYOFFS", "JOBS")
-            .replace(" Not seasonally adjusted. The week ends Saturday.", "")
+            .replace(" Not seasonally adjusted. The week ends Saturday.", &words(vintage))
     ))
 }
 
@@ -208,25 +220,28 @@ fn october_2026_settles_both_ways_from_the_daily_proofs() {
         (all[0].1, all[0].2.clone())
     };
     assert_eq!(october("vintage first_published;"), (165_000, "2026-11-07".into()));
-    assert_eq!(october("vintage as_of \"2026-11-30\";"), (165_000, "2026-11-07".into()));
+    assert_eq!(october("vintage as_of \"2026-11-07\";"), (165_000, "2026-11-07".into()));
     assert_eq!(october("vintage as_of \"2026-12-05\";"), (144_000, "2026-12-05".into()));
     assert_eq!(october("vintage latest;"), (144_000, "2026-12-05".into()));
 }
 
 #[test]
-fn a_copy_recorded_after_the_day_is_never_opened() {
-    let r = proofs("vintage as_of \"2026-11-30\";");
+fn only_the_copy_recorded_on_the_day_is_opened() {
+    let r = proofs("vintage as_of \"2026-11-07\";");
     let mut archive = copies("tests/fixtures/rules/jobs-proofs");
     let before = counted(&r, &archive, "0000-01-01", "2026-12-23");
-    // Not JSON at all: reading it would fail, so a pass means it was not read.
+    // Not JSON at all, twice on one day: reading either would fail, so a pass means neither was read.
     archive.push(copy("2026-12-01", "not a document"));
+    archive.push(copy("2026-12-01", "not a document"));
+    archive.push(copy("2026-11-06", "not a document"));
     assert_eq!(counted(&r, &archive, "0000-01-01", "2026-12-23"), before);
     let late = (archive.clone(), "0000-01-01", "2026-12-23");
-    // The day itself is not over at any time on 2026-11-30, so nothing is final yet.
-    assert_eq!(counted(&r, &archive, "0000-01-01", "2026-11-30"), []);
-    let early = (archive.clone(), "0000-01-01", "2026-11-30");
-    // The cutoff day counts: a copy recorded on it is read, and this one can't be.
-    archive.push(copy("2026-11-30", "not a document"));
+    // The day itself is not over at any time on 2026-11-07, so nothing is final yet.
+    assert_eq!(counted(&r, &archive, "0000-01-01", "2026-11-07"), []);
+    let early = (archive.clone(), "0000-01-01", "2026-11-07");
+    // The day's own copy is read, and this one can't be.
+    archive.retain(|c| c.recorded != "2026-11-07");
+    archive.push(copy("2026-11-07", "not a document"));
     assert!(rule::count_copies(&r, &archive, "0000-01-01", "2026-12-23").is_err());
     let on_the_day = (archive, "0000-01-01", "2026-12-23");
     assert_eq!(
@@ -241,7 +256,7 @@ fn both_counters_agree_and_later_copies_change_nothing() {
     let daily = |vintage: &str| {
         let src = read("rules/layoffs.shi")
             .replace("week ending saturday = rptdate", "day = rptdate")
-            .replace(" The week ends Saturday.", "")
+            .replace(" The week ends Saturday.", &words(vintage))
             .replace("sum over 53", "sum over 1")
             .replace("open until all 53 in", "open until all 1 in")
             .replace("    // how a market settles on it\n", &format!("    {vintage}\n"));
@@ -263,7 +278,7 @@ fn both_counters_agree_and_later_copies_change_nothing() {
         (seed >> 33) % n
     };
     let mut archives: Vec<Vec<Copy>> = vec![];
-    for _ in 0..200 {
+    for _ in 0..600 {
         let mut days: Vec<u64> = (0..1 + next(6)).map(|_| 1 + next(20)).collect();
         days.sort_unstable();
         days.dedup();
@@ -294,7 +309,7 @@ fn both_counters_agree_and_later_copies_change_nothing() {
         let mut native = vec![];
         for archive in &archives {
             for today in ["2026-12-10", "2026-12-11", "2026-12-23"] {
-                native.push(Ok(counted(&r, archive, "2026-12-02", today)));
+                native.push(rule::count_copies(&r, archive, "2026-12-02", today).map(rows));
                 runs.push((archive.clone(), "2026-12-02", today));
             }
             if vintage == "vintage latest;" {
@@ -306,20 +321,74 @@ fn both_counters_agree_and_later_copies_change_nothing() {
                 .filter(|c| c.recorded.as_str() < "2026-12-11")
                 .cloned()
                 .collect();
-            let then = rule::count_copies(&r, &known, "0000-01-01", "2026-12-11").unwrap();
-            let now = rule::count_copies(&r, archive, "0000-01-01", "2026-12-23").unwrap();
+            let then = rule::count_copies(&r, &known, "0000-01-01", "2026-12-11");
+            let now = rule::count_copies(&r, archive, "0000-01-01", "2026-12-23");
+            if vintage.contains("as_of") && !archive.iter().any(|c| c.recorded == "2026-12-10") {
+                assert_eq!(then, Err("no_copy_on_as_of_day".into()));
+                assert_eq!(now, then);
+                continue;
+            }
+            let (then, now) = (then.unwrap(), now.unwrap());
             for (period, reading) in &then {
                 assert_eq!(now.get(period), Some(reading), "{vintage} {period} {archive:?}");
                 readings += 1;
             }
             if vintage.contains("as_of") {
                 assert_eq!(then, now, "{archive:?}");
-                assert!(now.values().all(|x| x.recorded.as_str() <= "2026-12-10"));
+                assert!(now.values().all(|x| x.recorded == "2026-12-10"));
             }
         }
         assert_eq!(ts(&r, &runs), native, "{vintage}");
     }
     assert!(readings > 100, "the archives must hold readings: {readings}");
+}
+
+#[test]
+fn an_older_copy_never_stands_in_for_the_day_named() {
+    // The newest copy kept by 2026-12-13 says 29,000. The source said 3,000 that day, and only a copy shows it.
+    let r = one(&read("examples/vintage/jobs_as_of.shi"));
+    let mut archive = copies("examples/vintage/releases");
+    archive.retain(|c| c.recorded == "2026-10-05");
+    let none = Err("no_copy_on_as_of_day".to_string());
+    assert_eq!(rule::count_copies(&r, &archive, "0000-01-01", "2026-12-23"), none);
+    assert_eq!(
+        ts(&r, &[(archive.clone(), "0000-01-01", "2026-12-23")]),
+        [none.map(rows)]
+    );
+    assert!(typeshi::proof::vintage(&r, &archive, "2026-07-01", "2026-12-23").is_err());
+}
+
+#[test]
+fn a_copy_that_drops_its_newest_month_makes_no_revision_first() {
+    let r = one(&read("examples/vintage/jobs_first.shi"));
+    let mut archive = copies("examples/vintage/releases");
+    let before = counted(&r, &archive, "0000-01-01", "2026-12-23");
+    // The answer of 2026-12-13 again a week later, without November: October, already revised, is newest again.
+    let text = &archive.iter().find(|c| c.recorded == "2026-12-13").unwrap().text;
+    let mut answer: serde_json::Value = serde_json::from_str(text).unwrap();
+    let months = answer["Results"]["series"][0]["data"].as_array_mut().unwrap();
+    let all = months.len();
+    months.retain(|m| !(m["year"] == "2026" && m["period"] == "M11"));
+    assert_eq!(months.len(), all - 1);
+    archive.push(copy("2026-12-20", &answer.to_string()));
+    assert_eq!(counted(&r, &archive, "0000-01-01", "2026-12-23"), before);
+    assert_eq!(ts(&r, &[(archive, "0000-01-01", "2026-12-23")]), [Ok(before)]);
+}
+
+#[test]
+fn today_is_a_day_and_not_a_time() {
+    // `2026-12-13T09:00:00Z` sorts after `2026-12-13`, and that day is not over.
+    let r = one(&read("examples/vintage/jobs_as_of.shi"));
+    let archive = copies("examples/vintage/releases");
+    for today in ["2026-12-13T09:00:00Z", "2026-12-13 ", "2026-13-01", "soon", ""] {
+        let bad = Err("bad_today".to_string());
+        assert_eq!(rule::count_copies(&r, &archive, "0000-01-01", today), bad, "{today}");
+        assert_eq!(
+            ts(&r, &[(archive.clone(), "0000-01-01", today)]),
+            [bad.map(rows)],
+            "{today}"
+        );
+    }
 }
 
 #[test]
@@ -388,9 +457,63 @@ fn shi010_refuses_a_market_on_a_number_that_can_change() {
         .replace(line, "")
         .replace("from \"2026-12-23\"", "from \"2026-12-22\"");
     assert!(rule::vintage_unstated(&one(&old)));
-    // The sentence and the line can't name different versions.
-    let drifted = refused(&src.replace(line, "    vintage as_of \"2026-12-31\";\n"));
-    assert_eq!(drifted.iter().map(|d| d.code).collect::<Vec<_>>(), [Some("SHI009")]);
+}
+
+#[test]
+fn a_new_rule_with_no_vintage_never_says_a_market_may_settle() {
+    let src = read("examples/vintage/jobs_first.shi");
+    let bare: String = src
+        .lines()
+        .filter(|l| !l.contains("settle on") && !l.contains("vintage first"))
+        .map(|l| format!("{l}\n"))
+        .collect();
+    let new = one(&bare);
+    assert!(!rule::settleable(&new) && rule::vintage_unstated(&new));
+    assert!(new.json().contains(r#""settleable":false"#));
+    let text = rule::text(&new, "r.shi");
+    assert!(text.contains("No market may settle on it: the rule never says which version"));
+    assert!(!text.contains("A market may settle on it."));
+    // The same words from the day before keep what they compiled to.
+    let old = one(&bare.replace("from \"2026-12-23\"", "from \"2026-12-22\""));
+    assert!(rule::settleable(&old) && !rule::vintage_unstated(&old));
+}
+
+#[test]
+fn the_sentence_and_the_vintage_name_one_version() {
+    let first = read("examples/vintage/jobs_first.shi");
+    let as_of = read("examples/vintage/jobs_as_of.shi");
+    let codes = |src: &str| -> Vec<Option<&str>> {
+        match rule::from_source(src) {
+            Err(d) => d.iter().map(|d| d.code).collect(),
+            Ok(_) => vec![],
+        }
+    };
+    assert!(codes(&first).is_empty() && codes(&as_of).is_empty());
+    let (says_first, says_day) = (", as first published.", ", as it stood on 2026-12-13.");
+    assert!(first.contains(says_first) && as_of.contains(says_day));
+    for said in [
+        ".",
+        ", with every revision.",
+        ", as first published, with every revision.",
+        ", the latest, as first published.",
+    ] {
+        assert_eq!(codes(&first.replace(says_first, said)), [Some("SHI009")], "{said}");
+    }
+    for said in [
+        ".",
+        ", as it stood on 2027-01-31.",
+        ", as it stood on 2026-12-13, or on 2027-01-31.",
+        ", as first published by 2026-12-13.",
+        ", the latest on 2026-12-13.",
+    ] {
+        assert_eq!(codes(&as_of.replace(says_day, said)), [Some("SHI009")], "{said}");
+    }
+    let chart = |said: &str| {
+        let src = first.replace("vintage first_published;", "vintage latest;");
+        let src: Vec<&str> = src.lines().filter(|l| !l.contains("settle on")).collect();
+        codes(&src.join("\n").replace(says_first, said)).len()
+    };
+    assert_eq!([chart("."), chart(says_first), chart(says_day)], [0, 1, 1]);
 }
 
 #[test]
@@ -456,6 +579,32 @@ fn the_cli_counts_a_folder_and_says_where_each_number_came_from() {
     );
     let (ok, _, why) = run(&["count", rule, "examples/vintage/releases/2026-12-13.json"]);
     assert!(!ok && why.contains("a folder of copies named by the day"), "{why}");
+    // Files that arrive after the day can't stop a settled count, whatever they are.
+    let dir = std::env::temp_dir().join(format!("typeshi-late-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("2026-12-20.json")).unwrap();
+    for late in ["2026-12-21-a.json", "2026-12-21-b.json", "notes.txt"] {
+        std::fs::write(dir.join(late), "not a document").unwrap();
+    }
+    let folder = dir.to_str().unwrap();
+    let count = |emit: &[&str]| {
+        let base = [
+            "count",
+            "examples/vintage/jobs_as_of.shi",
+            folder,
+            "--today",
+            "2026-12-23",
+        ];
+        run(&[&base[..], &["--since", "2026-09-01"], emit].concat())
+    };
+    let (ok, out, why) = count(&[]);
+    assert!(!ok && out.is_empty() && why.contains("no_copy_on_as_of_day"), "{why}");
+    let day = "examples/vintage/releases/2026-12-13.json";
+    std::fs::copy(root().join(day), dir.join("2026-12-13.json")).unwrap();
+    let (ok, out, why) = count(&[]);
+    assert!(ok && out.starts_with("2026-09-01 3000 recorded 2026-12-13\n"), "{why}");
+    let (ok, _, why) = count(&["--emit", "lean"]);
+    assert!(ok, "{why}");
+    std::fs::remove_dir_all(&dir).unwrap();
     let (ok, _, why) = run(&["rule", "rules/jobs.shi", "--emit", "hash"]);
     assert!(ok && why.contains("never says which version"), "{why}");
 }

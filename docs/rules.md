@@ -63,12 +63,17 @@ A publisher revises its past, so one month has several numbers. `vintage` says w
 
 | statement | the number | final |
 |---|---|---|
-| `vintage first_published;` | from the first dated copy of the source where its period is the newest one counted | once that copy exists |
-| `vintage as_of "YYYY-MM-DD";` | from the newest copy recorded on or before that day (UTC) | once the day is over |
+| `vintage first_published;` | from the first dated copy of the source where its period is newer than every one counted before | once that copy exists |
+| `vintage as_of "YYYY-MM-DD";` | from the copy recorded on that day (UTC), and no other | once the day is over, if a copy was recorded on it |
 | `vintage latest;` | from the newest copy there is | never, so [SHI010](checks/SHI010.md) refuses it in a rule a market settles on |
 
 A rule that applies from 2026-12-23 or later and has a `settle on` line must name one of the first two.
-Earlier rules keep their text and their hash, and `typeshi rule` prints a note for them.
+Earlier rules keep their text and their hash, and `typeshi rule` prints a note for them. A new rule with
+neither line compiles with a note, and says that no market may settle on it.
+
+The sentence after `counts` has to name the same version, or SHI009 refuses the rule. `first_published` needs
+`first published` in it and no word of a revision or the latest. `as_of` needs its day, written the same way,
+and no other day.
 
 The vintage is in the rule's JSON (`vintage`) and in `revision_policy`, so it is in the rule hash. A rule
 without the line compiles to the same bytes as before.
@@ -94,22 +99,35 @@ How the counters enforce it:
 
 - They take dated copies of the source, not one file. `typeshi count` reads a folder whose file names start
   with the day each copy was recorded (`2026-10-05.json`). The TypeScript `count` takes
-  `[{ recorded, text }]`. Its one-file reader is not exported. Two copies with one day, or a day that does
-  not exist, are refused.
+  `[{ recorded, text }]`. Its one-file reader is not exported. Two copies with one day, a day that does
+  not exist, or a `today` that is a time and not a day, are refused.
 - Each copy is counted as if on the day it was recorded, so a period still open that day is not read from it.
-- For `as_of`, a copy recorded after the day is never opened. Every reading names the day of its copy.
-- The settlement program settles on the final print and passes over corrections, so the answer does not
-  depend on when `settle` runs. For `as_of` the print must also be published after the day is over. Each
-  vintage gets a program of its own name and address.
+- For `as_of`, only the copy recorded on the day is opened, so no other file can change the count or stop it.
+  With no copy from that day the count is refused (`no_copy_on_as_of_day`). An older copy would show a number
+  the source may have changed since. Every reading names the day of its copy.
+- For `first_published`, a period counts only when it is newer than every one before it. If a copy drops its
+  newest month for a while, the month before is not taken for new.
+- The settlement program settles on the print that closes the period, the first final one, and passes over
+  later corrections, so the answer does not depend on when `settle` runs. The oracle takes no final print for
+  a period once a newer one is on the feed, only a correction, so the first correction of a print that was
+  still provisional closes its period too. For `as_of` the closing print must also be published after the day
+  is over. Each vintage gets a program of its own name and address.
 
-`lean/Vintage.lean` proves the choice for any copies: `as_of` never reads one recorded after the day
-(`asOf_never_after`), copies recorded later do not change its answer (`asOf_ignores_later`), and they can
-add a period to the numbers as first published but not change one (`firstPublished_only_grows`).
-For a BLS rule `--emit lean` writes the copies, the later ones too, and checks every reading and the day it
-came from (`replays/jobs_first.lean`, `replays/jobs_as_of.lean`).
+`lean/Vintage.lean` proves the choice for any copies: `as_of` reads only the copy of its day
+(`asOf_only_that_day`), and a copy of any other day changes nothing, even one filed late
+(`asOf_ignores_others`). Copies recorded later can add a period to the numbers as first published but not
+change one (`firstPublished_only_grows`), and no period comes back once a newer one has counted
+(`firstPublished_rises`). It also proves that later prints never change what the program settles on
+(`settled_ignores_later`). For a BLS rule `--emit lean` writes the copies the rule reads and checks every
+reading and the day it came from (`replays/jobs_first.lean`, `replays/jobs_as_of.lean`).
 
-What the rule cannot know: whether a copy was really recorded on the day it carries, and whether the source
-revised a number before the first copy was kept. Keep a copy on each release day and timestamp it.
+What the rule cannot know: whether a copy was really recorded on the day it carries, what the source changed
+later on the `as_of` day, and whether it revised a number before the first copy was kept. A copy filed late
+under an earlier day can change a number as first published. Keep a copy on each release day and on the
+`as_of` day, after that day's releases, and timestamp it.
+The settlement program has no refund. A market stays open if its period never gets a closing print, or if
+that print leaves the feed's last 16 before `settle` runs. An `as_of` final print published before the day is
+over does not settle, and the oracle takes only a different number after it, so print nothing final before then.
 An oracle feed holds one rule hash, so two vintages of one ticker need two feeds.
 
 ## Lean replay for daily row counts
@@ -233,7 +251,7 @@ Every statement ends with `;` or a `{ ... }` block. Each is said once. All are r
 | `still_filling N;` | the newest N closed periods are left out as still filling in | `trailing_partial` |
 | `close { lands about N days after "who"; open until all N in; never lands => void; corrections append; }` (use `lands about 1 day after` for one day. A rule that counts rows writes `open until the day is over;`, or the week, or the month) | when the data lands, when a period is complete, what happens if it never lands, how corrections work | `revision_policy` |
 | `vintage first_published;` / `vintage as_of "YYYY-MM-DD";` / `vintage latest;` | which version of a number the source revises: [Which version of the number](#which-version-of-the-number). Needed with `settle on` in a rule that applies from 2026-12-23 | `vintage` and `revision_policy` when declared |
-| `settle on solana "<oracle program>" when final;` | a market settles on the oracle's feed for this ticker, on a final or corrected print. SHI009 refuses this statement unless the rule has clean rights and reference grade | `settleable` is true when rights are clean and grade is reference |
+| `settle on solana "<oracle program>" when final;` | a market settles on the oracle's feed for this ticker, on a final or corrected print. With a `vintage` it settles on the print that closes the period and never on a later correction. SHI009 refuses this statement unless the rule has clean rights and reference grade | `settleable` is true when rights are clean, grade is reference and the `vintage` is not `latest`. A rule that applies from 2026-12-23 must also name a `vintage` |
 
 ## What the counter does
 
@@ -297,7 +315,7 @@ program address and owned by the oracle program, and settles only when:
 - the feed's rule hash, version, decimals and cadence are this rule's;
 - the feed is settleable grade;
 - the newest print for the period is final or corrected, not provisional. A rule with a `vintage` settles
-  only on the final print, never on a correction.
+  on the print that closes the period: the final one, or a correction of one that was still provisional.
 
 So a market written against rule version 1 never settles on version 2: the rule a contract was
 written against is the rule it settles on. The program's own tests build feed bytes and check all

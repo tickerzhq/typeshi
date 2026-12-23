@@ -2,8 +2,8 @@
 //! `typeshi rule examples/vintage/jobs_first.shi --emit anchor`.
 //!
 //! A market on $JOBS: open one with a period and a strike, and it settles on the Tickerz oracle's
-//! $JOBS feed, on the month's final print and never on a correction, and only while the feed is still
-//! counted under rule version 2, hash b708284829e78a3a7142f2c38691c1a7642619c897df6b13e8936c975c04df62.
+//! $JOBS feed, on the month's closing print (the final one, or a correction of a provisional one), and only while the feed is still
+//! counted under rule version 2, hash adf3a6bb07f785ee428d2c57cf46c2c22c070076fa679015993c132a6dace10e.
 //! If the rule ever changes, this program refuses to settle on the new one: a new rule is a new
 //! program, so the contract can never drift from the rule it was written against.
 use anchor_lang::prelude::*;
@@ -13,13 +13,13 @@ declare_id!("HG3JvbDDryyHFRLhfofwLyWNCKhVYeskShN6HT3TyZ2K");
 /// The ticker as the feed stores it: ASCII, zero padded to 20 bytes.
 pub const TICKER: [u8; 20] = [74, 79, 66, 83, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 /// sha256 of the rule's canonical JSON.
-pub const RULE_HASH: [u8; 32] = [183, 8, 40, 72, 41, 231, 138, 58, 113, 66, 242, 195, 134, 145, 193, 167, 100, 38, 25, 200, 151, 223, 107, 19, 232, 147, 108, 151, 92, 4, 223, 98];
+pub const RULE_HASH: [u8; 32] = [173, 243, 166, 187, 7, 247, 133, 238, 66, 141, 44, 87, 207, 70, 194, 194, 44, 7, 0, 118, 250, 103, 144, 21, 153, 60, 19, 42, 109, 172, 225, 14];
 pub const RULE_VERSION: u32 = 2;
 pub const DECIMALS: u8 = 0;
 pub const CADENCE: u8 = 3;
 /// sha256 of the rule hash with the column bindings and closing numbers the counters read
 /// (`typeshi rule --emit bindings`): the recount that backs a print can be checked against it.
-pub const CODE_HASH: [u8; 32] = [171, 153, 245, 58, 57, 41, 159, 79, 4, 96, 133, 9, 153, 46, 93, 134, 242, 164, 211, 137, 121, 229, 95, 204, 238, 76, 253, 166, 105, 34, 60, 207];
+pub const CODE_HASH: [u8; 32] = [48, 4, 121, 49, 196, 92, 233, 185, 254, 5, 234, 81, 90, 134, 214, 211, 99, 238, 136, 139, 191, 254, 234, 209, 25, 56, 240, 105, 134, 134, 222, 140];
 /// The day of the month (1 to 31) of a day count since 1970-01-01, proleptic Gregorian.
 fn day_of_month(days: i64) -> i64 {
     let z = days + 719_468;
@@ -92,15 +92,24 @@ pub fn settled_value(data: &[u8], period_start: i64) -> Result<i64> {
     let (head, count) = (d[55] as usize, d[56] as usize);
     require!(head < RING && count <= RING, SettleError::NotAFeed);
     let at = |o: usize| i64::from_le_bytes([d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], d[o + 6], d[o + 7]]);
-    // The rule names one version of the number, so a correction is passed over: the answer is the same
-    // whether `settle` runs before one or after it.
-    for i in 0..count {
+    // Oldest first: the print that closes the period settles it, so the answer is the same whether
+    // `settle` runs before or after a later correction. A final print closes it. So does a correction of a
+    // print that did not, because the oracle takes no final print once a newer period is on the feed. A
+    // correction whose earlier print has left the feed proves neither, and does not settle.
+    let mut open = false;
+    for i in (0..count).rev() {
         let o = 72 + PRINT_LEN * ((head + RING - i) % RING);
-        if at(o) == period_start && d[o + 64] != STATUS_CORRECTED {
-            require!(d[o + 64] == STATUS_FINAL, SettleError::NotFinal);
-            return Ok(at(o + 8));
+        if at(o) != period_start {
+            continue;
         }
+        if d[o + 64] == STATUS_PROVISIONAL {
+            open = true;
+            continue;
+        }
+        require!(d[o + 64] == STATUS_FINAL || (open && d[o + 64] == STATUS_CORRECTED), SettleError::NoPrint);
+        return Ok(at(o + 8));
     }
+    require!(!open, SettleError::NotFinal);
     err!(SettleError::NoPrint)
 }
 
@@ -199,12 +208,23 @@ mod tests {
     }
 
     #[test]
-    fn a_correction_never_changes_the_answer() {
+    fn a_correction_of_a_final_print_never_changes_the_answer() {
         let before = feed(RULE_HASH, &[(100, 7, 1)]);
         let after = feed(RULE_HASH, &[(100, 7, 1), (100, 8, 2)]);
         assert_eq!(settled_value(&before, 100).unwrap(), 7);
         assert_eq!(settled_value(&after, 100).unwrap(), 7);
-        assert!(settled_value(&feed(RULE_HASH, &[(100, 8, 2)]), 100).is_err(), "only the correction is left");
+        assert!(settled_value(&feed(RULE_HASH, &[(100, 8, 2)]), 100).is_err(), "what it corrected is gone");
+    }
+
+    #[test]
+    fn a_correction_closes_a_period_the_oracle_can_no_longer_finalize() {
+        // Once a newer period prints, the oracle takes only a correction for one still provisional.
+        let mut prints = vec![(100, 7, 0), (200, 1, 1)];
+        assert!(settled_value(&feed(RULE_HASH, &prints), 100).is_err(), "still provisional");
+        prints.push((100, 8, 2));
+        assert_eq!(settled_value(&feed(RULE_HASH, &prints), 100).unwrap(), 8);
+        prints.push((100, 9, 2));
+        assert_eq!(settled_value(&feed(RULE_HASH, &prints), 100).unwrap(), 8, "a later correction");
     }
 
     #[test]

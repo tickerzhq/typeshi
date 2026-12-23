@@ -2,8 +2,8 @@
 //! `typeshi rule examples/vintage/jobs_as_of.shi --emit anchor`.
 //!
 //! A market on $JOBS: open one with a period and a strike, and it settles on the Tickerz oracle's
-//! $JOBS feed, on the month's final print and never on a correction, and only while the feed is still
-//! counted under rule version 2, hash 6372966736c071c69a27767e1efd8982be73bc87e45c5b12227671114cba0d6e.
+//! $JOBS feed, on the month's closing print (the final one, or a correction of a provisional one), and only while the feed is still
+//! counted under rule version 2, hash 47c8cfb3ca1e61ce2e8cdecdf0f22d58693125ffc192f1bcdb5866dcd7f8e988.
 //! If the rule ever changes, this program refuses to settle on the new one: a new rule is a new
 //! program, so the contract can never drift from the rule it was written against.
 use anchor_lang::prelude::*;
@@ -13,13 +13,13 @@ declare_id!("3QHjJCXeQQu1D4i4y4HbWWYh5Pt3MJzUgkwHHYaDzBeC");
 /// The ticker as the feed stores it: ASCII, zero padded to 20 bytes.
 pub const TICKER: [u8; 20] = [74, 79, 66, 83, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 /// sha256 of the rule's canonical JSON.
-pub const RULE_HASH: [u8; 32] = [99, 114, 150, 103, 54, 192, 113, 198, 154, 39, 118, 126, 30, 253, 137, 130, 190, 115, 188, 135, 228, 92, 91, 18, 34, 118, 113, 17, 76, 186, 13, 110];
+pub const RULE_HASH: [u8; 32] = [71, 200, 207, 179, 202, 30, 97, 206, 46, 140, 222, 205, 240, 242, 45, 88, 105, 49, 37, 255, 193, 146, 241, 188, 219, 88, 102, 220, 215, 248, 233, 136];
 pub const RULE_VERSION: u32 = 2;
 pub const DECIMALS: u8 = 0;
 pub const CADENCE: u8 = 3;
 /// sha256 of the rule hash with the column bindings and closing numbers the counters read
 /// (`typeshi rule --emit bindings`): the recount that backs a print can be checked against it.
-pub const CODE_HASH: [u8; 32] = [171, 46, 169, 54, 14, 203, 8, 15, 156, 237, 61, 66, 142, 27, 229, 53, 124, 26, 0, 124, 175, 126, 89, 88, 98, 30, 28, 88, 15, 231, 47, 120];
+pub const CODE_HASH: [u8; 32] = [117, 228, 233, 52, 144, 55, 188, 80, 87, 146, 82, 12, 34, 91, 163, 148, 180, 130, 241, 53, 38, 220, 165, 56, 88, 6, 241, 91, 160, 156, 140, 26];
 /// The day of the month (1 to 31) of a day count since 1970-01-01, proleptic Gregorian.
 fn day_of_month(days: i64) -> i64 {
     let z = days + 719_468;
@@ -94,15 +94,24 @@ pub fn settled_value(data: &[u8], period_start: i64) -> Result<i64> {
     let (head, count) = (d[55] as usize, d[56] as usize);
     require!(head < RING && count <= RING, SettleError::NotAFeed);
     let at = |o: usize| i64::from_le_bytes([d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], d[o + 6], d[o + 7]]);
-    // The rule names one version of the number, so a correction is passed over: the answer is the same
-    // whether `settle` runs before one or after it.
-    for i in 0..count {
+    // Oldest first: the print that closes the period settles it, so the answer is the same whether
+    // `settle` runs before or after a later correction. A final print closes it. So does a correction of a
+    // print that did not, because the oracle takes no final print once a newer period is on the feed. A
+    // correction whose earlier print has left the feed proves neither, and does not settle.
+    let mut open = false;
+    for i in (0..count).rev() {
         let o = 72 + PRINT_LEN * ((head + RING - i) % RING);
-        if at(o) == period_start && d[o + 64] != STATUS_CORRECTED {
-            require!(d[o + 64] == STATUS_FINAL && at(o + 16) >= VINTAGE_OVER_AT, SettleError::NotFinal);
-            return Ok(at(o + 8));
+        if at(o) != period_start {
+            continue;
         }
+        if d[o + 64] == STATUS_PROVISIONAL || at(o + 16) < VINTAGE_OVER_AT {
+            open = true;
+            continue;
+        }
+        require!(d[o + 64] == STATUS_FINAL || (open && d[o + 64] == STATUS_CORRECTED), SettleError::NoPrint);
+        return Ok(at(o + 8));
     }
+    require!(!open, SettleError::NotFinal);
     err!(SettleError::NoPrint)
 }
 
@@ -202,20 +211,39 @@ mod tests {
     }
 
     #[test]
-    fn a_correction_never_changes_the_answer() {
+    fn a_correction_of_a_final_print_never_changes_the_answer() {
         let before = feed(RULE_HASH, &[(100, 7, 1)]);
         let after = feed(RULE_HASH, &[(100, 7, 1), (100, 8, 2)]);
         assert_eq!(settled_value(&before, 100).unwrap(), 7);
         assert_eq!(settled_value(&after, 100).unwrap(), 7);
-        assert!(settled_value(&feed(RULE_HASH, &[(100, 8, 2)]), 100).is_err(), "only the correction is left");
+        assert!(settled_value(&feed(RULE_HASH, &[(100, 8, 2)]), 100).is_err(), "what it corrected is gone");
+    }
+
+    #[test]
+    fn a_correction_closes_a_period_the_oracle_can_no_longer_finalize() {
+        // Once a newer period prints, the oracle takes only a correction for one still provisional.
+        let mut prints = vec![(100, 7, 0), (200, 1, 1)];
+        assert!(settled_value(&feed(RULE_HASH, &prints), 100).is_err(), "still provisional");
+        prints.push((100, 8, 2));
+        assert_eq!(settled_value(&feed(RULE_HASH, &prints), 100).unwrap(), 8);
+        prints.push((100, 9, 2));
+        assert_eq!(settled_value(&feed(RULE_HASH, &prints), 100).unwrap(), 8, "a later correction");
     }
 
     #[test]
     fn a_print_from_before_the_vintage_day_is_over_does_not_settle() {
-        let mut d = feed(RULE_HASH, &[(100, 7, 1)]);
-        let at = 8 + 72 + 16;
-        d[at..at + 8].copy_from_slice(&(VINTAGE_OVER_AT - 1).to_le_bytes());
-        assert!(settled_value(&d, 100).is_err());
+        let early = |d: &mut [u8], i: usize| {
+            let at = 8 + 72 + PRINT_LEN * i + 16;
+            d[at..at + 8].copy_from_slice(&(VINTAGE_OVER_AT - 1).to_le_bytes());
+        };
+        for status in [STATUS_PROVISIONAL, STATUS_FINAL] {
+            let mut d = feed(RULE_HASH, &[(100, 7, status), (200, 1, 1), (100, 8, 2)]);
+            early(&mut d, 0);
+            early(&mut d, 1);
+            assert_eq!(settled_value(&d, 100).unwrap(), 8, "the first number after the day");
+            early(&mut d, 2);
+            assert!(settled_value(&d, 100).is_err());
+        }
     }
 
     #[test]

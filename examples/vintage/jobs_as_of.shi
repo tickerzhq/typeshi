@@ -6,7 +6,7 @@
 no_cap JOBS {
     version 2 from "2026-12-23";
     rulebook "Example, 2026-12-23";
-    counts "The monthly change in total nonfarm payroll employment in the United States, seasonally adjusted, in jobs, with every revision published by 2026-12-13.";
+    counts "The monthly change in total nonfarm payroll employment in the United States, seasonally adjusted, in jobs, as it stood on 2026-12-13.";
     unit "job" "jobs";
     decimals 0;
     grade reference;
