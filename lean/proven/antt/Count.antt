@@ -1,0 +1,128 @@
+from Prim.Native.Nat use ℕ, ◌+◌
+from native.Bool use eqb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ◌∙◌, ◌≡◌
+
+-- WHAT THE SENTENCE MEANS. A person reads this part.
+
+-- Put a byte at the front of the first row.
+onto : ℕ → List (List ℕ) → List (List ℕ)
+onto b [] = (b ∷ []) ∷ []
+onto b (row ∷ more) = (b ∷ row) ∷ more
+
+-- The rows of a file: its lines, split at byte 10.
+rows : List ℕ → List (List ℕ)
+rows [] = []
+rows (b ∷ rest) = cond (eqb b 10) ([] ∷ rows rest) (onto b (rows rest))
+
+starts : List ℕ → List ℕ → Bool
+starts [] row = true
+starts (c ∷ p) [] = false
+starts (c ∷ p) (b ∷ row) = cond (eqb c b) (starts p row) false
+
+one_if : Bool → ℕ
+one_if t = cond t 1 0
+
+tally : List ℕ → List (List ℕ) → ℕ
+tally p [] = 0
+tally p (row ∷ more) = one_if (starts p row) + tally p more
+
+-- The number of rows that start with these bytes, such as {"filingdate":"2026-10-06
+pub rows_on : List ℕ → List ℕ → ℕ
+rows_on p file = tally p (rows file)
+
+-- WHAT THE PROGRAM DOES. One pass, one byte at a time, no list of rows.
+
+ended : List ℕ → Bool → ℕ
+ended [] live = one_if live
+ended (c ∷ q) live = 0
+
+next : List ℕ → List ℕ
+next [] = []
+next (c ∷ q) = q
+
+still : List ℕ → ℕ → Bool → Bool
+still [] b live = live
+still (c ∷ q) b live = cond live (eqb c b) false
+
+pub scan : List ℕ → List ℕ → Bool → List ℕ → ℕ
+scan p q live [] = ended q live
+scan p q live (b ∷ rest) =
+  cond (eqb b 10) (ended q live + scan p p true rest) (scan p (next q) (still q b live) rest)
+
+-- THE PROOF. The checker reads this part; nobody else has to.
+
+first : List (List ℕ) → List ℕ
+first [] = []
+first (row ∷ more) = row
+
+others : List (List ℕ) → List (List ℕ)
+others [] = []
+others (row ∷ more) = more
+
+meets : List ℕ → Bool → List ℕ → ℕ
+meets q live row = cond live (one_if (starts q row)) 0
+
+meets_nil : (q : List ℕ) (live : Bool) → ended q live ≡ meets q live []
+unfolding ended meets one_if starts
+meets_nil [] true = refl
+meets_nil [] false = refl
+meets_nil (c ∷ q) true = refl
+meets_nil (c ∷ q) false = refl
+
+meets_step : (q : List ℕ) (b : ℕ) (live : Bool) (row : List ℕ) →
+  meets (next q) (still q b live) row ≡ meets q live (b ∷ row)
+unfolding meets next still starts one_if
+meets_step [] b true row = refl
+meets_step [] b false row = refl
+meets_step (c ∷ q) b false row = refl
+meets_step (c ∷ q) b true row = go (eqb c b)
+  where
+    go : (t : Bool) → meets q t row ≡ one_if (cond t (starts q row) false)
+    go true = refl
+    go false = refl
+
+first_onto : (b : ℕ) (rs : List (List ℕ)) → first (onto b rs) ≡ b ∷ first rs
+unfolding first onto
+first_onto b [] = refl
+first_onto b (r ∷ rs) = refl
+
+others_onto : (b : ℕ) (rs : List (List ℕ)) → others (onto b rs) ≡ others rs
+unfolding others onto
+others_onto b [] = refl
+others_onto b (r ∷ rs) = refl
+
+whole : (c : ℕ) (p : List ℕ) (rs : List (List ℕ)) →
+  meets (c ∷ p) true (first rs) + tally (c ∷ p) (others rs) ≡ tally (c ∷ p) rs
+unfolding meets first others tally one_if starts
+whole c p [] = refl
+whole c p (r ∷ rs) = refl
+
+abbrev Is : ℕ → (p q : List ℕ) → Bool → List ℕ → Type 0
+Is c p q live file =
+  scan (c ∷ p) q live file ≡ meets q live (first (rows file)) + tally (c ∷ p) (others (rows file))
+
+scan_is : (c : ℕ) (p q : List ℕ) (live : Bool) (file : List ℕ) →
+  scan (c ∷ p) q live file ≡ meets q live (first (rows file)) + tally (c ∷ p) (others (rows file))
+unfolding scan rows first others tally
+scan_is c p q live [] = omega (meets_nil q live)
+scan_is c p q live (b ∷ rest) =
+    go (scan_is c p (c ∷ p) true rest) (scan_is c p (next q) (still q b live) rest) (eqb b 10)
+  where
+    go : Is c p (c ∷ p) true rest → Is c p (next q) (still q b live) rest → (t : Bool) →
+      cond t (ended q live + scan (c ∷ p) (c ∷ p) true rest) (scan (c ∷ p) (next q) (still q b live) rest)
+        ≡ meets q live (first (cond t ([] ∷ rows rest) (onto b (rows rest))))
+          + tally (c ∷ p) (others (cond t ([] ∷ rows rest) (onto b (rows rest))))
+    go fresh same true = rw (meets_nil q live, fresh, whole c p (rows rest)) refl
+    go fresh same false = rw (first_onto b (rows rest), others_onto b (rows rest), same, meets_step q b live (first (rows rest))) refl
+
+-- For every pattern of at least one byte and every file, the one pass program returns the count.
+pub scan_counts : (c : ℕ) (p file : List ℕ) → scan (c ∷ p) (c ∷ p) true file ≡ rows_on (c ∷ p) file
+unfolding rows_on
+scan_counts c p file = scan_is c p (c ∷ p) true file ∙ whole c p (rows file)
+
+-- 1\n2\n1 has two rows that start with 1.
+pub example : scan (49 ∷ []) (49 ∷ []) true (49 ∷ 10 ∷ 50 ∷ 10 ∷ 49 ∷ []) ≡ 2
+unfolding scan ended next still one_if
+example = refl
