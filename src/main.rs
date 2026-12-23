@@ -32,6 +32,8 @@ usage:
   typeshi allowance <file> an agent's pocket_money as wallet policy JSON: Coinbase CDP, Turnkey, Privy
   typeshi rule <file>      a no_cap counting rule in plain English, with its hash (--emit for the rest)
   typeshi count <file> <data> count a CSV or JSON source file under a no_cap rule: one line per closed period
+  typeshi prove <file> <data> --day <YYYY-MM-DD>  a Linux program for one day of the rule, its Lean theorem,
+                           and the count it prints for the data (research demo, needs lean/proven built)
   typeshi verify <replay>  check a sealed Lean replay's sha256 and ML-DSA-65 signature
   typeshi fud [dir]        a roast of your code (also: typeshi --fud)
   typeshi wen moon         answers the question
@@ -55,6 +57,11 @@ count flags:
   --emit lean              a sealed Lean replay of the readings (check with `lean Replay.lean`): daily row
                            counts, sums over members, BLS monthly series. Signed ML-DSA-65 when
                            TICKERZ_MLDSA_SEED is set
+
+prove flags:
+  --day <YYYY-MM-DD>       the day to count
+  --at-least <N>           ask whether the count reaches N: the program prints 1 or 0
+  --out <dir>              where the program and its certificate go (default: proven-<day>)
 
 verify flags:
   --key <sha256>           the public key a signature must be by (default: the Tickerz company key)
@@ -86,6 +93,9 @@ struct Flags {
     since: Option<String>,
     today: Option<String>,
     key: Option<String>,
+    day: Option<String>,
+    at_least: Option<u32>,
+    out: Option<PathBuf>,
 }
 
 struct Out {
@@ -147,6 +157,9 @@ fn run() -> i32 {
         since: None,
         today: None,
         key: None,
+        day: None,
+        at_least: None,
+        out: None,
     };
     let mut pos: Vec<String> = vec![];
     let mut args = env::args().skip(1).peekable();
@@ -207,6 +220,27 @@ fn run() -> i32 {
                     eprintln!(
                         "error: --emit takes text, json, hash, bindings, code-hash, ts, anchor, manifest or lean"
                     );
+                    return NGMI;
+                }
+            },
+            "--at-least" => match args.next().and_then(|n| n.parse().ok()) {
+                Some(n) => flags.at_least = Some(n),
+                None => {
+                    eprintln!("error: --at-least takes a whole number");
+                    return NGMI;
+                }
+            },
+            "--out" => match args.next() {
+                Some(dir) => flags.out = Some(PathBuf::from(dir)),
+                None => {
+                    eprintln!("error: --out takes a folder");
+                    return NGMI;
+                }
+            },
+            "--day" => match args.next() {
+                Some(d) if typeshi::rule::days_from_civil(&d).is_some() => flags.day = Some(d),
+                _ => {
+                    eprintln!("error: --day takes a date like 2026-12-07");
                     return NGMI;
                 }
             },
@@ -312,6 +346,19 @@ fn run() -> i32 {
             (Some(f), Some(data)) => cmd_count(Path::new(f), Path::new(data), &flags),
             _ => {
                 eprintln!("error: count what, ser? `typeshi count rules/layoffs.shi ar539.csv`");
+                NGMI
+            }
+        },
+        "prove" => match (pos.get(1), pos.get(2), flags.day.as_deref()) {
+            (Some(f), Some(data), Some(day)) => match cmd_prove(Path::new(f), Path::new(data), day, &flags) {
+                Ok(()) => WAGMI,
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    NGMI
+                }
+            },
+            _ => {
+                eprintln!("error: prove what, ser? `typeshi prove rules/perm.shi perm.csv --day 2026-12-07`");
                 NGMI
             }
         },
@@ -1259,6 +1306,75 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
             NGMI
         }
     }
+}
+
+/// One day of a rule as a Linux program. The compiler in `lean/proven` writes the program and its
+/// certificate, Lean's kernel checks the certificate, and only then the program runs on the data.
+fn cmd_prove(file: &Path, data: &Path, day: &str, flags: &Flags) -> Result<(), String> {
+    let r = load_rule(file).map_err(|_| "the rule does not compile".to_string())?;
+    let sentence = typeshi::prove::sentence(&r, day, flags.at_least)?;
+    let home = env::var_os("TYPESHI_PROVEN")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("lean/proven"));
+    let tool = home.join(".lake/build/bin/proven");
+    if !tool.is_file() {
+        return Err(format!(
+            "no proven compiler at {}. Build it with `sh lean/proven/build.sh`, or set TYPESHI_PROVEN to its folder",
+            tool.display()
+        ));
+    }
+    let bytes = fs::File::open(data).map_err(|e| format!("can't read {}: {e}", data.display()))?;
+    let out = flags
+        .out
+        .clone()
+        .unwrap_or_else(|| PathBuf::from(format!("proven-{day}")));
+    fs::create_dir_all(&out).map_err(|e| format!("can't make {}: {e}", out.display()))?;
+    let out = fs::canonicalize(&out).map_err(|e| e.to_string())?;
+    let (program, certificate) = (out.join("count"), out.join("Certificate.lean"));
+    let run = |what: &str, command: &mut Command| -> Result<String, String> {
+        let done = command.output().map_err(|e| format!("can't start {what}: {e}"))?;
+        if !done.status.success() {
+            return Err(format!(
+                "{what} failed\n{}{}",
+                String::from_utf8_lossy(&done.stdout),
+                String::from_utf8_lossy(&done.stderr)
+            ));
+        }
+        Ok(String::from_utf8_lossy(&done.stdout).into_owned())
+    };
+    run(
+        "the compiler",
+        Command::new(&tool)
+            .arg("build")
+            .arg(&sentence)
+            .arg(&program)
+            .arg(&certificate),
+    )?;
+    let about = fs::read_to_string(&certificate).map_err(|e| e.to_string())?;
+    if typeshi::prove::certified(&about) != fs::read(&program).ok() {
+        return Err("the certificate is about another program".into());
+    }
+    println!("rule        {sentence}");
+    println!(
+        "program     {} ({} bytes)",
+        program.display(),
+        fs::metadata(&program).map_err(|e| e.to_string())?.len()
+    );
+    println!("certificate {}", certificate.display());
+    let said = run(
+        "Lean",
+        Command::new("lake")
+            .args(["env", "lean"])
+            .arg(&certificate)
+            .current_dir(&home),
+    )?;
+    if said.trim() != typeshi::prove::ACCEPTED {
+        return Err(format!("Lean did not accept the certificate as expected:\n{said}"));
+    }
+    println!("checked     by Lean's kernel, for every file under 2^61 bytes");
+    let printed = run("the program", Command::new(&program).stdin(bytes))?;
+    println!("printed     {}", typeshi::prove::meaning(&printed)?);
+    Ok(())
 }
 
 /// Check a sealed Lean replay: its sha256, and its ML-DSA-65 signature by the Tickerz key (or `--key`).

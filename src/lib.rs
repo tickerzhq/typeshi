@@ -32,6 +32,7 @@ pub mod dialect;
 pub mod guard;
 pub mod policy;
 pub mod proof;
+pub mod prove;
 pub mod remap;
 pub mod rule;
 pub mod scaffold;

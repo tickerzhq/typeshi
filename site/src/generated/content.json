@@ -28,6 +28,7 @@
      "Eight real exploits, about $469M, rewritten in typeshi. The build fails if the compiler ever accepts one or refuses its fixed version. Five near misses that still compile are kept as known gaps.",
      "`no_cap` counting rules: one file emits the plain-english rule and its hash, a TypeScript counter, a second counter in the compiler for the public recount, and the Anchor program a market settles through. It reads CSV files and JSON documents, and it counts rows. The live `$LAYOFFS` rule on tickerz is one of these.",
      "Native `typeshi count --emit lean` exports a replay of daily CSV row counts that Lean can check, from normalized dates to the entire list of reported readings.",
+     "`typeshi prove`, the first step: one day of a CSV counting rule becomes a Linux program with a theorem that Lean's kernel checks. For every file under 2^61 bytes the program prints the rule's count. It is a research demo on a model of the processor by others ([what is proven](docs/proven.md)).",
      "`pocket_money`: one agent allowance compiled to Coinbase CDP, Turnkey and Privy policies.",
      "Planned work includes contract proofs, checks for existing codebases, targets beyond Solana and a package registry."
     ]
@@ -40,7 +41,7 @@
     "items": [
      "Test whether independently trained agents can share a concept across different tasks, sensors and message formats. Score how well a new partner uses it on problems both sides have never seen.",
      "Rules as the center: the plain-english view grows from a rule's words into a full readable view of any typeshi program, and every view converts back without loss.",
-     "`typeshi prove`: contracts and invariants compile to Lean proof obligations, checked by Lean's kernel. The money, units, ownership and counts library becomes a proven standard library, `typeshi std`.",
+     "`typeshi prove` beyond counts: contracts and invariants compile to Lean proof obligations, checked by Lean's kernel. The money, units, ownership and counts library becomes a proven standard library, `typeshi std`.",
      "`typeshi check`: proof review for code people already have, starting with one real open-source repo, with the counterexample shown when the code does not meet the rule.",
      "An MCP server so an agent can check, explain and repair, and a grammar for constrained decoding so it cannot write invalid code.",
      "Plain public names for the keywords, with the old spellings kept as hidden aliases and an automatic migration."
