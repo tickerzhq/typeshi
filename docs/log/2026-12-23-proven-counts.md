@@ -10,7 +10,7 @@
 
 - `sh lean/proven/check.sh all`: 33 certificates accepted by Lean's kernel and 33 programs run on this processor. The 31 days of October 2026 print the 31 permit counts Tickerz published (`site/public/recount/perm.json`).
 - `sh lean/proven/check.sh` in an empty folder, with the model built from its source: 6 minutes and 4.7 GB of memory at most, on 4 cores. Lean and the copy of Rattle were already on the machine.
-- The USGS file has 562 events of magnitude 4.5 or more, read once on December 23, 2026. The program counts 156 earthquakes of magnitude 5 or more in November, and the Survey's own count service said 156 the same minute. Tickerz showed 154, as it read the catalogue on December 21, and settles on 161, the number it published first. The Survey keeps revising the catalogue.
+- The USGS file has 562 events of magnitude 4.5 or more, read once on December 23, 2026. The program counts 156 earthquakes of magnitude 5 or more in November, and the Survey's own count service said 156 within the same hour. Tickerz showed 154, as it read the catalogue on December 21, and settles on 161, the number it published first. The Survey keeps revising the catalogue.
 - `lean/proven/differential.py`: the numbers of its runs are in `lean/proven/differential.json`.
 - Three programs also ran on the model itself, with Rattle's `x86-run`. They printed what they print on this processor: 23 for December 7, 65 for October 6 and 156 for the earthquakes.
 - `lean/proven/antt/check.py`: AnTT, a second proof checker, accepts a separate proof that one pass counts the lines that begin with some bytes, and the 31 printed counts, and refuses a wrong one.
