@@ -57,8 +57,9 @@ export function load(bytes) {
   return {code, start: at.get(entry), top, stack};
 }
 
-/** What the program prints when it reads `input`, and how many instructions that took. */
-export function run({code, start, top, stack}, input, most = 4e9) {
+/** What the program prints when it reads `input`, the status it ends with and how many instructions that
+ * took. Read number `failAt` fails, as a disk that stops answering would make it. */
+export function run({code, start, top, stack}, input, {most = 4e9, failAt = Infinity} = {}) {
   const r = new Float64Array(16), memory = new Float64Array((top - stack) / 8);
   const low = (i) => {
     if (!Number.isFinite(memory[i])) throw Error("a number too large for this page");
@@ -69,7 +70,7 @@ export function run({code, start, top, stack}, input, most = 4e9) {
     if (!(Number.isInteger(i) && i >= 0 && i < memory.length)) throw Error("a read or write outside the stack");
     return i;
   };
-  let flag = 0, pc = start, steps = 0, taken = 0, printed = "";
+  let flag = 0, pc = start, steps = 0, taken = 0, reads = 0, printed = "";
   for (;;) {
     if (++steps > most) throw Error("the program ran too long for this page");
     const c = code[pc++];
@@ -93,15 +94,14 @@ export function run({code, start, top, stack}, input, most = 4e9) {
       case "jns": if (Number.isNaN(flag)) throw Error("no flag"); if (flag >= 0) pc = c[1]; break;
       case "syscall": {
         const what = r[RAX];
-        if (what === 231) {
-          if (r[RDI] !== 0) throw Error(`the program stopped with ${r[RDI]}`);
-          return {printed, steps, read: taken};
-        }
+        if (what === 231) return {printed, status: r[RDI], steps, read: taken};
         if (r[RDX] !== 1 || r[RSI] !== r[RSP]) throw Error("a call this page does not know");
         const i = slot(r[RSI]);
         if (what === 0 && r[RDI] === 0) {
           // One byte over the low byte of the slot, or nothing at the end of the file.
-          if (taken < input.length) { memory[i] += input[taken++] - low(i); r[RAX] = 1; }
+          // A failed read gives minus 5, Linux's number for an input or output error.
+          if (++reads === failAt) r[RAX] = -5;
+          else if (taken < input.length) { memory[i] += input[taken++] - low(i); r[RAX] = 1; }
           else r[RAX] = 0;
         } else if (what === 1 && r[RDI] === 1) {
           printed += String.fromCharCode(low(i)); r[RAX] = 1;

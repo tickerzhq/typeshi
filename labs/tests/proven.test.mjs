@@ -1,7 +1,9 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
-import {readFileSync} from "node:fs";
+import {spawnSync} from "node:child_process";
+import {closeSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync} from "node:fs";
+import {tmpdir} from "node:os";
 import {load, run} from "../engine/x86.mjs";
 import {proven, description} from "../app/content/proven.ts";
 
@@ -25,6 +27,7 @@ test("the page holds the programs, rows and words that lean/proven recorded", ()
     assert.equal(sha(program(d)), hash, name);
   });
   assert.equal(data.rows, readFileSync("../lean/proven/files/october.csv", "utf8"));
+  assert.deepEqual(data.tests, JSON.parse(readFileSync("../lean/proven/differential.json", "utf8")).agreed);
   assert.deepEqual(data.refusals, JSON.parse(readFileSync("../lean/proven/refusals.json", "utf8")));
 });
 
@@ -46,6 +49,33 @@ test("a changed file changes the count", () => {
   assert.equal(count(day, 'x,"FilingDate"\n"a,b",2026-10-06\n,"2026-10-06T1"\n2026-10-06,\n\u00e9,2026-10-06'), 3);
 });
 
+test("a failed read never becomes a count", () => {
+  const day = data.refusals.day, of = load(program(data.days.find((d) => d.day === day)));
+  const rows = data.rows.slice(0, 400), whole = run(of, text(rows));
+  assert.equal(whole.status, 0);
+  for (let failAt = 1; failAt <= rows.length + 1; failAt++) {
+    const {printed, status, read} = run(of, text(rows), {failAt});
+    assert.deepEqual([printed, status, read], ["", 1, failAt - 1]);
+  }
+  assert.deepEqual(run(of, text(rows), {failAt: rows.length + 2}), whole);
+});
+
+// Linux refuses to read a folder, so every read fails. Only a Linux machine with this processor can run it.
+if (process.platform === "linux" && process.arch === "x64") test("on a real processor a failed read ends the program with nothing printed", () => {
+  const folder = mkdtempSync(tmpdir() + "/proven-");
+  try {
+    writeFileSync(folder + "/count", program(data.days.find((d) => d.day === data.refusals.day)), {mode: 0o755});
+    const at = openSync(folder, "r");
+    const {status, stdout} = spawnSync(folder + "/count", {stdio: [at, "pipe", "pipe"], timeout: 10000});
+    closeSync(at);
+    assert.deepEqual([status, String(stdout)], [1, ""]);
+    const good = spawnSync(folder + "/count", {input: data.rows, timeout: 10000});
+    assert.deepEqual([good.status, String(good.stdout)], [0, data.days.find((d) => d.day === data.refusals.day).printed + "\n"]);
+  } finally {
+    rmSync(folder, {recursive: true});
+  }
+});
+
 // The same made-up files as tests/prove.rs, whose printed numbers come from a real processor.
 test("the interpreter agrees with the processor on made-up files", () => {
   const cases = JSON.parse(readFileSync("../lean/proven/cases.json", "utf8")).filter((c) => c.limit === null);
@@ -61,16 +91,33 @@ test("Lean refused every break and accepted the control, and the page says it is
   for (const b of breaks) assert.ok(!b.accepted && b.said.length > 40, b.name);
   // Lean itself accepts a promise. The check refuses it, because the axioms then name sorryAx.
   assert.match(breaks[4].said, /sorryAx/);
+  assert.deepEqual(breaks.map((b) => b.exit), [1, 1, 1, 1, 0]);
   const page = readFileSync("app/proven/Counter.tsx", "utf8");
-  assert.match(page, /Recorded from Lean \{data\.refusals\.lean\}/);
+  // So the page may say that Lean refused only the four that end with an error.
+  assert.match(page, /said\.exit \? "Lean refused it\." : "The check refused it\. Lean did not\."/);
+  assert.match(page, /recorded from Lean \{data\.refusals\.lean\}/);
   assert.match(page, /This page does not run Lean\./);
+});
+
+test("the page says what was tested, what a failed read does and what is assumed", () => {
+  const words = proven.map((b) => b.p ?? "").join("\n"), {days, limits, questions, numbers} = data.tests;
+  const n = (x) => x.toLocaleString("en-US");
+  assert.ok(words.includes(`On ${n(days + limits)} made-up files the programs printed what typeshi’s own counter gives.`));
+  assert.ok(words.includes(`On ${n(questions + numbers)} more, with questions typeshi cannot ask yet`));
+  assert.match(words, /a read fails, and it prints nothing and ends with status 1/);
+  assert.match(words, /assumes that writing the answer works/);
+});
+
+// A button that turns itself off with the disabled attribute drops the keyboard's place on the page.
+test("no button on the page disables itself", () => {
+  assert.doesNotMatch(readFileSync("app/proven/Counter.tsx", "utf8"), /\sdisabled[=\s>]/);
 });
 
 test("the page stays out of search until it is reviewed, and its words are plain", () => {
   assert.match(readFileSync("app/proven/page.tsx", "utf8"), /robots: \{index: false, follow: false\}/);
   for (const path of ["public/sitemap.xml", "app/content/pages.ts", "app/content/llms.ts", "app/Search.tsx"])
     assert.doesNotMatch(readFileSync(path, "utf8"), /\/proven\b/, path);
-  assert.doesNotMatch(JSON.stringify(proven) + description + readFileSync("app/proven/Counter.tsx", "utf8").replace(/!==?|!move|!changed|!file|!now|!el|!;/g, ""), /[\u2013\u2014]|[a-z]!/);
+  assert.doesNotMatch(JSON.stringify(proven) + description + readFileSync("app/proven/Counter.tsx", "utf8").replace(/!==?|![a-z]+\b|\)!;|\)!|current!/g, ""), /[\u2013\u2014]|[a-z]!/);
 });
 
 test("the interpreter stops on what it does not know", () => {

@@ -5,6 +5,7 @@ export type Block =
   | {h2: string; id?: string}
   | {h3: string; id?: string}
   | {p: string}
+  | {command: string}
   | {links: [label: string, url: string][]}
   | {table: {label: string; head: string[]; rows: string[][]}};
 
@@ -19,6 +20,7 @@ export function markdown(blocks: Block[]): string {
       if ("h2" in b) return "## " + b.h2;
       if ("h3" in b) return "### " + b.h3;
       if ("p" in b) return inline(b.p);
+      if ("command" in b) return "```sh\n" + b.command + "\n```";
       if ("links" in b) return b.links.map(([label, url]) => `- [${label}](${absolute(url)})`).join("\n");
       const {head, rows} = b.table;
       return [head, head.map(() => "---"), ...rows].map((r) => "| " + r.join(" | ") + " |").join("\n");

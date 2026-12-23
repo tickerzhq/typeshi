@@ -34,6 +34,7 @@ data = {
     "days": days,
     "program": base64.b64encode(first).decode(),
     "rows": (here / "files/october.csv").read_text(),
+    "tests": json.loads((here / "differential.json").read_text())["agreed"],
     "refusals": json.loads((here / "refusals.json").read_text()),
 }
 (root / "labs/public/proven.json").write_text(json.dumps(data, separators=(",", ":")) + "\n")
