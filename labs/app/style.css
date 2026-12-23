@@ -109,3 +109,26 @@ section's right column starts. From 1280px the meaning sits beside the number; b
 .lab-back{display:inline-flex;align-items:center;gap:var(--tk-space-1);min-height:44px}
 /* The bar's way back to Tickerz is a control: tickerz's control height. */
 .lab-to-tickerz{height:var(--tk-space-control)}
+/* /proven. The day, the rule's sentence, the program's answer and the file, in that order. */
+.proven button{min-height:44px;cursor:pointer;border:1px solid var(--tk-line-strong);border-radius:var(--tk-radius-control);background:var(--tk-panel);color:var(--tk-text);font-size:var(--tk-size-ui)}
+.proven button[aria-pressed=true]{border-color:var(--tk-plum-text);color:var(--tk-plum-text);font-weight:500}
+.proven button:disabled{color:var(--tk-text-2);cursor:default;border-color:var(--tk-line)}
+.proven :focus-visible{outline:2px solid var(--tk-text);outline-offset:2px}
+.proven-days{margin-top:var(--tk-space-6);max-width:420px}
+.proven-days legend,.proven-file{font-size:var(--tk-size-ui);color:var(--tk-text-2)}
+.proven-days div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--tk-space-1);margin-top:var(--tk-space-2)}
+.proven-days button{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.proven .proven-rule{font-family:var(--font-mono);font-size:var(--tk-size-prose);color:var(--tk-text);margin-top:var(--tk-space-6);overflow-wrap:anywhere}
+.proven-answer{min-height:10.5rem}
+.proven-answer strong{display:block;margin-top:var(--tk-space-4);font-family:var(--font-mono);font-weight:450;font-size:var(--tk-size-display);line-height:1.05;font-variant-numeric:tabular-nums}
+.proven-answer p{margin-top:var(--tk-space-3)}
+.proven-file{display:block;margin-top:var(--tk-space-5)}
+.proven textarea,.proven pre{display:block;width:100%;margin-top:var(--tk-space-2);padding:var(--tk-space-3);font:400 var(--tk-size-prose)/1.6 var(--font-mono);color:var(--tk-text);background:var(--tk-panel);border:1px solid var(--tk-line-strong);border-radius:var(--tk-radius-card)}
+.proven textarea{resize:vertical}
+.proven pre{font-size:var(--tk-size-small);margin-top:var(--tk-space-4);white-space:pre-wrap;overflow-wrap:anywhere;max-height:22rem;overflow:auto}
+.proven-actions{display:flex;flex-wrap:wrap;gap:var(--tk-space-2);margin-top:var(--tk-space-3)}
+.proven-actions button{padding-inline:var(--tk-space-4)}
+.proven b{font-weight:500;color:var(--tk-text)}
+.proven .proven-note{font-size:var(--tk-size-small)}
+.proven p a{display:inline;margin:0;padding-block:var(--tk-space-1);text-decoration:underline;text-underline-offset:3px}
+.proven p a svg{display:inline;margin-inline-start:var(--tk-space-1);vertical-align:-0.15em}

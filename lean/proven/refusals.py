@@ -58,7 +58,7 @@ for name, what, text in breaks:
     print(f"{name}: {'accepted' if accepted else 'refused'}, exit {done.returncode}, {len(said)} characters", flush=True)
     if len(said) > 4000:
         # Lean repeats the whole program. Its first and last lines say what is wrong.
-        first, last = said[:900].rsplit("\n", 1)[0], said[-900:].split("\n", 1)[1]
+        first, last = said.split("\n", 1)[0], "\n".join(said.split("\n")[-4:])
         said = f"{first}\n[{len(said) - len(first) - len(last):,} characters cut here, most of them the program’s bytes]\n{last}"
     kept.append({"name": name, "what": what, "accepted": accepted, "exit": done.returncode, "said": said})
 (here / "refusals.json").write_text(json.dumps({"day": DAY, "sentence": SENTENCE, "lean": lean, "recorded": f"{today:%B} {today.day}, {today.year}", "breaks": kept}, indent=1, ensure_ascii=False) + "\n")

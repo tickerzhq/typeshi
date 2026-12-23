@@ -32,6 +32,10 @@ The rules covered count the rows of a CSV file where tests hold. A test is that 
 - **The model.** Rattle's model of an x86-64 processor and of Linux, at the pinned commit in `lean/proven/upstream.sh`. Its authors test its match with real machines and do not prove it. They call Rattle a research preview and ask people not to use it in production.
 - **Lean's kernel**, version 4.33.1, and the machine it runs on.
 
+## A second checker
+
+AnTT, a proof checker with none of Lean's code, checks a separate and narrower proof in `lean/proven/antt`: one pass over any file counts the lines that begin with some bytes. It then accepts the 31 October counts and refuses a wrong one. It knows nothing of columns, quotes or the Linux program. The October file has one column and no quotes, so there the two meanings give the same numbers.
+
 ## Where it differs from `typeshi count`
 
 These come from reading both, and the made-up files stay clear of them. The program looks at bytes and typeshi at Unicode text, so it does not trim the wider set of Unicode spaces from a cell. It does not skip a byte order mark, so a file that starts with one gives minus 1. It matches a column name in any case for ASCII letters only. A file whose last line is a lone carriage return can count as one more row toward the limit.
