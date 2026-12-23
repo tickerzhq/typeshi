@@ -46,6 +46,63 @@ fn a_rule_the_theorem_does_not_cover_is_refused() {
     }
 }
 
+/// `count` leaves out a day that is not over and the newest days that are still filling in. A day
+/// that it leaves out is not proved either, and every day that it reports can be.
+#[test]
+fn a_day_that_count_leaves_out_is_refused() {
+    let shi = read("site/fixtures/lean/perm.shi");
+    let file = read("lean/proven/files/october.csv");
+    let all: Vec<String> = rule::count(&rules(&shi)[0], &file, "", "2099-01-01")
+        .unwrap()
+        .into_keys()
+        .collect();
+    assert!(all.len() == 31);
+    for still in [0, 1, 2, 30, 31, 32] {
+        let r = &rules(&shi.replace("still_filling 0", &format!("still_filling {still}")))[0];
+        for today in [all[0].as_str(), all.last().unwrap(), "2099-01-01"] {
+            let counted = rule::count(r, &file, "", today).unwrap();
+            for day in &all {
+                assert_eq!(
+                    prove::reported(r, day, &file, today).is_ok(),
+                    counted.contains_key(day),
+                    "{day} on {today}, {still} still filling"
+                );
+            }
+        }
+        assert!(prove::reported(r, "2098-12-31", &file, "2099-01-01").is_ok() == (still == 0));
+    }
+    let r = &rules(&shi)[0];
+    assert!(prove::reported(r, "2026-10-31", &file, "2026-10-31")
+        .unwrap_err()
+        .contains("not over"));
+}
+
+#[test]
+fn prove_refuses_an_open_day_and_a_folder() {
+    for (data, day, says) in [
+        ("site/fixtures/lean/perm.csv", "2026-12-08", "not over"),
+        ("site/fixtures/lean", "2026-12-07", "can't read"),
+    ] {
+        let o = Command::new(env!("CARGO_BIN_EXE_typeshi"))
+            .args([
+                "prove",
+                "site/fixtures/lean/perm.shi",
+                data,
+                "--day",
+                day,
+                "--today",
+                "2026-12-08",
+            ])
+            .env("TYPESHI_PROVEN", "/nowhere")
+            .current_dir(root())
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&o.stderr);
+        assert!(!o.status.success() && said.contains(says), "{said}");
+        assert!(o.stdout.is_empty());
+    }
+}
+
 #[test]
 fn the_printed_number_is_a_count_or_a_reason() {
     assert_eq!(prove::meaning("23\n"), Ok(23));

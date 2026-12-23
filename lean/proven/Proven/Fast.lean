@@ -128,32 +128,33 @@ variable (p : Machine)
 def skipped : Nat := added (size (store rcx 0)) (added p.step.size (size [movImm rax 1]))
 
 def back : Instr :=
-  force (added (size readByte) (added (size [test rax, jump p.skipped]) (added p.skipped (size [test rax]))))
+  force (added (size (readByte ++ ifNegative rax (exit 1)))
+      (added (size [test rax, jump p.skipped]) (added p.skipped (size [test rax]))))
     fun n => jumpIf .notEqual (-(.ofNat 64 n + 6))
 
 def fastCode : Code :=
-  movImm rsp (.ofNat 64 stackTop) :: (pushStart p.vars ++ (readByte ++ (test rax :: jump p.skipped ::
+  movImm rsp (.ofNat 64 stackTop) :: (pushStart p.vars ++ (readByte ++ (ifNegative rax (exit 1) ++ (test rax :: jump p.skipped ::
     (store rcx 0 ++ p.step.onto (movImm rax 1 :: test rax :: p.back :: p.finish.onto (p.minus.onto
       (push rax :: p.plus.onto (pop rcx :: alu .sub rax rcx :: movImm rsp (.ofNat 64 stackTop) ::
-        (print ++ exit 0)))))))))
+        (print ++ exit 0))))))))))
 
 theorem skipped_eq : p.skipped = size (store rcx 0 ++ p.step.code ++ [movImm rax 1]) := by
   rw [Machine.skipped, added_eq, added_eq, p.step.size_eq, size_append, size_append]; omega
 
 theorem back_eq : p.back = jumpIf .notEqual (-(codeSize (p.body ++ [test rax]) + 6)) := by
   have skipped := p.skipped_eq
-  have : added (size readByte) (added (size [test rax, jump p.skipped]) (added p.skipped (size [test rax]))) =
+  have : added (size (readByte ++ ifNegative rax (exit 1))) (added (size [test rax, jump p.skipped]) (added p.skipped (size [test rax]))) =
       size (p.body ++ [test rax]) := by
-    rw [added_eq, added_eq, added_eq, Machine.body, ← ifNonzero_eq, ← skipped, size_append, size_append,
-      size_append, ← skipped]
+    rw [added_eq, added_eq, added_eq, Machine.body, ← ifNonzero_eq, ← skipped, size_append (b := [test rax]),
+      size_append (b := _ ++ _), size_append (b := store rcx 0 ++ _ ++ _), ← skipped]
     omega
   rw [Machine.back, force_eq, this]
   rfl
 
 theorem fastCode_eq : p.fastCode = p.code := by
   have skipped := p.skipped_eq
-  have body : p.body ++ [test rax] = readByte ++ (test rax :: jump p.skipped ::
-      (store rcx 0 ++ (p.step.code ++ (movImm rax 1 :: test rax :: [])))) := by
+  have body : p.body ++ [test rax] = readByte ++ (ifNegative rax (exit 1) ++ (test rax ::
+      jump p.skipped :: (store rcx 0 ++ (p.step.code ++ (movImm rax 1 :: test rax :: []))))) := by
     rw [Machine.body, ← ifNonzero_eq, ← skipped]; simp
   rw [code, repeatLong, ← p.back_eq, body, fastCode]
   simp [Stmt.onto_eq, Expr.onto_eq]

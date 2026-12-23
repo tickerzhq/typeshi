@@ -12,7 +12,7 @@ What is true today is listed first and is checked by the test suite. Everything 
 - Eight real exploits, about $469M, rewritten in typeshi. The build fails if the compiler ever accepts one or refuses its fixed version. Five near misses that still compile are kept as known gaps.
 - `no_cap` counting rules: one file emits the plain-english rule and its hash, a TypeScript counter, a second counter in the compiler for the public recount, and the Anchor program a market settles through. It reads CSV files and JSON documents, and it counts rows. The live `$LAYOFFS` rule on tickerz is one of these.
 - Native `typeshi count --emit lean` exports a replay of daily CSV row counts that Lean can check, from normalized dates to the entire list of reported readings.
-- `typeshi prove`, the first step: one day of a CSV counting rule becomes a Linux program with a theorem that Lean's kernel checks. For every file under 2^61 bytes the program prints the rule's count. It is a research demo on a model of the processor by others ([what is proven](docs/proven.md)).
+- `typeshi prove`, the first step: one day of a CSV counting rule becomes a Linux program with a theorem that Lean's kernel checks. For every file under 2^61 bytes the program prints the rule's count, or nothing if a read fails. It is a research demo on a model of the processor by others ([what is proven](docs/proven.md)).
 - `pocket_money`: one agent allowance compiled to Coinbase CDP, Turnkey and Privy policies.
 - Planned work includes contract proofs, checks for existing codebases, targets beyond Solana and a package registry.
 

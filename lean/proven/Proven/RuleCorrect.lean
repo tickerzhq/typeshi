@@ -1611,7 +1611,8 @@ theorem run_eq_answer (ok : ∀ leaf ∈ leaves r.rows, sound leaf = true) (inpu
 
 /-- **The result.** If a rule compiles to an executable file, then that file, run on Linux on the
 modelled processor with any input smaller than 2^61 bytes, reads all of the input, writes the rule's
-answer for it and a newline to standard output, writes nothing else, and exits with status zero. -/
+answer for it and a newline to standard output, writes nothing else, and exits with status zero. If a
+read fails, it writes nothing and exits with status one. -/
 theorem rule_correct (r : Rule) (file input : List Byte) (made : r.compile = some file)
     (room : input.length < 2 ^ 61) : AnswersWhenRun file input s!"{r.answer input}\n" := by
   unfold Rule.compile at made

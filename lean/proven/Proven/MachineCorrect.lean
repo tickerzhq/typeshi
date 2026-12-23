@@ -453,12 +453,23 @@ theorem Ends.readByte {past left bytes : List Byte} (split : X.input = past ++ l
       Ends X rest g' stack (Did past bytes))
     (more : ∀ b tail, left = b :: tail → ∀ g', g'.get .rsp = pointer stack →
       g'.get .rax = 1#64 → g'.get .rcx = num b.toNat →
-      Ends X rest g' stack (Did (past ++ [b]) bytes)) :
+      Ends X rest g' stack (Did (past ++ [b]) bytes))
+    (failed : ∀ g', (g'.get .rax).msb = true → Ends X rest g' stack (Failed bytes)) :
     Ends X (Count.readByte ++ rest) g stack (Did past bytes) := by
   refine .movImm <| .push (w := 0#64) rfl rsp room <| .movImm <| .movImm <| .mov <| .movImm <|
-    .read split rfl rfl rfl rfl (fun ended g' same rax => ?_) fun b tail parts g' same rax => ?_
+    .read split rfl rfl rfl rfl (fun ended g' same rax => ?_) (fun b tail parts g' same rax => ?_)
+      fun w g' same rax => ?_
   · exact .pop same (done ended _ rfl rax)
   · exact .pop same (more b tail parts _ rfl rax (num_byte b))
+  · exact .pop same (failed _ rax)
+
+/-- After a read that failed: exit with one, having written nothing. -/
+theorem Ends.refuse {tail : Code} (rax : (g.get .rax).msb = true) :
+    Ends X (Demo.ifNegative .rax (Demo.exit 1) ++ tail) g stack (Failed []) := by
+  refine .ifNegative (fun _ => .exit fun trace failed => ?_) fun no => nomatch rax.symm.trans no
+  show AnswersOrRefuses _ _ _ _
+  rw [AnswersOrRefuses, if_pos failed.2.2]
+  exact ⟨failed.1, failed.2.1, rfl⟩
 
 theorem Ends.loop {p : Machine} (c : p.Checked) {left past : List Byte}
     (w : Within p.vars.length p.most env)
@@ -472,17 +483,21 @@ theorem Ends.loop {p : Machine} (c : p.Checked) {left past : List Byte}
   induction left generalizing past env g with
   | nil =>
     refine .repeatLong size fun tail again => ?_
-    rw [Machine.body, List.append_assoc]
+    simp only [Machine.body, List.append_assoc]
     refine .readByte split rsp (by rw [length_frame]; omega) (fun _ g rsp rax => ?_) nofun
+      fun _ rax => .refuse rax
+    refine .ifNegative (fun yes => absurd (rax ▸ yes) (by decide)) fun _ => ?_
     refine .ifNonzero (fun yes => (yes rax).elim) fun _ => again _ _ _ (fun yes => (yes rax).elim)
       fun _ => ?_
     rw [split, List.append_nil] at k
     exact k _ rsp
   | cons b left ih =>
     refine .repeatLong size fun tail again => ?_
-    rw [Machine.body, List.append_assoc]
-    refine .readByte split rsp (by rw [length_frame]; omega) nofun fun b' tail' same g rsp rax byte => ?_
+    simp only [Machine.body, List.append_assoc]
+    refine .readByte split rsp (by rw [length_frame]; omega) nofun
+      (fun b' tail' same g rsp rax byte => ?_) fun _ rax => .refuse rax
     cases same
+    refine .ifNegative (fun yes => absurd (rax ▸ yes) (by decide)) fun _ => ?_
     refine .ifNonzero (fun _ => ?_) fun no => nomatch rax.symm.trans no
     simp only [List.append_assoc]
     refine .store c.some rsp byte (by decide) fun g rsp => ?_
@@ -545,8 +560,15 @@ theorem Ends.machine {p : Machine} (c : p.Checked)
   · erw [plus]
     exact value.symm
   rw [← List.map_singleton, ← List.map_append] at rsp ⊢
-  refine .printStack (by simp) rsp ?_ fun g => .exit (rest := []) fun _ did =>
-    ⟨did.1, did.2.1, did.2.2, rfl⟩
+  refine .printStack (by simp) rsp ?_ fun g => .exit (rest := []) fun trace did => ?_
+  rotate_left
+  · have none : trace.any failedRead = false := by
+      have good := did.2.2.2
+      rw [List.all_eq_true] at good
+      exact List.any_eq_false.2 fun e held => by simpa using good e held
+    show AnswersOrRefuses _ _ _ _
+    rw [AnswersOrRefuses, if_neg (ne_true_of_eq_false none)]
+    exact ⟨did.1, did.2.1, did.2.2.1, rfl⟩
   rw [text, Machine.run]
   simp only [toString] at shown ⊢
   simp [shown, ascii, word, Bits.zext]
@@ -577,7 +599,7 @@ theorem answers {code : Code} {file input : List Byte} {text : String}
   have entry : 0 + (base + headerSize) = base + file.length - (assemble code).length := by omega
   rw [intRegs, l.regs.rip.trans (congrArg _ entry)]
   refine runs _ rfl rfl rfl _ ⟨⟨_, is⟩, encodable⟩ _ _
-    ⟨apart, ?_, ⟨.replicate (8 * file.length) 0#8, by simp, fun kind use => ?_⟩, ⟨rfl, rfl, rfl⟩,
+    ⟨apart, ?_, ⟨.replicate (8 * file.length) 0#8, by simp, fun kind use => ?_⟩, ⟨rfl, rfl, rfl, rfl⟩,
       ⟨⟨reads, ?_⟩, ?_⟩⟩
   · refine l.holds (la := base) apart rfl (.head _) rfl rfl fun k b found => ?_
     have ⟨within, _⟩ := List.getElem?_eq_some_iff.1 found
@@ -605,8 +627,9 @@ theorem answers {code : Code} {file input : List Byte} {text : String}
     rfl
 
 /-- **The compiler is correct.** Take any program that `compile` accepts and any input. Then every
-fair run of the file with that input reads all of it, prints `p.run input` and a newline, writes
-nothing else and exits with zero. -/
+fair run of the file with that input in which no read fails reads all of it, prints `p.run input` and
+a newline, writes nothing else and exits with zero. A run in which a read fails prints nothing and
+exits with one. -/
 theorem compile_correct (p : Machine) (file input : List Byte) (made : p.compile = some file) :
     AnswersWhenRun file input s!"{p.run input}\n" := by
   rw [Machine.compile] at made

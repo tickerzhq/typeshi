@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Everything a stranger needs to check a count. For each name in counts.tsv (perm and quakes unless you
 # name others): build the program from its sentence, let Lean's kernel check the certificate, compare the
-# hashes with the record, then run the program on the frozen public file and compare what it prints.
+# hashes with the record, then run the program on the frozen public file and compare what it prints. Last,
+# make its reads fail and see that it prints nothing.
 #   sh check.sh                 perm and quakes
 #   sh check.sh 2026-10-06      one day of October 2026
 #   sh check.sh all             every line of counts.tsv
@@ -33,6 +34,13 @@ for name in $names; do
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$file" "$sentence" \
     "$(sha256sum < "$file" | cut -d' ' -f1)" "$(sha256sum < out/count | cut -d' ' -f1)" \
     "$(sha256sum < out/Certificate.lean | cut -d' ' -f1)" "$(out/count < "$file")" > out/line.tsv
+  # A read that fails gives no count. Linux refuses to read a folder, which makes every read fail.
+  status=0
+  printed=$(timeout 10 out/count < .) || status=$?
+  if [ "$status" != 1 ] || [ -n "$printed" ]; then
+    echo "$name: after a failed read the program ended with $status and printed '$printed'" >&2
+    exit 1
+  fi
   if [ -n "${RECORD:-}" ]; then
     cat out/line.tsv >> "$RECORD"
   else

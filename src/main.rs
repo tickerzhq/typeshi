@@ -60,6 +60,7 @@ count flags:
 
 prove flags:
   --day <YYYY-MM-DD>       the day to count
+  --today <YYYY-MM-DD>     as for count: a day that is not over yet is refused (default: today, UTC)
   --at-least <N>           ask whether the count reaches N: the program prints 1 or 0
   --out <dir>              where the program and its certificate go (default: proven-<day>)
 
@@ -1246,6 +1247,11 @@ fn cmd_demo(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// The day it is now, in UTC.
+fn today() -> String {
+    typeshi::rule::civil_from_days((now().0 / 86_400) as i64)
+}
+
 fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
     let r = match load_rule(file) {
         Ok(r) => r,
@@ -1258,13 +1264,7 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
             return NGMI;
         }
     };
-    let today = flags.today.clone().unwrap_or_else(|| {
-        let secs = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|d| d.as_secs())
-            .unwrap_or(0);
-        typeshi::rule::civil_from_days((secs / 86_400) as i64)
-    });
+    let today = flags.today.clone().unwrap_or_else(today);
     let since = flags.since.as_deref().unwrap_or("0000-01-01");
     if flags.emit.as_deref() == Some("lean") {
         return match typeshi::proof::replay(&r, &bytes, since, &today) {
@@ -1313,6 +1313,9 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
 fn cmd_prove(file: &Path, data: &Path, day: &str, flags: &Flags) -> Result<(), String> {
     let r = load_rule(file).map_err(|_| "the rule does not compile".to_string())?;
     let sentence = typeshi::prove::sentence(&r, day, flags.at_least)?;
+    let rows = fs::read(data).map_err(|e| format!("can't read {}: {e}", data.display()))?;
+    let today = flags.today.clone().unwrap_or_else(today);
+    typeshi::prove::reported(&r, day, &String::from_utf8_lossy(&rows), &today)?;
     let home = env::var_os("TYPESHI_PROVEN")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("lean/proven"));
@@ -1371,8 +1374,9 @@ fn cmd_prove(file: &Path, data: &Path, day: &str, flags: &Flags) -> Result<(), S
     if said.trim() != typeshi::prove::ACCEPTED {
         return Err(format!("Lean did not accept the certificate as expected:\n{said}"));
     }
-    println!("checked     by Lean's kernel, for every file under 2^61 bytes");
-    let printed = run("the program", Command::new(&program).stdin(bytes))?;
+    println!("checked     by Lean's kernel, for every file under 2^61 bytes: this count, or none if a read fails");
+    let printed = run("the program", Command::new(&program).stdin(bytes))
+        .map_err(|e| format!("{e}It gives no count when the file can't be read to its end."))?;
     println!("printed     {}", typeshi::prove::meaning(&printed)?);
     Ok(())
 }

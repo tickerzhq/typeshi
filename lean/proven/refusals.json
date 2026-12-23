@@ -16,28 +16,28 @@
    "what": "The rule now says October 7. The program still counts October 6.",
    "accepted": false,
    "exit": 1,
-   "said": "Certificate.lean:523:59: error: Tactic `decide` proved that the proposition\n[77,171 characters cut here, most of them the program’s bytes]\n      rule.fast =\n    true\nis false\n'program_answers' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+   "said": "Certificate.lean:523:59: error: Tactic `decide` proved that the proposition\n[77,224 characters cut here, most of them the program’s bytes]\n      rule.fast =\n    true\nis false\n'program_answers' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
   },
   {
    "name": "program",
-   "what": "One bit of the program is flipped, in the middle of its 24,395 bytes.",
+   "what": "One bit of the program is flipped, in the middle of its 24,416 bytes.",
    "accepted": false,
    "exit": 1,
-   "said": "Certificate.lean:523:59: error: Tactic `decide` proved that the proposition\n[77,171 characters cut here, most of them the program’s bytes]\n      rule.fast =\n    true\nis false\n'program_answers' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+   "said": "Certificate.lean:523:59: error: Tactic `decide` proved that the proposition\n[77,224 characters cut here, most of them the program’s bytes]\n      rule.fast =\n    true\nis false\n'program_answers' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
   },
   {
    "name": "answer",
    "what": "The theorem now claims one more row than the rule counts.",
    "accepted": false,
    "exit": 1,
-   "said": "Certificate.lean:528:2: error: Type mismatch\n  rule_correct rule program input made small\nhas type\n  AnswersWhenRun program input (toString (rule.answer input) ++ toString \"\\n\")\nbut is expected to have type\n  AnswersWhenRun program input (toString (rule.answer input + 1) ++ toString \"\\n\")\n'program_answers' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+   "said": "Certificate.lean:529:2: error: Type mismatch\n  rule_correct rule program input made small\nhas type\n  AnswersWhenRun program input (toString (rule.answer input) ++ toString \"\\n\")\nbut is expected to have type\n  AnswersWhenRun program input (toString (rule.answer input + 1) ++ toString \"\\n\")\n'program_answers' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
   },
   {
    "name": "limit",
    "what": "The theorem now claims every file, with no limit on its size.",
    "accepted": false,
    "exit": 1,
-   "said": "Certificate.lean:528:2: error: Type mismatch\n  rule_correct rule program input made\nhas type\n  input.length < 2 ^ 61 → AnswersWhenRun program input (toString (rule.answer input) ++ toString \"\\n\")\nbut is expected to have type\n  AnswersWhenRun program input (toString (rule.answer input) ++ toString \"\\n\")\n'program_answers' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+   "said": "Certificate.lean:529:2: error: Type mismatch\n  rule_correct rule program input made\nhas type\n  input.length < 2 ^ 61 → AnswersWhenRun program input (toString (rule.answer input) ++ toString \"\\n\")\nbut is expected to have type\n  AnswersWhenRun program input (toString (rule.answer input) ++ toString \"\\n\")\n'program_answers' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
   },
   {
    "name": "hole",

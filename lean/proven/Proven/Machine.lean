@@ -161,8 +161,9 @@ def repeatLong (r : Gpr) (body : Code) : Code :=
 namespace Machine
 variable (p : Machine)
 
-/-- One byte of the input. `rax` is zero at the end of it. -/
-def body : Code := readByte ++ ifNonzero rax (store rcx 0 ++ p.step.code ++ [movImm rax 1])
+/-- One byte of the input. `rax` is zero at the end of it. A read that fails ends the program at once,
+with status 1 and before it has printed anything. -/
+def body : Code := readByte ++ ifNegative rax (exit 1) ++ ifNonzero rax (store rcx 0 ++ p.step.code ++ [movImm rax 1])
 
 def pushStart (vars : List (Nat × Nat)) : Code :=
   vars.flatMap fun v => [movImm rdx (.ofNat 64 v.1), push rdx]
@@ -197,11 +198,12 @@ structure Ready (h : Host) (launch : Launch) : Prop where
   inputOpen : 0 ∈ launch.descriptors
   outputOpen : 1 ∈ launch.descriptors
 
-/-- Every fair run of `file` with `input` on its standard input reads all of it, prints `text`,
-does nothing else and exits with zero. -/
+/-- Every fair run of `file` with `input` on its standard input does one of two things. If no read
+fails, it reads all of the input, prints `text`, does nothing else and exits with zero. If a read
+fails, it prints nothing and exits with one. -/
 def AnswersWhenRun (file input : List Byte) (text : String) : Prop :=
   ∀ h launch, Ready h launch →
     Correct x86Isa h .any .alone (.streams input) (.ofList file) launch
-      fun _ => Answers input (ascii text)
+      fun _ => AnswersOrRefuses input (ascii text)
 
 end X86.Count

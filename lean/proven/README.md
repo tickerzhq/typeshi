@@ -1,6 +1,6 @@
 # proven
 
-One sentence about a table goes in. A Linux program comes out, with a theorem that Lean's kernel checked: for every file under 2^61 bytes, the program reads the file from standard input, prints the answer that the sentence gives, and does nothing else.
+One sentence about a table goes in. A Linux program comes out, with a theorem that Lean's kernel checked: for every file under 2^61 bytes, the program reads the file from standard input, prints the answer that the sentence gives, and does nothing else. If a read fails, it prints nothing and exits with 1. The theorem assumes that writing the answer works.
 
 This is a research demo. It stands on a model of the processor from Rattle, whose authors ask people not to use Rattle in production. The same goes for this.
 
@@ -12,7 +12,7 @@ On Linux with an x86-64 processor, git, a C compiler, about 5 GB of memory and [
 sh lean/proven/check.sh
 ```
 
-It fetches the model at a pinned commit and compares its hash, builds the proof with the pinned Lean, makes two programs, has Lean's kernel check each certificate, compares every hash with `counts.tsv`, and runs the programs on public files kept in this repository. Name a day for one of October 2026 (`sh lean/proven/check.sh 2026-10-06`) or `all` for every line.
+It fetches the model at a pinned commit and compares its hash, builds the proof with the pinned Lean, makes two programs, has Lean's kernel check each certificate, compares every hash with `counts.tsv`, runs the programs on public files kept in this repository, and makes their reads fail to see that they print nothing. Name a day for one of October 2026 (`sh lean/proven/check.sh 2026-10-06`) or `all` for every line.
 
 ## Use it on your own file
 
@@ -39,7 +39,7 @@ A sentence is `count rows` or `at least 3 rows`, then `where`, then tests joined
 | `Proven/Fast.lean`, `Certificate.lean` | The same compiler laid out so that the kernel can run it in little memory, proved equal |
 | `Main.lean` | The command. Not proved and not trusted: a wrong program gets a certificate that Lean refuses |
 | `counts.tsv` | The sentence, file, hashes and printed number of 33 programs |
-| `refusals.json` | Five broken certificates and what Lean said to each, written by `refusals.py` |
+| `refusals.json` | Five broken certificates and what Lean said to each, written by `refusals.py`. Lean refuses four. It only warns about the fifth, a missing proof, and `check.sh` and `typeshi prove` refuse that one by its axioms |
 | `cases.json` | Made-up files and what the programs printed, written by `differential.py`. `tests/prove.rs` runs typeshi's own counter on them |
 
 What is proven and what is still trusted: [docs/proven.md](../../docs/proven.md). The model is by Anthropic, Apache 2.0; see [NOTICE](NOTICE). This folder is Apache 2.0 too.

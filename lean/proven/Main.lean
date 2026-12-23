@@ -102,7 +102,8 @@ def certificate (sentence : String) (r : Rule) (file : Text) : String :=
   s!"def program : List Byte := bytes {(file.length - 1) % 48 + 1} [\n{",\n".intercalate (hexRows (hex file).toList)}]\n\n" ++
   "set_option maxRecDepth 100000 in\n" ++
   "theorem made : rule.compile = some program := compiled (by decide +kernel)\n\n" ++
-  "/-- For every input smaller than 2^61 bytes, the program prints the rule's answer. -/\n" ++
+  "/-- For every input smaller than 2^61 bytes, the program prints the rule's answer. If a read fails,
+it prints nothing and exits with 1. -/\n" ++
   "theorem program_answers (input : List Byte) (small : input.length < 2 ^ 61) :\n" ++
   "    AnswersWhenRun program input s!\"{rule.answer input}\\n\" :=\n" ++
   "  rule_correct rule program input made small\n\n" ++

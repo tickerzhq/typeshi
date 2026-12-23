@@ -18,7 +18,12 @@ theorem program_answers (input : List Byte) (small : input.length < 2 ^ 61) :
     AnswersWhenRun program input s!"{rule.answer input}\n"
 ```
 
-`program` is every byte of the executable. `AnswersWhenRun` says that every fair run of it, started as Linux starts a program with that input on its standard input, reads all of the input, writes exactly that text, does nothing else and exits with zero. The kernel may hand over the bytes at any pace. The theorem rests on Lean's three usual axioms and on nothing added.
+`program` is every byte of the executable. `AnswersWhenRun` is about every fair run of it, started as Linux starts a program with that input on its standard input. The kernel may hand over the bytes at any pace, and any read may fail with any error.
+
+- If no read fails, the program reads all of the input, writes exactly that text, does nothing else and exits with zero.
+- If a read fails, it writes nothing and exits with one. Half a file never becomes a count.
+
+The theorem rests on Lean's three usual axioms and on nothing added.
 
 It comes from one theorem for every rule, `rule_correct` in `lean/proven/Proven/RuleCorrect.lean`. A certificate adds only one fact: that the compiler, run by Lean's kernel, gives these bytes for this rule.
 
@@ -28,7 +33,8 @@ The rules covered count the rows of a CSV file where tests hold. A test is that 
 
 - **The rows.** The theorem says the count follows from the file. It says nothing about whether the file is true or complete.
 - **The meaning.** `Rule.answer` in `lean/proven/Proven/Rule.lean`, about 130 lines, is what Lean takes a rule to mean. Read it.
-- **From typeshi to Lean.** Plain Rust in `src/prove.rs` turns the rule into a sentence, and `Main.lean` reads the sentence. Neither is proved. `lean/proven/differential.py` compares the programs with `typeshi count` on made-up files, and `tests/prove.rs` repeats part of that on every run.
+- **Writing the answer.** The theorem assumes that each write to standard output takes its byte, and that nobody stops the program with a signal. If a write fails, the program's code exits with one, but the theorem does not cover that.
+- **From typeshi to Lean.** Plain Rust in `src/prove.rs` turns the rule into a sentence, and `Main.lean` reads the sentence. Neither is proved. `lean/proven/differential.py` writes its own sentences and compares the programs on made-up files: with `typeshi count` where a `.shi` file can ask the same thing, and with a short reader in the same script for `at least`, `and`, `or` and numbers. `differential.json` has how many of each. The step from a rule to its sentence has a smaller test, on one rule with and without a row limit, in `tests/prove.rs`.
 - **The model.** Rattle's model of an x86-64 processor and of Linux, at the pinned commit in `lean/proven/upstream.sh`. Its authors test its match with real machines and do not prove it. They call Rattle a research preview and ask people not to use it in production.
 - **Lean's kernel**, version 4.33.1, and the machine it runs on.
 
@@ -38,7 +44,9 @@ AnTT, a proof checker with none of Lean's code, checks a separate and narrower p
 
 ## Where it differs from `typeshi count`
 
-These come from reading both, and the made-up files stay clear of them. The program looks at bytes and typeshi at Unicode text, so it does not trim the wider set of Unicode spaces from a cell. It does not skip a byte order mark, so a file that starts with one gives minus 1. It matches a column name in any case for ASCII letters only. A file whose last line is a lone carriage return can count as one more row toward the limit.
+The theorem is about the rows of a file. It does not know what day it is or which days are still filling in. So `typeshi prove` checks those first, in plain Rust: it refuses a day that is not over, and one of the newest days that the rule leaves out as `still_filling`. `--today` sets the day, as it does for `count`. For a day with no rows the program prints 0, where `count` prints no line.
+
+The rest come from reading both, and the made-up files stay clear of them. The program looks at bytes and typeshi at Unicode text, so it does not trim the wider set of Unicode spaces from a cell. It does not skip a byte order mark, so a file that starts with one gives minus 1. It matches a column name in any case for ASCII letters only. A file whose last line is a lone carriage return can count as one more row toward the limit.
 
 ## Who else does this
 

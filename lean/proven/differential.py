@@ -10,6 +10,7 @@ and `or`, so for those the third is the short reader below, written from the doc
 """
 
 import json
+import os
 import pathlib
 import random
 import subprocess
@@ -141,6 +142,11 @@ def lean(sentence, files):
 def build(sentence, folder):
     program = folder / "count"
     subprocess.run([tool, "build", sentence, program, folder / "C.lean"], check=True)
+    # Linux refuses to read a folder: no count, and status 1.
+    unreadable = os.open(folder, os.O_RDONLY)
+    failed = subprocess.run([program], stdin=unreadable, capture_output=True, timeout=10)
+    os.close(unreadable)
+    assert (failed.returncode, failed.stdout) == (1, b""), (sentence, failed)
     return program
 
 

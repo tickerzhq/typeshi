@@ -3,7 +3,7 @@
 //!
 //! The step from the rule to the sentence is plain code, tested against `count` and not proved.
 
-use crate::rule::{days_from_civil, Cadence, Rule};
+use crate::rule::{count, days_from_civil, is_over, Cadence, Rule};
 
 /// All that Lean may say about a certificate: the theorem rests on its three usual axioms.
 pub const ACCEPTED: &str = "'program_answers' depends on axioms: [propext, Classical.choice, Quot.sound]";
@@ -33,6 +33,30 @@ pub fn sentence(r: &Rule, day: &str, at_least: Option<u32>) -> Result<String, St
     };
     let limit = r.row_limit.map(|n| format!(" refuse {n} rows")).unwrap_or_default();
     Ok(format!("{ask} where \"{column}\" begins {day}{limit}"))
+}
+
+/// Whether the rule reports this day at all, as `count` decides it: the day must be over on `today`,
+/// and it must not be one of the newest days that the rule calls still filling in. The theorem is about
+/// the rows of the file and knows neither.
+pub fn reported(r: &Rule, day: &str, text: &str, today: &str) -> Result<(), String> {
+    if !is_over(r, day, today) {
+        return Err(format!(
+            "{day} is not over on {today}, so the rule does not count it yet"
+        ));
+    }
+    if r.still_filling > 0 {
+        let mut whole = r.clone();
+        whole.still_filling = 0;
+        let days = count(&whole, text, "", today)?;
+        let newest: Vec<_> = days.keys().rev().take(r.still_filling as usize).collect();
+        if newest.last().is_none_or(|first| day >= first.as_str()) {
+            return Err(format!(
+                "the rule leaves out the newest {} days of the file as still filling in, and {day} is one of them or later",
+                r.still_filling
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// What the number that the program prints means.

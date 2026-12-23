@@ -36,7 +36,7 @@ variable (X : Setting)
 /-! ## Runs that end -/
 
 def goal (input text : List Byte) : TraceSpec interface :=
-  ⟨fun _ => True, Answers input text, False⟩
+  ⟨fun _ => True, AnswersOrRefuses input text, False⟩
 
 /-- One instruction leads to `Q`, or ends the process well. -/
 def Step (a : IntRegs) (v : View interface State)
@@ -82,9 +82,18 @@ theorem Halts.total {u} {s : UserMachine interface State} (halts : Halts X (intR
 
 abbrev Traces := List (Event interface) → Prop
 
-/-- So far the program has read `past`, written `bytes` and shown nothing else. -/
+/-- So far the program has read `past`, written `bytes` and shown nothing else, and no read failed. -/
 def Did (past bytes : List Byte) : Traces := fun trace =>
-  trace.all isStream = true ∧ taken 0#64 trace = past ∧ output 1#64 trace = bytes
+  trace.all isStream = true ∧ taken 0#64 trace = past ∧ output 1#64 trace = bytes ∧
+    trace.all (!failedRead ·) = true
+
+/-- A read has failed, and the program has written `bytes`. -/
+def Failed (bytes : List Byte) : Traces := fun trace =>
+  trace.all isStream = true ∧ output 1#64 trace = bytes ∧ trace.any failedRead = true
+
+theorem any_note (test : Event interface → Bool) (e : Event interface) :
+    (v.note e).trace.any test = (v.trace.any test || test e) := by
+  rw [View.note, List.any_append, List.any_cons, List.any_nil, Bool.or_false]
 
 /-- What the kernel keeps for the program: it may read, and the pages of its stack are in use. -/
 structure Kept (X : Setting) (k : State) : Prop where
@@ -409,7 +418,7 @@ theorem write {past bytes} (rax : g.get .rax = 1#64) (rdi : g.get .rdi = 1#64)
       Ends X rest g' (w :: stack) (Did past (bytes ++ [w.zext 8]))) :
     Ends X (syscall :: rest) g (w :: stack) (Did past bytes) := by
   refine fun here _ v m => Step.halts fun _ _ _ go => ?_
-  have ⟨streams, reads, writes⟩ := m.trace
+  have ⟨streams, reads, writes, good⟩ := m.trace
   refine .write (fd := 1#64) (bytes := [w.zext 8]) (m.fetches here).choose_spec
     ⟨rax, congrArg Param.int.truncate rdi, rsi, rdx, ?_⟩ rfl (m.top.take 1) rfl
     ⟨trivial, fun _ _ => ⟨rfl, .inr rfl⟩,
@@ -424,7 +433,8 @@ theorem write {past bytes} (rax : g.get .rax = 1#64) (rdi : g.get .rdi = 1#64)
     (Bool.and_eq_true_iff.2 ⟨(all_note ..).trans (streams.symm ▸ rfl), rfl⟩),
     (flatMap_note _ _).trans ((List.append_nil _).trans
       ((flatMap_note _ _).trans ((List.append_nil _).trans reads))),
-    output_answered.trans (congr (congrArg _ writes) taken_write)⟩
+    output_answered.trans (congr (congrArg _ writes) taken_write), (all_note ..).trans
+    (Bool.and_eq_true_iff.2 ⟨(all_note ..).trans (good.symm ▸ rfl), rfl⟩)⟩
   have ⟨moved, quiet⟩ := allowed.2 rfl
   have one : reply.result = 1#64 := by
     have most := sent.most
@@ -470,10 +480,12 @@ theorem read {past bytes left : List Byte} (split : X.input = past ++ left)
     (done : left = [] → ∀ g', g'.get .rsp = g.get .rsp → g'.get .rax = 0#64 →
       Ends X rest g' (0#64 :: stack) (Did past bytes))
     (more : ∀ b tail, left = b :: tail → ∀ g', g'.get .rsp = g.get .rsp → g'.get .rax = 1#64 →
-      Ends X rest g' (b.zext 64 :: stack) (Did (past ++ [b]) bytes)) :
+      Ends X rest g' (b.zext 64 :: stack) (Did (past ++ [b]) bytes))
+    (failed : ∀ w g', g'.get .rsp = g.get .rsp → (g'.get .rax).msb = true →
+      Ends X rest g' (w :: stack) (Failed bytes)) :
     Ends X (syscall :: rest) g (0#64 :: stack) (Did past bytes) := by
   refine fun here _ v m => Step.halts fun _ _ _ go => ?_
-  have ⟨streams, reads, writes⟩ := m.trace
+  have ⟨streams, reads, writes, good⟩ := m.trace
   have rest_is {w} (after : (World.streams X.input).Reachable (v.asked 0 (.syscall .read
       [.value 0#64, .output 1, .value 1#64] false)).trace w) : w = left := by
     have all := World.streams_left after
@@ -509,25 +521,52 @@ theorem read {past bytes left : List Byte} (split : X.input = past ++ left)
   · obtain rfl := rest_is after
     cases w with
     | nil => exact ⟨⟨0#64, [[]], none⟩, ⟨⟨_, rfl, by simp, .inr (Nat.le_refl _)⟩, .inr (by decide)⟩, [],
-        rfl, [], rfl, by simp, rfl, rfl, fun _ => rfl⟩
+        .inl ⟨[], rfl, by simp, rfl, rfl, fun _ => rfl⟩⟩
     | cons b w => exact ⟨⟨1#64, [[b]], none⟩, ⟨⟨_, rfl, by simp, .inr (Nat.le_refl _)⟩,
-        .inr (Nat.le_refl 1)⟩, w, rfl, [b], rfl, by simp, rfl, rfl, nofun⟩
-  intro reply fine ⟨w, w', after, allowed⟩
+        .inr (Nat.le_refl 1)⟩, w, .inl ⟨[b], rfl, by simp, rfl, rfl, nofun⟩⟩
+  intro reply _ ⟨w, w', after, allowed⟩
   obtain rfl := rest_is after
-  replace allowed : Arrives w w' _ reply := allowed
+  replace allowed : Arrives w w' _ reply ∨ Fails w w' _ reply := allowed
+  have kept : Kept X (v.answered 0 _ reply).kernel := ⟨⟨m.kept.may.passes, m.kept.may.found⟩, m.kept.used⟩
+  have shown : (v.answered 0 _ reply).trace.all isStream = true := (all_note ..).trans
+    (Bool.and_eq_true_iff.2 ⟨(all_note ..).trans (streams.symm ▸ rfl), rfl⟩)
+  have wrote : output 1#64 (v.answered 0 _ reply).trace = bytes :=
+    (flatMap_note _ _).trans ((List.append_nil _).trans
+      ((flatMap_note _ _).trans ((List.append_nil _).trans writes)))
+  rcases allowed with allowed | ⟨error, -⟩
+  case inr =>
+    refine ⟨trivial, fun got same short b back => go _ _ ?_⟩
+    obtain ⟨g', _, _⟩ := b
+    cases back.rip
+    have did : Failed bytes (v.answered 0 _ reply).trace := ⟨shown, wrote, (any_note ..).trans
+      (Bool.or_eq_true_iff.2 (.inr error))⟩
+    have below : (reply.result).msb = true := by
+      rw [isErrno, leb_iff] at error
+      show BitVec.msb reply.result = true
+      rw [BitVec.msb_eq_decide, decide_eq_true_iff]
+      simp only [MAX_ERRNO, Bits.toNat] at error
+      omega
+    have held {x} (value : x.toBytes = got ++ (Bits.toBytes (0 : U64)).drop got.length) :
+        Holds X (x :: stack) (Failed bytes)
+          (stored (v.answered 0 _ reply) (pointer (0#64 :: stack)) got) :=
+      { m.replace (front := []) (Nat.le_trans short (by simp)) value with trace := did, kept := kept }
+    have rax := (congrArg BitVec.msb back.rax).trans below
+    rcases got with _ | ⟨b, _ | ⟨c, more⟩⟩
+    · exact failed 0#64 g' (back.kept rfl rfl) rax here.tail _ _ (by simpa using held (x := 0#64) rfl)
+    · exact failed _ g' (back.kept rfl rfl) rax here.tail _ _ (held (byte_first b))
+    · simp at short
   have arrived := taken_arrived (i := 0) rfl allowed
-  obtain ⟨-, got, one, -, result, parts, ends⟩ := allowed
+  obtain ⟨got, one, small, result, parts, ends⟩ := allowed
+  have fine : isErrno reply.result = false := result ▸ not_errno small
   refine ⟨trivial, fun got' same short b back => go _ _ ?_⟩
   cases List.singleton_inj.1 (one.symm.trans same)
   obtain ⟨g', _, _⟩ := b
   cases back.rip
-  have did : Did (past ++ got) bytes (v.answered 0 _ reply).trace := ⟨(all_note ..).trans
-    (Bool.and_eq_true_iff.2 ⟨(all_note ..).trans (streams.symm ▸ rfl), rfl⟩),
+  have did : Did (past ++ got) bytes (v.answered 0 _ reply).trace := ⟨shown,
     (flatMap_note _ _).trans (congr (congrArg _ ((flatMap_note _ _).trans
       ((List.append_nil _).trans reads))) (List.append_cancel_right (parts ▸ arrived).symm)),
-    (flatMap_note _ _).trans ((List.append_nil _).trans
-      ((flatMap_note _ _).trans ((List.append_nil _).trans writes)))⟩
-  have kept : Kept X (v.answered 0 _ reply).kernel := ⟨⟨m.kept.may.passes, m.kept.may.found⟩, m.kept.used⟩
+    wrote, (all_note ..).trans (Bool.and_eq_true_iff.2 ⟨(all_note ..).trans (good.symm ▸ rfl),
+      congrArg not fine⟩)⟩
   have held {x} (value : x.toBytes = got ++ (Bits.toBytes (0 : U64)).drop got.length) :
       Holds X (x :: stack) (Did (past ++ got) bytes)
         (stored (v.answered 0 _ reply) (pointer (0#64 :: stack)) got) :=
