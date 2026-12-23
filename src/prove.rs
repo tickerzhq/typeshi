@@ -20,6 +20,9 @@ pub fn sentence(r: &Rule, day: &str, at_least: Option<u32>) -> Result<String, St
     if !r.count_rows || !matches!(r.cadence, Cadence::Day) {
         return Err("only a rule that counts the rows of a day can be proved so far".into());
     }
+    if r.vintage.is_some() {
+        return Err("a rule with a `vintage` can't be proved: it picks one of several dated copies of the source, and the theorem is about one file".into());
+    }
     let column = r.period.name.to_lowercase();
     if column.is_empty() || column.trim() != column || column.contains('"') || !column.is_ascii() {
         return Err(format!(

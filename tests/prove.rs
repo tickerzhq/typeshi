@@ -48,6 +48,22 @@ fn a_rule_the_theorem_does_not_cover_is_refused() {
 
 /// `count` leaves out a day that is not over and the newest days that are still filling in. A day
 /// that it leaves out is not proved either, and every day that it reports can be.
+/// The program reads one file and cannot tell which dated copy it is, so it must not answer for a rule that names one.
+#[test]
+fn a_rule_that_names_a_version_is_refused() {
+    let mut r = rules(&read("site/fixtures/lean/perm.shi")).remove(0);
+    assert!(prove::sentence(&r, "2026-12-07", None).is_ok());
+    for v in [
+        rule::Vintage::FirstPublished,
+        rule::Vintage::AsOf("2026-12-13".into()),
+        rule::Vintage::Latest,
+    ] {
+        r.vintage = Some(v);
+        let refused = prove::sentence(&r, "2026-12-07", None).unwrap_err();
+        assert!(refused.contains("vintage"), "{refused}");
+    }
+}
+
 #[test]
 fn a_day_that_count_leaves_out_is_refused() {
     let shi = read("site/fixtures/lean/perm.shi");

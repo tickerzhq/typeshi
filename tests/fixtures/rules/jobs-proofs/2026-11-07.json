@@ -1,0 +1,12 @@
+{
+ "day": "2026-11-07",
+ "digest_sha256": "c9b2577003afdf299814d0714812e0c0fceb8822c59649013b79519e5fa10b84",
+ "rows": [
+  {
+   "ticker": "JOBS",
+   "period": "2026-10-01",
+   "value": 165000,
+   "revisions": 0
+  }
+ ]
+}

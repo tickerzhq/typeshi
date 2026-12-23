@@ -2,13 +2,15 @@
 //! members per period, and monthly series read from a BLS release.
 
 use crate::rule::{
-    count, csv_fields, days_from_civil, hex, member_rows, monthly_levels, sha256, Cadence, Rule, EXACT_DIGITS,
+    count, count_copies, csv_fields, dated, days_from_civil, hex, member_rows, monthly_levels, sha256, Cadence, Copy,
+    Rule, Vintage, EXACT_DIGITS,
 };
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 const MODEL: &str = include_str!("../lean/DailyRows.lean");
 const MONTHLY: &str = include_str!("../lean/MonthlySeries.lean");
+const VINTAGE: &str = include_str!("../lean/Vintage.lean");
 const SUMS: &str = include_str!("../lean/PeriodSums.lean");
 const MAX_DATED_ROWS: usize = 512;
 const MAX_MEMBER_ROWS: usize = 2048;
@@ -222,4 +224,73 @@ fn sums(rule: &Rule, bytes: &[u8], since: &str, today: &str) -> Result<DailyRepl
         code_hash,
         source_hash,
     })
+}
+
+/// A Lean replay of a BLS monthly rule with a `vintage`, over dated copies of the release. Lean gets every
+/// copy the rule reads (one, for `as_of`) and checks which copy each reading comes from.
+pub fn vintage(rule: &Rule, copies: &[Copy], since: &str, today: &str) -> Result<String, String> {
+    let since_month = month_index(since).ok_or("invalid start date")? + i64::from(!since.ends_with("-01"));
+    let chosen = rule.vintage.as_ref().ok_or("this rule names no vintage")?;
+    let mut readings: Vec<_> = count_copies(rule, copies, since, today)?.into_iter().collect();
+    readings.sort_by(|a, b| (&a.1.recorded, &a.0).cmp(&(&b.1.recorded, &b.0)));
+    if readings.is_empty() {
+        return Err("no reading is final in these copies, so there is nothing to prove".into());
+    }
+    let dated = dated(chosen, copies, today)?;
+    let day = |d: &str| days_from_civil(d).ok_or("invalid date");
+    let mut transform = 0;
+    let mut sources = vec![];
+    let mut bodies = vec![];
+    for c in dated {
+        let Some((t, levels)) = monthly_levels(rule, &c.text)? else {
+            return Err("Lean replay of a vintage needs a `read bls` rule".into());
+        };
+        transform = t;
+        let pairs: Vec<String> = levels
+            .iter()
+            .map(|(month, level)| Ok(format!("({}, {level})", month_index(month).ok_or("invalid BLS month")?)))
+            .collect::<Result<_, String>>()?;
+        let closed = month_index(&c.recorded).ok_or("invalid recorded day")?;
+        sources.push(format!("\"{}\"", hex(&sha256(c.text.as_bytes()))));
+        bodies.push(format!("⟨{}, ({closed}, [{}])⟩", day(&c.recorded)?, pairs.join(", ")));
+    }
+    let claims: Vec<String> = readings
+        .iter()
+        .map(|(month, x)| {
+            let period = month_index(month).ok_or("invalid BLS month")?;
+            Ok(format!("({period}, {}, {})", x.value, day(&x.recorded)?))
+        })
+        .collect::<Result<_, String>>()?;
+    let kept = format!("fun r => decide (({since_month} : Int) ≤ r.1)");
+    let from = |copy: String| {
+        format!("(({copy}).toList.flatMap fun c => (read c.body).map fun r => (r.1, r.2, c.recorded)).filter ({kept})")
+    };
+    let replayed = match chosen {
+        Vintage::FirstPublished => format!("(TypeshiVintage.firstPublished read copies).filter ({kept})"),
+        Vintage::AsOf(cutoff) => from(format!("TypeshiVintage.asOf ({}) copies", day(cutoff)?)),
+        Vintage::Latest => from("TypeshiVintage.latest copies".into()),
+    };
+    let mut out = format!("{MONTHLY}\n{VINTAGE}");
+    let _ = writeln!(
+        out,
+        "\nnamespace TypeshiReplay\n\ndef ruleHash : String := \"{}\"\n\
+         def codeHash : String := \"{}\"\n\
+         def sourceHashes : List String := [{}]\n\
+         /-- Each copy: the day it was recorded, the month that day is in, and its levels. -/\n\
+         def copies : List (TypeshiVintage.Copy (Int × List (Int × Int))) := [{}]\n\
+         def read (body : Int × List (Int × Int)) : List (Int × Int) := TypeshiMonthly.replay {transform} 0 body.1 body.2\n\
+         /-- Each reading: the month, the number, and the day its copy was recorded. -/\n\
+         def reported : List (Int × Int × Int) := [{}]\n\n\
+         set_option maxRecDepth 20000 in\n\
+         theorem readingsAgree : TypeshiVintage.increasing copies = true ∧\n\
+         \x20   (copies.all fun c => TypeshiMonthly.increasing c.body.2) = true ∧\n\
+         \x20   {replayed} = reported := by\n  decide\n\n\
+         end TypeshiReplay",
+        rule.hash(),
+        rule.code_hash(),
+        sources.join(", "),
+        bodies.join(", "),
+        claims.join(", ")
+    );
+    Ok(out)
 }

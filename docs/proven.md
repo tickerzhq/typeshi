@@ -44,7 +44,7 @@ AnTT, a proof checker with none of Lean's code, checks a separate and narrower p
 
 ## Where it differs from `typeshi count`
 
-The theorem is about the rows of a file. It does not know what day it is or which days are still filling in. So `typeshi prove` checks those first, in plain Rust: it refuses a day that is not over, and one of the newest days that the rule leaves out as `still_filling`. `--today` sets the day, as it does for `count`. For a day with no rows the program prints 0, where `count` prints no line.
+The theorem is about the rows of a file. It does not know what day it is or which days are still filling in. So `typeshi prove` checks those first, in plain Rust: it refuses a day that is not over, and one of the newest days that the rule leaves out as `still_filling`. `--today` sets the day, as it does for `count`. For a day with no rows the program prints 0, where `count` prints no line. It also refuses a rule with a `vintage`: that rule picks one of several dated copies of the source, and the theorem is about one file.
 
 The rest come from reading both, and the made-up files stay clear of them. The program looks at bytes and typeshi at Unicode text, so it does not trim the wider set of Unicode spaces from a cell. It does not skip a byte order mark, so a file that starts with one gives minus 1. It matches a column name in any case for ASCII letters only. A file whose last line is a lone carriage return can count as one more row toward the limit.
 

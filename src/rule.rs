@@ -37,6 +37,10 @@
 //! The full grammar is in `docs/rules.md`.
 
 mod bls;
+mod vintage;
+
+pub(crate) use vintage::dated;
+pub use vintage::{count_copies, Copy, Reading, Vintage, VINTAGE_REQUIRED_FROM};
 
 use crate::diag::Diag;
 use proc_macro2::{Delimiter, Span, TokenStream, TokenTree};
@@ -122,6 +126,8 @@ pub struct Rule {
     pub all_in: u32,
     /// The oracle program a market settles through, when the rule says how a market settles.
     pub settle_on: Option<String>,
+    /// Which version of a number that can be revised the rule uses. None when the rule never says.
+    pub vintage: Option<Vintage>,
 }
 
 fn err(span: Span, width: usize, msg: impl Into<String>, label: impl Into<String>) -> Diag {
@@ -268,6 +274,7 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
         publisher: String::new(),
         all_in: 0,
         settle_on: None,
+        vintage: None,
     };
     let mut open_when_over: Option<String> = None;
     let mut seen: Vec<&'static str> = vec![];
@@ -584,6 +591,20 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
                 }
                 "settle"
             }
+            "vintage" => {
+                match Vintage::parse(ws.get(1).copied(), string_of(s.get(2)), s.len()) {
+                    Some(v) => {
+                        r.vintage = Some(v);
+                        spans.insert("vintage", s[0].span());
+                    }
+                    None => bad(
+                        &s,
+                        "write `vintage first_published;`, `vintage as_of \"2026-12-31\";` (a real day) or `vintage latest;`",
+                        &mut diags,
+                    ),
+                }
+                "vintage"
+            }
             _ => {
                 bad(&s, "see docs/rules.md for every statement a rule may hold", &mut diags);
                 continue;
@@ -794,7 +815,19 @@ fn drift_checks(r: &Rule, spans: &BTreeMap<&'static str, Span>, kw: Span) -> Vec
             "the count a period waits for is the count it sums over",
         ));
     }
-    if r.settle_on.is_some() && !settleable(r) {
+    if r.settle_on.is_some() {
+        d.extend(vintage_check(r, spans, kw));
+    }
+    if let Some((wrong, fix)) = r.vintage.as_ref().and_then(|v| v.disagrees(&lower)) {
+        d.push(drift(
+            counts_span,
+            1,
+            wrong,
+            "these words and the `vintage` line don't name the same version",
+            &fix,
+        ));
+    }
+    if r.settle_on.is_some() && !eligible(r) {
         d.push(drift(
             spans.get("settle").copied().unwrap_or(kw),
             6,
@@ -843,8 +876,56 @@ fn number_word(n: u32) -> String {
         .unwrap_or_else(|| n.to_string())
 }
 
-pub fn settleable(r: &Rule) -> bool {
+/// The source's terms and the rule's grade both let a market use the number.
+fn eligible(r: &Rule) -> bool {
     r.rights_status == "clean" && r.grade == "reference"
+}
+
+/// Whether a market may settle on the rule. The latest version of a number is never final, and a
+/// new rule that names no version leaves the answer open.
+pub fn settleable(r: &Rule) -> bool {
+    eligible(r) && r.vintage != Some(Vintage::Latest) && !vintage_missing(r)
+}
+
+/// Whether a rule new enough to need a vintage has none.
+fn vintage_missing(r: &Rule) -> bool {
+    r.vintage.is_none() && r.from.as_str() >= VINTAGE_REQUIRED_FROM
+}
+
+/// Whether a market could use the rule but for the version of the number, which nothing names.
+pub fn vintage_unstated(r: &Rule) -> bool {
+    r.vintage.is_none() && (r.settle_on.is_some() || (eligible(r) && vintage_missing(r)))
+}
+
+/// SHI010: a market that settles on a number that can still change.
+fn vintage_check(r: &Rule, spans: &BTreeMap<&'static str, Span>, kw: Span) -> Option<Diag> {
+    let at = |key| spans.get(key).copied().unwrap_or(kw);
+    let refuse = |span, width, msg: &str, label: &str, help: &str| {
+        Some(
+            err(span, width, msg, label)
+                .with_code("SHI010")
+                .with_help(help.to_string()),
+        )
+    };
+    if r.vintage == Some(Vintage::Latest) {
+        return refuse(
+            at("vintage"),
+            7,
+            "a market can't settle on the latest number: it never stops changing.",
+            "the next copy of the source can change the answer",
+            "write `vintage first_published;`, or `vintage as_of \"2026-12-31\";` with the last day a revision counts",
+        );
+    }
+    if vintage_missing(r) {
+        return refuse(
+            at("settle"),
+            6,
+            "a market settles on this number, and the rule never says which version of it.",
+            "the source can revise it after it is published, and the answer can change",
+            "add `vintage first_published;`, or `vintage as_of \"2026-12-31\";` with the last day a revision counts",
+        );
+    }
+    None
 }
 
 impl Rule {
@@ -946,6 +1027,14 @@ impl Rule {
     }
 
     pub fn revision_text(&self) -> String {
+        let policy = self.policy_text();
+        match &self.vintage {
+            Some(v) => format!("{policy} {}", v.words(self.cadence_name())),
+            None => policy,
+        }
+    }
+
+    fn policy_text(&self) -> String {
         if self.bls.is_some() {
             return format!("A month that has not been published stays open. A month the Bureau never publishes is void. A revision is shown beside the number as first published. {NEVER_EDITED}");
         }
@@ -983,7 +1072,7 @@ impl Rule {
         if let Some(limit) = self.row_limit {
             query.push(("row_limit", Json::Int(i64::from(limit))));
         }
-        obj(vec![
+        let mut rule = vec![
             ("schema", s("tickerz-rule/1")),
             ("ticker", s(&self.ticker)),
             ("version", Json::Int(self.version as i64)),
@@ -1017,8 +1106,11 @@ impl Rule {
                 ]),
             ),
             ("settleable", Json::Bool(settleable(self))),
-        ])
-        .canonical()
+        ];
+        if let Some(v) = &self.vintage {
+            rule.push(("vintage", v.json()));
+        }
+        obj(rule).canonical()
     }
 
     pub fn hash(&self) -> String {
@@ -1387,7 +1479,19 @@ pub fn civil_from_days(z: i64) -> String {
 
 /// Count the file under the rule: every closed, complete period from `since` up to (not including)
 /// `today`, as the scaled integer a print carries (value times 10^decimals).
+///
+/// A rule with a vintage is counted over dated copies instead: one file does not say when it was recorded.
 pub fn count(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<String, i64>, String> {
+    if r.vintage.is_some() {
+        return Err(
+            "this rule names a vintage, and one file does not say when it was recorded: count a folder of dated copies"
+                .into(),
+        );
+    }
+    count_copy(r, text, since, today)
+}
+
+fn count_copy(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap<String, i64>, String> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     if let Some(spec) = r.bls {
         return spec.count(r, text, since, today);
@@ -2050,15 +2154,27 @@ pub fn text(r: &Rule, from_file: &str) -> String {
     );
     if settleable(r) {
         let _ = writeln!(s, "A market may settle on it.");
+    } else if eligible(r) && r.vintage.is_some() {
+        let _ = writeln!(s, "No market may settle on it: the latest number is never final.");
+    } else if eligible(r) {
+        let _ = writeln!(
+            s,
+            "No market may settle on it: the rule never says which version of the number counts if the source revises it."
+        );
     } else {
         let _ = writeln!(s, "Settlement requires reference grade and clean rights.");
     }
     if let Some(o) = &r.settle_on {
+        let which = if r.vintage.is_some() {
+            "only on the print that closes its {} (the final print, or a correction of a number that was still provisional), never on a later correction,"
+                .replace("{}", r.cadence_name())
+        } else {
+            format!("only on a final or corrected print for its {},", r.cadence_name())
+        };
         let _ = writeln!(
             s,
-            "On Solana, a market settles on the {} feed of oracle program `{o}`: only on a final or corrected print for its {}, and only while the feed's rule hash is the hash above. If the rule changes, the market does not settle on the new one.",
-            r.ticker,
-            r.cadence_name()
+            "On Solana, a market settles on the {} feed of oracle program `{o}`: {which} and only while the feed's rule hash is the hash above. If the rule changes, the market does not settle on the new one.",
+            r.ticker
         );
     }
     s
@@ -2112,6 +2228,14 @@ function jsonRows(text: string): { period: string; key: string; value: string }[
 
 /// The counter as a TypeScript module with no imports.
 pub fn typescript(r: &Rule, from_file: &str) -> String {
+    let one_file = one_file_typescript(r, from_file);
+    match &r.vintage {
+        Some(v) => vintage::typescript(&one_file, v),
+        None => one_file,
+    }
+}
+
+fn one_file_typescript(r: &Rule, from_file: &str) -> String {
     if let Some(spec) = r.bls {
         return bls::typescript(r, spec, from_file);
     }
@@ -2340,7 +2464,11 @@ fn hex_bytes(h: &str) -> Vec<u8> {
 
 /// The crate name of a rule's settlement program: `layoffs_settle`.
 pub fn program_name(r: &Rule) -> String {
-    format!("{}_settle", r.ticker.to_lowercase().replace('.', "_"))
+    let ticker = r.ticker.to_lowercase().replace('.', "_");
+    match &r.vintage {
+        Some(v) => format!("{ticker}_{}_settle", v.slug()),
+        None => format!("{ticker}_settle"),
+    }
 }
 
 /// An Anchor 1.2 program for a settlement-eligible rule that names its Solana feed.
@@ -2350,7 +2478,13 @@ pub fn anchor(r: &Rule, from_file: &str) -> Option<String> {
     }
     let oracle = r.settle_on.as_ref()?;
     let name = program_name(r);
-    let id = base58(&sha256(format!("typeshi:settle:{}", r.ticker).as_bytes()));
+    let id = base58(&sha256(
+        match &r.vintage {
+            Some(v) => format!("typeshi:settle:{}:{}", r.ticker, v.slug()),
+            None => format!("typeshi:settle:{}", r.ticker),
+        }
+        .as_bytes(),
+    ));
     let mut ticker = [0u8; 20];
     ticker[..r.ticker.len()].copy_from_slice(r.ticker.as_bytes());
     let disc = &sha256(b"account:Feed")[..8];
@@ -2373,12 +2507,13 @@ pub fn anchor(r: &Rule, from_file: &str) -> Option<String> {
         Cadence::Month => "\n/// The day of the month (1 to 31) of a day count since 1970-01-01, proleptic Gregorian.\nfn day_of_month(days: i64) -> i64 {\n    let z = days + 719_468;\n    let era = z.div_euclid(146_097);\n    let doe = z - era * 146_097;\n    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;\n    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);\n    let mp = (5 * doy + 2) / 153;\n    doy - (153 * mp + 2) / 5 + 1\n}\n",
         _ => "",
     };
+    let m = PrintChoice::of(r.vintage.as_ref());
     Some(format!(
         r#"//! Generated by typeshi from {from_file}. Do not edit: change the rule and run
 //! `typeshi rule {from_file} --emit anchor`.
 //!
 //! A market on ${ticker}: open one with a period and a strike, and it settles on the Tickerz oracle's
-//! ${ticker} feed, on the {cadence_name}'s final (or corrected) print, and only while the feed is still
+//! ${ticker} feed, on the {cadence_name}'s {which_print}, and only while the feed is still
 //! counted under rule version {version}, hash {hash}.
 //! If the rule ever changes, this program refuses to settle on the new one: a new rule is a new
 //! program, so the contract can never drift from the rule it was written against.
@@ -2404,7 +2539,7 @@ const FEED_DISCRIMINATOR: [u8; 8] = [{disc}];
 const RING: usize = 16;
 const PRINT_LEN: usize = 72;
 const FEED_LEN: usize = 8 + 72 + PRINT_LEN * RING;
-const STATUS_PROVISIONAL: u8 = 0;
+const STATUS_PROVISIONAL: u8 = 0;{statuses}
 const GRADE_SETTLEABLE: u8 = 1;
 
 #[program]
@@ -2455,15 +2590,7 @@ pub fn settled_value(data: &[u8], period_start: i64) -> Result<i64> {{
     let (head, count) = (d[55] as usize, d[56] as usize);
     require!(head < RING && count <= RING, SettleError::NotAFeed);
     let at = |o: usize| i64::from_le_bytes([d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], d[o + 6], d[o + 7]]);
-    // Newest first: a correction is newer than what it corrects.
-    for i in 0..count {{
-        let o = 72 + PRINT_LEN * ((head + RING - i) % RING);
-        if at(o) == period_start {{
-            require!(d[o + 64] != STATUS_PROVISIONAL, SettleError::NotFinal);
-            return Ok(at(o + 8));
-        }}
-    }}
-    err!(SettleError::NoPrint)
+{choose}
 }}
 
 #[derive(Accounts)]
@@ -2547,7 +2674,7 @@ mod tests {{
             let o = 72 + PRINT_LEN * i;
             b[o..o + 8].copy_from_slice(&p.to_le_bytes());
             b[o + 8..o + 16].copy_from_slice(&v.to_le_bytes());
-            b[o + 64] = *s;
+            b[o + 64] = *s;{published_at}
         }}
         d
     }}
@@ -2560,11 +2687,7 @@ mod tests {{
         assert!(settled_value(&d, 300).is_err(), "no print");
     }}
 
-    #[test]
-    fn a_correction_wins() {{
-        let d = feed(RULE_HASH, &[(100, 7, 1), (100, 8, 2)]);
-        assert_eq!(settled_value(&d, 100).unwrap(), 8);
-    }}
+{correction_test}
 
     #[test]
     fn refuses_a_feed_counted_under_another_rule() {{
@@ -2584,7 +2707,121 @@ mod tests {{
         month_fn = month_fn,
         decimals = r.decimals,
         disc = byte_list(disc),
+        which_print = m.which_print,
+        statuses = m.statuses,
+        choose = m.choose,
+        published_at = m.published_at,
+        correction_test = m.correction_test,
     ))
+}
+
+/// The parts of a settlement program that decide which print on the feed settles a market.
+struct PrintChoice {
+    which_print: &'static str,
+    statuses: String,
+    choose: String,
+    published_at: &'static str,
+    correction_test: String,
+}
+
+impl PrintChoice {
+    fn of(vintage: Option<&Vintage>) -> Self {
+        let Some(vintage) = vintage else {
+            return Self {
+                which_print: "final (or corrected) print",
+                statuses: String::new(),
+                choose: r#"    // Newest first: a correction is newer than what it corrects.
+    for i in 0..count {
+        let o = 72 + PRINT_LEN * ((head + RING - i) % RING);
+        if at(o) == period_start {
+            require!(d[o + 64] != STATUS_PROVISIONAL, SettleError::NotFinal);
+            return Ok(at(o + 8));
+        }
+    }
+    err!(SettleError::NoPrint)"#
+                    .into(),
+                published_at: "",
+                correction_test: r#"    #[test]
+    fn a_correction_wins() {
+        let d = feed(RULE_HASH, &[(100, 7, 1), (100, 8, 2)]);
+        assert_eq!(settled_value(&d, 100).unwrap(), 8);
+    }"#
+                .into(),
+            };
+        };
+        let mut waits = "d[o + 64] == STATUS_PROVISIONAL";
+        let mut choice = Self {
+            which_print: "closing print (the final one, or a correction of a provisional one)",
+            statuses: "\nconst STATUS_FINAL: u8 = 1;\nconst STATUS_CORRECTED: u8 = 2;".into(),
+            choose: String::new(),
+            published_at: "",
+            correction_test: r#"    #[test]
+    fn a_correction_of_a_final_print_never_changes_the_answer() {
+        let before = feed(RULE_HASH, &[(100, 7, 1)]);
+        let after = feed(RULE_HASH, &[(100, 7, 1), (100, 8, 2)]);
+        assert_eq!(settled_value(&before, 100).unwrap(), 7);
+        assert_eq!(settled_value(&after, 100).unwrap(), 7);
+        assert!(settled_value(&feed(RULE_HASH, &[(100, 8, 2)]), 100).is_err(), "what it corrected is gone");
+    }
+
+    #[test]
+    fn a_correction_closes_a_period_the_oracle_can_no_longer_finalize() {
+        // Once a newer period prints, the oracle takes only a correction for one still provisional.
+        let mut prints = vec![(100, 7, 0), (200, 1, 1)];
+        assert!(settled_value(&feed(RULE_HASH, &prints), 100).is_err(), "still provisional");
+        prints.push((100, 8, 2));
+        assert_eq!(settled_value(&feed(RULE_HASH, &prints), 100).unwrap(), 8);
+        prints.push((100, 9, 2));
+        assert_eq!(settled_value(&feed(RULE_HASH, &prints), 100).unwrap(), 8, "a later correction");
+    }"#
+            .into(),
+        };
+        if let Vintage::AsOf(day) = vintage {
+            let over = (days_from_civil(day).unwrap_or(0) + 1) * 86_400;
+            choice.statuses += &format!("\n/// The first second after {day} (UTC). The rule's number is not final before it.\nconst VINTAGE_OVER_AT: i64 = {over};");
+            waits = "d[o + 64] == STATUS_PROVISIONAL || at(o + 16) < VINTAGE_OVER_AT";
+            choice.published_at = "\n            b[o + 16..o + 24].copy_from_slice(&VINTAGE_OVER_AT.to_le_bytes());";
+            choice.correction_test += r#"
+
+    #[test]
+    fn a_print_from_before_the_vintage_day_is_over_does_not_settle() {
+        let early = |d: &mut [u8], i: usize| {
+            let at = 8 + 72 + PRINT_LEN * i + 16;
+            d[at..at + 8].copy_from_slice(&(VINTAGE_OVER_AT - 1).to_le_bytes());
+        };
+        for status in [STATUS_PROVISIONAL, STATUS_FINAL] {
+            let mut d = feed(RULE_HASH, &[(100, 7, status), (200, 1, 1), (100, 8, 2)]);
+            early(&mut d, 0);
+            early(&mut d, 1);
+            assert_eq!(settled_value(&d, 100).unwrap(), 8, "the first number after the day");
+            early(&mut d, 2);
+            assert!(settled_value(&d, 100).is_err());
+        }
+    }"#;
+        }
+        choice.choose = format!(
+            r#"    // Oldest first: the print that closes the period settles it, so the answer is the same whether
+    // `settle` runs before or after a later correction. A final print closes it. So does a correction of a
+    // print that did not, because the oracle takes no final print once a newer period is on the feed. A
+    // correction whose earlier print has left the feed proves neither, and does not settle.
+    let mut open = false;
+    for i in (0..count).rev() {{
+        let o = 72 + PRINT_LEN * ((head + RING - i) % RING);
+        if at(o) != period_start {{
+            continue;
+        }}
+        if {waits} {{
+            open = true;
+            continue;
+        }}
+        require!(d[o + 64] == STATUS_FINAL || (open && d[o + 64] == STATUS_CORRECTED), SettleError::NoPrint);
+        return Ok(at(o + 8));
+    }}
+    require!(!open, SettleError::NotFinal);
+    err!(SettleError::NoPrint)"#
+        );
+        choice
+    }
 }
 
 /// The Cargo.toml of a rule's settlement program, for the examples workspace.

@@ -1,0 +1,34 @@
+// jobs_as_of.shi: jobs added in a month, on the number as it stood on 2026-12-13, revisions included.
+// An example, not a rule Tickerz publishes. jobs_first.shi asks the same question of the first number.
+//
+//   typeshi rule  examples/vintage/jobs_as_of.shi
+//   typeshi count examples/vintage/jobs_as_of.shi examples/vintage/releases --today 2026-12-23
+no_cap JOBS {
+    version 2 from "2026-12-23";
+    rulebook "Example, 2026-12-23";
+    counts "The monthly change in total nonfarm payroll employment in the United States, seasonally adjusted, in jobs, as it stood on 2026-12-13.";
+    unit "job" "jobs";
+    decimals 0;
+    grade reference;
+
+    source "US Bureau of Labor Statistics, Current Employment Statistics, series CES0000000001" {
+        page "https://data.bls.gov/timeseries/CES0000000001";
+        terms "US government work, public domain.";
+    }
+
+    rights clean {
+        terms_page "https://www.bls.gov/opub/copyright-information.htm";
+        clause "You are free to use our public domain material without specific permission, although we do ask that you cite the Bureau of Labor Statistics as the source.";
+        read_on "2026-10-07";
+    }
+
+    read bls "CES0000000001" {
+        release empsit;
+        transform change_x1000;
+    }
+
+    // which version of the number counts
+    vintage as_of "2026-12-13";
+
+    settle on solana "838cdWMpb2WeAT4stt7rgaBcwEcJh5ziS9P9RKLeTw7o" when final;
+}
