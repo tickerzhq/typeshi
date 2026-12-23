@@ -2,7 +2,7 @@
 // $PERM, rule version 1. One counter for the site and the public recount; `typeshi count` is a second,
 // written apart from this one, and CI checks the two agree on the real file.
 
-/** sha256 of RULE_JSON: the hash the Solana feed holds and every signed report names. */
+/** sha256 of RULE_JSON: the hash a signed report names, itself or inside its own rule as typeshi_rule_sha256. */
 export const RULE_HASH = "e51641f4e642259967aaaf021336e18c006d4930f1028cb5ccea26a6181ef80f";
 /** sha256 of the rule hash with the column bindings and closing numbers below (typeshi-bindings/1). */
 export const CODE_HASH = "c142b9dd808695ff4e08e678d235fd4d5a7ef4ae57d0be250c13beeedc1945ca";

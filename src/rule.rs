@@ -7,7 +7,7 @@
 //! for all four:
 //!
 //! - `--emit json`: the rule as canonical JSON (`tickerz-rule/1`), and `--emit hash` its sha256,
-//!   the hash the Solana feed holds and every signed report names;
+//!   the hash the Solana feed holds and a signed report names, itself or inside its own rule (`typeshi_rule_sha256`);
 //! - `--emit text`: the rule in plain English, for an auditor or a venue's rulebook;
 //! - `--emit ts`: the counter, a dependency-free TypeScript module, for the site and the recount;
 //! - `--emit anchor`: an Anchor program that settles a market on the feed only while the feed's
@@ -2307,7 +2307,7 @@ fn one_file_typescript(r: &Rule, from_file: &str) -> String {
 // ${ticker}, rule version {version}. One counter for the site and the public recount; `typeshi count` is a second,
 // written apart from this one, and CI checks the two agree on the real file.
 
-/** sha256 of RULE_JSON: the hash the Solana feed holds and every signed report names. */
+/** sha256 of RULE_JSON: the hash a signed report names, itself or inside its own rule as typeshi_rule_sha256. */
 export const RULE_HASH = "{hash}";
 /** sha256 of the rule hash with the column bindings and closing numbers below (typeshi-bindings/1). */
 export const CODE_HASH = "{code_hash}";

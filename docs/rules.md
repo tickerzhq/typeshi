@@ -5,7 +5,7 @@ compiles it to every place the rule has to be the same:
 
 | target | command | what it is |
 |---|---|---|
-| the hash | `typeshi rule r.shi --emit hash` | sha256 of the canonical JSON: what a Solana feed holds and every signed report names |
+| the hash | `typeshi rule r.shi --emit hash` | sha256 of the canonical JSON: what a Solana feed holds and a signed report names, itself or inside its own rule |
 | the rule as data | `typeshi rule r.shi --emit json` | `tickerz-rule/1` canonical JSON, byte for byte what tickerz.com serves |
 | the rule in words | `typeshi rule r.shi` | plain English for an auditor or a venue's rulebook, every sentence generated from what the counter does |
 | the counter | `typeshi rule r.shi --emit ts` | a TypeScript module with no imports: the site reads with it, the public recount runs it |

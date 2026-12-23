@@ -128,6 +128,8 @@ console.log(JSON.stringify(runs.map(({ copies, since, today }) => {
         .collect()
 }
 
+const CORRECTED: &str = "the hash a signed report names, itself or inside its own rule as typeshi_rule_sha256. */";
+
 #[test]
 fn a_rule_with_no_vintage_compiles_to_the_bytes_it_always_did() {
     for (name, hash, all) in BEFORE_VINTAGE {
@@ -144,6 +146,11 @@ fn a_rule_with_no_vintage_compiles_to_the_bytes_it_always_did() {
             rule::anchor_manifest(&r),
         ]
         .concat();
+        // One comment was corrected on Dec 23 2026. Everything else must still be the bytes pinned before vintages.
+        let compiled = compiled.replace(
+            CORRECTED,
+            "the hash the Solana feed holds and every signed report names. */",
+        );
         assert_eq!(rule::hex(&rule::sha256(compiled.as_bytes())), all, "{name} changed");
     }
 }
