@@ -47,3 +47,7 @@ node --test bench/test/wordless.test.mjs
 ## Next
 
 A world where one symbol per operation is not enough: conditions, repetition, a program that takes a program. And the inventor decides what the operations are.
+
+## Safety
+
+The interpreters are code a model wrote. They run in a process with no files, no other processes and no network. That needs a Node whose `--permission` flag also denies the network (Node 26 does), or Linux with `unshare`. Anywhere else the run stops with an error.

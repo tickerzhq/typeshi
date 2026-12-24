@@ -14,12 +14,23 @@ const HERE = dirname(fileURLToPath(import.meta.url)), RUNS = join(HERE, "runs");
 const shown = (k) => inputs(100 + k, 5), asked = (k) => inputs(500 + k, 6), hidden = (k) => [...inputs(900 + k, 24), [], [3], [-4]];
 export const wordless = (s) => typeof s === "string" && s.length > 0 && s.length <= 200 && !/[\p{L}\p{N}\s]/u.test(s);
 
-// The interpreter is code a model wrote: it runs in a child process with no file, network or process rights.
+// The interpreter is code a model wrote. Its process gets no files, no other processes and no network, and nothing runs if this machine cannot take the network away.
+// Node denies the network under --permission only where --allow-net exists. Older versions need an empty network namespace, which is Linux only.
+export function jailed(code, input = "") {
+  const node = [process.execPath, "--permission", "-e", code];
+  const cmd = process.allowedNodeEnvironmentFlags.has("--allow-net") ? node : process.platform === "linux" ? ["unshare", "--user", "--map-root-user", "--net", ...node] : null;
+  if (!cmd) throw new Error("this Node cannot deny the network to a model's code: use a version whose --permission has --allow-net");
+  const r = spawnSync(cmd[0], cmd.slice(1), { input, encoding: "utf8", timeout: 60000, env: { PATH: process.env.PATH }, maxBuffer: 1 << 26 });
+  if (r.status !== 0) throw new Error(r.stderr || r.error?.message || "the interpreter did not finish");
+  return r.stdout;
+}
 export function execute(source, jobs) {
-  const child = `const vm=require("vm");let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{const {source,jobs}=JSON.parse(t);const out=jobs.map(([p,i])=>{try{return JSON.parse(vm.runInNewContext(source+";JSON.stringify(run("+JSON.stringify(p)+","+JSON.stringify(i)+"))",{}, {timeout:200}))}catch{return null}});process.stdout.write(JSON.stringify(out))})`;
-  const r = spawnSync(process.execPath, ["--permission", "-e", child], { input: JSON.stringify({ source, jobs }), encoding: "utf8", timeout: 60000, env: {}, maxBuffer: 1 << 26 });
-  if (r.status !== 0) throw new Error(r.stderr || "the interpreter did not finish");
-  return JSON.parse(r.stdout);
+  const child = `const vm=require("vm");let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{const {source,jobs}=JSON.parse(t);const out=jobs.map(([p,i])=>{try{return JSON.parse(vm.runInNewContext(source+";JSON.stringify(run("+JSON.stringify(p)+","+JSON.stringify(i)+"))",Object.create(null),{timeout:200}))}catch{return null}});process.stdout.write(JSON.stringify(out))})`;
+  return complete(JSON.parse(jailed(child, JSON.stringify({ source, jobs }))), jobs.length);
+}
+export function complete(out, n) {
+  if (!Array.isArray(out) || out.length !== n) throw new Error("the interpreter did not answer every job");
+  return out;
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export function solves(source, programs, tasks) {
@@ -75,6 +86,7 @@ export function prompts(inv, seed) {
 export function gradeAnswer(inv, seed, arm, raw) {
   const v = veil(inv, seed); let list = [];
   try { list = JSON.parse(raw.match(/```(?:json)?\n([\s\S]*?)```/)?.[1] ?? raw); } catch { /* floor: an unreadable answer solves nothing */ list = []; }
+  if (!Array.isArray(list)) list = [];
   const programs = held.map((_, k) => (typeof list[k] !== "string" ? "" : arm === "veiled" || arm === "scrambled" ? v.show(list[k]) : list[k]));
   return solves(inv.source, programs, held);
 }
