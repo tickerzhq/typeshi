@@ -2,7 +2,7 @@
 // $STRPA, rule version 1. One counter for the site and the public recount; `typeshi count` is a second,
 // written apart from this one, and CI checks the two agree on the real file.
 
-/** sha256 of RULE_JSON: the hash the Solana feed holds and every signed report names. */
+/** sha256 of RULE_JSON: the hash a signed report names, itself or inside its own rule as typeshi_rule_sha256. */
 export const RULE_HASH = "0c9fde4e0fa767bae04c2294545abeff53404406f38f8286652bf1248274653f";
 /** sha256 of the rule hash with the column bindings and closing numbers below (typeshi-bindings/1). */
 export const CODE_HASH = "ab1ffda4d3f3c3e5144bb1c29201cc1a5e982f13921aad39e5160d10d8def27e";

@@ -996,6 +996,24 @@ fn every_production_counter_has_a_fresh_sealed_replay() {
 }
 
 #[test]
+fn the_vintage_replays_are_fresh() {
+    for name in ["jobs_first", "jobs_as_of"] {
+        let rule = format!("examples/vintage/{name}.shi");
+        let fresh = replay_of(&[
+            &rule,
+            "examples/vintage/releases",
+            "--since",
+            "2026-07-01",
+            "--today",
+            "2026-12-23",
+        ]);
+        let committed = std::fs::read_to_string(root().join(format!("replays/{name}.lean"))).unwrap();
+        assert_eq!(committed, fresh, "replays/{name}.lean is stale: run scripts/replays.sh");
+        assert!(typeshi::seal::check(&committed, None).is_ok());
+    }
+}
+
+#[test]
 fn the_lean_check_record_covers_every_lean_file_as_committed() {
     let record: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(root().join("replays/checks.json")).unwrap()).unwrap();

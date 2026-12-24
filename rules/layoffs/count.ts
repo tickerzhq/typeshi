@@ -2,7 +2,7 @@
 // $LAYOFFS, rule version 1. One counter for the site and the public recount; `typeshi count` is a second,
 // written apart from this one, and CI checks the two agree on the real file.
 
-/** sha256 of RULE_JSON: the hash the Solana feed holds and every signed report names. */
+/** sha256 of RULE_JSON: the hash a signed report names, itself or inside its own rule as typeshi_rule_sha256. */
 export const RULE_HASH = "366fbd018f1631f043a6a21e4145e4ec60296b35de6c89c6f43bbf34f429018f";
 /** sha256 of the rule hash with the column bindings and closing numbers below (typeshi-bindings/1). */
 export const CODE_HASH = "eb68bc2942c9f993aba2aac3fc6fc5fea0e1b58d8c975eb3dd7e56fce818b958";

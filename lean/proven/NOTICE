@@ -1,0 +1,12 @@
+This folder is under the Apache License 2.0 (LICENSE). The rest of typeshi is under MIT.
+
+It builds on the x86-64 and Linux model of Rattle, Copyright 2026 Anthropic PBC, Apache 2.0:
+https://github.com/anthropics/rattle, folder x86-model. That code is not in this repository.
+`upstream.sh` fetches one pinned commit of it and changes nothing in it.
+
+Proven/Logic.lean is a changed copy of x86-model/x86-demo/X86Demo/Proofs/Logic.lean. Its header says
+what changed. Proven/MachineCorrect.lean has changed passages of x86-demo's proof of its compiler
+(X86Demo/Proofs/Correct.lean), and Proven/Read.lean has a changed copy of its rule for `write`
+(X86Demo/ProofInfra/Proofs/Calls.lean). Their headers say what changed.
+Rattle's own notice reads: "Rattle. Copyright 2026 Anthropic PBC. This product includes software
+developed at Anthropic PBC."

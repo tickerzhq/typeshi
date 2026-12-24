@@ -8,10 +8,11 @@ What is true today is listed first and is checked by the test suite. Everything 
 
 - A browser experiment where networks learn to communicate patterns of lights with eight bits. A translator learns from pairs of signals. Lean can check a successful run across all 256 inputs.
 - A compiler from `.shi` to plain Anchor 1.2 Rust for Solana, in one Rust crate that also runs in the browser as WebAssembly.
-- Nine compile-time checks for the bugs that drain money (`SHI001` to `SHI009`): owners, units, unchecked accounts, conservation, off-by-power-of-ten prices, blank-check agent allowances, and a rule whose words disagree with its code.
+- Ten compile-time checks for the bugs that drain money (`SHI001` to `SHI010`): owners, units, unchecked accounts, conservation, off-by-power-of-ten prices, blank-check agent allowances, a rule whose words disagree with its code, and a market on a number that can still change.
 - Eight real exploits, about $469M, rewritten in typeshi. The build fails if the compiler ever accepts one or refuses its fixed version. Five near misses that still compile are kept as known gaps.
 - `no_cap` counting rules: one file emits the plain-english rule and its hash, a TypeScript counter, a second counter in the compiler for the public recount, and the Anchor program a market settles through. It reads CSV files and JSON documents, and it counts rows. The live `$LAYOFFS` rule on tickerz is one of these.
 - Native `typeshi count --emit lean` exports a replay of daily CSV row counts that Lean can check, from normalized dates to the entire list of reported readings.
+- `typeshi prove`, the first step: one day of a CSV counting rule becomes a Linux program with a theorem that Lean's kernel checks. For every file under 2^61 bytes the program prints the rule's count, or nothing if a read fails. It is a research demo on a model of the processor by others ([what is proven](docs/proven.md)).
 - `pocket_money`: one agent allowance compiled to Coinbase CDP, Turnkey and Privy policies.
 - Planned work includes contract proofs, checks for existing codebases, targets beyond Solana and a package registry.
 
@@ -19,7 +20,7 @@ What is true today is listed first and is checked by the test suite. Everything 
 
 - Test whether independently trained agents can share a concept across different tasks, sensors and message formats. Score how well a new partner uses it on problems both sides have never seen.
 - Rules as the center: the plain-english view grows from a rule's words into a full readable view of any typeshi program, and every view converts back without loss.
-- `typeshi prove`: contracts and invariants compile to Lean proof obligations, checked by Lean's kernel. The money, units, ownership and counts library becomes a proven standard library, `typeshi std`.
+- `typeshi prove` beyond counts: contracts and invariants compile to Lean proof obligations, checked by Lean's kernel. The money, units, ownership and counts library becomes a proven standard library, `typeshi std`.
 - `typeshi check`: proof review for code people already have, starting with one real open-source repo, with the counterexample shown when the code does not meet the rule.
 - An MCP server so an agent can check, explain and repair, and a grammar for constrained decoding so it cannot write invalid code.
 - Plain public names for the keywords, with the old spellings kept as hidden aliases and an automatic migration.

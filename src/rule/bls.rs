@@ -95,8 +95,8 @@ impl Series {
         }
     }
 
-    /// Every monthly level in the release, `YYYY-MM-01` to thousandths, as the counter reads them.
-    pub fn levels(self, text: &str) -> Result<BTreeMap<String, i128>, String> {
+    /// Every month the release has a row for, `YYYY-MM-01`, and its level in thousandths if it can be read.
+    pub fn months(self, text: &str) -> Result<Vec<(String, Option<i128>)>, String> {
         let doc = Doc::parse(text)?;
         if field(&doc, "status").and_then(Doc::as_member).as_deref() != Some("REQUEST_SUCCEEDED") {
             return Err("bls_request_failed".into());
@@ -113,7 +113,7 @@ impl Series {
         if matches.next().is_some() {
             return Err("bls_duplicate_series".into());
         }
-        let mut levels = BTreeMap::new();
+        let mut months = vec![];
         for row in rows {
             let Some(year) = field(row, "year").and_then(Doc::as_member) else {
                 continue;
@@ -132,10 +132,17 @@ impl Series {
             if !month.bytes().all(|d| d.is_ascii_digit()) || !("01"..="12").contains(&month) {
                 continue;
             }
-            let date = format!("{year}-{month}-01");
-            let Some(level) = field(row, "value").and_then(thousandths) else {
-                continue;
-            };
+            let level = field(row, "value").and_then(thousandths);
+            months.push((format!("{year}-{month}-01"), level));
+        }
+        Ok(months)
+    }
+
+    /// Every monthly level in the release, `YYYY-MM-01` to thousandths, as the counter reads them.
+    pub fn levels(self, text: &str) -> Result<BTreeMap<String, i128>, String> {
+        let mut levels = BTreeMap::new();
+        for (date, level) in self.months(text)? {
+            let Some(level) = level else { continue };
             if levels.insert(date, level).is_some_and(|prev| prev != level) {
                 return Err("bls_conflicting_levels".into());
             }
@@ -147,7 +154,7 @@ impl Series {
         let levels = self.levels(text)?;
         let mut out = BTreeMap::new();
         for (period, &level) in &levels {
-            if period.as_str() < since || !is_over(rule, period, today) {
+            if period.as_str() < since || period.as_str() >= today || !is_over(rule, period, today) {
                 continue;
             }
             let scaled = match self.transform {

@@ -81,6 +81,8 @@ no_cap LAYOFFS {
 
 `typeshi rule` writes the rule in plain English, its canonical JSON and sha256, a TypeScript counter, and an Anchor program that settles a market only on a final print and only while the oracle feed's rule hash is this rule's. `typeshi count` runs it on the source file. [`rules/layoffs.shi`](rules/layoffs.shi) is the live Tickerz `$LAYOFFS` rule: it compiles to the exact bytes and hash tickerz.com serves, and both counters reproduce all 18 published weeks since August 2026 from the Labor Department's own file. Words that disagree with the code (the week ends Friday in the sentence, Saturday in the code) fail with [`SHI009`](docs/checks/SHI009.md). The grammar: [`docs/rules.md`](docs/rules.md).
 
+A source that revises its past has several numbers for one month. `vintage first_published;` or `vintage as_of "2026-12-31";` says which one settles, and both counters and the contract hold to it. On the Bureau of Labor Statistics' own answers, September 2026 is 29,000 jobs under the first and 3,000 as it stood on 2026-12-13. A new rule that settles without saying fails with [`SHI010`](docs/checks/SHI010.md). [Which version of the number](docs/rules.md#which-version-of-the-number)
+
 For a capped source, put `row_limit N;` inside `read` to refuse responses that reach the publisher's limit. [Counting rules](docs/rules.md)
 
 [Monthly releases](docs/rules.md#monthly-releases) use `read bls` for published levels, changes in jobs and rounded percent changes. Run the same release through the native recount and the generated TypeScript counter.
@@ -94,6 +96,7 @@ For a daily CSV `count rows` rule, `typeshi count rule.shi data.csv --emit lean`
 | `typeshi demo` | recount archived permit filings offline, then remove one row and count again. `--emit lean` prints the Lean proof |
 | `typeshi rule <file>` | a `no_cap` counting rule in plain English with its hash. `--emit json`, `hash`, `ts`, `anchor` or `manifest` for the other targets |
 | `typeshi count <file> <data>` | count a CSV or JSON source file under a `no_cap` rule: one line per closed period. `--since`, `--today`, `--json`, `--emit lean` for daily CSV row counts |
+| `typeshi prove <file> <data> --day <date>` | a Linux program for one day of a counting rule, with a theorem Lean checks for every file. Research demo, [what it proves](docs/proven.md) |
 | `typeshi verify <replay>` | check a sealed Lean replay's sha256 and ML-DSA-65 signature |
 | `typeshi expand <file>` | print the Rust a `.shi` turns into |
 | `typeshi plain <file>` | the same program in the plain dialect. Same Rust, same checks |
@@ -234,6 +237,7 @@ error[SHI001]: anyone can write `vault`: `vault.cabal` is never checked against 
 | [`SHI007`](docs/checks/SHI007.md) | a conversion that comes out in the wrong unit or off by a power of ten: SOL times a price divided by 10^9 instead of 10^11, or divided by a price it should multiply by | Morpho PAXG/USDC, about $230K (2024), off by 10^12 |
 | [`SHI008`](docs/checks/SHI008.md) | an agent allowance that is a blank check: a token with no cap or no recipients, a cap finer than the token, an address that isn't a Solana address | AIXBT, 55.5 ETH (2025), no cap where it signed |
 | [`SHI009`](docs/checks/SHI009.md) | a counting rule whose words and code disagree: the sentence says the week ends Friday and the code keys it on Saturday, a week that closes before every member it sums over is in, a settlement line on a rule whose terms say no market may | a settlement dispute: the rule, the code, the recount and the contract were written apart |
+| [`SHI010`](docs/checks/SHI010.md) | a market that settles on a number the source can still revise, when the rule never says which version counts, or says the latest | "more than 25,000 jobs in September 2026" is yes on the 29,000 the Bureau of Labor Statistics published first and no on the 3,000 it showed on 2026-12-13 |
 
 Give each money unit a name with `ticker USDC = 6;` (a plain `u64` in the Rust, so it costs nothing at run time) and typeshi tracks it through fields, params, sums and writes, then checks that every instruction's balances move by exactly what comes in through `send_it!`, minus what goes out, plus what is minted. Move gives Sui and Aptos coins a similar guarantee through its type system; SHI006 is a compile-time check on the balances a Solana program keeps, and its page lists where it stops (loops, untyped amounts, a transfer of the wrong token). Prices say what they are a price of (`ticker SOL_USDC = 8 USDC / SOL;`), so every `*` and `/` in a conversion is followed through to its unit and its decimals, and a debt marked `#[iou]` counts as money owed, so a loan adds up. `typeshi explain SHI001` prints a check's page: what it catches, the fix, what it has cost and what it doesn't catch. Every example on those pages is a test. When anyone really may write an account (a deposit, a public counter), mark it `public` and typeshi lets it through, on purpose.
 
@@ -322,6 +326,7 @@ That is real rustc output against Anchor 1.2, kept in [`tests/fixtures/rustc`](t
 | `typeshi allowance <file>` | every `pocket_money` in the file as wallet policy JSON. `--to cdp`, `turnkey` or `privy` for one |
 | `typeshi rule <file>` | a `no_cap` counting rule in plain English with its hash. `--emit json`, `hash`, `ts`, `anchor` or `manifest` for the other targets |
 | `typeshi count <file> <data>` | count a CSV or JSON source file under a `no_cap` rule: one line per closed period. `--since`, `--today`, `--json`, `--emit lean` for daily CSV row counts |
+| `typeshi prove <file> <data> --day <date>` | a Linux program for one day of a counting rule, with a theorem Lean checks for every file. Research demo, [what it proves](docs/proven.md) |
 | `typeshi fud [dir]` | a roast of your code |
 | `typeshi wen moon` | soon™ |
 

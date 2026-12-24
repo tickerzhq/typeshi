@@ -2,6 +2,8 @@
 # Check every committed .lean file with the Lean in lean-toolchain, fail on any warning, and write
 # replays/checks.json: the Lean version and the sha256 of each file it checked. tests/rule.rs fails
 # when a file changes after its check. CI runs this and fails if the record differs.
+# lean/proven is left out: it needs its own Lean (4.33.1) and a model of the processor. lean/proven/check.sh
+# checks it, and lean/proven/checks.json holds its hashes.
 # LEAN overrides the binary (CI passes the pinned download).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -23,7 +25,7 @@ while IFS= read -r f; do
   fi
   echo "ok $f"
   entries+=("    {\"path\": \"$f\", \"sha256\": \"$(sha256sum "$f" | cut -d' ' -f1)\"}")
-done < <(git ls-files '*.lean' | LC_ALL=C sort)
+done < <(git ls-files '*.lean' ':!lean/proven' | LC_ALL=C sort)
 {
   echo "{"
   echo "  \"lean\": \"$version\","

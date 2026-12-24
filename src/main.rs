@@ -11,6 +11,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use typeshi::banter;
 use typeshi::remap::{Generated, Remap};
+use typeshi::rule::Vintage;
 
 const WAGMI: i32 = 0;
 const NGMI: i32 = 1;
@@ -32,6 +33,8 @@ usage:
   typeshi allowance <file> an agent's pocket_money as wallet policy JSON: Coinbase CDP, Turnkey, Privy
   typeshi rule <file>      a no_cap counting rule in plain English, with its hash (--emit for the rest)
   typeshi count <file> <data> count a CSV or JSON source file under a no_cap rule: one line per closed period
+  typeshi prove <file> <data> --day <YYYY-MM-DD>  a Linux program for one day of the rule, its Lean theorem,
+                           and the count it prints for the data (research demo, needs lean/proven built)
   typeshi verify <replay>  check a sealed Lean replay's sha256 and ML-DSA-65 signature
   typeshi fud [dir]        a roast of your code (also: typeshi --fud)
   typeshi wen moon         answers the question
@@ -49,12 +52,19 @@ rule flags:
                            counter, the Anchor settlement program, its Cargo.toml
 
 count flags:
+                           a rule with a `vintage` counts a folder of dated copies: `typeshi count r.shi copies/`
   --since <YYYY-MM-DD>     periods from this day
   --today <YYYY-MM-DD>     count as if on this day: later periods are not closed yet (default: today, UTC)
   --json                   one JSON object per period
   --emit lean              a sealed Lean replay of the readings (check with `lean Replay.lean`): daily row
                            counts, sums over members, BLS monthly series. Signed ML-DSA-65 when
                            TICKERZ_MLDSA_SEED is set
+
+prove flags:
+  --day <YYYY-MM-DD>       the day to count
+  --today <YYYY-MM-DD>     as for count: a day that is not over yet is refused (default: today, UTC)
+  --at-least <N>           ask whether the count reaches N: the program prints 1 or 0
+  --out <dir>              where the program and its certificate go (default: proven-<day>)
 
 verify flags:
   --key <sha256>           the public key a signature must be by (default: the Tickerz company key)
@@ -86,6 +96,9 @@ struct Flags {
     since: Option<String>,
     today: Option<String>,
     key: Option<String>,
+    day: Option<String>,
+    at_least: Option<u32>,
+    out: Option<PathBuf>,
 }
 
 struct Out {
@@ -147,6 +160,9 @@ fn run() -> i32 {
         since: None,
         today: None,
         key: None,
+        day: None,
+        at_least: None,
+        out: None,
     };
     let mut pos: Vec<String> = vec![];
     let mut args = env::args().skip(1).peekable();
@@ -207,6 +223,27 @@ fn run() -> i32 {
                     eprintln!(
                         "error: --emit takes text, json, hash, bindings, code-hash, ts, anchor, manifest or lean"
                     );
+                    return NGMI;
+                }
+            },
+            "--at-least" => match args.next().and_then(|n| n.parse().ok()) {
+                Some(n) => flags.at_least = Some(n),
+                None => {
+                    eprintln!("error: --at-least takes a whole number");
+                    return NGMI;
+                }
+            },
+            "--out" => match args.next() {
+                Some(dir) => flags.out = Some(PathBuf::from(dir)),
+                None => {
+                    eprintln!("error: --out takes a folder");
+                    return NGMI;
+                }
+            },
+            "--day" => match args.next() {
+                Some(d) if typeshi::rule::days_from_civil(&d).is_some() => flags.day = Some(d),
+                _ => {
+                    eprintln!("error: --day takes a date like 2026-12-07");
                     return NGMI;
                 }
             },
@@ -312,6 +349,19 @@ fn run() -> i32 {
             (Some(f), Some(data)) => cmd_count(Path::new(f), Path::new(data), &flags),
             _ => {
                 eprintln!("error: count what, ser? `typeshi count rules/layoffs.shi ar539.csv`");
+                NGMI
+            }
+        },
+        "prove" => match (pos.get(1), pos.get(2), flags.day.as_deref()) {
+            (Some(f), Some(data), Some(day)) => match cmd_prove(Path::new(f), Path::new(data), day, &flags) {
+                Ok(()) => WAGMI,
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    NGMI
+                }
+            },
+            _ => {
+                eprintln!("error: prove what, ser? `typeshi prove rules/perm.shi perm.csv --day 2026-12-07`");
                 NGMI
             }
         },
@@ -1112,6 +1162,14 @@ fn cmd_rule(file: &Path, flags: &Flags) -> i32 {
         Err(c) => return c,
     };
     let from = rule_path(file);
+    if typeshi::rule::vintage_unstated(&r) {
+        let then = if typeshi::rule::settleable(&r) {
+            "A new version of the rule must"
+        } else {
+            "No market may settle on it until it does"
+        };
+        eprintln!("note: {from} never says which version of a revised number counts. {then}: `typeshi explain SHI010`");
+    }
     match flags.emit.as_deref().unwrap_or("text") {
         "json" => println!("{}", r.json()),
         "hash" => println!("{}", r.hash()),
@@ -1120,7 +1178,7 @@ fn cmd_rule(file: &Path, flags: &Flags) -> i32 {
         "ts" => print!("{}", typeshi::rule::typescript(&r, &from)),
         "anchor" | "manifest" => {
             if !typeshi::rule::settleable(&r) {
-                eprintln!("error: settlement requires `rights clean` and `grade reference` in {from}");
+                eprintln!("error: settlement requires `rights clean`, `grade reference` and a `vintage` that becomes final (`first_published` or `as_of`) in {from}");
                 return NGMI;
             }
             let out = if flags.emit.as_deref() == Some("anchor") {
@@ -1199,11 +1257,130 @@ fn cmd_demo(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// The day it is now, in UTC.
+fn today() -> String {
+    typeshi::rule::civil_from_days((now().0 / 86_400) as i64)
+}
+
+/// A Lean replay, sealed with its sha256 always, and signed when the seed is in this environment.
+fn print_sealed(proof: Result<String, String>) -> i32 {
+    let seed = env::var(typeshi::seal::SEED_ENV).ok();
+    match proof.and_then(|proof| typeshi::seal::seal(&proof, seed.as_deref())) {
+        Ok(sealed) => {
+            print!("{sealed}");
+            WAGMI
+        }
+        Err(error) => {
+            eprintln!("error: {error}");
+            NGMI
+        }
+    }
+}
+
+/// The files the rule reads in a folder of dated copies: a name starts with the UTC day the copy was recorded,
+/// `2026-12-13.json`. A file the vintage does not read is never opened, so nothing in it can stop the count.
+/// `latest` counts one copy, so an older one is listed with no text, for its day alone, unless `every` asks for
+/// them all, as a proof does.
+fn dated_copies(v: &Vintage, dir: &Path, today: &str, every: bool) -> Result<Vec<typeshi::rule::Copy>, String> {
+    if !dir.is_dir() {
+        return Err(format!(
+            "this rule names a vintage, so it needs to know when each copy of the source was recorded. Pass a folder of copies named by the day, like 2026-12-13.json, not {}",
+            dir.display()
+        ));
+    }
+    let mut files = vec![];
+    for entry in fs::read_dir(dir).map_err(|e| format!("can't read {}: {e}", dir.display()))? {
+        let path = entry.map_err(|e| e.to_string())?.path();
+        let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        if name.starts_with('.') {
+            continue;
+        }
+        let day = name.get(..10).filter(|d| typeshi::rule::days_from_civil(d).is_some());
+        let day = match (day, v) {
+            (Some(day), _) => day,
+            (None, Vintage::AsOf(_)) => continue,
+            (None, _) => {
+                return Err(format!(
+                    "{} doesn't start with the day it was recorded, like 2026-12-13.json",
+                    path.display()
+                ))
+            }
+        };
+        if !v.reads(day, today) {
+            continue;
+        }
+        files.push((day.to_string(), path));
+    }
+    let newest = files.iter().map(|(day, _)| day.clone()).max();
+    let one = !every && matches!(v, Vintage::Latest);
+    files
+        .into_iter()
+        .map(|(recorded, path)| {
+            if one && Some(&recorded) != newest.as_ref() {
+                let text = String::new();
+                return Ok(typeshi::rule::Copy { recorded, text });
+            }
+            let bytes = fs::read(&path).map_err(|e| format!("can't read {}: {e}", path.display()))?;
+            let text = String::from_utf8_lossy(&bytes).into_owned();
+            Ok(typeshi::rule::Copy { recorded, text })
+        })
+        .collect()
+}
+
+/// `typeshi count` for a rule with a vintage: every line names the day of the copy it was read from.
+fn count_dated(r: &typeshi::rule::Rule, v: &Vintage, dir: &Path, since: &str, today: &str, flags: &Flags) -> i32 {
+    let lean = flags.emit.as_deref() == Some("lean");
+    let copies = match dated_copies(v, dir, today, lean) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return NGMI;
+        }
+    };
+    if lean {
+        return print_sealed(typeshi::proof::vintage(r, &copies, since, today));
+    }
+    match typeshi::rule::count_copies(r, &copies, since, today) {
+        Ok(periods) => {
+            for (p, x) in &periods {
+                if flags.json {
+                    println!(
+                        "{{\"ticker\":\"{}\",\"period\":\"{p}\",\"value\":\"{}\",\"recorded\":\"{}\",\"rule_hash\":\"{}\"}}",
+                        r.ticker,
+                        x.value,
+                        x.recorded,
+                        r.hash()
+                    );
+                } else {
+                    println!("{p} {} recorded {}", x.value, x.recorded);
+                }
+            }
+            WAGMI
+        }
+        Err(e) if e == "no_copy_on_as_of_day" => {
+            eprintln!(
+                "error: {e}: the rule counts the copy of the source recorded on its `as_of` day, and {} has none. An older copy can't show what the source said that day",
+                dir.display()
+            );
+            NGMI
+        }
+        Err(e) => {
+            eprintln!("error: {e}");
+            NGMI
+        }
+    }
+}
+
 fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
     let r = match load_rule(file) {
         Ok(r) => r,
         Err(c) => return c,
     };
+    let today = flags.today.clone().unwrap_or_else(today);
+    let since = flags.since.as_deref().unwrap_or("0000-01-01");
+    if let Some(v) = &r.vintage {
+        return count_dated(&r, v, data, since, &today, flags);
+    }
     let bytes = match fs::read(data) {
         Ok(b) => b,
         Err(e) => {
@@ -1211,32 +1388,8 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
             return NGMI;
         }
     };
-    let today = flags.today.clone().unwrap_or_else(|| {
-        let secs = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|d| d.as_secs())
-            .unwrap_or(0);
-        typeshi::rule::civil_from_days((secs / 86_400) as i64)
-    });
-    let since = flags.since.as_deref().unwrap_or("0000-01-01");
     if flags.emit.as_deref() == Some("lean") {
-        return match typeshi::proof::replay(&r, &bytes, since, &today) {
-            // Sealed with its sha256 always, and signed when the seed is in this environment.
-            Ok(replay) => match typeshi::seal::seal(&replay.proof, env::var(typeshi::seal::SEED_ENV).ok().as_deref()) {
-                Ok(sealed) => {
-                    print!("{sealed}");
-                    WAGMI
-                }
-                Err(error) => {
-                    eprintln!("error: {error}");
-                    NGMI
-                }
-            },
-            Err(error) => {
-                eprintln!("error: {error}");
-                NGMI
-            }
-        };
+        return print_sealed(typeshi::proof::replay(&r, &bytes, since, &today).map(|replay| replay.proof));
     }
     let text = String::from_utf8_lossy(&bytes);
     match typeshi::rule::count(&r, &text, since, &today) {
@@ -1259,6 +1412,79 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
             NGMI
         }
     }
+}
+
+/// One day of a rule as a Linux program. The compiler in `lean/proven` writes the program and its
+/// certificate, Lean's kernel checks the certificate, and only then the program runs on the data.
+fn cmd_prove(file: &Path, data: &Path, day: &str, flags: &Flags) -> Result<(), String> {
+    let r = load_rule(file).map_err(|_| "the rule does not compile".to_string())?;
+    let sentence = typeshi::prove::sentence(&r, day, flags.at_least)?;
+    let rows = fs::read(data).map_err(|e| format!("can't read {}: {e}", data.display()))?;
+    let today = flags.today.clone().unwrap_or_else(today);
+    typeshi::prove::reported(&r, day, &String::from_utf8_lossy(&rows), &today)?;
+    let home = env::var_os("TYPESHI_PROVEN")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("lean/proven"));
+    let tool = home.join(".lake/build/bin/proven");
+    if !tool.is_file() {
+        return Err(format!(
+            "no proven compiler at {}. Build it with `sh lean/proven/build.sh`, or set TYPESHI_PROVEN to its folder",
+            tool.display()
+        ));
+    }
+    let bytes = fs::File::open(data).map_err(|e| format!("can't read {}: {e}", data.display()))?;
+    let out = flags
+        .out
+        .clone()
+        .unwrap_or_else(|| PathBuf::from(format!("proven-{day}")));
+    fs::create_dir_all(&out).map_err(|e| format!("can't make {}: {e}", out.display()))?;
+    let out = fs::canonicalize(&out).map_err(|e| e.to_string())?;
+    let (program, certificate) = (out.join("count"), out.join("Certificate.lean"));
+    let run = |what: &str, command: &mut Command| -> Result<String, String> {
+        let done = command.output().map_err(|e| format!("can't start {what}: {e}"))?;
+        if !done.status.success() {
+            return Err(format!(
+                "{what} failed\n{}{}",
+                String::from_utf8_lossy(&done.stdout),
+                String::from_utf8_lossy(&done.stderr)
+            ));
+        }
+        Ok(String::from_utf8_lossy(&done.stdout).into_owned())
+    };
+    run(
+        "the compiler",
+        Command::new(&tool)
+            .arg("build")
+            .arg(&sentence)
+            .arg(&program)
+            .arg(&certificate),
+    )?;
+    let about = fs::read_to_string(&certificate).map_err(|e| e.to_string())?;
+    if typeshi::prove::certified(&about) != fs::read(&program).ok() {
+        return Err("the certificate is about another program".into());
+    }
+    println!("rule        {sentence}");
+    println!(
+        "program     {} ({} bytes)",
+        program.display(),
+        fs::metadata(&program).map_err(|e| e.to_string())?.len()
+    );
+    println!("certificate {}", certificate.display());
+    let said = run(
+        "Lean",
+        Command::new("lake")
+            .args(["env", "lean"])
+            .arg(&certificate)
+            .current_dir(&home),
+    )?;
+    if said.trim() != typeshi::prove::ACCEPTED {
+        return Err(format!("Lean did not accept the certificate as expected:\n{said}"));
+    }
+    println!("checked     by Lean's kernel, for every file under 2^61 bytes: this count, or none if a read fails");
+    let printed = run("the program", Command::new(&program).stdin(bytes))
+        .map_err(|e| format!("{e}It gives no count when the file can't be read to its end."))?;
+    println!("printed     {}", typeshi::prove::meaning(&printed)?);
+    Ok(())
 }
 
 /// Check a sealed Lean replay: its sha256, and its ML-DSA-65 signature by the Tickerz key (or `--key`).

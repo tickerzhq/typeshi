@@ -80,3 +80,19 @@ for (const [name, november] of [["jobs", -6000], ["unemp", 4], ["cpi", -0.1], ["
   assert.equal(counter.count(release, { ...options, today: "2026-11-30" }).size, 0, name);
 }
 console.log("ok: the monthly counters use a closed month and its base in the same release");
+
+// Two rules, one question: were more than 25,000 jobs added in September 2026? The Bureau's answers of 2026-10-05
+// and 2026-12-13 are the same bytes for both, and each counter reads only the version its rule names.
+const releases = ["2026-10-05", "2026-12-13"].map((recorded) => ({ recorded, text: read(`examples/vintage/releases/${recorded}.json`) }));
+const answers: boolean[] = [];
+for (const [name, value, recorded] of [["jobs_first", 29000, "2026-10-05"], ["jobs_as_of", 3000, "2026-12-13"]] as const) {
+  const counter = await import(`../../examples/vintage/${name}/count.ts`);
+  assert.equal(createHash("sha256").update(counter.RULE_JSON).digest("hex"), counter.RULE_HASH);
+  assert.equal(JSON.parse(counter.RULE_JSON).vintage.kind, counter.VINTAGE);
+  const reading = counter.count(releases, { today: "2026-12-23" }).get("2026-09-01");
+  assert.deepEqual(reading, { value, recorded }, name);
+  assert.throws(() => counter.count(release), /dated_copies_needed/, name);
+  answers.push(reading.value > 25_000);
+}
+assert.deepEqual(answers, [true, false]);
+console.log("ok: September 2026 is 29,000 jobs as first published and 3,000 as it stood on 2026-12-13");

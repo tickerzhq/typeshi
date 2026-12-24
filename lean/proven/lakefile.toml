@@ -1,0 +1,23 @@
+name = "proven"
+defaultTargets = ["Proven", "proven"]
+
+[[require]]
+name = "x86"
+path = "upstream/x86-model/x86/lean"
+
+[[require]]
+name = "x86-user"
+path = "upstream/x86-model/x86-user/lean"
+
+[[require]]
+name = "x86-demo"
+path = "upstream/x86-model/x86-demo"
+
+[[lean_lib]]
+name = "Proven"
+globs = ["Proven.+"]
+leanOptions = { autoImplicit = false, maxRecDepth = 2048, linter.unusedSimpArgs = false }
+
+[[lean_exe]]
+name = "proven"
+root = "Main"
