@@ -4,6 +4,10 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Programs without words
+
+- `bench/wordless`: one model invents a notation with no letters or digits, and a cold one learns it only from programs and what they do. With every symbol swapped for a random braille cell, four learners wrote 46 of 48 unseen programs that work; with the results mismatched, 0 of 48. The pass mark was committed before the first run. Limits are in its README.
+
 ### Intent, receipts, and a language that grows by proof
 
 - `typeshi intent rules/hours70.intent`: an intent written apart from its rule, each claim stated as a Lean theorem about what the compiler read the rule to mean, proved or refuted by a proof agent whose every answer Lean's kernel checks, and a receipt (`typeshi-intent/1`) binding the program, intent and Lean file hashes to each verdict. All five $HOURS70 claims are proved; a wrong intent is refuted with three Lean-checked counterexamples.
