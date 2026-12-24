@@ -1,5 +1,5 @@
 // The gate, the graders and the score of the teaching loop. Nothing here calls a model.
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdtempSync, mkdirSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdtempSync, mkdirSync, rmSync, realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -96,21 +96,46 @@ export function derived(base, text) {
   return missing;
 }
 
+/** Theorem names and file of the two proofs that passed, read by a person's agent: definitions and theorems, no command that runs. */
+const REVIEWED = new Set(["c6a01b5d74d1ba8630a74ac96a5e1d447d2c7c18cda98f46d5ac58cbc8231bea", "ab0e9e6b2f19cdd25119790dfeda8c8d90336c2aa718c80ca38a110b9de6cb58"]);
+export const reviewed = (lean, theorems) => REVIEWED.has(sha(`${theorems.join(" ")}\n${lean}`));
+
+/**
+ * Checking a Lean file runs it: `#eval` can write files and start programs. So a file nobody has read runs in bubblewrap,
+ * with no network, no environment, no home and no repository in view, and only its own temp folder to write to.
+ */
+function boxed(d, cmd, args) {
+  const at = spawnSync(process.env.LEAN ?? "lean", ["--print-prefix"], { encoding: "utf8" });
+  if (at.error || at.status) throw new Error("Lean is not installed");
+  const lean = realpathSync(at.stdout.trim()), bin = realpathSync(BIN), box = realpathSync(d);
+  const seen = ["/usr", "/bin", "/lib", "/lib64"].flatMap((p) => ["--ro-bind-try", p, p]);
+  const argv = ["--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--setenv", "PATH", `${lean}/bin:/usr/bin:/bin`, "--setenv", "LEAN", `${lean}/bin/lean`,
+    ...seen, "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--ro-bind", lean, lean, "--ro-bind", bin, "/typeshi", "--bind", box, box, "--chdir", box, "--", cmd === "lean" ? `${lean}/bin/lean` : "/typeshi", ...args];
+  const r = spawnSync("bwrap", argv, { encoding: "utf8", timeout: 120_000, killSignal: "SIGKILL" });
+  if (r.error?.code === "ENOENT" || /^bwrap: /m.test(r.stderr ?? "")) throw new Error("a Lean file nobody has read runs only in bubblewrap, and it did not start here");
+  if (r.error) throw new Error(`Lean was stopped: ${r.error.message}`);
+  return r;
+}
+
 /** Lean, through the proof gate of `typeshi evolve`: no warning, and only the standard axioms. */
 export function leanGate(lean, theorems) {
   if (!lean) return { ok: false, why: "a construct needs a Lean file, and none was given" };
   if (!theorems.length) return { ok: false, why: "no theorem was named" };
+  if (!theorems.every((t) => /^[\p{L}_][\p{L}\p{N}_'.]*$/u.test(t))) return { ok: false, why: "a theorem's name is not a name" };
+  const known = reviewed(lean, theorems);
   return tmp((d) => {
     mkdirSync(join(d, "proposals/0001-change"), { recursive: true });
     writeFileSync(join(d, "Change.lean"), lean);
     writeFileSync(join(d, "proposals/0001-change/proposal"), `proposal 0001 change {\n    adds keyword "change";\n    by "bench/teach";\n    proof "Change.lean" proves ${theorems.join(" ")};\n}\n`);
-    const r = run(["evolve", "proposals"], d);
-    let e; try { e = JSON.parse(r.stdout).proposals[0]; } catch { return { ok: false, why: (r.stderr || r.stdout).trim().slice(0, 400) }; }
-    // Only the proof gate is asked here. The loop has its own differential, the corpus round trip, and no speed to compare.
-    const proof = e.gates.find((g) => g.gate === "proof");
-    if (proof?.passed) return { ok: true, why: proof.detail };
-    const full = spawnSync("lean", ["Change.lean"], { cwd: d, encoding: "utf8" });
-    return { ok: false, why: `proof gate: ${proof?.detail}`, detail: (full.stdout + full.stderr).trim().slice(0, 1500) };
+    try {
+      const r = known ? run(["evolve", "proposals"], d) : boxed(d, "typeshi", ["evolve", "proposals"]);
+      let e; try { e = JSON.parse(r.stdout).proposals[0]; } catch { return { ok: false, why: (r.stderr || r.stdout).trim().slice(0, 400) }; }
+      // Only the proof gate is asked here. The loop has its own differential, the corpus round trip, and no speed to compare.
+      const proof = e.gates.find((g) => g.gate === "proof");
+      if (proof?.passed) return { ok: true, why: proof.detail };
+      const full = known ? spawnSync("lean", ["Change.lean"], { cwd: d, encoding: "utf8" }) : boxed(d, "lean", ["Change.lean"]);
+      return { ok: false, why: `proof gate: ${proof?.detail}`, detail: (full.stdout + full.stderr).trim().slice(0, 1500) };
+    } catch (e) { return { ok: false, why: e.message }; }
   });
 }
 
