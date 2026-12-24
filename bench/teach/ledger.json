@@ -145,18 +145,80 @@
       },
       "verdict": "accepted",
       "reason": "16 of 16 solved against 16 of 16, 151.6 tokens per solved program against 268.7"
+    },
+    {
+      "run": "g2a",
+      "generation": 2,
+      "previous": "0b3fd48c00a6344e767859266f1dc53da4f038cb184e4ba6eca8d35f8ad64ccf",
+      "parent": "c23d4f5793e150471624801f17cb350f12931a6cf63318e691f42d232eeac07b",
+      "version": "e8bd1995d9beb55241e29d82d8394b67f1d65f7645b7f874b89b6122141493eb",
+      "name": "say only the unusual",
+      "kind": "construct",
+      "change": "The parent's lines and their order stay, but a value is no longer written when it is the usual one or when another line already says it. Version 1, decimals 0, 0 still-filling periods and \"not seasonally adjusted\" are left out. A plural that is the singular plus `s` is left out. The rights read date is left out when it equals the from-date. The second member count of a sum is left out, and so is the filter's label, which the `value` line already gives. Dates in the header, the rights line and `vintage` are written as eight digits (`20261007`). Any value that is not the usual one is still written, so nothing is lost, and mismatches such as `53/52` stay visible for the compiler to refuse.",
+      "why": "By a hand count this removes roughly 15 to 20 of about 150 tokens per program, all of it repeated or default material rather than facts. The learner has less to write in a line order that already scored 16 of 16, and the longer spellings of these fields are still accepted.",
+      "gate": {
+        "passed": true,
+        "programs": 18,
+        "lean": [
+          "Compact.putBack_leaveOut",
+          "Compact.Day.read_compact",
+          "Compact.Day.respelled",
+          "Compact.Day.readOr_lossless",
+          "Compact.Number.lossless",
+          "Compact.lossless"
+        ]
+      },
+      "primer": "d64261c7d0797195068cd05c3f8aad3b27ce209c7ccab672e86e7741b19f2425",
+      "score": {
+        "solved": 16,
+        "of": 16,
+        "programTokens": 2140,
+        "tokensPerSolved": 133.8,
+        "primerTokens": 1501,
+        "tokensPerSolvedWithPrimer": 321.4,
+        "answers": [
+          {
+            "POTHOLES": "solved, 117 tokens",
+            "LATEFERRY": "solved, 132 tokens",
+            "GRAINCARS": "solved, 177 tokens",
+            "SOLARGEN": "solved, 143 tokens",
+            "FREEZES": "solved, 115 tokens",
+            "RECALLS": "solved, 127 tokens",
+            "TOLLREV": "solved, 125 tokens",
+            "BIGQUAKES": "solved, 134 tokens"
+          },
+          {
+            "POTHOLES": "solved, 117 tokens",
+            "LATEFERRY": "solved, 132 tokens",
+            "GRAINCARS": "solved, 177 tokens",
+            "SOLARGEN": "solved, 143 tokens",
+            "FREEZES": "solved, 115 tokens",
+            "RECALLS": "solved, 127 tokens",
+            "TOLLREV": "solved, 125 tokens",
+            "BIGQUAKES": "solved, 134 tokens"
+          }
+        ]
+      },
+      "parentScore": {
+        "solved": 16,
+        "of": 16,
+        "tokensPerSolved": 151.6,
+        "tokensPerSolvedWithPrimer": 347
+      },
+      "verdict": "accepted",
+      "reason": "16 of 16 solved against 16 of 16, 133.8 tokens per solved program against 151.6"
     }
   ],
   "current": {
-    "run": "g1b",
-    "version": "c23d4f5793e150471624801f17cb350f12931a6cf63318e691f42d232eeac07b",
+    "run": "g2a",
+    "version": "e8bd1995d9beb55241e29d82d8394b67f1d65f7645b7f874b89b6122141493eb",
     "score": {
       "solved": 16,
       "of": 16,
-      "programTokens": 2426,
-      "tokensPerSolved": 151.6,
-      "primerTokens": 1563,
-      "tokensPerSolvedWithPrimer": 347
+      "programTokens": 2140,
+      "tokensPerSolved": 133.8,
+      "primerTokens": 1501,
+      "tokensPerSolvedWithPrimer": 321.4
     }
   }
 }
