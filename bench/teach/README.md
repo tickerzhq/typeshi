@@ -52,6 +52,7 @@ no_cap POTHOLES {                                             POTHOLES 20261220 
 ## What failed
 
 - **g1a was rejected at the gate**: its module began with `export` and the sandbox runs a plain script. The prompt said "module", so the harness shares the blame. With that word removed it passes the gate. The rejection stays in the ledger, and g1b is the next attempt, with the reason in its prompt.
+- **The hidden data was missing from the repository at first.** A line in `bench/.gitignore` kept the eight data files out, so a fresh clone could not regrade. They were added after the runs. The protocol commit already held the hash of each, and the files match, so they are the ones the answers were graded on.
 - **The first plan for the agents did not work.** Agents in `.claude/agents` load when a session starts, so the session that wrote them could not start them by name. They were run with `claude -p --agent` instead, one process per agent.
 - **An empty tool list is not isolation by itself.** See below.
 
