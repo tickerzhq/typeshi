@@ -63,7 +63,7 @@ A publisher revises its past, so one month has several numbers. `vintage` says w
 
 | statement | the number | final |
 |---|---|---|
-| `vintage first_published;` | from the first dated copy of the source where its period is newer than every one counted before | once that copy exists |
+| `vintage first_published;` | from the first dated copy of the source that counts its period while no copy has shown a newer one | once that copy exists |
 | `vintage as_of "YYYY-MM-DD";` | from the copy recorded on that day (UTC), and no other | once the day is over, if a copy was recorded on it |
 | `vintage latest;` | from the newest copy there is | never, so [SHI010](checks/SHI010.md) refuses it in a rule a market settles on |
 
@@ -105,8 +105,11 @@ How the counters enforce it:
 - For `as_of`, only the copy recorded on the day is opened, so no other file can change the count or stop it.
   With no copy from that day the count is refused (`no_copy_on_as_of_day`). An older copy would show a number
   the source may have changed since. Every reading names the day of its copy.
-- For `first_published`, a period counts only when it is newer than every one before it. If a copy drops its
-  newest month for a while, the month before is not taken for new.
+- For `first_published`, a copy gives at most one number: the one for the newest closed period it has a row for.
+  If that one can't be counted, because the month before it was never published or a member is missing, the
+  copy gives nothing, and the period can still count from a later copy while no newer one is out. If a copy
+  drops its newest month for a while, the month before is not taken for new.
+- A copy a counter can't read stops the count, and the error names the day it was recorded.
 - The settlement program settles on the print that closes the period, the first final one, and passes over
   later corrections, so the answer does not depend on when `settle` runs. The oracle takes no final print for
   a period once a newer one is on the feed, only a correction, so the first correction of a print that was
@@ -116,8 +119,8 @@ How the counters enforce it:
 `lean/Vintage.lean` proves the choice for any copies: `as_of` reads only the copy of its day
 (`asOf_only_that_day`), and a copy of any other day changes nothing, even one filed late
 (`asOf_ignores_others`). Copies recorded later can add a period to the numbers as first published but not
-change one (`firstPublished_only_grows`), and no period comes back once a newer one has counted
-(`firstPublished_rises`). It also proves that later prints never change what the program settles on
+change one (`firstPublished_only_grows`), each comes from a copy whose newest closed period is its own
+(`firstPublished_is_newest`), and no period comes back once a newer one has counted (`firstPublished_rises`). It also proves that later prints never change what the program settles on
 (`settled_ignores_later`). For a BLS rule `--emit lean` writes the copies the rule reads and checks every
 reading and the day it came from (`replays/jobs_first.lean`, `replays/jobs_as_of.lean`).
 
@@ -126,7 +129,8 @@ later on the `as_of` day, and whether it revised a number before the first copy 
 under an earlier day can change a number as first published. Keep a copy on each release day and on the
 `as_of` day, after that day's releases, and timestamp it.
 The settlement program has no refund. A market stays open if its period never gets a closing print, or if
-that print leaves the feed's last 16 before `settle` runs. An `as_of` final print published before the day is
+that print leaves the feed's last 16 before `settle` runs. It also stays open if a correction closes the period
+and the provisional print before it has already left the feed. An `as_of` final print published before the day is
 over does not settle, and the oracle takes only a different number after it, so print nothing final before then.
 An oracle feed holds one rule hash, so two vintages of one ticker need two feeds.
 

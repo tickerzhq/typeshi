@@ -1,5 +1,5 @@
 -- typeshi seal v1: sha256 and ML-DSA-65 (FIPS 204) over every byte after these six lines.
--- sha256 fbd5f661c1f875a11bca3f43af442d8ecf549bee98bd58550d39c1c54a0633fb
+-- sha256 70eaf746cde2b14fdef2a29199213b823b7f8dd89620d7a3870e9de9a6df8043
 -- context typeshi-lean-replay-v1
 -- public_key_sha256 none
 -- public_key none
@@ -64,18 +64,26 @@ def increasing {α : Type} (copies : List (Copy α)) : Bool :=
 def asOf {α : Type} (day : Int) (copies : List (Copy α)) : Option (Copy α) :=
   copies.find? fun c => decide (c.recorded = day)
 
-/-- What a copy says about its newest period: the period, the number and the day recorded. -/
-def newest {α : Type} (read : α → List (Int × Int)) (copies : List (Copy α)) : List (Int × Int × Int) :=
-  copies.filterMap fun c => (read c.body).getLast?.map fun r => (r.1, r.2, c.recorded)
+/-- What a copy says about the newest closed period it has a row for (`held`): the period, the number if it
+    can be counted, and the day recorded. -/
+def newest {α : Type} (held : α → Option Int) (read : α → List (Int × Int)) (copies : List (Copy α)) :
+    List (Int × Option Int × Int) :=
+  copies.filterMap fun c =>
+    (held c.body).map fun p => (p, ((read c.body).find? (·.1 == p)).map (·.2), c.recorded)
 
-/-- The entries whose period is after every period kept before them. -/
-def keepRising (seen : Option Int) : List (Int × Int × Int) → List (Int × Int × Int)
+/-- The numbers whose period is after every period kept before them. A newest period that can't be counted
+    yet stays open and closes every period before it. -/
+def keepRising (seen : Option Int) : List (Int × Option Int × Int) → List (Int × Int × Int)
   | [] => []
-  | x :: rest => if seen.all (· < x.1) then x :: keepRising (some x.1) rest else keepRising seen rest
+  | (p, some v, d) :: rest =>
+    if seen.all (· < p) then (p, v, d) :: keepRising (some p) rest else keepRising seen rest
+  | (p, none, _) :: rest => keepRising (if seen.all (· < p) then some (p - 1) else seen) rest
 
-/-- `vintage first_published`: each period from the first copy where it is newer than all before it. -/
-def firstPublished {α : Type} (read : α → List (Int × Int)) (copies : List (Copy α)) : List (Int × Int × Int) :=
-  keepRising none (newest read copies)
+/-- `vintage first_published`: each period from the first copy that counts it while no copy has shown a
+    newer one. -/
+def firstPublished {α : Type} (held : α → Option Int) (read : α → List (Int × Int))
+    (copies : List (Copy α)) : List (Int × Int × Int) :=
+  keepRising none (newest held read copies)
 
 /-- `vintage latest`: the newest copy there is. -/
 def latest {α : Type} (copies : List (Copy α)) : Option (Copy α) := copies.getLast?
@@ -91,57 +99,101 @@ theorem asOf_ignores_others {α : Type} (day : Int) (before after : List (Copy �
     (h : c.recorded ≠ day) : asOf day (before ++ c :: after) = asOf day (before ++ after) := by
   simp [asOf, List.find?_append, h]
 
-theorem keepRising_append (seen : Option Int) (xs ys : List (Int × Int × Int)) :
+theorem keepRising_append (seen : Option Int) (xs ys : List (Int × Option Int × Int)) :
     ∃ more, keepRising seen (xs ++ ys) = keepRising seen xs ++ more := by
   induction xs generalizing seen with
   | nil => exact ⟨keepRising seen ys, rfl⟩
   | cons x rest ih =>
-    by_cases h : seen.all (· < x.1)
-    · obtain ⟨more, e⟩ := ih (some x.1)
-      exact ⟨more, by simp [keepRising, h, e]⟩
-    · obtain ⟨more, e⟩ := ih seen
-      exact ⟨more, by simp [keepRising, h, e]⟩
+    obtain ⟨p, v, d⟩ := x
+    cases v with
+    | none => simpa only [List.cons_append, keepRising] using ih _
+    | some v =>
+      by_cases h : seen.all (· < p)
+      · obtain ⟨more, e⟩ := ih (some p)
+        exact ⟨more, by simp [keepRising, h, e]⟩
+      · obtain ⟨more, e⟩ := ih seen
+        exact ⟨more, by simp [keepRising, h, e]⟩
 
 /-- A copy recorded after all the others can add a period to the numbers as first published. It never
     changes one. A copy filed late under an earlier day is not covered: it can be the first one. -/
-theorem firstPublished_only_grows {α : Type} (read : α → List (Int × Int)) (copies later : List (Copy α)) :
-    ∃ more, firstPublished read (copies ++ later) = firstPublished read copies ++ more := by
-  simpa [firstPublished, newest] using keepRising_append none (newest read copies) (newest read later)
+theorem firstPublished_only_grows {α : Type} (held : α → Option Int) (read : α → List (Int × Int))
+    (copies later : List (Copy α)) :
+    ∃ more, firstPublished held read (copies ++ later) = firstPublished held read copies ++ more := by
+  simpa [firstPublished, newest] using keepRising_append none (newest held read copies) (newest held read later)
 
-theorem keepRising_after (seen : Option Int) (xs : List (Int × Int × Int)) :
+theorem keepRising_from (seen : Option Int) (xs : List (Int × Option Int × Int)) :
+    ∀ y ∈ keepRising seen xs, (y.1, some y.2.1, y.2.2) ∈ xs := by
+  induction xs generalizing seen with
+  | nil => simp [keepRising]
+  | cons x rest ih =>
+    obtain ⟨p, v, d⟩ := x
+    intro y hy
+    cases v with
+    | none => exact List.mem_cons_of_mem _ (ih _ y (by simpa only [keepRising] using hy))
+    | some v =>
+      by_cases h : seen.all (· < p)
+      · simp only [keepRising, h, ite_true, List.mem_cons] at hy
+        rcases hy with rfl | hy
+        · exact List.mem_cons_self
+        · exact List.mem_cons_of_mem _ (ih _ y hy)
+      · simp only [keepRising, h] at hy
+        exact List.mem_cons_of_mem _ (ih _ y hy)
+
+/-- Every number as first published is read from a copy whose newest closed period is the number's own. A copy
+    whose newest period can't be counted never lends the one before it, revised by then. -/
+theorem firstPublished_is_newest {α : Type} (held : α → Option Int) (read : α → List (Int × Int))
+    (copies : List (Copy α)) :
+    ∀ y ∈ firstPublished held read copies, ∃ c ∈ copies, held c.body = some y.1 ∧ c.recorded = y.2.2 := by
+  intro y hy
+  have m := keepRising_from none _ y hy
+  simp only [newest, List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq] at m
+  obtain ⟨c, hc, p, hp, rfl, _, hd⟩ := m
+  exact ⟨c, hc, hp, hd⟩
+
+theorem keepRising_after (seen : Option Int) (xs : List (Int × Option Int × Int)) :
     ∀ y ∈ keepRising seen xs, seen.all (· < y.1) := by
   induction xs generalizing seen with
   | nil => simp [keepRising]
   | cons x rest ih =>
+    obtain ⟨p, v, d⟩ := x
     intro y hy
-    by_cases h : seen.all (· < x.1)
-    · simp only [keepRising, h, ite_true, List.mem_cons] at hy
-      rcases hy with rfl | hy
-      · exact h
-      · have := ih (some x.1) y hy
-        cases seen with
-        | none => rfl
-        | some s =>
-          simp only [Option.all_some, decide_eq_true_eq] at h this ⊢
-          exact Int.lt_trans h this
-    · simp only [keepRising, h] at hy
-      exact ih seen y hy
+    cases seen with
+    | none => rfl
+    | some s =>
+      cases v with
+      | none =>
+        have := ih _ y (by simpa only [keepRising] using hy)
+        by_cases h : s < p <;> simp [h] at this ⊢ <;> omega
+      | some v =>
+        by_cases h : s < p
+        · simp only [keepRising, Option.all_some, h, decide_true, ite_true, List.mem_cons] at hy
+          rcases hy with rfl | hy
+          · simpa using h
+          · have := ih _ y hy
+            simp at this ⊢
+            omega
+        · simp [keepRising, h] at hy
+          exact ih _ y hy
 
-theorem keepRising_rises (seen : Option Int) (xs : List (Int × Int × Int)) :
+theorem keepRising_rises (seen : Option Int) (xs : List (Int × Option Int × Int)) :
     (keepRising seen xs).Pairwise fun a b => a.1 < b.1 := by
   induction xs generalizing seen with
   | nil => simp [keepRising]
   | cons x rest ih =>
-    by_cases h : seen.all (· < x.1)
-    · simp only [keepRising, h, ite_true, List.pairwise_cons]
-      exact ⟨fun y hy => by simpa using keepRising_after (some x.1) rest y hy, ih _⟩
-    · simp only [keepRising, h]
-      exact ih seen
+    obtain ⟨p, v, d⟩ := x
+    cases v with
+    | none => simpa only [keepRising] using ih _
+    | some v =>
+      by_cases h : seen.all (· < p)
+      · simp only [keepRising, h, ite_true, List.pairwise_cons]
+        exact ⟨fun y hy => by simpa using keepRising_after (some p) rest y hy, ih _⟩
+      · simp only [keepRising, h]
+        exact ih seen
 
 /-- Every period first published comes after the ones before it, so a copy that drops its newest period
     can't pass the period before it, revised by then, off as new. -/
-theorem firstPublished_rises {α : Type} (read : α → List (Int × Int)) (copies : List (Copy α)) :
-    (firstPublished read copies).Pairwise fun a b => a.1 < b.1 :=
+theorem firstPublished_rises {α : Type} (held : α → Option Int) (read : α → List (Int × Int))
+    (copies : List (Copy α)) : (firstPublished held read copies).Pairwise fun a b => a.1 < b.1 :=
   keepRising_rises none _
 
 /-- Whatever the latest copy says today, one more copy can say anything else. -/
@@ -207,15 +259,16 @@ namespace TypeshiReplay
 def ruleHash : String := "47c8cfb3ca1e61ce2e8cdecdf0f22d58693125ffc192f1bcdb5866dcd7f8e988"
 def codeHash : String := "75e4e9349037bc505792520c225ba394b482f13526dca5385806f15ba09c8c1a"
 def sourceHashes : List String := ["469f04645170cd8d44e8eab79ff7fcc2be234692f9cd4daaa6641fe02f8fa2df"]
-/-- Each copy: the day it was recorded, the month that day is in, and its levels. -/
-def copies : List (TypeshiVintage.Copy (Int × List (Int × Int))) := [⟨20800, (24323, [(24288, 157032000), (24289, 157238000), (24290, 157466000), (24291, 157530000), (24292, 157608000), (24293, 157695000), (24294, 157748000), (24295, 157757000), (24296, 157912000), (24297, 157945000), (24298, 158079000), (24299, 158316000), (24300, 158268000), (24301, 158310000), (24302, 158377000), (24303, 158485000), (24304, 158498000), (24305, 158478000), (24306, 158542000), (24307, 158472000), (24308, 158548000), (24309, 158408000), (24310, 158449000), (24311, 158432000), (24312, 158592000), (24313, 158436000), (24314, 158650000), (24315, 158798000), (24316, 158861000), (24317, 158892000), (24318, 158882000), (24319, 159068000), (24320, 159071000), (24321, 159215000), (24322, 159209000)])⟩]
-def read (body : Int × List (Int × Int)) : List (Int × Int) := TypeshiMonthly.replay 1 0 body.1 body.2
+/-- Each copy: the day it was recorded, the month that day is in, the newest closed month it has a row for, and its levels. -/
+def copies : List (TypeshiVintage.Copy (Int × Option Int × List (Int × Int))) := [⟨20800, (24323, some 24322, [(24288, 157032000), (24289, 157238000), (24290, 157466000), (24291, 157530000), (24292, 157608000), (24293, 157695000), (24294, 157748000), (24295, 157757000), (24296, 157912000), (24297, 157945000), (24298, 158079000), (24299, 158316000), (24300, 158268000), (24301, 158310000), (24302, 158377000), (24303, 158485000), (24304, 158498000), (24305, 158478000), (24306, 158542000), (24307, 158472000), (24308, 158548000), (24309, 158408000), (24310, 158449000), (24311, 158432000), (24312, 158592000), (24313, 158436000), (24314, 158650000), (24315, 158798000), (24316, 158861000), (24317, 158892000), (24318, 158882000), (24319, 159068000), (24320, 159071000), (24321, 159215000), (24322, 159209000)])⟩]
+def held (body : Int × Option Int × List (Int × Int)) : Option Int := body.2.1
+def read (body : Int × Option Int × List (Int × Int)) : List (Int × Int) := TypeshiMonthly.replay 1 0 body.1 body.2.2
 /-- Each reading: the month, the number, and the day its copy was recorded. -/
 def reported : List (Int × Int × Int) := [(24318, -10000, 20800), (24319, 186000, 20800), (24320, 3000, 20800), (24321, 144000, 20800), (24322, -6000, 20800)]
 
 set_option maxRecDepth 20000 in
 theorem readingsAgree : TypeshiVintage.increasing copies = true ∧
-    (copies.all fun c => TypeshiMonthly.increasing c.body.2) = true ∧
+    (copies.all fun c => TypeshiMonthly.increasing c.body.2.2) = true ∧
     ((TypeshiVintage.asOf (20800) copies).toList.flatMap fun c => (read c.body).map fun r => (r.1, r.2, c.recorded)).filter (fun r => decide ((24318 : Int) ≤ r.1)) = reported := by
   decide
 

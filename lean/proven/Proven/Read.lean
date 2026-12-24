@@ -1,4 +1,7 @@
+-- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
+-- Changed from x86-demo/X86Demo/ProofInfra/Proofs/Calls.lean of Rattle: its rule for `write`,
+-- made into a rule for `read`.
 module
 
 public import X86Demo.ProofInfra.Proofs.Program

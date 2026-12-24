@@ -6,7 +6,7 @@
 //! change, so no market may settle on it. `lean/Vintage.lean` proves that a copy recorded later
 //! never changes the first two.
 
-use super::{count_copy, days_from_civil, is_date, json_string, Json, Rule};
+use super::{count_copy, days_from_civil, is_date, json_string, newest_closed, Json, Rule};
 use std::collections::BTreeMap;
 
 /// Rules that apply from this day on must name a vintage before a market may settle on them.
@@ -15,7 +15,7 @@ pub const VINTAGE_REQUIRED_FROM: &str = "2026-12-23";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Vintage {
-    /// The number in the first copy where its period is the newest one any copy has counted so far.
+    /// The number in the first copy that counts its period while it is the newest any copy has had so far.
     FirstPublished,
     /// The number in the copy recorded on this UTC day. An older copy can't stand in for a missing
     /// one: nothing would show what the source changed in between.
@@ -115,7 +115,7 @@ impl Vintage {
     /// What the counters do, in words, for a period called `p`.
     pub(super) fn words(&self, p: &str) -> String {
         match self {
-            Self::FirstPublished => format!("The number is the one first published: the {p} is read from the first dated copy kept of the source where it is newer than every {p} counted before. A later revision never changes it. A {p} with no such copy is not counted."),
+            Self::FirstPublished => format!("The number is the one first published: the {p} is read from the first dated copy kept of the source that counts it while no copy has shown a newer {p}. A later revision never changes it. A {p} with no such copy is not counted."),
             Self::AsOf(day) => format!("The number is the one in the copy of the source recorded on {day} (UTC), and every {p} is read from that copy alone. A change the source made after the copy was taken is not in it. Nothing is counted until the day is over, or when no copy was recorded on it."),
             Self::Latest => format!("The number is the one in the newest copy of the source, so any {p} can change with the next copy. No market may settle on it."),
         }
@@ -159,16 +159,16 @@ pub fn count_copies(r: &Rule, copies: &[Copy], since: &str, today: &str) -> Resu
         copies.drain(..copies.len().saturating_sub(1));
     }
     let mut out: BTreeMap<String, Reading> = BTreeMap::new();
+    let mut held: Option<String> = None;
     for c in copies {
-        let mut readings = count_copy(r, &c.text, "0000-00-00", &c.recorded)?;
+        let named = |e: String| format!("{e} (the copy recorded on {})", c.recorded);
+        let mut readings = count_copy(r, &c.text, "0000-00-00", &c.recorded).map_err(named)?;
         if first {
-            // Only a period newer than every one before it. When a copy drops its newest period, the
-            // one before it is a revised number, not a first one.
-            let newest = readings.pop_last();
-            readings = newest
-                .filter(|(p, _)| out.last_key_value().is_none_or(|(seen, _)| p > seen))
-                .into_iter()
-                .collect();
+            // Only the newest closed period the copy has a row for, and none older than an earlier copy had.
+            // When the newest can't be counted or was dropped, the one before it is a revised number.
+            let newest = newest_closed(r, &c.text, &c.recorded).map_err(named)?;
+            readings.retain(|p, _| Some(p) == newest.as_ref() && newest >= held && !out.contains_key(p));
+            held = held.max(newest);
         }
         for (period, value) in readings {
             let recorded = c.recorded.clone();
@@ -181,18 +181,69 @@ pub fn count_copies(r: &Rule, copies: &[Copy], since: &str, today: &str) -> Resu
 
 /// The generated counter for a rule with a vintage. The one-file counter stops being exported, so
 /// nothing can count a file without the day it was recorded.
-pub(super) fn typescript(one_file: &str, v: &Vintage) -> String {
+pub(super) fn typescript(one_file: &str, r: &Rule, v: &Vintage) -> String {
+    let rows = match (r.bls.is_some(), r.json) {
+        (true, _) => BLS_PERIODS,
+        (_, true) => JSON_PERIODS,
+        _ => CSV_PERIODS,
+    };
     let private = one_file.replacen("export function count(", "function countCopy(", 1);
     let day = match v {
         Vintage::AsOf(day) => day.as_str(),
         _ => "",
     };
     format!(
-        "{private}\n/** Which version of the number this rule uses. */\nexport const VINTAGE: string = {};\n/** The day of the only copy that counts; empty unless VINTAGE is as_of. */\nexport const AS_OF = {};\n{COPIES}",
+        "{private}\n/** Which version of the number this rule uses. */\nexport const VINTAGE: string = {};\n/** The day of the only copy that counts; empty unless VINTAGE is as_of. */\nexport const AS_OF = {};\n{}{COPIES}",
         json_string(v.kind()),
-        json_string(day)
+        json_string(day),
+        rows.replace("{newestOf}", NEWEST_OF)
     )
 }
+
+const BLS_PERIODS: &str = r#"
+/** The newest closed month a copy has a row for, counted or not. */
+function newestClosed(text: string, today: string): string | undefined {
+  const rows: { year?: unknown; period?: unknown }[] = JSON.parse(text.replace(/^\uFEFF/, "")).Results.series.find((s: { seriesID?: unknown }) => s?.seriesID === SERIES).data;
+  return rows
+    .filter((x) => (typeof x?.year === "string" || typeof x?.year === "number") && /^\d{4}$/.test(String(x.year)))
+    .filter((x) => typeof x.period === "string" && /^M(0[1-9]|1[0-2])$/.test(x.period))
+    .map((x) => x.year + "-" + String(x.period).slice(1) + "-01")
+    .filter((month) => month.slice(0, 7) < today.slice(0, 7))
+    .sort()
+    .pop();
+}
+"#;
+
+const JSON_PERIODS: &str = r#"
+/** The newest closed period a copy has a row for, counted or not, past those still filling in. */
+function newestClosed(text: string, today: string): string | undefined {
+  let node = JSON.parse(text.replace(/^\uFEFF/, ""));
+  for (const step of ROWS_AT) node = node[step];
+  const own = (o: unknown) => o !== null && typeof o === "object" && !Array.isArray(o) && Object.prototype.hasOwnProperty.call(o, PERIOD);
+  const rows: unknown[] = node.filter(own).map((o: Record<string, unknown>) => o[PERIOD]);
+  return newestOf(rows, today);
+}
+{newestOf}"#;
+
+const CSV_PERIODS: &str = r#"
+/** The newest closed period a copy has a row for, counted or not, past those still filling in. */
+function newestClosed(text: string, today: string): string | undefined {
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+  const at = fields(lines[0] ?? "").findIndex((h) => h.toLowerCase() === PERIOD);
+  return newestOf(lines.slice(1).filter(Boolean).map((line) => fields(line)[at]), today);
+}
+{newestOf}"#;
+
+const NEWEST_OF: &str = r#"
+function newestOf(rows: unknown[], today: string): string | undefined {
+  const closed = rows
+    .map((p) => (typeof p === "string" ? p.slice(0, 10) : ""))
+    .filter((p) => /^\d{4}-\d{2}-\d{2}$/.test(p) && isDay(p) && isOver(p, today))
+    .filter((p) => ENDS_ON < 0 || new Date(p + "T00:00:00Z").getUTCDay() === ENDS_ON)
+    .filter((p) => !MONTHLY || p.slice(8, 10) === "01");
+  return [...new Set(closed)].sort().reverse()[STILL_FILLING];
+}
+"#;
 
 const COPIES: &str = r#"
 /** One dated copy of the source: the UTC day it was recorded and the text it held. */
@@ -222,17 +273,23 @@ export function count(copies: Copy[], opts: { since?: string; today?: string } =
   usable.sort((a, b) => (a.recorded < b.recorded ? -1 : 1));
   if (VINTAGE !== "first_published") usable = usable.slice(-1);
   const out = new Map<string, Reading>();
-  let newest = "";
+  let held = "";
   for (const c of usable) {
-    let readings = [...countCopy(c.text, { today: c.recorded })].sort((a, b) => (a[0] < b[0] ? -1 : 1));
-    // Only a period newer than every one before it. When a copy drops its newest period, the one before it
-    // is a revised number, not a first one.
-    if (VINTAGE === "first_published") readings = readings.slice(-1).filter(([period]) => period > newest);
-    for (const [period, value] of readings) {
-      newest = period;
-      if (period >= since) out.set(period, { value, recorded: c.recorded });
+    let readings: [string, number][];
+    try {
+      readings = [...countCopy(c.text, { today: c.recorded })].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    } catch (e) {
+      throw new Error(`${e instanceof Error ? e.message : String(e)} (the copy recorded on ${c.recorded})`);
     }
+    if (VINTAGE === "first_published") {
+      // Only the newest closed period the copy has a row for, and none older than an earlier copy had. When the
+      // newest can't be counted or was dropped, the one before it is a revised number.
+      const newest = newestClosed(c.text, c.recorded) ?? "";
+      readings = readings.filter(([period]) => period === newest && period >= held && !out.has(period));
+      if (newest > held) held = newest;
+    }
+    for (const [period, value] of readings) out.set(period, { value, recorded: c.recorded });
   }
-  return out;
+  return new Map([...out].filter(([period]) => period >= since));
 }
 "#;

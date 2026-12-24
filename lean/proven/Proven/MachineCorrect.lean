@@ -1,4 +1,7 @@
+-- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
+-- Changed from x86-demo/X86Demo/Proofs/Correct.lean of Rattle: the compiler here is
+-- `Proven.Machine`, whose programs read their input and loop over it.
 module
 
 public import Proven.Machine

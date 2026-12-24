@@ -37,7 +37,7 @@ A sentence is `count rows` or `at least 3 rows`, then `where`, then tests joined
 | `Proven/RuleCorrect.lean` | `rule_correct`, the theorem for every rule and every file |
 | `Proven/MachineCorrect.lean`, `Logic.lean`, `Read.lean`, `Streams.lean` | The steps to it |
 | `Proven/Fast.lean`, `Certificate.lean` | The same compiler laid out so that the kernel can run it in little memory, proved equal |
-| `Main.lean` | The command. Not proved and not trusted: a wrong program gets a certificate that Lean refuses |
+| `Main.lean` | The command. Its programs are not trusted: a wrong one gets a certificate that Lean refuses. Its reading of your sentence is trusted, and the certificate shows the rule it read |
 | `counts.tsv` | The sentence, file, hashes and printed number of 33 programs |
 | `refusals.json` | Five broken certificates and what Lean said to each, written by `refusals.py`. Lean refuses four. It only warns about the fifth, a missing proof, and `check.sh` and `typeshi prove` refuse that one by its axioms |
 | `cases.json` | Made-up files and what the programs printed, written by `differential.py`. `tests/prove.rs` runs typeshi's own counter on them |

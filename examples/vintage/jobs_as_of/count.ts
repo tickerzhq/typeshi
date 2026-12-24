@@ -70,6 +70,18 @@ export const VINTAGE: string = "as_of";
 /** The day of the only copy that counts; empty unless VINTAGE is as_of. */
 export const AS_OF = "2026-12-13";
 
+/** The newest closed month a copy has a row for, counted or not. */
+function newestClosed(text: string, today: string): string | undefined {
+  const rows: { year?: unknown; period?: unknown }[] = JSON.parse(text.replace(/^\uFEFF/, "")).Results.series.find((s: { seriesID?: unknown }) => s?.seriesID === SERIES).data;
+  return rows
+    .filter((x) => (typeof x?.year === "string" || typeof x?.year === "number") && /^\d{4}$/.test(String(x.year)))
+    .filter((x) => typeof x.period === "string" && /^M(0[1-9]|1[0-2])$/.test(x.period))
+    .map((x) => x.year + "-" + String(x.period).slice(1) + "-01")
+    .filter((month) => month.slice(0, 7) < today.slice(0, 7))
+    .sort()
+    .pop();
+}
+
 /** One dated copy of the source: the UTC day it was recorded and the text it held. */
 export interface Copy { recorded: string; text: string }
 /** A counted number and the day of the copy it was read from. */
@@ -97,16 +109,22 @@ export function count(copies: Copy[], opts: { since?: string; today?: string } =
   usable.sort((a, b) => (a.recorded < b.recorded ? -1 : 1));
   if (VINTAGE !== "first_published") usable = usable.slice(-1);
   const out = new Map<string, Reading>();
-  let newest = "";
+  let held = "";
   for (const c of usable) {
-    let readings = [...countCopy(c.text, { today: c.recorded })].sort((a, b) => (a[0] < b[0] ? -1 : 1));
-    // Only a period newer than every one before it. When a copy drops its newest period, the one before it
-    // is a revised number, not a first one.
-    if (VINTAGE === "first_published") readings = readings.slice(-1).filter(([period]) => period > newest);
-    for (const [period, value] of readings) {
-      newest = period;
-      if (period >= since) out.set(period, { value, recorded: c.recorded });
+    let readings: [string, number][];
+    try {
+      readings = [...countCopy(c.text, { today: c.recorded })].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    } catch (e) {
+      throw new Error(`${e instanceof Error ? e.message : String(e)} (the copy recorded on ${c.recorded})`);
     }
+    if (VINTAGE === "first_published") {
+      // Only the newest closed period the copy has a row for, and none older than an earlier copy had. When the
+      // newest can't be counted or was dropped, the one before it is a revised number.
+      const newest = newestClosed(c.text, c.recorded) ?? "";
+      readings = readings.filter(([period]) => period === newest && period >= held && !out.has(period));
+      if (newest > held) held = newest;
+    }
+    for (const [period, value] of readings) out.set(period, { value, recorded: c.recorded });
   }
-  return out;
+  return new Map([...out].filter(([period]) => period >= since));
 }

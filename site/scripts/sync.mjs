@@ -416,6 +416,19 @@ const examplesForAgents = readdirSync(join(repo, "rules")).filter(name => name.e
     series: spec.query.series ?? null, release: spec.query.release ?? null };
 });
 
+// The rules with a vintage too, so a browser compiler from before `vintage` or SHI010 fails the build.
+for (const name of readdirSync(join(repo, "examples/vintage")).filter((n) => n.endsWith(".shi")).sort()) {
+  const file = "examples/vintage/" + name;
+  const src = read(file);
+  const compiled = JSON.parse(wasm.rule(src, file));
+  const json = read(file.slice(0, -4) + "/rule.json").trimEnd();
+  if (!compiled.ok || compiled.hash !== createHash("sha256").update(json).digest("hex"))
+    throw new Error(`sync: ${file} and its compiled rule disagree. run npm run wasm`);
+  const unstated = src.split("\n").filter((l) => !/^\s*vintage /.test(l)).join("\n").replace(/, as (first published|it stood on [0-9-]+)\./, ".");
+  if (!compile(unstated).diags.some((d) => d.rendered.includes("SHI010")))
+    throw new Error(`sync: the wasm lets ${file} settle a market without saying which version of the number. run npm run wasm`);
+}
+
 // --- the rule on the home, from rules/layoffs.shi through the wasm -----------------------------------
 // The live $LAYOFFS rule: its hash as the browser's compiler computes it, the drift error the compiler gives
 // when its words and its code disagree, and the lines of each generated copy that carry the same fact.

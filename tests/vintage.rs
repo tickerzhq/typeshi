@@ -253,7 +253,11 @@ fn only_the_copy_recorded_on_the_day_is_opened() {
     let on_the_day = (archive, "0000-01-01", "2026-12-23");
     assert_eq!(
         ts(&r, &[late, early, on_the_day]),
-        [Ok(before), Ok(vec![]), Err("source_changed_shape".into())]
+        [
+            Ok(before),
+            Ok(vec![]),
+            Err("source_changed_shape (the copy recorded on 2026-11-07)".into())
+        ]
     );
 }
 
@@ -293,7 +297,11 @@ fn both_counters_agree_and_later_copies_change_nothing() {
             .iter()
             .map(|day| {
                 let rows: Vec<String> = (0..next(8))
-                    .map(|_| format!("CA,2026-12-{:02},{}", 1 + next(22), next(4)))
+                    .map(|_| {
+                        // One figure in five can't be read: its day is on the copy, and not counted.
+                        let value = ["0", "1", "2", "3", "-"][next(5) as usize];
+                        format!("CA,2026-12-{:02},{value}", 1 + next(22))
+                    })
                     .collect();
                 copy(
                     &format!("2026-12-{day:02}"),
@@ -380,6 +388,128 @@ fn a_copy_that_drops_its_newest_month_makes_no_revision_first() {
     archive.push(copy("2026-12-20", &answer.to_string()));
     assert_eq!(counted(&r, &archive, "0000-01-01", "2026-12-23"), before);
     assert_eq!(ts(&r, &[(archive, "0000-01-01", "2026-12-23")]), [Ok(before)]);
+}
+
+/// The levels of a payroll release, as the Bureau's API answers.
+fn release(levels: &[(&str, &str)]) -> String {
+    let rows: Vec<_> = levels
+        .iter()
+        .map(|(month, level)| serde_json::json!({"year": &month[..4], "period": format!("M{}", &month[5..]), "value": level}))
+        .collect();
+    serde_json::json!({"status": "REQUEST_SUCCEEDED", "Results": {"series": [{"seriesID": "CES0000000001", "data": rows}]}})
+        .to_string()
+}
+
+#[test]
+fn a_newest_month_that_cannot_be_counted_makes_no_revision_first() {
+    let r = one(&read("examples/vintage/jobs_first.shi"));
+    let check = |archive: Vec<Copy>, want: &[(&str, i64, &str)]| {
+        let want: Vec<Row> = want
+            .iter()
+            .map(|(p, v, d)| (p.to_string(), *v, d.to_string()))
+            .collect();
+        assert_eq!(counted(&r, &archive, "0000-01-01", "2026-12-23"), want);
+        assert_eq!(ts(&r, &[(archive, "0000-01-01", "2026-12-23")]), [Ok(want)]);
+    };
+    // The Bureau published no October 2025, so November has no change and September is a revised number.
+    let gap = [
+        ("2025-11", "159500"),
+        ("2025-10", "-"),
+        ("2025-09", "159100"),
+        ("2025-08", "159000"),
+    ];
+    let first = copy("2025-12-18", &release(&gap));
+    check(vec![first.clone()], &[]);
+    // A later copy without November does not make September new: an earlier copy already had November.
+    let dropped = copy("2025-12-20", &release(&gap[2..]));
+    check(vec![first.clone(), dropped], &[]);
+    // November counts from the first copy that can count it, while it is still the newest month.
+    let mut filled = gap;
+    filled[1].1 = "159450";
+    let filled = copy("2025-12-22", &release(&filled));
+    check(
+        vec![first.clone(), filled.clone()],
+        &[("2025-11-01", 50_000, "2025-12-22")],
+    );
+    // Once December is out, November is a revised number and stays out.
+    let december = copy(
+        "2026-01-09",
+        &release(&[("2025-12", "159600"), ("2025-11", "159520"), ("2025-10", "159450")]),
+    );
+    check(
+        vec![first.clone(), december.clone()],
+        &[("2025-12-01", 80_000, "2026-01-09")],
+    );
+    // The Lean replay makes the same choice.
+    let lean = typeshi::proof::vintage(&r, &[first, filled, december], "2025-08-01", "2026-12-23").unwrap();
+    assert!(
+        lean.contains(":= [(24310, 50000, 20444), (24311, 80000, 20462)]"),
+        "{lean}"
+    );
+}
+
+/// A row whose figure can't be read still puts its day on the copy, in JSON as in CSV and in both counters.
+#[test]
+fn a_json_row_with_no_figure_still_names_its_day() {
+    let r = one(r#"
+no_cap EVICTIONS {
+    version 1 from "2026-12-23";
+    rulebook "Example";
+    counts "Eviction filings logged in the day, added across the two boroughs, as first published.";
+    unit "filing" "filings";
+    decimals 0;
+    grade candidate;
+    source "City court filings" { page "https://data.example.gov/evictions"; terms "Open data, CC0."; }
+    rights clean { terms_page "https://data.example.gov/terms"; clause "Open data."; read_on "2026-12-09"; }
+    read json "https://data.example.gov/api/evictions.json" {
+        rows at "data.items";
+        one_row_per "borough" = Borough;
+        period day = "filed-on";
+        value "filings" = n;
+    }
+    sum over 2 "boroughs";
+    not seasonally_adjusted;
+    no rounding;
+    still_filling 0;
+    vintage first_published;
+    close {
+        lands about 2 days after "the court's daily file";
+        open until all 2 in;
+        never lands => void;
+        corrections append;
+    }
+}
+"#);
+    let rows = |last: &str| {
+        format!(
+            r#"{{"data":{{"items":[null,{{"filed-on":"2026-12-04","Borough":"A","n":1}},{{"filed-on":"2026-12-04","Borough":"B","n":2}},{last}]}}}}"#
+        )
+    };
+    let counts = |last: &str| {
+        let archive = vec![copy("2026-12-08", &rows(last))];
+        let native = counted(&r, &archive, "0000-01-01", "2026-12-23");
+        assert_eq!(
+            ts(&r, &[(archive, "0000-01-01", "2026-12-23")]),
+            [Ok(native.clone())],
+            "{last}"
+        );
+        native
+    };
+    // The next day is on the copy: its figure is missing, unreadable, or in for one borough of two.
+    for last in [
+        r#"{"filed-on":"2026-12-05"}"#,
+        r#"{"filed-on":"2026-12-05","Borough":"A","n":null}"#,
+        r#"{"filed-on":"2026-12-05T10:00","Borough":"A","n":4}"#,
+    ] {
+        assert_eq!(counts(last), [], "{last}");
+    }
+    // A day still open on the copy's own day, or a row with no day, hides nothing.
+    for last in [
+        r#"{"filed-on":"2026-12-08","Borough":"A","n":4}"#,
+        r#"{"Borough":"A","n":4}"#,
+    ] {
+        assert_eq!(counts(last), [("2026-12-04".into(), 3, "2026-12-08".into())], "{last}");
+    }
 }
 
 #[test]

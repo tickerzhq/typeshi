@@ -44,7 +44,7 @@ pub use vintage::{count_copies, Copy, Reading, Vintage, VINTAGE_REQUIRED_FROM};
 
 use crate::diag::Diag;
 use proc_macro2::{Delimiter, Span, TokenStream, TokenTree};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 /// The Tickerz oracle program on Solana (mainnet, devnet and local), which holds one feed per ticker.
@@ -1566,6 +1566,28 @@ fn count_copy(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap
     Ok(out)
 }
 
+/// The newest closed period a copy has a row for on `today`, counted or not, past those still filling in.
+pub(crate) fn newest_closed(r: &Rule, text: &str, today: &str) -> Result<Option<String>, String> {
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let rows: Vec<String> = match r.bls {
+        Some(spec) => spec.months(text)?.into_iter().map(|m| m.0).collect(),
+        None if r.json => json_rows(r, text)?.into_iter().map(|x| x.0).collect(),
+        None => csv_rows(r, text)?.into_iter().map(|x| x.0).collect(),
+    };
+    let closed: BTreeSet<String> = rows
+        .into_iter()
+        .map(|p| p.chars().take(10).collect::<String>())
+        .filter(|p| {
+            days_from_civil(p).is_some_and(|day| match r.cadence {
+                Cadence::Week(end) => (day + 4).rem_euclid(7) == end as i64,
+                Cadence::Month => &p[8..10] == "01",
+                _ => true,
+            }) && is_over(r, p, today)
+        })
+        .collect();
+    Ok(closed.into_iter().nth_back(r.still_filling as usize))
+}
+
 /// A monthly series: its Lean transform and its levels by `YYYY-MM-01`, in thousandths.
 pub type MonthlyLevels = (u8, BTreeMap<String, i128>);
 
@@ -1711,14 +1733,13 @@ fn json_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, Stri
             }
             continue;
         }
-        let (Some(p), Some(k), Some(v)) = (get(&r.period.name), get(&r.row.name), get(&r.value.name)) else {
-            continue;
-        };
-        carried = true;
-        let (Doc::Str(p), Some(k), Some(v)) = (p, k.as_member(), v.as_figure()) else {
-            continue;
-        };
-        out.push((p.clone(), k, v));
+        let (p, k, v) = (get(&r.period.name), get(&r.row.name), get(&r.value.name));
+        carried |= p.is_some() && k.is_some() && v.is_some();
+        // A row with a period and no readable member or figure keeps its period: `newest_closed` needs it,
+        // and the counters skip an empty member or figure.
+        let Some(Doc::Str(p)) = p else { continue };
+        let k = k.and_then(Doc::as_member).unwrap_or_default();
+        out.push((p.clone(), k, v.and_then(Doc::as_figure).unwrap_or_default()));
     }
     if !rows.is_empty() && !carried {
         return Err(shape(&if r.count_rows {
@@ -2230,7 +2251,7 @@ function jsonRows(text: string): { period: string; key: string; value: string }[
 pub fn typescript(r: &Rule, from_file: &str) -> String {
     let one_file = one_file_typescript(r, from_file);
     match &r.vintage {
-        Some(v) => vintage::typescript(&one_file, v),
+        Some(v) => vintage::typescript(&one_file, r, v),
         None => one_file,
     }
 }

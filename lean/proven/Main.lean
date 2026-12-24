@@ -2,8 +2,9 @@
 import Proven.Rule
 
 /-! The command. It reads a rule as one sentence, and writes the program for it, a certificate, or the
-answer that Lean gets from the meaning alone. Nothing here is proved and nothing here is trusted: the
-certificate spells out the rule and the bytes, and Lean's kernel checks those. -/
+answer that Lean gets from the meaning alone. Nothing here is proved. The program is not trusted: the
+certificate spells out the rule and the bytes, and Lean's kernel checks those. That the rule is what the
+sentence says is trusted, so read the rule in the certificate. -/
 
 open X86 X86.Count
 
