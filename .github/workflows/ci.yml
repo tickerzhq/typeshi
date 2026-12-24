@@ -79,6 +79,29 @@ jobs:
           cargo test --locked --test intent
           ./target/release/typeshi evolve proposals --locked
 
+  blood:
+    name: blood counter (pre-alpha)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master (2026-11-14)
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # Blood 0.0.22 (src/rule/blood.rs, BLOOD_VERSION) with its std-store, checked against the release's
+      # SHA256SUMS.txt. It builds with the runner's Clang. The Blood counter is for checking, never for settling.
+      - run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            https://github.com/anomalyco/blood/releases/download/v0.0.22/blood-0.0.22-linux-x86_64.tar.gz \
+            -o blood.tar.gz
+          echo 'f2189452575967f00d754e8a9c67dc6a915f9d8e8110b65514dcf52547e20b7b  blood.tar.gz' | sha256sum --check
+          mkdir blood && tar -xzf blood.tar.gz -C blood
+          blood/blood --version
+      - run: TYPESHI_BLOOD="$RUNNER_TEMP/blood/blood" cargo test --locked --test blood
+
   msrv:
     name: msrv (1.85)
     runs-on: ubuntu-latest

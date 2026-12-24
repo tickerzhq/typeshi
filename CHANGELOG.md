@@ -11,6 +11,13 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 - Counting reads rows without copying them: about three times faster against the same baseline on a million JSON rows, same output.
 - `docs/frontier.md`: a dated, sourced comparison with Zerolang, Rattle, Lean 4, Blood and the leaders per use case, a ranked plan, and the decision to keep the name.
 
+### A counter in Blood
+
+- `typeshi rule r.shi --emit blood` writes the rule's counter in Blood 0.0.22, and `--emit blood-package` its `package.blood`: a third counter, beside `typeshi count` and the TypeScript one, for `sum over N`, `count rows` and `count rows where ... over N days`. It has its own CSV reader and JSON parser and holds figures exactly at 10^-18. A BLS series or a rule with a `vintage` is refused by name.
+- A filtered rule's Blood counter carries seeded property tests of `lean/WindowCount.lean`: a stricter bar never counts more, and a count is at most the rows in its window. `DECIMALS` and `WINDOW` are refinement types, so `blood check` refuses one out of range.
+- `tests/blood.rs` runs it against `rule::count` on every committed rule and fixture and the seeded files of `tests/window.rs`, when `blood` is on PATH or `TYPESHI_BLOOD` names one. CI's new blood job installs the pinned release, checked against its SHA-256.
+- Blood is pre-alpha: this counter is for checking, never the one a market settles on, until Blood reaches 1.0. `rules/layoffs/blood/` and `rules/hours70/blood/` are generated and tested for staleness.
+
 ### Filters and windows
 
 - `count rows where "label" >= 70;` counts only the rows whose figure passes a comparison (`>=`, `>`, `<=`, `<`, `==`) with one constant, compared exactly. `over 7 days` (or `weeks`, `months`) gives each period the count over the periods ending with it. Both are in the rule hash and the code hash; a rule without them keeps its bytes.

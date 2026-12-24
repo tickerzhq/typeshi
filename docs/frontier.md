@@ -36,14 +36,14 @@ Who is closest, from the sources below:
 - **Self-improving work** (LEGO-Prover's growing lemma library, Meta's ProofEvolve, AlphaEvolve) is the nearest idea.
   LEGO-Prover and ProofEvolve grow proof libraries, not a language; AlphaEvolve grades by evaluator scores, not proofs.
 - **Blood** (v0.0.22, 2026-12-24) has refinement types, property tests, a bounded model checker (`pkg/verify`), JSON
-  diagnostics and an MCP package. It has no kernel-checked proofs and no chain target. A Blood target for
-  typeshi rules, tested against Blood 0.0.22, is in review as pull request #125.
+  diagnostics and an MCP package. It has no kernel-checked proofs and no chain target. `typeshi rule --emit blood`
+  writes a counter in Blood, tested against Blood 0.0.22 (#125).
 
 ## Compared, by what matters here
 
 | | proofs | Solana / Anchor | WASM and the web | native | agent loop | grows itself |
 |---|---|---|---|---|---|---|
-| **typeshi** | Lean kernel: intent theorems, row replays, window model (measured) | Anchor 1.2 programs, checked in CI | the compiler runs in the browser as wasm; site routes are .shi | via Rust (a Blood target is in review, #125) | coded errors (`SHI001`..), `--json`, receipts | `typeshi evolve`, proof + benchmark gated (measured) |
+| **typeshi** | Lean kernel: intent theorems, row replays, window model (measured) | Anchor 1.2 programs, checked in CI | the compiler runs in the browser as wasm; site routes are .shi | via Rust; Blood counters for rules (#125) | coded errors (`SHI001`..), `--json`, receipts | `typeshi evolve`, proof + benchmark gated (measured) |
 | Zerolang | experimental SMT with proof receipts; static checks | none | wasm32/64 targets | ELF64 x86-64, AArch64 | JSON reports, LSP, MCP, HMAC receipts | catalog grows by hand |
 | Rattle | AnTT down to x86 bytes | none | none | x86-64 Linux | two Agent Skills | no |
 | Lean 4 | its own kernel | none | wasm32 builds fixed in 4.37 | C | provers, MCP via Aristotle | mathlib grows by review |
