@@ -34,6 +34,16 @@ Give two populations four signals with no assigned meanings. Evolve them apart. 
 - **Taught to a cold model** · Models redesigned the language of counting rules three times. Fresh models with no tools learned each version from a primer another model wrote, and all 48 programs passed first try. Every version solved every task, so [only size improved](bench/teach/README.md).
 - **On the web** · [Five `.shi` files](site/web/) define the site’s routes, navigation and page composition. Next.js and React render them.
 
+## Give it to your agent
+
+Paste this into any coding agent:
+
+```text
+Set up typeshi from https://github.com/tickerzhq/typeshi and read its skill.
+```
+
+[The skill](skills/typeshi/SKILL.md) is one page: set up, the edit and check loop, a program that passes, one the compiler refuses, and how to count a number. `cargo test` runs every example and command in it.
+
 ## Run it locally
 
 ```sh

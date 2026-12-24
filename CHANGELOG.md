@@ -8,6 +8,10 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 - `bench/teach`: a model redesigns the language of counting rules, another writes a primer, and a cold model with no tools learns it from the primer alone. Three generations ran on 2026-12-24 against a protocol fixed beforehand: 48 of 48 programs passed first try, at 123.0 tokens each in the last version against 268.7 for typeshi as it is and 561.9 for TypeScript. The tasks were easy enough that every version solved all of them, so only size could improve. Every raw answer is committed and `node bench/teach/loop.mjs regrade` grades them again. The compiler does not read the evolved versions.
 
+### Agent skill
+
+- [`skills/typeshi/SKILL.md`](skills/typeshi/SKILL.md) is one page for a coding agent: set up, the check loop, a program that passes, one the compiler refuses with SHI001, and how to count a number. `tests/skill.rs` runs every example and every `typeshi` command in it.
+
 ### Programs without words
 
 - `bench/wordless`: one model invents a notation with no letters or digits, and a cold one learns it only from programs and what they do. With every symbol swapped for a random braille cell, four learners wrote 46 of 48 unseen programs that work; with the results mismatched, 0 of 48. The pass mark was committed before the first run. Limits are in its README.
