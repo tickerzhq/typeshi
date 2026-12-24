@@ -58,6 +58,8 @@ A proposal adds a keyword, a rule or a library function. It is added only when t
 2. **differential**: the program, counted by typeshi, prints exactly what a plain baseline prints on the real data.
 3. **benchmark**: on generated data, both print the same, and typeshi takes at most `within` times the baseline.
 
+A proposal that leaves out what a gate needs fails that gate.
+
 ```text
 proposal 0001 where_window {
     adds keyword "count rows where LABEL OP C over N days";
