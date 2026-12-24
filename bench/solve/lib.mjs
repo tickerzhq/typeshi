@@ -41,13 +41,24 @@ export function jailed(code, input) {
   if (r.status !== 0) throw new Error(r.stderr || r.error?.message || "the jail did not finish");
   return r.stdout;
 }
-const CHILD = `const vm=require("vm");let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{const out=JSON.parse(t).map(({source,call,program,inputs})=>{let bad=0;return inputs.map(i=>{if(bad>2)return{err:"not run: it kept running out of time"};try{const c=vm.createContext(Object.create(null),{codeGeneration:{strings:false,wasm:false}});vm.runInContext(source,c,{timeout:4000});c.__p=program;c.__i=JSON.stringify(i);const r=vm.runInContext("(()=>{try{const r="+call+";return JSON.stringify({ok:r===undefined?null:r})}catch(e){return JSON.stringify({err:String(e&&e.message||e).slice(0,160)})}})()",c,{timeout:4000});return typeof r==="string"?JSON.parse(r):{err:"no answer"}}catch(e){const m=String(e&&e.message||e).slice(0,160);if(/timed out/.test(m))bad++;return{err:m}}})});process.stdout.write(JSON.stringify(out))})`;
+// Running out of steps or of time is one failure with one name, and after three of them the rest of the inputs are not run: the program has failed already.
+const CHILD = `const slow=/timed out|too long|too many steps|ran too|step limit/i,late="ran out of time";const vm=require("vm");let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{const out=JSON.parse(t).map(({source,call,program,inputs})=>{let bad=0;return inputs.map(i=>{if(bad>2)return{err:late};try{const c=vm.createContext(Object.create(null),{codeGeneration:{strings:false,wasm:false}});vm.runInContext(source,c,{timeout:8000});c.__p=program;c.__i=JSON.stringify(i);const r=vm.runInContext("(()=>{try{const r="+call+";return JSON.stringify({ok:r===undefined?null:r})}catch(e){return JSON.stringify({err:String(e&&e.message||e).slice(0,160)})}})()",c,{timeout:8000}),o=typeof r==="string"?JSON.parse(r):{err:"no answer"};if(o.err&&slow.test(o.err)){bad++;return{err:late}}return o}catch(e){const m=String(e&&e.message||e).slice(0,160);if(slow.test(m)){bad++;return{err:late}}return{err:m}}})});process.stdout.write(JSON.stringify(out))})`;
 /** Runs jobs of { source, call, program, inputs }. Each input gets a fresh context. */
 export const execute = (jobs) => (jobs.length ? JSON.parse(jailed(CHILD, JSON.stringify(jobs))) : []);
 const job = (lang, program, inputs) => lang === null ? { source: program, call: "solve(JSON.parse(__i))", program: "", inputs } : { source: lang, call: "run(__p,JSON.parse(__i))", program, inputs };
 
-/** \`### id\` and one fenced block for each program in an answer. */
-export const blocks = (raw) => Object.fromEntries([...raw.replace(/\r/g, "").matchAll(/^#+ *`?([\w-]+)`?[^\n]*\n+```[^\n]*\n([\s\S]*?)\n?```/gm)].map((m) => [m[1], m[2]]));
+/** `### id` and one fenced block for each program in an answer. Read line by line: a `#` inside a block is part of the program, never a heading. */
+export function blocks(raw) {
+  const out = {}; let name = null, open = false, body = [];
+  for (const l of raw.replace(/\r/g, "").split("\n")) {
+    if (open) { if (/^```\s*$/.test(l)) { if (name !== null) out[name] = body.join("\n"); name = null; open = false; } else body.push(l); }
+    else if (l.startsWith("```")) { open = true; body = []; }
+    else if (l.trim()) name = l.match(/^#+ *`?([\w-]+)`?/)?.[1] ?? null;
+  }
+  return out;
+}
+/** The parser the first grading used. It could take a `#` line at the end of a program for a heading and lose its place. Kept to show the scores it gave. */
+export const blocksFirst = (raw) => Object.fromEntries([...raw.replace(/\r/g, "").matchAll(/^#+ *`?([\w-]+)`?[^\n]*\n+```[^\n]*\n([\s\S]*?)\n?```/gm)].map((m) => [m[1], m[2]]));
 /** Grades programs by behaviour. `lang` is an interpreter's source, or null for TypeScript. */
 export function grade(tasks, programs, lang) {
   const jobs = [], rows = {}, at = [];

@@ -3,13 +3,18 @@
  "files": {
   "run.mjs": {
    "was": "5111739f137b10fbc56c950fbe21c9b814781a575bce89fcb0c5d1707fc8f25b",
-   "now": "48bbab24ca86f33ec6300e5f921c927d03b2e49716a743bc1cf5c2df86c144de",
-   "why": "Added before any held-out run, after generation 1 was proposed. Generation 1 makes a learner write notes before its code, which gives a model that cannot think a place to do it. So a gain could come from the notes and not from the language. The new arm, notes, is the unchanged starting core with the same layout rule and the same three programs with the same notes. It has the same tasks and number of learners. The primary comparison and the acceptance rule are unchanged. Also before any held-out run: generation 1's first version was thrown out because its primer was 2,525 tokens, over the cap of 2,500, and the harness had no words for that. It now tells the next proposer so, and prints it."
+   "now": "3165e82dfbf1bc6874664fdb038807f2f40ae436e7f4ac96b1446f66abe11c7a",
+   "why": "Added before any held-out run, after generation 1 was proposed. Generation 1 makes a learner write notes before its code, which gives a model that cannot think a place to do it. So a gain could come from the notes and not from the language. The new arm, notes, is the unchanged starting core with the same layout rule and the same three programs with the same notes. It has the same tasks and number of learners. The primary comparison and the acceptance rule are unchanged. Also before any held-out run: generation 1's first version was thrown out because its primer was 2,525 tokens, over the cap of 2,500, and the harness had no words for that. It now tells the next proposer so, and prints it. After the held-out run: it also grades with the first parser, so that both scores are shown."
   },
   "stats.mjs": {
    "was": "9cec199c2f53577a18b1c81c829dc05e16eab4d5eacdc7e9c18d911cc77170fa",
    "now": "7c8b0c2a2956fbfcbcfb54245044601286aa967f78a148490ccdef8abd8f0427",
    "why": "Two more secondary comparisons: notes against v0, and the last generation against notes."
+  },
+  "lib.mjs": {
+   "was": "da38e2dd052abeb873d258f4c5bdcc9bafc1ea5c664362a748b6384f432545d7",
+   "now": "22083771b00bf05a8c8bc6a41fc5473eb9ba3bc026009bca81aa37ac62ecbb7d",
+   "why": "After the held-out run, two changes. (1) A fault in the parser: it could take a # line at the end of a program for a heading, and then lost its place. In one answer of the evolved language 12 rightly formatted programs were read as no answer and never run. Programs are now read line by line. No other program of any arm is read differently. It raises g1b from 27 to 32 and changes no other arm. Both scores are in results.json. (2) A program that runs out of steps or time on three inputs is not run on the rest, since it has failed already. The whole set was graded both ways and every arm's count was the same."
   }
  },
  "added": {

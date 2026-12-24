@@ -13,7 +13,7 @@ import { mkdirSync, writeFileSync, mkdtempSync, copyFileSync, rmSync } from "nod
 import { spawn, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { HERE, SETS, read, has, list, sha, tokens, examples, blocks, grade } from "./lib.mjs";
+import { HERE, SETS, read, has, list, sha, tokens, examples, blocks, blocksFirst, grade } from "./lib.mjs";
 import { rng, dice } from "./tasks/kit.mjs";
 import { summary } from "./stats.mjs";
 
@@ -217,14 +217,17 @@ export function build() {
   for (const r of pilotRows("v0", "hard")) { const m = JSON.parse(read(`runs/v0/${r.file.replace(".raw.md", ".meta.json")}`)); out.hard.push({ learner: r.file.split(".")[0], model: m.model, thinking: m.thinking ?? "off", solved: Object.values(r.rows).filter((x) => x.solved).length, of: SETS.hard.length, rows: r.rows }); }
   for (const v of ["ts", "v0", ...held()]) for (const [i, r] of pilotRows(v).entries()) (out.pilot[v] ??= []).push({ learner: i + 1, solved: Object.values(r.rows).filter((x) => x.solved).length, of: SETS.pilot.length, rows: r.rows });
   for (const d of attempts()) { const p = versionOf(d), g = gate(p); out.proposals[d] = { name: p.name, change: p.change, source: sha(p.source), gate: g.length ? g : "passed", theorem: p.lean ? p.theorem : null, ...(has(`runs/${d}/primer.raw.md`) ? { primerTokens: tokens(lang(d)), taught: held().includes(d) ? "within the cap" : `thrown out: over the cap of ${P.primerTokenCap}` } : {}) }; }
+  const before = {};
   for (const arm of armsOf()) {
     const files = list(`runs/${arm}`).filter((f) => /^held-\d\.raw\.md$/.test(f)); if (!files.length) continue;
     const source = versionOf(arm === "scrambled" ? held().at(-1) : arm).source;
     const learners = files.map((f) => grade(SETS.held, blocks(read(`runs/${arm}/${f}`)), source));
+    const first = files.map((f, i) => { const raw = read(`runs/${arm}/${f}`), x = blocksFirst(raw), y = blocks(raw); return SETS.held.every((t) => x[t.id]?.trim() === y[t.id]?.trim()) ? learners[i] : grade(SETS.held, x, source); });
     const all = learners.flatMap((r) => Object.values(r)), solved = all.filter((r) => r.solved).length, written = all.reduce((n, r) => n + r.tokens, 0);
-    out.arms[arm] = { solved, of: all.length, perLearner: learners.map((r) => Object.values(r).filter((x) => x.solved).length), programTokens: written, tokensPerSolved: solved ? +(written / solved).toFixed(1) : null, tokensPerProgram: +(written / all.length).toFixed(1), primerTokens: arm === "scrambled" ? null : tokens(lang(arm)), learners };
+    out.arms[arm] = { solved, of: all.length, perLearner: learners.map((r) => Object.values(r).filter((x) => x.solved).length), programTokens: written, tokensPerSolved: solved ? +(written / solved).toFixed(1) : null, tokensPerProgram: +(written / all.length).toFixed(1), primerTokens: arm === "scrambled" ? null : tokens(lang(arm)), firstGrading: first.map((r) => Object.values(r).filter((x) => x.solved).length), learners };
+    before[arm] = { learners: first };
   }
-  if (Object.keys(out.arms).length > 1) out.comparisons = summary(out.arms, held(), P);
+  if (Object.keys(out.arms).length > 1) { out.comparisons = summary(out.arms, held(), P); out.firstGrading = { note: "The first grading lost 12 programs of one answer to a fault in its parser (amendments.json). This is the primary comparison as it stood then.", ...summary(before, held(), P)[0] }; }
   return out;
 }
 function table(o) {
@@ -233,6 +236,7 @@ function table(o) {
   for (const [v, p] of Object.entries(o.proposals)) console.log(`${v} ${p.name}: ${p.gate === "passed" ? `passed the gate${p.taught ? `, primer ${p.primerTokens} tokens, ${p.taught}` : ""}` : p.gate.join("; ")}`);
   for (const [v, a] of Object.entries(o.arms)) console.log(`held  ${v.padEnd(10)} ${a.solved}/${a.of}  (${a.perLearner.join(", ")})  ${a.tokensPerProgram} tokens a program, ${a.tokensPerSolved} per solved`);
   for (const c of o.comparisons ?? []) console.log(`${c.what}: ${c.difference > 0 ? "+" : ""}${c.difference} programs, p = ${c.p}`);
+  if (o.firstGrading) console.log(`the primary comparison before the parser was fixed: ${o.firstGrading.difference > 0 ? "+" : ""}${o.firstGrading.difference} programs, p = ${o.firstGrading.p}`);
   console.log(`${o.calls} model calls`);
 }
 export const drifted = () => { const { files: am, added } = has("amendments.json") ? JSON.parse(read("amendments.json")) : { files: {}, added: {} }; return Object.entries({ ...P.frozen, ...added }).filter(([f, h]) => sha(read(f)) !== (am[f] ? (am[f].was === h ? am[f].now : null) : h)).map(([f]) => f); };

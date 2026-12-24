@@ -37,6 +37,8 @@ test("answers are compared as JSON values", () => {
 });
 test("a program is read from its block, and a missing one is not solved", () => {
   assert.deepEqual(blocks("### a\n```\nx\n```\n\n### `b`\n```ts\ny\nz\n```"), { a: "x", b: "y\nz" });
+  // The first parser took the last line of c for a heading and lost d.
+  assert.deepEqual(blocks("```\n# lost\n```\n\n### c\n```\nx\n# check: right\n```\n### d\n```\ny\n```"), { c: "x\n# check: right", d: "y" });
   assert.equal(grade([one("t", 0, 0)], {}, core).t.why, "no answer");
 });
 test("scrambling keeps the prose and the words, and moves the code", () => {
@@ -44,6 +46,13 @@ test("scrambling keeps the prose and the words, and moves the code", () => {
   assert.notEqual(t, s); assert.equal(words(t), words(s)); assert.equal(t, scramble(s)); assert.match(t, /^Use `.*` here\.$/m);
   const L = read("lessons.core.md"), bad = blocks(scramble(L));
   for (const r of Object.values(grade(SETS.lessons, bad, core))) assert.ok(!r.solved);
+});
+test("the evolved language runs the attempt its examples support, and scrambled lessons teach nothing that runs", () => {
+  const { source } = versionOf("g1b"), t = one("t", 5, 6);
+  const p = "example 1 -> 2\nexample 3 -> 4\nfn main(input) {\n  return input + 1\n}\nfn main(input) {\n  return input * 2\n}";
+  assert.ok(grade([t], { t: p }, source).t.solved);
+  assert.ok(!grade([t], { t: p.replace(/^example .*\n/gm, "") }, source).t.solved);
+  const o = JSON.parse(read("results.json")); assert.equal(o.arms.scrambled.solved, 0);
 });
 test("the sign-flip test is exact", () => {
   assert.equal(signFlip([1, 1, 1, 1]), 0.125); assert.equal(signFlip([1, -1]), 1); assert.equal(signFlip([0, 0]), 1); assert.equal(signFlip([3, 1]), 0.5);

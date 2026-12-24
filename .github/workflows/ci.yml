@@ -94,7 +94,6 @@ jobs:
           npm ci --prefix site --ignore-scripts
           node bench/teach/loop.mjs regrade
           node --test bench/test/teach-loop.test.mjs
-          node bench/solve/run.mjs lean
 
   blood:
     name: blood counter (pre-alpha)

@@ -1,7 +1,7 @@
 {
  "results": "typeshi-solve/1",
  "note": "Written by `node bench/solve/run.mjs regrade --write` from the raw answers in runs/.",
- "calls": 13,
+ "calls": 28,
  "hard": [
   {
    "learner": "hard-1",
@@ -166,7 +166,7 @@
     "routes": {
      "solved": false,
      "tokens": 860,
-     "why": "41 of 63 inputs wrong, first stopped: too long"
+     "why": "62 of 63 inputs wrong, first stopped: ran out of time"
     },
     "crew": {
      "solved": false,
@@ -289,5 +289,1900 @@
    "taught": "within the cap"
   }
  },
- "arms": {}
+ "arms": {
+  "ts": {
+   "solved": 28,
+   "of": 72,
+   "perLearner": [
+    8,
+    11,
+    9
+   ],
+   "programTokens": 25716,
+   "tokensPerSolved": 918.4,
+   "tokensPerProgram": 357.2,
+   "primerTokens": 59,
+   "firstGrading": [
+    8,
+    11,
+    9
+   ],
+   "learners": [
+    {
+     "vending": {
+      "solved": true,
+      "tokens": 225
+     },
+     "library": {
+      "solved": false,
+      "tokens": 413,
+      "why": "6 of 63 inputs wrong, first a wrong value"
+     },
+     "limiter": {
+      "solved": true,
+      "tokens": 245
+     },
+     "robot": {
+      "solved": false,
+      "tokens": 564,
+      "why": "54 of 63 inputs wrong, first a wrong value"
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 388,
+      "why": "22 of 63 inputs wrong, first a wrong value"
+     },
+     "monthly": {
+      "solved": false,
+      "tokens": 470,
+      "why": "47 of 63 inputs wrong, first a wrong value"
+     },
+     "template": {
+      "solved": false,
+      "tokens": 326,
+      "why": "13 of 65 inputs wrong, first a wrong value"
+     },
+     "sheet": {
+      "solved": false,
+      "tokens": 329,
+      "why": "33 of 65 inputs wrong, first a wrong value"
+     },
+     "runoff": {
+      "solved": false,
+      "tokens": 325,
+      "why": "6 of 63 inputs wrong, first a wrong value"
+     },
+     "cursor": {
+      "solved": true,
+      "tokens": 302
+     },
+     "tennis": {
+      "solved": true,
+      "tokens": 517
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 298,
+      "why": "3 of 65 inputs wrong, first a wrong value"
+     },
+     "lift": {
+      "solved": false,
+      "tokens": 350,
+      "why": "55 of 63 inputs wrong, first a wrong value"
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 333,
+      "why": "27 of 63 inputs wrong, first a wrong value"
+     },
+     "stack": {
+      "solved": false,
+      "tokens": 265,
+      "why": "41 of 63 inputs wrong, first a wrong value"
+     },
+     "tax": {
+      "solved": true,
+      "tokens": 244
+     },
+     "regions": {
+      "solved": true,
+      "tokens": 539
+     },
+     "words": {
+      "solved": true,
+      "tokens": 392
+     },
+     "install": {
+      "solved": false,
+      "tokens": 168,
+      "why": "9 of 63 inputs wrong, first a wrong value"
+     },
+     "poker": {
+      "solved": false,
+      "tokens": 663,
+      "why": "5 of 64 inputs wrong, first a wrong value"
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 346,
+      "why": "40 of 66 inputs wrong, first a wrong value"
+     },
+     "packer": {
+      "solved": false,
+      "tokens": 313,
+      "why": "52 of 67 inputs wrong, first a wrong value"
+     },
+     "recipe": {
+      "solved": false,
+      "tokens": 291,
+      "why": "3 of 63 inputs wrong, first a wrong value"
+     },
+     "shifts": {
+      "solved": true,
+      "tokens": 358
+     }
+    },
+    {
+     "vending": {
+      "solved": false,
+      "tokens": 217,
+      "why": "14 of 62 inputs wrong, first a wrong value"
+     },
+     "library": {
+      "solved": true,
+      "tokens": 424
+     },
+     "limiter": {
+      "solved": true,
+      "tokens": 244
+     },
+     "robot": {
+      "solved": false,
+      "tokens": 559,
+      "why": "does not parse: Unexpected character '−'"
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 261,
+      "why": "37 of 63 inputs wrong, first a wrong value"
+     },
+     "monthly": {
+      "solved": false,
+      "tokens": 441,
+      "why": "57 of 63 inputs wrong, first a wrong value"
+     },
+     "template": {
+      "solved": false,
+      "tokens": 332,
+      "why": "13 of 65 inputs wrong, first a wrong value"
+     },
+     "sheet": {
+      "solved": false,
+      "tokens": 427,
+      "why": "2 of 65 inputs wrong, first stopped: Maximum call stack size exceeded"
+     },
+     "runoff": {
+      "solved": false,
+      "tokens": 289,
+      "why": "6 of 63 inputs wrong, first a wrong value"
+     },
+     "cursor": {
+      "solved": true,
+      "tokens": 296
+     },
+     "tennis": {
+      "solved": true,
+      "tokens": 510
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 270,
+      "why": "3 of 65 inputs wrong, first a wrong value"
+     },
+     "lift": {
+      "solved": true,
+      "tokens": 400
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 319,
+      "why": "27 of 63 inputs wrong, first a wrong value"
+     },
+     "stack": {
+      "solved": true,
+      "tokens": 282
+     },
+     "tax": {
+      "solved": true,
+      "tokens": 229
+     },
+     "regions": {
+      "solved": true,
+      "tokens": 436
+     },
+     "words": {
+      "solved": false,
+      "tokens": 420,
+      "why": "23 of 73 inputs wrong, first a wrong value"
+     },
+     "install": {
+      "solved": false,
+      "tokens": 177,
+      "why": "9 of 63 inputs wrong, first a wrong value"
+     },
+     "poker": {
+      "solved": false,
+      "tokens": 556,
+      "why": "56 of 64 inputs wrong, first a wrong value"
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 411,
+      "why": "1 of 66 inputs wrong, first a wrong value"
+     },
+     "packer": {
+      "solved": true,
+      "tokens": 284
+     },
+     "recipe": {
+      "solved": true,
+      "tokens": 263
+     },
+     "shifts": {
+      "solved": true,
+      "tokens": 358
+     }
+    },
+    {
+     "vending": {
+      "solved": true,
+      "tokens": 225
+     },
+     "library": {
+      "solved": false,
+      "tokens": 431,
+      "why": "30 of 63 inputs wrong, first a wrong value"
+     },
+     "limiter": {
+      "solved": true,
+      "tokens": 262
+     },
+     "robot": {
+      "solved": false,
+      "tokens": 576,
+      "why": "54 of 63 inputs wrong, first a wrong value"
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 361,
+      "why": "22 of 63 inputs wrong, first a wrong value"
+     },
+     "monthly": {
+      "solved": false,
+      "tokens": 500,
+      "why": "49 of 63 inputs wrong, first a wrong value"
+     },
+     "template": {
+      "solved": false,
+      "tokens": 340,
+      "why": "13 of 65 inputs wrong, first a wrong value"
+     },
+     "sheet": {
+      "solved": true,
+      "tokens": 316
+     },
+     "runoff": {
+      "solved": false,
+      "tokens": 297,
+      "why": "8 of 63 inputs wrong, first a wrong value"
+     },
+     "cursor": {
+      "solved": false,
+      "tokens": 318,
+      "why": "11 of 65 inputs wrong, first a wrong value"
+     },
+     "tennis": {
+      "solved": false,
+      "tokens": 569,
+      "why": "7 of 67 inputs wrong, first a wrong value"
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 271,
+      "why": "3 of 65 inputs wrong, first a wrong value"
+     },
+     "lift": {
+      "solved": true,
+      "tokens": 345
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 383,
+      "why": "27 of 63 inputs wrong, first a wrong value"
+     },
+     "stack": {
+      "solved": true,
+      "tokens": 257
+     },
+     "tax": {
+      "solved": true,
+      "tokens": 225
+     },
+     "regions": {
+      "solved": true,
+      "tokens": 475
+     },
+     "words": {
+      "solved": false,
+      "tokens": 387,
+      "why": "11 of 73 inputs wrong, first a wrong value"
+     },
+     "install": {
+      "solved": false,
+      "tokens": 261,
+      "why": "9 of 63 inputs wrong, first a wrong value"
+     },
+     "poker": {
+      "solved": false,
+      "tokens": 583,
+      "why": "5 of 64 inputs wrong, first a wrong value"
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 351,
+      "why": "40 of 66 inputs wrong, first a wrong value"
+     },
+     "packer": {
+      "solved": false,
+      "tokens": 315,
+      "why": "20 of 67 inputs wrong, first a wrong value"
+     },
+     "recipe": {
+      "solved": true,
+      "tokens": 270
+     },
+     "shifts": {
+      "solved": true,
+      "tokens": 329
+     }
+    }
+   ]
+  },
+  "v0": {
+   "solved": 22,
+   "of": 72,
+   "perLearner": [
+    8,
+    6,
+    8
+   ],
+   "programTokens": 35482,
+   "tokensPerSolved": 1612.8,
+   "tokensPerProgram": 492.8,
+   "primerTokens": 2383,
+   "firstGrading": [
+    8,
+    6,
+    8
+   ],
+   "learners": [
+    {
+     "vending": {
+      "solved": false,
+      "tokens": 250,
+      "why": "14 of 62 inputs wrong, first a wrong value"
+     },
+     "library": {
+      "solved": false,
+      "tokens": 706,
+      "why": "62 of 63 inputs wrong, first stopped: expected number, got text"
+     },
+     "limiter": {
+      "solved": true,
+      "tokens": 378
+     },
+     "robot": {
+      "solved": true,
+      "tokens": 793
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 786,
+      "why": "53 of 63 inputs wrong, first stopped: no place 3 in 3"
+     },
+     "monthly": {
+      "solved": false,
+      "tokens": 563,
+      "why": "30 of 63 inputs wrong, first a wrong value"
+     },
+     "template": {
+      "solved": false,
+      "tokens": 442,
+      "why": "13 of 65 inputs wrong, first a wrong value"
+     },
+     "sheet": {
+      "solved": false,
+      "tokens": 271,
+      "why": "12 of 65 inputs wrong, first a wrong value"
+     },
+     "runoff": {
+      "solved": false,
+      "tokens": 393,
+      "why": "6 of 63 inputs wrong, first a wrong value"
+     },
+     "cursor": {
+      "solved": true,
+      "tokens": 453
+     },
+     "tennis": {
+      "solved": true,
+      "tokens": 678
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 352,
+      "why": "47 of 65 inputs wrong, first a wrong value"
+     },
+     "lift": {
+      "solved": false,
+      "tokens": 557,
+      "why": "56 of 63 inputs wrong, first stopped: no place 0 in 0"
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 652,
+      "why": "27 of 63 inputs wrong, first a wrong value"
+     },
+     "stack": {
+      "solved": false,
+      "tokens": 321,
+      "why": "35 of 63 inputs wrong, first a wrong value"
+     },
+     "tax": {
+      "solved": true,
+      "tokens": 260
+     },
+     "regions": {
+      "solved": true,
+      "tokens": 673
+     },
+     "words": {
+      "solved": true,
+      "tokens": 515
+     },
+     "install": {
+      "solved": false,
+      "tokens": 386,
+      "why": "5 of 63 inputs wrong, first a wrong value"
+     },
+     "poker": {
+      "solved": false,
+      "tokens": 967,
+      "why": "5 of 64 inputs wrong, first a wrong value"
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 408,
+      "why": "41 of 66 inputs wrong, first a wrong value"
+     },
+     "packer": {
+      "solved": false,
+      "tokens": 345,
+      "why": "59 of 67 inputs wrong, first stopped: no place 2 in 2"
+     },
+     "recipe": {
+      "solved": true,
+      "tokens": 337
+     },
+     "shifts": {
+      "solved": false,
+      "tokens": 643,
+      "why": "63 of 66 inputs wrong, first a wrong value"
+     }
+    },
+    {
+     "vending": {
+      "solved": false,
+      "tokens": 250,
+      "why": "14 of 62 inputs wrong, first a wrong value"
+     },
+     "library": {
+      "solved": false,
+      "tokens": 740,
+      "why": "62 of 63 inputs wrong, first stopped: expected number or text, got list"
+     },
+     "limiter": {
+      "solved": true,
+      "tokens": 302
+     },
+     "robot": {
+      "solved": true,
+      "tokens": 807
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 418,
+      "why": "48 of 63 inputs wrong, first a wrong value"
+     },
+     "monthly": {
+      "solved": false,
+      "tokens": 421,
+      "why": "14 of 63 inputs wrong, first a wrong value"
+     },
+     "template": {
+      "solved": false,
+      "tokens": 450,
+      "why": "13 of 65 inputs wrong, first a wrong value"
+     },
+     "sheet": {
+      "solved": false,
+      "tokens": 393,
+      "why": "2 of 65 inputs wrong, first a wrong value"
+     },
+     "runoff": {
+      "solved": true,
+      "tokens": 400
+     },
+     "cursor": {
+      "solved": true,
+      "tokens": 439
+     },
+     "tennis": {
+      "solved": false,
+      "tokens": 603,
+      "why": "31 of 67 inputs wrong, first a wrong value"
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 312,
+      "why": "47 of 65 inputs wrong, first a wrong value"
+     },
+     "lift": {
+      "solved": false,
+      "tokens": 386,
+      "why": "63 of 63 inputs wrong, first a wrong value"
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 655,
+      "why": "31 of 63 inputs wrong, first a wrong value"
+     },
+     "stack": {
+      "solved": false,
+      "tokens": 302,
+      "why": "40 of 63 inputs wrong, first a wrong value"
+     },
+     "tax": {
+      "solved": false,
+      "tokens": 245,
+      "why": "18 of 63 inputs wrong, first a wrong value"
+     },
+     "regions": {
+      "solved": false,
+      "tokens": 686,
+      "why": "65 of 65 inputs wrong, first stopped: bad character at \"? -1 : 1; }\\n\""
+     },
+     "words": {
+      "solved": true,
+      "tokens": 410
+     },
+     "install": {
+      "solved": false,
+      "tokens": 222,
+      "why": "9 of 63 inputs wrong, first a wrong value"
+     },
+     "poker": {
+      "solved": false,
+      "tokens": 1113,
+      "why": "5 of 64 inputs wrong, first a wrong value"
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 399,
+      "why": "41 of 66 inputs wrong, first a wrong value"
+     },
+     "packer": {
+      "solved": false,
+      "tokens": 420,
+      "why": "32 of 67 inputs wrong, first a wrong value"
+     },
+     "recipe": {
+      "solved": false,
+      "tokens": 453,
+      "why": "42 of 63 inputs wrong, first stopped: + on null and number"
+     },
+     "shifts": {
+      "solved": true,
+      "tokens": 579
+     }
+    },
+    {
+     "vending": {
+      "solved": false,
+      "tokens": 250,
+      "why": "14 of 62 inputs wrong, first a wrong value"
+     },
+     "library": {
+      "solved": true,
+      "tokens": 744
+     },
+     "limiter": {
+      "solved": true,
+      "tokens": 315
+     },
+     "robot": {
+      "solved": true,
+      "tokens": 832
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 416,
+      "why": "60 of 63 inputs wrong, first a wrong value"
+     },
+     "monthly": {
+      "solved": false,
+      "tokens": 638,
+      "why": "30 of 63 inputs wrong, first a wrong value"
+     },
+     "template": {
+      "solved": false,
+      "tokens": 441,
+      "why": "13 of 65 inputs wrong, first a wrong value"
+     },
+     "sheet": {
+      "solved": false,
+      "tokens": 372,
+      "why": "33 of 65 inputs wrong, first stopped: expected list or text or map, got null"
+     },
+     "runoff": {
+      "solved": false,
+      "tokens": 413,
+      "why": "6 of 63 inputs wrong, first a wrong value"
+     },
+     "cursor": {
+      "solved": true,
+      "tokens": 549
+     },
+     "tennis": {
+      "solved": true,
+      "tokens": 664
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 380,
+      "why": "45 of 65 inputs wrong, first a wrong value"
+     },
+     "lift": {
+      "solved": false,
+      "tokens": 688,
+      "why": "56 of 63 inputs wrong, first stopped: no place 0 in 0"
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 640,
+      "why": "27 of 63 inputs wrong, first a wrong value"
+     },
+     "stack": {
+      "solved": false,
+      "tokens": 320,
+      "why": "63 of 63 inputs wrong, first stopped: no place 0 in 0"
+     },
+     "tax": {
+      "solved": false,
+      "tokens": 247,
+      "why": "35 of 63 inputs wrong, first a wrong value"
+     },
+     "regions": {
+      "solved": true,
+      "tokens": 633
+     },
+     "words": {
+      "solved": false,
+      "tokens": 484,
+      "why": "11 of 73 inputs wrong, first a wrong value"
+     },
+     "install": {
+      "solved": false,
+      "tokens": 246,
+      "why": "9 of 63 inputs wrong, first a wrong value"
+     },
+     "poker": {
+      "solved": false,
+      "tokens": 1060,
+      "why": "32 of 64 inputs wrong, first a wrong value"
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 451,
+      "why": "40 of 66 inputs wrong, first a wrong value"
+     },
+     "packer": {
+      "solved": false,
+      "tokens": 349,
+      "why": "25 of 67 inputs wrong, first stopped: no place 2 in 2"
+     },
+     "recipe": {
+      "solved": true,
+      "tokens": 332
+     },
+     "shifts": {
+      "solved": true,
+      "tokens": 484
+     }
+    }
+   ]
+  },
+  "notes": {
+   "solved": 20,
+   "of": 72,
+   "perLearner": [
+    9,
+    4,
+    7
+   ],
+   "programTokens": 43160,
+   "tokensPerSolved": 2158,
+   "tokensPerProgram": 599.4,
+   "primerTokens": 2550,
+   "firstGrading": [
+    9,
+    4,
+    7
+   ],
+   "learners": [
+    {
+     "vending": {
+      "solved": false,
+      "tokens": 420,
+      "why": "14 of 62 inputs wrong, first a wrong value"
+     },
+     "library": {
+      "solved": true,
+      "tokens": 780
+     },
+     "limiter": {
+      "solved": true,
+      "tokens": 428
+     },
+     "robot": {
+      "solved": true,
+      "tokens": 977
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 719,
+      "why": "47 of 63 inputs wrong, first a wrong value"
+     },
+     "monthly": {
+      "solved": false,
+      "tokens": 708,
+      "why": "14 of 63 inputs wrong, first a wrong value"
+     },
+     "template": {
+      "solved": false,
+      "tokens": 538,
+      "why": "13 of 65 inputs wrong, first a wrong value"
+     },
+     "sheet": {
+      "solved": false,
+      "tokens": 478,
+      "why": "33 of 65 inputs wrong, first stopped: expected list or text or map, got null"
+     },
+     "runoff": {
+      "solved": true,
+      "tokens": 615
+     },
+     "cursor": {
+      "solved": true,
+      "tokens": 592
+     },
+     "tennis": {
+      "solved": false,
+      "tokens": 806,
+      "why": "11 of 67 inputs wrong, first a wrong value"
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 517,
+      "why": "30 of 65 inputs wrong, first a wrong value"
+     },
+     "lift": {
+      "solved": false,
+      "tokens": 1452,
+      "why": "63 of 63 inputs wrong, first a wrong value"
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 883,
+      "why": "51 of 63 inputs wrong, first stopped: expected number or text, got null"
+     },
+     "stack": {
+      "solved": false,
+      "tokens": 419,
+      "why": "35 of 63 inputs wrong, first a wrong value"
+     },
+     "tax": {
+      "solved": true,
+      "tokens": 365
+     },
+     "regions": {
+      "solved": true,
+      "tokens": 911
+     },
+     "words": {
+      "solved": false,
+      "tokens": 653,
+      "why": "11 of 73 inputs wrong, first a wrong value"
+     },
+     "install": {
+      "solved": false,
+      "tokens": 369,
+      "why": "9 of 63 inputs wrong, first a wrong value"
+     },
+     "poker": {
+      "solved": false,
+      "tokens": 1041,
+      "why": "10 of 64 inputs wrong, first a wrong value"
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 595,
+      "why": "40 of 66 inputs wrong, first a wrong value"
+     },
+     "packer": {
+      "solved": true,
+      "tokens": 450
+     },
+     "recipe": {
+      "solved": true,
+      "tokens": 697
+     },
+     "shifts": {
+      "solved": false,
+      "tokens": 695,
+      "why": "24 of 66 inputs wrong, first a wrong value"
+     }
+    },
+    {
+     "vending": {
+      "solved": false,
+      "tokens": 424,
+      "why": "14 of 62 inputs wrong, first a wrong value"
+     },
+     "library": {
+      "solved": false,
+      "tokens": 716,
+      "why": "4 of 63 inputs wrong, first stopped: expected number or text, got list"
+     },
+     "limiter": {
+      "solved": false,
+      "tokens": 351,
+      "why": "58 of 63 inputs wrong, first a wrong value"
+     },
+     "robot": {
+      "solved": true,
+      "tokens": 864
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 528,
+      "why": "60 of 63 inputs wrong, first a wrong value"
+     },
+     "monthly": {
+      "solved": false,
+      "tokens": 603,
+      "why": "30 of 63 inputs wrong, first a wrong value"
+     },
+     "template": {
+      "solved": false,
+      "tokens": 507,
+      "why": "13 of 65 inputs wrong, first a wrong value"
+     },
+     "sheet": {
+      "solved": false,
+      "tokens": 404,
+      "why": "33 of 65 inputs wrong, first a wrong value"
+     },
+     "runoff": {
+      "solved": false,
+      "tokens": 489,
+      "why": "19 of 63 inputs wrong, first a wrong value"
+     },
+     "cursor": {
+      "solved": true,
+      "tokens": 472
+     },
+     "tennis": {
+      "solved": false,
+      "tokens": 877,
+      "why": "5 of 67 inputs wrong, first a wrong value"
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 449,
+      "why": "32 of 65 inputs wrong, first a wrong value"
+     },
+     "lift": {
+      "solved": false,
+      "tokens": 498,
+      "why": "56 of 63 inputs wrong, first stopped: no place 0 in 0"
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 810,
+      "why": "63 of 63 inputs wrong, first stopped: bad character at \"? -1 : 1; }\\n\""
+     },
+     "stack": {
+      "solved": false,
+      "tokens": 321,
+      "why": "41 of 63 inputs wrong, first a wrong value"
+     },
+     "tax": {
+      "solved": true,
+      "tokens": 299
+     },
+     "regions": {
+      "solved": false,
+      "tokens": 823,
+      "why": "59 of 65 inputs wrong, first a wrong value"
+     },
+     "words": {
+      "solved": false,
+      "tokens": 541,
+      "why": "34 of 73 inputs wrong, first stopped: no place 30 in 10"
+     },
+     "install": {
+      "solved": false,
+      "tokens": 273,
+      "why": "9 of 63 inputs wrong, first a wrong value"
+     },
+     "poker": {
+      "solved": false,
+      "tokens": 958,
+      "why": "5 of 64 inputs wrong, first a wrong value"
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 374,
+      "why": "41 of 66 inputs wrong, first a wrong value"
+     },
+     "packer": {
+      "solved": false,
+      "tokens": 468,
+      "why": "67 of 67 inputs wrong, first stopped: ran out of time"
+     },
+     "recipe": {
+      "solved": true,
+      "tokens": 500
+     },
+     "shifts": {
+      "solved": false,
+      "tokens": 663,
+      "why": "65 of 66 inputs wrong, first stopped: expected number, got text"
+     }
+    },
+    {
+     "vending": {
+      "solved": false,
+      "tokens": 413,
+      "why": "14 of 62 inputs wrong, first a wrong value"
+     },
+     "library": {
+      "solved": true,
+      "tokens": 725
+     },
+     "limiter": {
+      "solved": false,
+      "tokens": 404,
+      "why": "12 of 63 inputs wrong, first a wrong value"
+     },
+     "robot": {
+      "solved": false,
+      "tokens": 718,
+      "why": "49 of 63 inputs wrong, first a wrong value"
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 672,
+      "why": "53 of 63 inputs wrong, first stopped: no place 3 in 3"
+     },
+     "monthly": {
+      "solved": false,
+      "tokens": 718,
+      "why": "30 of 63 inputs wrong, first a wrong value"
+     },
+     "template": {
+      "solved": false,
+      "tokens": 527,
+      "why": "13 of 65 inputs wrong, first a wrong value"
+     },
+     "sheet": {
+      "solved": true,
+      "tokens": 401
+     },
+     "runoff": {
+      "solved": false,
+      "tokens": 604,
+      "why": "9 of 63 inputs wrong, first a wrong value"
+     },
+     "cursor": {
+      "solved": true,
+      "tokens": 644
+     },
+     "tennis": {
+      "solved": true,
+      "tokens": 682
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 475,
+      "why": "21 of 65 inputs wrong, first a wrong value"
+     },
+     "lift": {
+      "solved": false,
+      "tokens": 490,
+      "why": "56 of 63 inputs wrong, first stopped: no place 0 in 0"
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 670,
+      "why": "57 of 63 inputs wrong, first stopped: + on number and text"
+     },
+     "stack": {
+      "solved": false,
+      "tokens": 435,
+      "why": "63 of 63 inputs wrong, first stopped: no place 0 in 0"
+     },
+     "tax": {
+      "solved": false,
+      "tokens": 332,
+      "why": "44 of 63 inputs wrong, first a wrong value"
+     },
+     "regions": {
+      "solved": true,
+      "tokens": 619
+     },
+     "words": {
+      "solved": true,
+      "tokens": 511
+     },
+     "install": {
+      "solved": false,
+      "tokens": 345,
+      "why": "9 of 63 inputs wrong, first a wrong value"
+     },
+     "poker": {
+      "solved": false,
+      "tokens": 1071,
+      "why": "5 of 64 inputs wrong, first a wrong value"
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 557,
+      "why": "31 of 66 inputs wrong, first a wrong value"
+     },
+     "packer": {
+      "solved": true,
+      "tokens": 472
+     },
+     "recipe": {
+      "solved": false,
+      "tokens": 649,
+      "why": "1 of 63 inputs wrong, first a wrong value"
+     },
+     "shifts": {
+      "solved": false,
+      "tokens": 706,
+      "why": "66 of 66 inputs wrong, first a wrong value"
+     }
+    }
+   ]
+  },
+  "g1b": {
+   "solved": 32,
+   "of": 72,
+   "perLearner": [
+    11,
+    11,
+    10
+   ],
+   "programTokens": 41222,
+   "tokensPerSolved": 1288.2,
+   "tokensPerProgram": 572.5,
+   "primerTokens": 2384,
+   "firstGrading": [
+    6,
+    11,
+    10
+   ],
+   "learners": [
+    {
+     "vending": {
+      "solved": false,
+      "tokens": 0,
+      "why": "no answer"
+     },
+     "library": {
+      "solved": false,
+      "tokens": 922,
+      "why": "63 of 63 inputs wrong, first stopped: expected ; before idx"
+     },
+     "limiter": {
+      "solved": true,
+      "tokens": 675
+     },
+     "robot": {
+      "solved": true,
+      "tokens": 973
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 780,
+      "why": "4 of 63 inputs wrong, first a wrong value"
+     },
+     "monthly": {
+      "solved": false,
+      "tokens": 540,
+      "why": "14 of 63 inputs wrong, first a wrong value"
+     },
+     "template": {
+      "solved": false,
+      "tokens": 564,
+      "why": "13 of 65 inputs wrong, first a wrong value"
+     },
+     "sheet": {
+      "solved": false,
+      "tokens": 751,
+      "why": "33 of 65 inputs wrong, first a wrong value"
+     },
+     "runoff": {
+      "solved": true,
+      "tokens": 714
+     },
+     "cursor": {
+      "solved": true,
+      "tokens": 593
+     },
+     "tennis": {
+      "solved": true,
+      "tokens": 868
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 644,
+      "why": "18 of 65 inputs wrong, first a wrong value"
+     },
+     "lift": {
+      "solved": false,
+      "tokens": 716,
+      "why": "56 of 63 inputs wrong, first a wrong value"
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 603,
+      "why": "33 of 63 inputs wrong, first a wrong value"
+     },
+     "stack": {
+      "solved": true,
+      "tokens": 792
+     },
+     "tax": {
+      "solved": true,
+      "tokens": 553
+     },
+     "regions": {
+      "solved": true,
+      "tokens": 650
+     },
+     "words": {
+      "solved": true,
+      "tokens": 582
+     },
+     "install": {
+      "solved": false,
+      "tokens": 425,
+      "why": "38 of 63 inputs wrong, first a wrong value"
+     },
+     "poker": {
+      "solved": false,
+      "tokens": 724,
+      "why": "11 of 64 inputs wrong, first a wrong value"
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 345,
+      "why": "25 of 66 inputs wrong, first a wrong value"
+     },
+     "packer": {
+      "solved": false,
+      "tokens": 240,
+      "why": "15 of 67 inputs wrong, first a wrong value"
+     },
+     "recipe": {
+      "solved": true,
+      "tokens": 253
+     },
+     "shifts": {
+      "solved": true,
+      "tokens": 223
+     }
+    },
+    {
+     "vending": {
+      "solved": false,
+      "tokens": 581,
+      "why": "14 of 62 inputs wrong, first a wrong value"
+     },
+     "library": {
+      "solved": true,
+      "tokens": 810
+     },
+     "limiter": {
+      "solved": true,
+      "tokens": 602
+     },
+     "robot": {
+      "solved": true,
+      "tokens": 933
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 536,
+      "why": "4 of 63 inputs wrong, first a wrong value"
+     },
+     "monthly": {
+      "solved": true,
+      "tokens": 565
+     },
+     "template": {
+      "solved": false,
+      "tokens": 494,
+      "why": "16 of 65 inputs wrong, first a wrong value"
+     },
+     "sheet": {
+      "solved": false,
+      "tokens": 639,
+      "why": "33 of 65 inputs wrong, first a wrong value"
+     },
+     "runoff": {
+      "solved": false,
+      "tokens": 491,
+      "why": "6 of 63 inputs wrong, first a wrong value"
+     },
+     "cursor": {
+      "solved": true,
+      "tokens": 503
+     },
+     "tennis": {
+      "solved": false,
+      "tokens": 664,
+      "why": "14 of 67 inputs wrong, first a wrong value"
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 511,
+      "why": "3 of 65 inputs wrong, first a wrong value"
+     },
+     "lift": {
+      "solved": true,
+      "tokens": 591
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 500,
+      "why": "3 of 63 inputs wrong, first a wrong value"
+     },
+     "stack": {
+      "solved": false,
+      "tokens": 481,
+      "why": "34 of 63 inputs wrong, first a wrong value"
+     },
+     "tax": {
+      "solved": true,
+      "tokens": 401
+     },
+     "regions": {
+      "solved": false,
+      "tokens": 484,
+      "why": "65 of 65 inputs wrong, first stopped: expected a name, not in"
+     },
+     "words": {
+      "solved": true,
+      "tokens": 508
+     },
+     "install": {
+      "solved": false,
+      "tokens": 390,
+      "why": "9 of 63 inputs wrong, first a wrong value"
+     },
+     "poker": {
+      "solved": true,
+      "tokens": 875
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 518,
+      "why": "24 of 66 inputs wrong, first a wrong value"
+     },
+     "packer": {
+      "solved": true,
+      "tokens": 438
+     },
+     "recipe": {
+      "solved": true,
+      "tokens": 556
+     },
+     "shifts": {
+      "solved": false,
+      "tokens": 660,
+      "why": "56 of 66 inputs wrong, first a wrong value"
+     }
+    },
+    {
+     "vending": {
+      "solved": true,
+      "tokens": 546
+     },
+     "library": {
+      "solved": false,
+      "tokens": 713,
+      "why": "63 of 63 inputs wrong, first stopped: expected ; before pos"
+     },
+     "limiter": {
+      "solved": false,
+      "tokens": 499,
+      "why": "12 of 63 inputs wrong, first a wrong value"
+     },
+     "robot": {
+      "solved": true,
+      "tokens": 923
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 524,
+      "why": "63 of 63 inputs wrong, first stopped: expected ; before pos"
+     },
+     "monthly": {
+      "solved": true,
+      "tokens": 549
+     },
+     "template": {
+      "solved": false,
+      "tokens": 488,
+      "why": "16 of 65 inputs wrong, first a wrong value"
+     },
+     "sheet": {
+      "solved": false,
+      "tokens": 551,
+      "why": "33 of 65 inputs wrong, first a wrong value"
+     },
+     "runoff": {
+      "solved": true,
+      "tokens": 588
+     },
+     "cursor": {
+      "solved": true,
+      "tokens": 482
+     },
+     "tennis": {
+      "solved": false,
+      "tokens": 844,
+      "why": "35 of 67 inputs wrong, first a wrong value"
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 485,
+      "why": "5 of 65 inputs wrong, first a wrong value"
+     },
+     "lift": {
+      "solved": false,
+      "tokens": 549,
+      "why": "63 of 63 inputs wrong, first stopped: no name from"
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 547,
+      "why": "33 of 63 inputs wrong, first a wrong value"
+     },
+     "stack": {
+      "solved": false,
+      "tokens": 536,
+      "why": "41 of 63 inputs wrong, first a wrong value"
+     },
+     "tax": {
+      "solved": true,
+      "tokens": 389
+     },
+     "regions": {
+      "solved": true,
+      "tokens": 583
+     },
+     "words": {
+      "solved": true,
+      "tokens": 470
+     },
+     "install": {
+      "solved": false,
+      "tokens": 390,
+      "why": "35 of 63 inputs wrong, first a wrong value"
+     },
+     "poker": {
+      "solved": false,
+      "tokens": 733,
+      "why": "6 of 64 inputs wrong, first a wrong value"
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 493,
+      "why": "24 of 66 inputs wrong, first a wrong value"
+     },
+     "packer": {
+      "solved": true,
+      "tokens": 399
+     },
+     "recipe": {
+      "solved": true,
+      "tokens": 525
+     },
+     "shifts": {
+      "solved": false,
+      "tokens": 555,
+      "why": "17 of 66 inputs wrong, first a wrong value"
+     }
+    }
+   ]
+  },
+  "scrambled": {
+   "solved": 0,
+   "of": 72,
+   "perLearner": [
+    0,
+    0,
+    0
+   ],
+   "programTokens": 23479,
+   "tokensPerSolved": null,
+   "tokensPerProgram": 326.1,
+   "primerTokens": null,
+   "firstGrading": [
+    0,
+    0,
+    0
+   ],
+   "learners": [
+    {
+     "vending": {
+      "solved": false,
+      "tokens": 249,
+      "why": "62 of 62 inputs wrong, first stopped: expected fn before ="
+     },
+     "library": {
+      "solved": false,
+      "tokens": 445,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "limiter": {
+      "solved": false,
+      "tokens": 240,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "robot": {
+      "solved": false,
+      "tokens": 670,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 278,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "monthly": {
+      "solved": false,
+      "tokens": 261,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "template": {
+      "solved": false,
+      "tokens": 325,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "sheet": {
+      "solved": false,
+      "tokens": 316,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "runoff": {
+      "solved": false,
+      "tokens": 298,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "cursor": {
+      "solved": false,
+      "tokens": 311,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "tennis": {
+      "solved": false,
+      "tokens": 461,
+      "why": "67 of 67 inputs wrong, first stopped: expected fn before ="
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 296,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "lift": {
+      "solved": false,
+      "tokens": 325,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 349,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "stack": {
+      "solved": false,
+      "tokens": 243,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "tax": {
+      "solved": false,
+      "tokens": 211,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "regions": {
+      "solved": false,
+      "tokens": 381,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "words": {
+      "solved": false,
+      "tokens": 338,
+      "why": "73 of 73 inputs wrong, first stopped: expected fn before ="
+     },
+     "install": {
+      "solved": false,
+      "tokens": 229,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "poker": {
+      "solved": false,
+      "tokens": 523,
+      "why": "64 of 64 inputs wrong, first stopped: expected fn before ="
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 303,
+      "why": "66 of 66 inputs wrong, first stopped: expected fn before ="
+     },
+     "packer": {
+      "solved": false,
+      "tokens": 333,
+      "why": "67 of 67 inputs wrong, first stopped: expected fn before ="
+     },
+     "recipe": {
+      "solved": false,
+      "tokens": 274,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "shifts": {
+      "solved": false,
+      "tokens": 344,
+      "why": "66 of 66 inputs wrong, first stopped: expected fn before ="
+     }
+    },
+    {
+     "vending": {
+      "solved": false,
+      "tokens": 254,
+      "why": "62 of 62 inputs wrong, first stopped: expected fn before ="
+     },
+     "library": {
+      "solved": false,
+      "tokens": 373,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "limiter": {
+      "solved": false,
+      "tokens": 229,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "robot": {
+      "solved": false,
+      "tokens": 748,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 292,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "monthly": {
+      "solved": false,
+      "tokens": 363,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "template": {
+      "solved": false,
+      "tokens": 375,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "sheet": {
+      "solved": false,
+      "tokens": 279,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "runoff": {
+      "solved": false,
+      "tokens": 330,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "cursor": {
+      "solved": false,
+      "tokens": 297,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "tennis": {
+      "solved": false,
+      "tokens": 554,
+      "why": "67 of 67 inputs wrong, first stopped: expected fn before ="
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 289,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "lift": {
+      "solved": false,
+      "tokens": 313,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 357,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "stack": {
+      "solved": false,
+      "tokens": 241,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "tax": {
+      "solved": false,
+      "tokens": 174,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "regions": {
+      "solved": false,
+      "tokens": 410,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "words": {
+      "solved": false,
+      "tokens": 395,
+      "why": "73 of 73 inputs wrong, first stopped: expected fn before ="
+     },
+     "install": {
+      "solved": false,
+      "tokens": 152,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "poker": {
+      "solved": false,
+      "tokens": 409,
+      "why": "64 of 64 inputs wrong, first stopped: expected fn before ="
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 331,
+      "why": "66 of 66 inputs wrong, first stopped: expected fn before ="
+     },
+     "packer": {
+      "solved": false,
+      "tokens": 278,
+      "why": "67 of 67 inputs wrong, first stopped: expected fn before ="
+     },
+     "recipe": {
+      "solved": false,
+      "tokens": 271,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "shifts": {
+      "solved": false,
+      "tokens": 345,
+      "why": "66 of 66 inputs wrong, first stopped: expected fn before ="
+     }
+    },
+    {
+     "vending": {
+      "solved": false,
+      "tokens": 263,
+      "why": "62 of 62 inputs wrong, first stopped: expected fn before ="
+     },
+     "library": {
+      "solved": false,
+      "tokens": 413,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "limiter": {
+      "solved": false,
+      "tokens": 189,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "robot": {
+      "solved": false,
+      "tokens": 621,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "rooms": {
+      "solved": false,
+      "tokens": 258,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "monthly": {
+      "solved": false,
+      "tokens": 303,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "template": {
+      "solved": false,
+      "tokens": 316,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "sheet": {
+      "solved": false,
+      "tokens": 300,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "runoff": {
+      "solved": false,
+      "tokens": 296,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "cursor": {
+      "solved": false,
+      "tokens": 247,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "tennis": {
+      "solved": false,
+      "tokens": 535,
+      "why": "67 of 67 inputs wrong, first stopped: expected fn before ="
+     },
+     "dice": {
+      "solved": false,
+      "tokens": 259,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "lift": {
+      "solved": false,
+      "tokens": 278,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "versions": {
+      "solved": false,
+      "tokens": 370,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "stack": {
+      "solved": false,
+      "tokens": 277,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "tax": {
+      "solved": false,
+      "tokens": 194,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "regions": {
+      "solved": false,
+      "tokens": 340,
+      "why": "65 of 65 inputs wrong, first stopped: expected fn before ="
+     },
+     "words": {
+      "solved": false,
+      "tokens": 495,
+      "why": "73 of 73 inputs wrong, first stopped: expected fn before ="
+     },
+     "install": {
+      "solved": false,
+      "tokens": 170,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "poker": {
+      "solved": false,
+      "tokens": 212,
+      "why": "64 of 64 inputs wrong, first stopped: expected fn before ="
+     },
+     "csv": {
+      "solved": false,
+      "tokens": 245,
+      "why": "66 of 66 inputs wrong, first stopped: expected fn before ="
+     },
+     "packer": {
+      "solved": false,
+      "tokens": 259,
+      "why": "67 of 67 inputs wrong, first stopped: expected fn before ="
+     },
+     "recipe": {
+      "solved": false,
+      "tokens": 290,
+      "why": "63 of 63 inputs wrong, first stopped: expected fn before ="
+     },
+     "shifts": {
+      "solved": false,
+      "tokens": 287,
+      "why": "66 of 66 inputs wrong, first stopped: expected fn before ="
+     }
+    }
+   ]
+  }
+ },
+ "comparisons": [
+  {
+   "primary": true,
+   "what": "g1b against v0",
+   "difference": 10,
+   "of": 72,
+   "tasksBetter": 10,
+   "tasksWorse": 3,
+   "p": 0.051
+  },
+  {
+   "primary": false,
+   "what": "g1b against scrambled",
+   "difference": 32,
+   "of": 72,
+   "tasksBetter": 17,
+   "tasksWorse": 0,
+   "p": 0
+  },
+  {
+   "primary": false,
+   "what": "g1b against ts",
+   "difference": 4,
+   "of": 72,
+   "tasksBetter": 8,
+   "tasksWorse": 8,
+   "p": 0.6263
+  },
+  {
+   "primary": false,
+   "what": "v0 against ts",
+   "difference": -6,
+   "of": 72,
+   "tasksBetter": 4,
+   "tasksWorse": 8,
+   "p": 0.3892
+  },
+  {
+   "primary": false,
+   "what": "notes against v0",
+   "difference": -2,
+   "of": 72,
+   "tasksBetter": 4,
+   "tasksWorse": 5,
+   "p": 0.8203
+  },
+  {
+   "primary": false,
+   "what": "g1b against notes",
+   "difference": 12,
+   "of": 72,
+   "tasksBetter": 12,
+   "tasksWorse": 2,
+   "p": 0.0099
+  }
+ ],
+ "firstGrading": {
+  "note": "The first grading lost 12 programs of one answer to a fault in its parser (amendments.json). This is the primary comparison as it stood then.",
+  "primary": true,
+  "what": "g1b against v0",
+  "difference": 5,
+  "of": 72,
+  "tasksBetter": 9,
+  "tasksWorse": 5,
+  "p": 0.4653
+ }
 }

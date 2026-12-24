@@ -2,6 +2,7 @@
   "lean": "4.36.0",
   "note": "Written by scripts/lean-check.sh: each file below exits 0 with no warnings under this Lean.",
   "checked": [
+    {"path": "bench/solve/Choice.lean", "sha256": "0bc228aa1b27e28d88431d55b246c7d59a703644ec9982e94a7bdf7d11d52052"},
     {"path": "compression/Compose.lean", "sha256": "ec499bac07f873b7c57d1068e539559d9243291b53b4b02caadf13c169fab2b6"},
     {"path": "compression/Converge.lean", "sha256": "300cab7c7cd359f757e0ef8c1280319feff578bc1f98685c42ff03e8d56c8ce5"},
     {"path": "compression/Noise.lean", "sha256": "a1c1e12d50ad98f51ae4319060fbbcef3454045be4b602216750a81bc07b095d"},
