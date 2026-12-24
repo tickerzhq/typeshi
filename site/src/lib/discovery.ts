@@ -22,6 +22,7 @@ export function agentGuide() {
     "",
     `Read the language reference at ${SITE}/llms.txt and the tab-separated directory at ${SITE}/machines.txt.`,
     `Open the [Tickerz rule catalog](${catalog}) to find a rule, counter and any available snapshots. [Recount in the browser](${replay}).`,
+    `To write typeshi, read [the skill](${repo}skills/typeshi/SKILL.md): set up, the check loop, and examples the compiler tests.`,
     "",
     "## Join the experiments",
     "",

@@ -4,6 +4,10 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Agent skill
+
+- [`skills/typeshi/SKILL.md`](skills/typeshi/SKILL.md) is one page for a coding agent: set up, the check loop, a program that passes, one the compiler refuses with SHI001, and how to count a number. `tests/skill.rs` runs every example and every `typeshi` command in it.
+
 ### Programs without words
 
 - `bench/wordless`: one model invents a notation with no letters or digits, and a cold one learns it only from programs and what they do. With every symbol swapped for a random braille cell, four learners wrote 46 of 48 unseen programs that work; with the results mismatched, 0 of 48. The pass mark was committed before the first run. Limits are in its README.
