@@ -1,0 +1,45 @@
+# One small test: three open models on GitHub's own CPU runners, on practice tasks (bench/gpu/runner.mjs).
+# Three jobs, an hour each at most. It runs when these two files change on its own branch, or by hand, never on a schedule.
+name: runner learners (small test)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/github-runner-learners]
+    paths: [bench/gpu/runner.mjs, .github/workflows/runner-learners.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runner-learners
+  cancel-in-progress: true
+
+jobs:
+  learn:
+    name: ${{ matrix.model }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [qwen25-coder-15b, granite-41-3b, qwen25-coder-7b-awq]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: |
+          lscpu | grep -E "Model name|^CPU\(s\)"; lscpu | grep -oE "avx512f|avx512_bf16|avx2|amx_bf16" | sort -u; free -g; df -h .
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          npm ci --prefix site --ignore-scripts
+      - run: node bench/gpu/runner.mjs ${{ matrix.model }} out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ${{ matrix.model }}
+          path: out
+          retention-days: 14
