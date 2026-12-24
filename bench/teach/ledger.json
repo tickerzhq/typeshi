@@ -90,18 +90,73 @@
       },
       "verdict": "rejected",
       "reason": "gate"
+    },
+    {
+      "run": "g1b",
+      "generation": 1,
+      "previous": "e275e35e1ef166814c8913b32e1d570e7853c6bd1e00535d679eea4ae86ac3f4",
+      "parent": "35f4d0024bfd2b1043fa09826751902417aaa615c8d09e0026b75634578bc311",
+      "version": "c23d4f5793e150471624801f17cb350f12931a6cf63318e691f42d232eeac07b",
+      "name": "bare lines by position",
+      "kind": "syntax",
+      "change": "The whole program gets a new surface with no braces, semicolons, quotes or statement names. The first nine lines are known by position alone: header, rulebook, counts sentence, source name, source page, source terms, rights line, clause, read line. After them come short lines that each start with a keyword: `rows`, `per`, `day`/`week`/`month`, `value`, `limit`, `sum`/`count`, `nsa`/`sa`, `vintage`, `settle`. Every string and number of the base program is still written, unchanged and as often as before. Only punctuation and fixed words go, such as `no rounding`, `never lands => void`, `corrections append`, `when final`, and the period word in `open until the day is over`.",
+      "why": "Much of a program is fixed words and punctuation that carry no information, while the facts are copied word for word either way. Nine fixed lines plus a few keyword lines can be taught from two examples, and the keyword lines are accepted in any order, so a learner has little to get wrong.",
+      "gate": {
+        "passed": true,
+        "programs": 18,
+        "lean": null
+      },
+      "primer": "e627b5466c807a22ac21d4fd38a6a4330c1301b827c32dc9082363b39a27967f",
+      "score": {
+        "solved": 16,
+        "of": 16,
+        "programTokens": 2426,
+        "tokensPerSolved": 151.6,
+        "primerTokens": 1563,
+        "tokensPerSolvedWithPrimer": 347,
+        "answers": [
+          {
+            "POTHOLES": "solved, 137 tokens",
+            "LATEFERRY": "solved, 152 tokens",
+            "GRAINCARS": "solved, 196 tokens",
+            "SOLARGEN": "solved, 159 tokens",
+            "FREEZES": "solved, 133 tokens",
+            "RECALLS": "solved, 144 tokens",
+            "TOLLREV": "solved, 141 tokens",
+            "BIGQUAKES": "solved, 151 tokens"
+          },
+          {
+            "POTHOLES": "solved, 137 tokens",
+            "LATEFERRY": "solved, 152 tokens",
+            "GRAINCARS": "solved, 196 tokens",
+            "SOLARGEN": "solved, 159 tokens",
+            "FREEZES": "solved, 133 tokens",
+            "RECALLS": "solved, 144 tokens",
+            "TOLLREV": "solved, 141 tokens",
+            "BIGQUAKES": "solved, 151 tokens"
+          }
+        ]
+      },
+      "parentScore": {
+        "solved": 16,
+        "of": 16,
+        "tokensPerSolved": 268.7,
+        "tokensPerSolvedWithPrimer": 457.2
+      },
+      "verdict": "accepted",
+      "reason": "16 of 16 solved against 16 of 16, 151.6 tokens per solved program against 268.7"
     }
   ],
   "current": {
-    "run": "v0",
-    "version": "35f4d0024bfd2b1043fa09826751902417aaa615c8d09e0026b75634578bc311",
+    "run": "g1b",
+    "version": "c23d4f5793e150471624801f17cb350f12931a6cf63318e691f42d232eeac07b",
     "score": {
       "solved": 16,
       "of": 16,
-      "programTokens": 4299,
-      "tokensPerSolved": 268.7,
-      "primerTokens": 1508,
-      "tokensPerSolvedWithPrimer": 457.2
+      "programTokens": 2426,
+      "tokensPerSolved": 151.6,
+      "primerTokens": 1563,
+      "tokensPerSolvedWithPrimer": 347
     }
   }
 }
