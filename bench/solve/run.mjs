@@ -242,8 +242,8 @@ async function main([cmd, a, b]) {
     if (!P.frozen) throw new Error("freeze the protocol first");
     // Learner 1 of every arm, then learner 2 of every arm, three at a time, so no arm runs at its own time of day.
     const queue = Array.from({ length: P.learners }, (_, i) => i + 1).flatMap((n) => armsOf().map((arm) => [arm, n])).filter(([arm, n]) => !has(`runs/${arm}/held-${n}.raw.md`));
-    let stop = false;
-    await Promise.all([1, 2, 3].map(async () => { while (queue.length && !stop) { if (calls() >= P.callCap) { stop = true; break; } const [arm, n] = queue.shift(); if ((await ask("cold-learner", learnPrompt(arm, "held"), `${arm}/held-${n}`)) === null) stop = true; } }));
+    let stop = false, flying = 0; // calls() counts finished calls only, so the ones in flight are added
+    await Promise.all([1, 2, 3].map(async () => { while (queue.length && !stop) { if (calls() + flying >= P.callCap) { stop = true; break; } const [arm, n] = queue.shift(); flying++; const r = await ask("cold-learner", learnPrompt(arm, "held"), `${arm}/held-${n}`); flying--; if (r === null) stop = true; } }));
     return;
   }
   if (cmd !== "regrade") throw new Error("teach, pilot, propose, held, regrade or prompt");
