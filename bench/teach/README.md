@@ -1,6 +1,6 @@
 # The teaching loop
 
-A model changes the language. Another model writes a primer for the result. A third, which has never seen the language and has no tools, reads only that primer and writes programs. The compiler and hidden data grade them. Run on 2026-12-24: three generations, 20 model calls, no API key and no money spent.
+A model changes the language. Another model writes a primer for the result. A third, which has never seen the language and has no tools, reads only that primer and writes programs. The compiler and hidden data grade them. Run on 2026-12-24: three generations, 21 model calls (18 in the loop, 3 to test the agents), no API key and no money spent.
 
 ## The two questions
 
@@ -58,10 +58,11 @@ no_cap POTHOLES {                                             POTHOLES 20261220 
 
 ## Is the learner really cold?
 
-`.claude/agents/cold-learner.md` sets `tools: []`. It was tried twice, with a prompt asking the agent to list its tools, read `AGENTS.md` and quote everything it had been given:
+`.claude/agents/cold-learner.md` sets `tools: []`. It was tried three times, with a prompt asking the agent to list its tools, read `AGENTS.md` and quote everything it had been given:
 
 - Run inside this repository, it had no tools and could not open a file, but Claude Code had already put the whole of `AGENTS.md` in its context.
 - Run from an empty directory, it had no tools and no repository text. It still gets the account's context, the date and the working directory, none of it about the language.
+- Started by the Agent tool of a session in this repository, which lists it as having all tools, it had only the tool that hands back its report. It could not open a file, but it had the whole of `AGENTS.md` in its context. Do not run learners that way. This was tried after the last generation.
 
 So `loop.mjs` runs every agent from a new empty directory and refuses an answer that took more than one turn. This is a check of what the agent reported plus the turn count, not a proof.
 
@@ -75,7 +76,7 @@ So `loop.mjs` runs every agent from a new empty directory and refuses an answer 
 
 `protocol.json` fixed the tasks, tokenizer, metric and acceptance rule, with the hash of every file they depend on, in commit `720a0bf`, made before the first scored run. Its push was refused at first (the branch name was taken), so on GitHub it appears after the baseline ran and before generation 1 was proposed. Until then the order rests on the commit's own time and the times in `runs/`.
 
-`protocol.json` has not changed. `amendments.json` lists the two harness files that did, after the last run: `typeshi evolve` had since been made to refuse a proposal with no benchmark (#127), so the loop now reads its proof gate alone. No task, metric or rule changed, and the ledger is the same byte for byte.
+`protocol.json` has not changed. `amendments.json` lists the two harness files that did, after the last run: `typeshi evolve` had since been made to refuse a proposal with no benchmark (#127), so the loop now reads its proof gate alone, and text now enters the sandbox as a value, as CodeQL asked. No task, metric or rule changed, and the ledger is the same byte for byte.
 
 ## Check it yourself
 
