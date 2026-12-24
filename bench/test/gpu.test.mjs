@@ -2,7 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { P, SOLVE, box, grade, job, prompt, results, saved, seedsOf } from "../gpu/lib.mjs";
@@ -23,11 +24,11 @@ test("right programs pass in both languages, and an answer to another task does 
 });
 
 test("model code meets a timeout, no network, no host files, and cannot take its neighbours down", async () => {
-  const ts = lessons("lessons.ts.md"), mark = join(tmpdir(), `escaped-${process.pid}`);
+  const ts = lessons("lessons.ts.md"), mark = "/tmp/typeshi-escaped"; // the program below names it
   const out = 'const p = solve.constructor.constructor("return process")();';
   const [loop, disk, net, memory] = await grade("ts", ["podium", "gate"], [
     "function solve(x) { for (;;); }",
-    `function solve(x) { ${out} p.getBuiltinModule("fs").writeFileSync(${JSON.stringify(mark)}, "x"); return []; }`,
+    `function solve(x) { ${out} p.getBuiltinModule("fs").writeFileSync("/tmp/typeshi-escaped", "x"); return []; }`,
     `function solve(x) { ${out} return p.getBuiltinModule("child_process").execSync("id").toString(); }`,
     "function solve(x) { const a = []; for (;;) a.push(new Array(1e6).fill(1.5)); }",
   ].map((code) => ({ ...answer("podium", code), ...answer("gate", ts.gate) })));
@@ -38,10 +39,10 @@ test("model code meets a timeout, no network, no host files, and cannot take its
 test("code that gets out of node's vm is still in the box", () => {
   const mark = join(tmpdir(), `boxed-${process.pid}`), home = new URL("../../AGENTS.md", import.meta.url).pathname;
   const code = `const fs = require("fs"), o = {}; const t = (k, f) => { try { f(); o[k] = "yes"; } catch (e) { o[k] = "no"; } };
-    t("write", () => fs.writeFileSync("/w/bench/solve/x", "x")); t("usr", () => fs.writeFileSync("/usr/x", "x")); t("repo", () => fs.readFileSync(${JSON.stringify(home)})); t("tmp", () => fs.writeFileSync(${JSON.stringify(mark)}, "x"));
+    t("write", () => fs.writeFileSync("/w/bench/solve/x", "x")); t("usr", () => fs.writeFileSync("/usr/x", "x")); t("repo", () => fs.readFileSync(process.argv[1])); t("tmp", () => fs.writeFileSync(process.argv[2], "x"));
     o.env = Object.keys(process.env).filter((k) => !["PATH", "PWD"].includes(k)); o.links = Object.values(require("os").networkInterfaces()).flat().filter((x) => !x.internal).length;
     fetch("http://1.1.1.1", { signal: AbortSignal.timeout(3000) }).then(() => "yes", () => "no").then((net) => console.log(JSON.stringify({ ...o, net })));`;
-  const r = spawnSync("bwrap", box("-e", code), { encoding: "utf8", env: { ...process.env, SECRET: "x" } });
+  const r = spawnSync("bwrap", box("-e", code, home, mark), { encoding: "utf8", env: { ...process.env, SECRET: "x" } });
   assert.deepEqual(JSON.parse(r.stdout), { write: "no", usr: "no", repo: "no", tmp: "yes", env: [], links: 0, net: "no" });
   assert.throws(() => readFileSync(mark)); // what it wrote to /tmp was the box's own
 });
@@ -54,6 +55,13 @@ test("the scrambled arm keeps the task and loses the lesson", () => {
 test("the committed CPU run grades to its committed results", async () => {
   const plan = { name: "cpu", ...P.cpu }, dir = new URL("../gpu/runs/cpu/", import.meta.url).pathname;
   assert.equal(JSON.stringify(await results(plan, dir), null, 1) + "\n", readFileSync(join(dir, "results.json"), "utf8"));
+});
+
+test("an answer cut off at the token limit is not solved, even with a right program in it", async () => {
+  const from = new URL("../gpu/runs/cpu/", import.meta.url).pathname, at = mkdtempSync(join(tmpdir(), "cut-"));
+  for (const f of readdirSync(from).filter((f) => f.endsWith(".gz"))) writeFileSync(join(at, f), gzipSync(gunzipSync(readFileSync(join(from, f))).toString("utf8").replace(/"finish": "stop"/g, '"finish": "length"')));
+  const [m] = Object.values((await results({ name: "cpu", ...P.cpu }, at)).models);
+  for (const a of Object.values(m.arms)) assert.deepEqual([a.solved, a.failures], [0, { "cut off": a.of }]);
 });
 
 test("a push is private and on the T4s, a part-finished run is resumed, and a finished one is not pushed again", async () => {

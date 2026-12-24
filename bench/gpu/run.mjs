@@ -107,7 +107,7 @@ export async function onKaggle(plan) {
 function table(o) {
   for (const [n, m] of Object.entries(o.models)) {
     console.log(`\n${n}: ${m.learners} learners an arm, ${m.engine} on ${m.device}, ${m.dtype}`);
-    for (const [a, r] of Object.entries(m.arms)) console.log(`  ${a.padEnd(10)} ${r.solved}/${r.of} solved (${((100 * r.solved) / r.of).toFixed(1)}%), ${r.cutOff} cut off, ${r.tokensOut} tokens, not solved: ${JSON.stringify(r.failures)}`);
+    for (const [a, r] of Object.entries(m.arms)) console.log(`  ${a.padEnd(10)} ${r.solved}/${r.of} solved (${((100 * r.solved) / r.of).toFixed(1)}%), ${r.tokensOut} tokens, not solved: ${JSON.stringify(r.failures)}`);
     for (const c of m.comparisons) console.log(`  ${c.what}: ${c.points > 0 ? "+" : ""}${c.points} points, p = ${c.p}: ${c.verdict}`);
   }
   for (const c of o.claims) console.log(`${c.what}, over the models: ${c.verdict}`);

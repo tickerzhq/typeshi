@@ -2,7 +2,7 @@
 
 bench/solve asks a hosted model to learn a language and write programs in it. That allows about 30 calls, so 3 learners an arm, and a real gain under about 20 points is missed. Here the learners are open models on Kaggle's free T4s: 100 learners an arm, three model families, no cost.
 
-**No GPU run has been made yet.** What has run is the same package on four CPU cores on 2026-12-24, with a model far too small to score well: Qwen2.5-Coder-0.5B-Instruct wrote 40 answers, 15,518 tokens, in 103 seconds (150 tokens a second). Of 8 programs an arm it solved 4 in TypeScript, 1 in `v0`, 2 with `notes`, 2 in `g1b` and none with the scrambled primer. That shows that the pipe works and says nothing about the languages.
+**No GPU run has been made yet.** What has run is the same package on four CPU cores on 2026-12-24, with a model far too small to score well: Qwen2.5-Coder-0.5B-Instruct wrote 40 answers, 15,518 tokens, in 103 seconds (150 tokens a second). From a fresh clone the whole command took 4 minutes 13 seconds, installs included. Of 8 programs an arm it solved 4 in TypeScript, 1 in `v0`, 2 with `notes`, 1 in `g1b` and none with the scrambled primer. That shows that the pipe works and says nothing about the languages.
 
 ```
 node bench/gpu/run.mjs cpu            # the whole pipe here, a 0.5B model on four easy tasks

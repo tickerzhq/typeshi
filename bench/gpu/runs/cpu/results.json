@@ -35,7 +35,6 @@
      "failures": {
       "no answer": 4
      },
-     "cutOff": 0,
      "tokensOut": 1699
     },
     "v0": {
@@ -51,7 +50,6 @@
       "stopped": 3,
       "no answer": 4
      },
-     "cutOff": 0,
      "tokensOut": 2035
     },
     "notes": {
@@ -64,26 +62,26 @@
       "order": 0
      },
      "failures": {
-      "stopped": 2,
-      "no answer": 4
+      "cut off": 2,
+      "no answer": 3,
+      "stopped": 1
      },
-     "cutOff": 2,
      "tokensOut": 4586
     },
     "g1b": {
-     "solved": 2,
+     "solved": 1,
      "of": 8,
      "perTask": {
-      "podium": 1,
+      "podium": 0,
       "gate": 1,
       "lots": 0,
       "order": 0
      },
      "failures": {
       "stopped": 4,
-      "no answer": 2
+      "no answer": 2,
+      "cut off": 1
      },
-     "cutOff": 1,
      "tokensOut": 2841
     },
     "scrambled": {
@@ -96,16 +94,36 @@
       "order": 0
      },
      "failures": {
-      "no answer": 5,
-      "stopped": 3
+      "no answer": 3,
+      "stopped": 2,
+      "cut off": 3
      },
-     "cutOff": 3,
      "tokensOut": 4357
     }
    },
    "comparisons": [
     {
      "what": "g1b against v0",
+     "difference": 0,
+     "of": 8,
+     "tasksBetter": 0,
+     "tasksWorse": 0,
+     "p": 1,
+     "points": 0,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "g1b against notes",
+     "difference": -1,
+     "of": 8,
+     "tasksBetter": 0,
+     "tasksWorse": 1,
+     "p": 1,
+     "points": -12.5,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "g1b against scrambled",
      "difference": 1,
      "of": 8,
      "tasksBetter": 1,
@@ -115,33 +133,13 @@
      "verdict": "not told apart"
     },
     {
-     "what": "g1b against notes",
-     "difference": 0,
-     "of": 8,
-     "tasksBetter": 1,
-     "tasksWorse": 1,
-     "p": 1,
-     "points": 0,
-     "verdict": "not told apart"
-    },
-    {
-     "what": "g1b against scrambled",
-     "difference": 2,
-     "of": 8,
-     "tasksBetter": 2,
-     "tasksWorse": 0,
-     "p": 0.5,
-     "points": 25,
-     "verdict": "not told apart"
-    },
-    {
      "what": "g1b against ts",
-     "difference": -2,
+     "difference": -3,
      "of": 8,
      "tasksBetter": 0,
      "tasksWorse": 2,
      "p": 0.5,
-     "points": -25,
+     "points": -37.5,
      "verdict": "not told apart"
     },
     {

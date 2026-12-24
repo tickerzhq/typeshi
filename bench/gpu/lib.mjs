@@ -96,7 +96,7 @@ export async function grade(arm, set, learners) {
   return out;
 }
 
-const kind = (why) => (why === "no answer" ? "no answer" : /inputs wrong/.test(why) ? (/stopped/.test(why) ? "stopped" : "wrong value") : why.split(":")[0]);
+const kind = (why) => (why === "no answer" || why === "cut off" ? why : /inputs wrong/.test(why) ? (/stopped/.test(why) ? "stopped" : "wrong value") : why.split(":")[0]);
 /** Grades every saved answer of a run. Only learners that every arm has are counted. */
 export async function results(plan, dir) {
   const out = { run: plan.name, protocol: P.protocol, set: plan.set, arms: plan.arms, models: {} };
@@ -106,10 +106,12 @@ export async function results(plan, dir) {
     if (!seeds.length) continue;
     for (const arm of plan.arms) {
       const answers = seeds.map((s) => ids.map((id) => learners.get(s)[`${arm}/${id}`]));
-      const got = (rows[arm] = await grade(arm, plan.set, answers.map((a) => Object.fromEntries(a.map((r, i) => [ids[i], r.text])))));
+      const got = (rows[arm] = await grade(arm, plan.set, answers.map((a) => Object.fromEntries(a.map((r, i) => [ids[i], r.finish === "length" ? "" : r.text])))));
+      // An answer cut off at max_tokens is not solved, whatever it held by then, and was not given to the grader.
+      answers.forEach((a, n) => a.forEach((r, i) => { if (r.finish === "length") got[n][ids[i]] = { solved: false, tokens: 0, why: "cut off" }; }));
       const all = got.flatMap((r) => Object.values(r)), why = {};
       for (const r of all) if (!r.solved) why[kind(r.why)] = (why[kind(r.why)] ?? 0) + 1;
-      arms[arm] = { solved: all.filter((r) => r.solved).length, of: all.length, perTask: Object.fromEntries(ids.map((id) => [id, got.filter((r) => r[id].solved).length])), failures: why, cutOff: answers.flat().filter((r) => r.finish === "length").length, tokensOut: answers.flat().reduce((n, r) => n + r.tokens_out, 0) };
+      arms[arm] = { solved: all.filter((r) => r.solved).length, of: all.length, perTask: Object.fromEntries(ids.map((id) => [id, got.filter((r) => r[id].solved).length])), failures: why, tokensOut: answers.flat().reduce((n, r) => n + r.tokens_out, 0) };
     }
     const comparisons = (plan.compare ?? []).map(([a, b]) => {
       const c = stats.compare(`${a} against ${b}`, { learners: rows[a] }, { learners: rows[b] }), rate = (x) => arms[x].solved / arms[x].of;
