@@ -36,17 +36,20 @@
 //!
 //! The full grammar is in `docs/rules.md`.
 
+mod blood;
 mod bls;
 mod vintage;
 mod window;
 
+pub use blood::{blood, counter as rows_counter, rows as blood_rows};
 pub(crate) use vintage::dated;
 pub use vintage::{count_copies, Copy, Reading, Vintage, VINTAGE_REQUIRED_FROM};
 pub use window::{Cmp, Filter, MAX_WINDOW};
 
 use crate::diag::Diag;
 use proc_macro2::{Delimiter, Span, TokenStream, TokenTree};
-use std::collections::{BTreeMap, BTreeSet};
+use std::borrow::Cow;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
 
 /// The Tickerz oracle program on Solana (mainnet, devnet and local), which holds one feed per ticker.
@@ -1562,6 +1565,10 @@ const ONE: i128 = 1_000_000_000_000_000_000;
 /// 18th decimal. The same digits give the same integer whatever order the rows come in, so a sum
 /// of them is exact and order free. None when it is no plain number or does not fit in an i128.
 pub fn exact(s: &str) -> Option<i128> {
+    // A short whole number, the most common figure, needs no scaling by digits: 15 digits at 10^18 fit an i128.
+    if (1..=15).contains(&s.len()) && s.bytes().all(|c| c.is_ascii_digit()) {
+        return s.parse::<i128>().ok().map(|n| n * ONE);
+    }
     plain_number(s)?;
     let (neg, rest) = match s.as_bytes().first() {
         Some(b'-') => (true, &s[1..]),
@@ -1674,26 +1681,42 @@ fn count_copy(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap
     struct P {
         by: BTreeMap<String, i128>,
         conflict: bool,
+        /// `count rows`: every row is its own member, so no two can conflict and the rows are summed here
+        /// instead of kept by member. None when the sum overflowed.
+        rows: Option<i128>,
     }
-    let mut periods: BTreeMap<String, P> = BTreeMap::new();
-    for (period, key, value) in rows {
-        let period: String = period.chars().take(10).collect();
-        let Some(day) = days_from_civil(&period) else { continue };
-        if period.as_str() < since {
-            continue;
-        }
-        // A week is keyed by the day it ends on; a row keyed by any other day is not a week of this rule.
-        if let Cadence::Week(end) = r.cadence {
-            if (day + 4).rem_euclid(7) != end as i64 {
+    // Each period once, in the order the file first has it. Files mostly come in date order, so a row is looked for in
+    // the period of the row before it, and only then by name.
+    let mut periods: Vec<(&str, P)> = vec![];
+    let mut index: HashMap<&str, usize> = HashMap::new();
+    let mut last = 0;
+    for (period, key, value) in &rows {
+        let period = match period.char_indices().nth(10) {
+            Some((at, _)) => &period[..at],
+            None => period,
+        };
+        // A period already kept passed these checks when its first row came in.
+        let known = match periods.get(last) {
+            Some((p, _)) if *p == period => Some(last),
+            _ => index.get(period).copied(),
+        };
+        if known.is_none() {
+            let Some(day) = days_from_civil(period) else { continue };
+            if period < since {
+                continue;
+            }
+            // A week is keyed by the day it ends on; a row keyed by any other day is not a week of this rule.
+            if let Cadence::Week(end) = r.cadence {
+                if (day + 4).rem_euclid(7) != end as i64 {
+                    continue;
+                }
+            }
+            // A month is keyed by its first day; a row keyed by any other day is not a month of this rule.
+            if matches!(r.cadence, Cadence::Month) && &period[8..10] != "01" {
                 continue;
             }
         }
-        // A month is keyed by its first day; a row keyed by any other day is not a month of this rule.
-        if matches!(r.cadence, Cadence::Month) && &period[8..10] != "01" {
-            continue;
-        }
-        let key = key.to_uppercase();
-        let Some(v) = exact(&value) else {
+        let Some(v) = exact(value) else {
             continue;
         };
         if key.is_empty() {
@@ -1705,10 +1728,22 @@ fn count_copy(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap
             Some(_) => 0,
             None => v,
         };
-        let p = periods.entry(period).or_insert(P {
-            by: BTreeMap::new(),
-            conflict: false,
+        last = known.unwrap_or_else(|| {
+            let p = P {
+                by: BTreeMap::new(),
+                conflict: false,
+                rows: Some(0),
+            };
+            periods.push((period, p));
+            index.insert(period, periods.len() - 1);
+            periods.len() - 1
         });
+        let p = &mut periods[last].1;
+        if r.count_rows {
+            p.rows = p.rows.and_then(|t| t.checked_add(v));
+            continue;
+        }
+        let key = key.to_uppercase();
         match p.by.get(&key) {
             None => {
                 p.by.insert(key, v);
@@ -1722,16 +1757,20 @@ fn count_copy(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap
     let q = 10i128.pow(EXACT_DIGITS - r.decimals as u32);
     for (period, p) in periods {
         // A sum waits for every member; a count of rows waits only for the period to be over.
-        if p.conflict || (!r.count_rows && p.by.len() != r.all_in as usize) || !is_over(r, &period, today) {
+        if p.conflict || (!r.count_rows && p.by.len() != r.all_in as usize) || !is_over(r, period, today) {
             continue;
         }
-        let Some(total) = p.by.values().try_fold(0i128, |a, v| a.checked_add(*v)) else {
+        let total = match r.count_rows {
+            true => p.rows,
+            false => p.by.values().try_fold(0i128, |a, v| a.checked_add(*v)),
+        };
+        let Some(total) = total else {
             continue;
         };
         let Ok(scaled) = i64::try_from((total + q / 2).div_euclid(q)) else {
             continue;
         };
-        out.insert(period, scaled);
+        out.insert(period.to_string(), scaled);
     }
     if let Some(n) = r.window {
         out = window::trailing(r, &out, n, since);
@@ -1774,8 +1813,8 @@ pub(crate) fn newest_closed(r: &Rule, text: &str, today: &str) -> Result<Option<
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let rows: Vec<String> = match r.bls {
         Some(spec) => spec.months(text)?.into_iter().map(|m| m.0).collect(),
-        None if r.json => json_rows(r, text)?.into_iter().map(|x| x.0).collect(),
-        None => csv_rows(r, text)?.into_iter().map(|x| x.0).collect(),
+        None if r.json => json_rows(r, text)?.into_iter().map(|x| x.0.into_owned()).collect(),
+        None => csv_rows(r, text)?.into_iter().map(|x| x.0.into_owned()).collect(),
     };
     let closed: BTreeSet<String> = rows
         .into_iter()
@@ -1850,8 +1889,12 @@ pub fn member_rows(r: &Rule, text: &str, since: &str) -> Result<Vec<(String, Str
         .collect())
 }
 
+/// One row's period, member and value as text, borrowed from the file where it can be. Every row of a `count rows`
+/// rule is a member of its own, so its member is only ever `#`.
+type TextRow<'a> = (Cow<'a, str>, Cow<'a, str>, Cow<'a, str>);
+
 /// The rows of a CSV file as (period, member, value) text, columns found by header name.
-fn csv_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, String> {
+fn csv_rows<'a>(r: &Rule, text: &'a str) -> Result<Vec<TextRow<'a>>, String> {
     let mut lines = text.lines();
     let header = lines.next().unwrap_or("");
     if let Some(limit) = r.row_limit.map(|limit| limit as usize) {
@@ -1881,15 +1924,14 @@ fn csv_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, Strin
         // Every row counts once: a member of its own and a figure of one.
         return Ok(lines
             .filter(|l| !l.is_empty())
-            .enumerate()
-            .map(|(n, l)| {
+            .map(|l| {
                 let f = csv_fields(l);
                 (
-                    f.get(i_period).cloned().unwrap_or_default(),
-                    format!("#{n}"),
+                    Cow::Owned(f.get(i_period).cloned().unwrap_or_default()),
+                    Cow::Borrowed("#"),
                     match i_value {
-                        Some(i) => f.get(i).cloned().unwrap_or_default(),
-                        None => "1".to_string(),
+                        Some(i) => Cow::Owned(f.get(i).cloned().unwrap_or_default()),
+                        None => Cow::Borrowed("1"),
                     },
                 )
             })
@@ -1907,7 +1949,7 @@ fn csv_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, Strin
             continue;
         }
         let f = csv_fields(line);
-        let at = |i: usize| f.get(i).cloned().unwrap_or_default();
+        let at = |i: usize| Cow::Owned(f.get(i).cloned().unwrap_or_default());
         out.push((at(i_period), at(i_row), at(i_value)));
     }
     Ok(out)
@@ -1919,7 +1961,7 @@ fn csv_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, Strin
 /// holds exactly. Anything else makes that row unreadable and it is skipped, as a CSV cell that is not
 /// a number is. A document that is not JSON, has no array there, or whose rows never carry the three
 /// fields is a source that changed shape: nothing is counted.
-fn json_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, String> {
+fn json_rows<'a>(r: &Rule, text: &'a str) -> Result<Vec<TextRow<'a>>, String> {
     let shape = |why: &str| format!("the document {why}: the source changed its shape, so nothing is counted");
     let doc = Doc::parse(text).map_err(|e| shape(&format!("is not JSON ({e})")))?;
     let mut node = &doc;
@@ -1950,11 +1992,11 @@ fn json_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, Stri
                     Some(v) => v.as_figure().unwrap_or_default(),
                     None => continue,
                 },
-                None => "1".to_string(),
+                None => Cow::Borrowed("1"),
             };
             carried = true;
             if let Doc::Str(p) = p {
-                out.push((p.clone(), format!("#{}", out.len()), figure));
+                out.push((p.clone(), Cow::Borrowed("#"), figure));
             }
             continue;
         }
@@ -1986,21 +2028,22 @@ const SAFE_INT: f64 = 9_007_199_254_740_991.0;
 
 /// A parsed JSON document. Numbers keep their text: the counters read them as text too.
 #[derive(Debug)]
-enum Doc {
+enum Doc<'a> {
     Null,
     Bool,
-    Num(String),
-    Str(String),
-    Arr(Vec<Doc>),
-    Obj(Vec<(String, Doc)>),
+    Num(Cow<'a, str>),
+    Str(Cow<'a, str>),
+    Arr(Vec<Doc<'a>>),
+    Obj(Vec<(Cow<'a, str>, Doc<'a>)>),
 }
 
-impl Doc {
+impl<'a> Doc<'a> {
     /// RFC 8259, strictly: what `JSON.parse` accepts, so the Rust counter and the TypeScript one
     /// read the same documents. A key repeated in an object keeps its last value, as `JSON.parse`
     /// does. Nesting deeper than 1000 is refused.
-    fn parse(text: &str) -> Result<Doc, String> {
+    fn parse(text: &'a str) -> Result<Doc<'a>, String> {
         let mut p = Parser {
+            text,
             b: text.as_bytes(),
             i: 0,
         };
@@ -2014,7 +2057,7 @@ impl Doc {
     }
 
     /// A member of a period: a string, or a whole number written out.
-    fn as_member(&self) -> Option<String> {
+    fn as_member(&self) -> Option<Cow<'a, str>> {
         match self {
             Doc::Str(s) => Some(s.clone()),
             Doc::Num(_) => self.as_figure(),
@@ -2024,12 +2067,18 @@ impl Doc {
 
     /// A figure the counter can sum: a string (checked later, as a CSV cell is), or a number that
     /// is a whole number a double holds exactly, written without a fraction or exponent.
-    fn as_figure(&self) -> Option<String> {
+    fn as_figure(&self) -> Option<Cow<'a, str>> {
         match self {
             Doc::Str(s) => Some(s.clone()),
+            // Up to 15 digits with no leading zero is a safe whole number already written out.
+            Doc::Num(t)
+                if t.len() <= 15 && t.bytes().all(|c| c.is_ascii_digit()) && (t.len() == 1 || !t.starts_with('0')) =>
+            {
+                Some(t.clone())
+            }
             Doc::Num(t) => {
                 let v: f64 = t.parse().ok()?;
-                (v.is_finite() && v.fract() == 0.0 && v.abs() <= SAFE_INT).then(|| (v as i64).to_string())
+                (v.is_finite() && v.fract() == 0.0 && v.abs() <= SAFE_INT).then(|| Cow::Owned((v as i64).to_string()))
             }
             _ => None,
         }
@@ -2037,18 +2086,19 @@ impl Doc {
 }
 
 struct Parser<'a> {
+    text: &'a str,
     b: &'a [u8],
     i: usize,
 }
 
-impl Parser<'_> {
+impl<'a> Parser<'a> {
     fn ws(&mut self) {
         while matches!(self.b.get(self.i), Some(b' ' | b'\t' | b'\n' | b'\r')) {
             self.i += 1;
         }
     }
 
-    fn eat(&mut self, lit: &str, d: Doc) -> Result<Doc, String> {
+    fn eat(&mut self, lit: &str, d: Doc<'a>) -> Result<Doc<'a>, String> {
         if self.b[self.i..].starts_with(lit.as_bytes()) {
             self.i += lit.len();
             Ok(d)
@@ -2057,7 +2107,7 @@ impl Parser<'_> {
         }
     }
 
-    fn value(&mut self, depth: usize) -> Result<Doc, String> {
+    fn value(&mut self, depth: usize) -> Result<Doc<'a>, String> {
         if depth > 1000 {
             return Err("nested too deep".into());
         }
@@ -2125,7 +2175,7 @@ impl Parser<'_> {
         }
     }
 
-    fn number(&mut self) -> Result<Doc, String> {
+    fn number(&mut self) -> Result<Doc<'a>, String> {
         let start = self.i;
         let digits = |p: &mut Self| {
             let s = p.i;
@@ -2159,7 +2209,7 @@ impl Parser<'_> {
                 return Err(format!("bad number at byte {start}"));
             }
         }
-        Ok(Doc::Num(String::from_utf8_lossy(&self.b[start..self.i]).into_owned()))
+        Ok(Doc::Num(Cow::Borrowed(&self.text[start..self.i])))
     }
 
     fn hex4(&mut self) -> Result<u32, String> {
@@ -2173,7 +2223,7 @@ impl Parser<'_> {
         u32::from_str_radix(h, 16).map_err(|e| e.to_string())
     }
 
-    fn string(&mut self) -> Result<String, String> {
+    fn string(&mut self) -> Result<Cow<'a, str>, String> {
         self.i += 1;
         let mut out = String::new();
         loop {
@@ -2185,11 +2235,16 @@ impl Parser<'_> {
                 self.i += 1;
             }
             // The input is a &str, and the run stops only at ASCII bytes, so it is whole characters.
-            out.push_str(&String::from_utf8_lossy(&self.b[start..self.i]));
+            let run: &'a str = &self.text[start..self.i];
+            if out.is_empty() && self.b.get(self.i) == Some(&b'"') {
+                self.i += 1;
+                return Ok(Cow::Borrowed(run));
+            }
+            out.push_str(run);
             match self.b.get(self.i) {
                 Some(b'"') => {
                     self.i += 1;
-                    return Ok(out);
+                    return Ok(Cow::Owned(out));
                 }
                 Some(b'\\') => {
                     self.i += 1;

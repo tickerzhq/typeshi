@@ -1,0 +1,7 @@
+// A window that includes both ends, [d - n, d]. Its proof claims the window still holds n days; it holds n + 1,
+// so Lean refuses the proof and the proposal is rejected. Kept as a record of why `over N days` is half-open.
+proposal 0002 closed_window {
+    adds keyword "count rows where LABEL OP C within N days";
+    by "an agent session on 2026-12-24, proposed to test the loop's rejection";
+    proof "proposals/0002-closed-window/ClosedWindow.lean.txt" proves ClosedWindow.closed_length;
+}

@@ -70,6 +70,14 @@ jobs:
       - run: |
           LEAN="$RUNNER_TEMP/lean-4.36.0-linux/bin/lean" ./scripts/lean-check.sh
           git diff --exit-code replays/checks.json
+      # The intent loop: $HOURS70's receipt is what its proof agent finds today, the wrong intent is
+      # refuted, and every proposal in proposals/ledger.json still passes or fails the gates it did (time aside).
+      - run: |
+          export LEAN="$RUNNER_TEMP/lean-4.36.0-linux/bin/lean" TYPESHI_LEAN="$RUNNER_TEMP/lean-4.36.0-linux/bin/lean"
+          cargo build --locked --release
+          ./target/release/typeshi intent rules/hours70.intent --locked
+          cargo test --locked --test intent
+          ./target/release/typeshi evolve proposals --locked
 
   msrv:
     name: msrv (1.85)

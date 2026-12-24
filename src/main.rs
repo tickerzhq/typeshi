@@ -35,6 +35,8 @@ usage:
   typeshi count <file> <data> count a CSV or JSON source file under a no_cap rule: one line per closed period
   typeshi prove <file> <data> --day <YYYY-MM-DD>  a Linux program for one day of the rule, its Lean theorem,
                            and the count it prints for the data (research demo, needs lean/proven built)
+  typeshi intent <file>    prove a rule meets its stated intent (a .intent file) in Lean, and print its receipt
+  typeshi evolve [dir]     run each language proposal through its proof, differential and benchmark gates
   typeshi verify <replay>  check a sealed Lean replay's sha256 and ML-DSA-65 signature
   typeshi fud [dir]        a roast of your code (also: typeshi --fud)
   typeshi wen moon         answers the question
@@ -66,6 +68,10 @@ prove flags:
   --at-least <N>           ask whether the count reaches N: the program prints 1 or 0
   --out <dir>              where the program and its certificate go (default: proven-<day>)
 
+intent and evolve flags:
+  --write                  write the Lean file and receipt (intent) or the ledger (evolve) instead of printing
+  --locked                 fail if the committed receipt or ledger differs from this run
+
 verify flags:
   --key <sha256>           the public key a signature must be by (default: the Tickerz company key)
 
@@ -91,6 +97,7 @@ struct Flags {
     arch: Option<String>,
     json: bool,
     locked: bool,
+    write: bool,
     to: Option<String>,
     emit: Option<String>,
     since: Option<String>,
@@ -155,6 +162,7 @@ fn run() -> i32 {
         arch: None,
         json: false,
         locked: false,
+        write: false,
         to: None,
         emit: None,
         since: None,
@@ -203,6 +211,7 @@ fn run() -> i32 {
                 }
             },
             "--locked" => flags.locked = true,
+            "--write" => flags.write = true,
             "--key" => match args.next() {
                 Some(k) if k.len() == 64 && k.bytes().all(|b| b.is_ascii_hexdigit()) => flags.key = Some(k),
                 _ => {
@@ -214,14 +223,24 @@ fn run() -> i32 {
                 Some(t)
                     if matches!(
                         t.as_str(),
-                        "text" | "json" | "hash" | "bindings" | "code-hash" | "ts" | "anchor" | "manifest" | "lean"
+                        "text"
+                            | "json"
+                            | "hash"
+                            | "bindings"
+                            | "code-hash"
+                            | "ts"
+                            | "anchor"
+                            | "manifest"
+                            | "lean"
+                            | "blood"
+                            | "rows"
                     ) =>
                 {
                     flags.emit = Some(t)
                 }
                 _ => {
                     eprintln!(
-                        "error: --emit takes text, json, hash, bindings, code-hash, ts, anchor, manifest or lean"
+                        "error: --emit takes text, json, hash, bindings, code-hash, ts, anchor, manifest, blood, rows or lean"
                     );
                     return NGMI;
                 }
@@ -365,6 +384,14 @@ fn run() -> i32 {
                 NGMI
             }
         },
+        "intent" => match pos.get(1) {
+            Some(f) => cmd_intent(f, &flags),
+            None => {
+                eprintln!("error: intent for what, ser? `typeshi intent rules/hours70.intent`");
+                NGMI
+            }
+        },
+        "evolve" => cmd_evolve(pos.get(1).map(String::as_str).unwrap_or("proposals"), &flags),
         "verify" => match pos.get(1) {
             Some(f) => cmd_verify(Path::new(f), &flags),
             None => {
@@ -1176,6 +1203,13 @@ fn cmd_rule(file: &Path, flags: &Flags) -> i32 {
         "bindings" => println!("{}", r.bindings_json()),
         "code-hash" => println!("{}", r.code_hash()),
         "ts" => print!("{}", typeshi::rule::typescript(&r, &from)),
+        "blood" => match typeshi::rule::blood(&r, &from) {
+            Ok(b) => print!("{b}"),
+            Err(e) => {
+                eprintln!("error: {e}");
+                return NGMI;
+            }
+        },
         "anchor" | "manifest" => {
             if !typeshi::rule::settleable(&r) {
                 eprintln!("error: settlement requires `rights clean`, `grade reference` and a `vintage` that becomes final (`first_published` or `as_of`) in {from}");
@@ -1392,6 +1426,18 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
         return print_sealed(typeshi::proof::replay(&r, &bytes, since, &today).map(|replay| replay.proof));
     }
     let text = String::from_utf8_lossy(&bytes);
+    if flags.emit.as_deref() == Some("rows") {
+        return match typeshi::rule::blood_rows(&r, &text) {
+            Ok(rows) => {
+                print!("{rows}");
+                WAGMI
+            }
+            Err(e) => {
+                eprintln!("error: {e}");
+                NGMI
+            }
+        };
+    }
     match typeshi::rule::count(&r, &text, since, &today) {
         Ok(periods) => {
             for (p, v) in &periods {
@@ -1599,5 +1645,97 @@ fn cmd_dialect(file: Option<&String>, what: &str, rewrite: fn(&str) -> Result<St
             eprintln!("error: {e}");
             NGMI
         }
+    }
+}
+
+fn lean_bin() -> String {
+    std::env::var("LEAN")
+        .or_else(|_| std::env::var("TYPESHI_LEAN"))
+        .unwrap_or_else(|_| "lean".into())
+}
+
+/// `typeshi intent rules/x.intent`: prove the rule meets its intent and print the receipt; `--write` keeps
+/// `rules/x/Intent.lean` and `rules/x/receipt.json`, `--locked` fails when they differ from this run.
+fn cmd_intent(path: &str, flags: &Flags) -> i32 {
+    let out = match typeshi::intent::run(Path::new("."), path, &lean_bin()) {
+        Ok(o) => o,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return NGMI;
+        }
+    };
+    for v in &out.verdicts {
+        eprintln!("{:<10} {}  ({}: {})", v.status, v.claim, v.theorem, v.by);
+    }
+    let dir = typeshi::intent::out_dir(path);
+    let (lean, receipt) = (dir.join("Intent.lean"), dir.join("receipt.json"));
+    if flags.locked {
+        let same = std::fs::read_to_string(&lean).ok().as_deref() == Some(out.lean.as_str())
+            && std::fs::read_to_string(&receipt).ok().as_deref() == Some(out.receipt.as_str());
+        if !same {
+            eprintln!(
+                "error: {} or {} is stale: run `typeshi intent {path} --write`",
+                lean.display(),
+                receipt.display()
+            );
+            return NGMI;
+        }
+    } else if flags.write {
+        if let Err(e) = std::fs::create_dir_all(&dir)
+            .and_then(|_| std::fs::write(&lean, &out.lean))
+            .and_then(|_| std::fs::write(&receipt, &out.receipt))
+        {
+            eprintln!("error: {e}");
+            return NGMI;
+        }
+        eprintln!("wrote {} and {}", lean.display(), receipt.display());
+    } else {
+        print!("{}", out.receipt);
+    }
+    if out.meets() {
+        WAGMI
+    } else {
+        NGMI
+    }
+}
+
+/// `typeshi evolve proposals`: every proposal through its gates. `--write` keeps proposals/ledger.json,
+/// `--locked` fails when a verdict differs from the committed ledger.
+fn cmd_evolve(dir: &str, flags: &Flags) -> i32 {
+    let ledger = match typeshi::evolve::run(Path::new("."), dir, &lean_bin()) {
+        Ok(l) => l,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return NGMI;
+        }
+    };
+    for e in &ledger.entries {
+        eprintln!("{:<9} {}  {}", e.status, e.id, e.reason);
+    }
+    let file = Path::new(dir).join("ledger.json");
+    if flags.locked {
+        let old = std::fs::read_to_string(&file).unwrap_or_default();
+        match typeshi::evolve::same_verdicts(&old, &ledger) {
+            Ok(notes) => notes.iter().for_each(|n| eprintln!("note: {n}")),
+            Err(e) => {
+                eprintln!("error: {e}: run `typeshi evolve {dir} --write`");
+                return NGMI;
+            }
+        }
+        WAGMI
+    } else if flags.write {
+        match std::fs::write(&file, ledger.json()) {
+            Ok(()) => {
+                eprintln!("wrote {}", file.display());
+                WAGMI
+            }
+            Err(e) => {
+                eprintln!("error: {e}");
+                NGMI
+            }
+        }
+    } else {
+        print!("{}", ledger.json());
+        WAGMI
     }
 }

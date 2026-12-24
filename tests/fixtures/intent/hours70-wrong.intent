@@ -1,0 +1,8 @@
+// Three claims $HOURS70 does not meet: the intent says more than 70 where the rule says at least 70, a bound
+// below 24 a day over 7 days, and a 6 day window. typeshi refutes each with a case Lean checks.
+intent HOURS70 for "rules/hours70.shi" {
+    counts rows where "unusual trading score" > 70 over 7 days;
+    at most 100 with at most 24 rows a day;
+    counts rows where "unusual trading score" >= 70 over 6 days;
+    a higher bar never counts more;
+}

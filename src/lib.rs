@@ -29,7 +29,9 @@
 pub mod banter;
 pub mod diag;
 pub mod dialect;
+pub mod evolve;
 pub mod guard;
+pub mod intent;
 pub mod policy;
 pub mod proof;
 pub mod prove;
