@@ -229,6 +229,7 @@ fn the_checks_refuse_what_the_code_could_not_do_honestly() {
     assert!(errors(&ok.replace("at least 70", "at least 80")).contains("never says 70"));
     assert!(errors(&ok.replace("at least 70", "at least 170")).contains("never says 70"));
     assert!(errors(&ok.replace("in the 7 days", "in the week")).contains("never says 7 days"));
+    assert!(errors(&ok.replace("in the 7 days", "in the 17 days")).contains("never says 7 days"));
     // Not with a vintage yet: a vintage picks one copy per period, and a window reads several periods.
     let dated = ok
         .replace("    no rounding;", "    vintage first_published;\n    no rounding;")
@@ -450,4 +451,22 @@ fn serde_pairs(s: &str) -> Vec<(String, f64)> {
             (k.trim_matches('"').to_string(), v.parse().unwrap())
         })
         .collect()
+}
+
+#[test]
+fn a_long_history_counts_in_one_pass_and_the_same_in_both_counters() {
+    // 20,000 days, one row each: the TypeScript window slides, so this is linear (it was quadratic, about 2.8 s for
+    // 10,000 days, before the Codex review on #124).
+    let r = rule::from_source(&synth(">=", "70", Some(30))).unwrap().remove(0);
+    let start = rule::days_from_civil("1970-01-01").unwrap();
+    let mut csv = String::from("day,score\n");
+    for i in 0..20_000i64 {
+        csv.push_str(&format!("{},{}\n", rule::civil_from_days(start + i), (i * 37) % 101));
+    }
+    let rust = rule::count(&r, &csv, "0000-00-00", "2030-01-01").unwrap();
+    assert_eq!(rust.len(), 20_000 - 29);
+    let t = std::time::Instant::now();
+    let ts = ts_run(&r, &csv, "0000-00-00", "2030-01-01").unwrap();
+    assert_eq!(ts, rust.iter().map(|(k, v)| (k.clone(), *v as f64)).collect::<Vec<_>>());
+    eprintln!("TypeScript counter on 20,000 days: {:?}", t.elapsed());
 }

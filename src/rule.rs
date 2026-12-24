@@ -876,7 +876,8 @@ fn drift_checks(r: &Rule, spans: &BTreeMap<&'static str, Span>, kw: Span) -> Vec
     }
     if let Some(n) = r.window {
         let span = window::window_words(r, n);
-        if !lower.contains(&span) {
+        // `7 days` must be a number of its own: "17 days" names another window.
+        if !says_number(&lower, &span) {
             d.push(drift(
                 counts_span,
                 1,
@@ -2807,15 +2808,17 @@ function shiftBack(period: string, back: number): string {
             "  for (let i = 0; i < STILL_FILLING; i++) {",
             r#"  // A period whose window starts before the first period read (and never before `since`) is left out: part of its
   // window was never read.
+  // Periods are sorted, so the window slides: one pass, each period added once and dropped once.
   const counted = [...out];
   out.clear();
   const floor = counted.length > 0 && counted[0][0] > since ? counted[0][0] : since;
-  for (const [period] of counted) {
+  let total = 0;
+  let lo = 0;
+  for (const [period, v] of counted) {
+    total += v;
     const first = shiftBack(period, WINDOW - 1);
-    if (first < floor) continue;
-    let total = 0;
-    for (const [k, v] of counted) if (k >= first && k <= period) total += v;
-    out.set(period, total);
+    while (counted[lo][0] < first) total -= counted[lo++][1];
+    if (first >= floor) out.set(period, total);
   }
   for (let i = 0; i < STILL_FILLING; i++) {"#,
         );

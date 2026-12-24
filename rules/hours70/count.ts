@@ -187,15 +187,17 @@ export function count(text: string, opts: { since?: string; today?: string } = {
   }
   // A period whose window starts before the first period read (and never before `since`) is left out: part of its
   // window was never read.
+  // Periods are sorted, so the window slides: one pass, each period added once and dropped once.
   const counted = [...out];
   out.clear();
   const floor = counted.length > 0 && counted[0][0] > since ? counted[0][0] : since;
-  for (const [period] of counted) {
+  let total = 0;
+  let lo = 0;
+  for (const [period, v] of counted) {
+    total += v;
     const first = shiftBack(period, WINDOW - 1);
-    if (first < floor) continue;
-    let total = 0;
-    for (const [k, v] of counted) if (k >= first && k <= period) total += v;
-    out.set(period, total);
+    while (counted[lo][0] < first) total -= counted[lo++][1];
+    if (first >= floor) out.set(period, total);
   }
   for (let i = 0; i < STILL_FILLING; i++) {
     const last = [...out.keys()].pop();
