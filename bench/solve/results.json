@@ -1,7 +1,7 @@
 {
  "results": "typeshi-solve/1",
  "note": "Written by `node bench/solve/run.mjs regrade --write` from the raw answers in runs/.",
- "calls": 9,
+ "calls": 11,
  "hard": [
   {
    "learner": "hard-1",
@@ -269,6 +269,16 @@
    }
   ]
  },
- "proposals": {},
+ "proposals": {
+  "g1a": {
+   "name": "Noteline",
+   "change": "The core keeps its shape (`fn`, `let`, `if`, `for x in`, braces), but three things change. (1) A program is laid out as `#` note lines first and code second: the writer restates each rule, lists the state and what may change it, and walks one example before the first `fn`. (2) Everything that used to be hand-written is built in: sort by key, split, join, slice, find, count, min, max, group, copy, character tests, calendar dates, clock times, and small functions `x => ...`. (3) The model of names and missing things is new. A variable belongs to its whole function, so an inner `let` cannot hide it. Reading a place that does not exist gives null, null is the empty start for `+`, and writing or pushing into a missing map entry creates it. Unpacking, `+=`, `?:`, `??`, `in`, chained comparisons, slices, `x.name`, `x.f(y)`, list keys and optional semicolons are added.",
+   "source": "43e6e751308eddb9d3d435b1fc8e154334227602ad00c47c714f6297a59df7c6",
+   "gate": "passed",
+   "theorem": null,
+   "primerTokens": 2525,
+   "taught": "thrown out: over the cap of 2500"
+  }
+ },
  "arms": {}
 }

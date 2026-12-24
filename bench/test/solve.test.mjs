@@ -17,7 +17,7 @@ test("the two examples of a task do not show a hidden edge case's answer as some
   for (const t of Object.values(SETS).flat()) for (const [i, o] of examples(t)) assert.ok(same(t.solve(structuredClone(i)), o));
 });
 test("the starting core and TypeScript run their three lessons right", () => {
-  assert.deepEqual(gate(versionOf("v0")), []);
+  for (const v of ["v0", "notes"]) assert.deepEqual(gate(versionOf(v)), []);
   for (const r of Object.values(grade(SETS.lessons, versionOf("ts").lessons, null))) assert.ok(r.solved);
 });
 test("the core: state, floor division, records, early return and errors", () => {

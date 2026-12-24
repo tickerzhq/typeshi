@@ -15,7 +15,7 @@ export function compare(what, a, b) {
 }
 /** The comparisons fixed in protocol.json. The first is the primary one, the rest are for reading. */
 export function summary(arms, gens, P) {
-  const last = gens.at(-1), pairs = [[last, "v0"], ...gens.slice(0, -1).map((g) => [g, "v0"]), ...gens.slice(1).map((g, i) => [g, gens[i]]), [last, "scrambled"], [last, "ts"], ["v0", "ts"]];
+  const last = gens.at(-1), pairs = [[last, "v0"], ...gens.slice(0, -1).map((g) => [g, "v0"]), ...gens.slice(1).map((g, i) => [g, gens[i]]), [last, "scrambled"], [last, "ts"], ["v0", "ts"], ["notes", "v0"], [last, "notes"]];
   return pairs.filter(([a, b]) => arms[a] && arms[b] && arms[a].learners.length === P.learners && arms[b].learners.length === P.learners).map(([a, b], i) => ({ primary: i === 0 && a === last && b === "v0", ...compare(`${a} against ${b}`, arms[a], arms[b]) }));
 }
 /** Power by simulation: tasks differ in difficulty (logit spread `spread`), and the better arm shifts every task's log odds by one amount. */

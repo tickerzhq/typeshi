@@ -54,7 +54,7 @@ export function parseProposal(raw) {
   return { name: f("NAME"), change: f("CHANGE"), why: f("WHY"), notes: f("NOTES"), theorem: f("THEOREM"), source: (b("js") ?? b("javascript") ?? "") + "\n", lean: b("lean"), lessons: blocks(raw) };
 }
 const V0 = { source: read("core.js"), notes: "", lessons: blocks(read("lessons.core.md")) };
-export const versionOf = (v) => (v === "ts" ? { source: null, notes: "", lessons: blocks(read("lessons.ts.md")) } : v === "v0" ? V0 : parseProposal(read(`runs/${v}/proposal.raw.md`)));
+export const versionOf = (v) => (v === "ts" ? { source: null, notes: "", lessons: blocks(read("lessons.ts.md")) } : v === "v0" ? V0 : v === "notes" ? { ...V0, lessons: blocks(read("lessons.notes.md")) } : parseProposal(read(`runs/${v}/proposal.raw.md`)));
 /** A version is taught only if its interpreter loads, refuses what is not a program, and runs its own three lessons right on every hidden input. */
 export function gate(v) {
   const why = [];
@@ -66,7 +66,7 @@ export function gate(v) {
   return why;
 }
 const lessonText = (programs) => LESSONS.map((t) => `## ${t.id}\n${t.text}\n${fence}\n${programs[t.id].trim()}\n${fence}`).join("\n\n");
-const lang = (v) => (v === "ts" ? read("typescript.md").trim() : read(`runs/${v}/primer.raw.md`).trim());
+const lang = (v) => (v === "ts" ? read("typescript.md").trim() : v === "notes" ? `${lang("v0")}\n\n${read("notes.md").trim()}` : read(`runs/${v}/primer.raw.md`).trim());
 /** The control: every piece of code in the primer and the lessons keeps its words and its length, but the words change places. */
 export function scramble(text) {
   const d = dice(rng(4242)), inFence = [], inline = [], F = /^```[^\n]*\n([\s\S]*?)\n```/gm, I = /`([^`\n]+)`/g;
@@ -126,7 +126,7 @@ function proposePrompt(run) {
   const past = attempts().filter((d) => d !== run), parent = held().filter((d) => d !== run).at(-1) ?? "v0", v = versionOf(parent), rows = pilotRows(parent);
   const lines = SETS.pilot.map((t) => `- ${t.id} (${t.kind}): ${rows.map((r) => (r.rows[t.id].solved ? "solved" : `failed, ${r.rows[t.id].why}`)).join("; ")}`);
   const failed = SETS.pilot.filter((t) => !rows.at(-1).rows[t.id].solved && rows.at(-1).answer[t.id]).slice(0, P.failuresShown);
-  const history = past.map((d) => { const p = versionOf(d), g = gate(p); return `### ${p.name}\n${p.change}\n${g.length ? `Refused at the gate:\n${g.map((x) => `- ${x}`).join("\n")}\nIts whole answer:\n${read(`runs/${d}/proposal.raw.md`)}` : `Passed the gate. Its learner solved ${pilotRows(d).map((r) => Object.values(r.rows).filter((x) => x.solved).length).join(", ")} of ${SETS.pilot.length} practice tasks.`}`; });
+  const history = past.map((d) => { const p = versionOf(d), g = gate(p), over = has(`runs/${d}/primer.raw.md`) && !held().includes(d); return `### ${p.name}\n${p.change}\n${g.length ? `Refused at the gate:\n${g.map((x) => `- ${x}`).join("\n")}\nIts whole answer:\n${read(`runs/${d}/proposal.raw.md`)}` : over ? `Passed the gate, then thrown out before any learner saw it: the primer that taught it took ${tokens(lang(d))} tokens, over the ${P.primerTokenCap} allowed. There was too much in it to teach. Its whole answer:\n${read(`runs/${d}/proposal.raw.md`)}` : `Passed the gate. Its learner solved ${pilotRows(d).map((r) => Object.values(r.rows).filter((x) => x.solved).length).join(", ")} of ${SETS.pilot.length} practice tasks.`}`; });
   return `Redesign this programming language so that a model which learns it solves MORE PROBLEMS CORRECTLY. Only models write and read it, so it does not have to look like any language you know, and it does not have to be short. You may change anything: the meaning of what is there, new constructs, new built-ins, what is an error and what is repaired, how a program is laid out, the whole model of computation. A new spelling alone will not help.
 
 # What wins
@@ -209,14 +209,14 @@ function lean() {
   }
   return o;
 }
-const armsOf = () => ["ts", "v0", ...held(), "scrambled"];
+const armsOf = () => ["ts", "v0", ...(has("notes.md") ? ["notes"] : []), ...held(), "scrambled"];
 
 /** Everything the raw files say. No model is asked. */
 export function build() {
   const out = { results: P.protocol, note: "Written by `node bench/solve/run.mjs regrade --write` from the raw answers in runs/.", calls: calls(), hard: [], pilot: {}, proposals: {}, arms: {} };
   for (const r of pilotRows("v0", "hard")) { const m = JSON.parse(read(`runs/v0/${r.file.replace(".raw.md", ".meta.json")}`)); out.hard.push({ learner: r.file.split(".")[0], model: m.model, thinking: m.thinking ?? "off", solved: Object.values(r.rows).filter((x) => x.solved).length, of: SETS.hard.length, rows: r.rows }); }
   for (const v of ["ts", "v0", ...held()]) for (const [i, r] of pilotRows(v).entries()) (out.pilot[v] ??= []).push({ learner: i + 1, solved: Object.values(r.rows).filter((x) => x.solved).length, of: SETS.pilot.length, rows: r.rows });
-  for (const d of attempts()) { const p = versionOf(d), g = gate(p); out.proposals[d] = { name: p.name, change: p.change, source: sha(p.source), gate: g.length ? g : "passed", theorem: p.lean ? p.theorem : null, ...(has(`runs/${d}/primer.raw.md`) ? { primerTokens: tokens(lang(d)) } : {}) }; }
+  for (const d of attempts()) { const p = versionOf(d), g = gate(p); out.proposals[d] = { name: p.name, change: p.change, source: sha(p.source), gate: g.length ? g : "passed", theorem: p.lean ? p.theorem : null, ...(has(`runs/${d}/primer.raw.md`) ? { primerTokens: tokens(lang(d)), taught: held().includes(d) ? "within the cap" : `thrown out: over the cap of ${P.primerTokenCap}` } : {}) }; }
   for (const arm of armsOf()) {
     const files = list(`runs/${arm}`).filter((f) => /^held-\d\.raw\.md$/.test(f)); if (!files.length) continue;
     const source = versionOf(arm === "scrambled" ? held().at(-1) : arm).source;
@@ -230,12 +230,12 @@ export function build() {
 function table(o) {
   for (const h of o.hard) console.log(`first pilot set, ${h.model}, thinking ${h.thinking}: ${h.solved}/${h.of}`);
   for (const [v, rs] of Object.entries(o.pilot)) console.log(`pilot ${v.padEnd(10)} ${rs.map((r) => `${r.solved}/${r.of}`).join("  ")}`);
-  for (const [v, p] of Object.entries(o.proposals)) console.log(`${v} ${p.name}: ${p.gate === "passed" ? "passed the gate" : p.gate.join("; ")}`);
+  for (const [v, p] of Object.entries(o.proposals)) console.log(`${v} ${p.name}: ${p.gate === "passed" ? `passed the gate${p.taught ? `, primer ${p.primerTokens} tokens, ${p.taught}` : ""}` : p.gate.join("; ")}`);
   for (const [v, a] of Object.entries(o.arms)) console.log(`held  ${v.padEnd(10)} ${a.solved}/${a.of}  (${a.perLearner.join(", ")})  ${a.tokensPerProgram} tokens a program, ${a.tokensPerSolved} per solved`);
   for (const c of o.comparisons ?? []) console.log(`${c.what}: ${c.difference > 0 ? "+" : ""}${c.difference} programs, p = ${c.p}`);
   console.log(`${o.calls} model calls`);
 }
-export const drifted = () => { const am = has("amendments.json") ? JSON.parse(read("amendments.json")).files : {}; return Object.entries(P.frozen ?? {}).filter(([f, h]) => sha(read(f)) !== (am[f] ? (am[f].was === h ? am[f].now : null) : h)).map(([f]) => f); };
+export const drifted = () => { const { files: am, added } = has("amendments.json") ? JSON.parse(read("amendments.json")) : { files: {}, added: {} }; return Object.entries({ ...P.frozen, ...added }).filter(([f, h]) => sha(read(f)) !== (am[f] ? (am[f].was === h ? am[f].now : null) : h)).map(([f]) => f); };
 
 async function main([cmd, a, b]) {
   if (cmd === "prompt") return console.log(a === "propose" ? proposePrompt(b) : a === "teach" ? teachPrompt(b) : learnPrompt(b, a));

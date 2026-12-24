@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-24",
+ "files": {
+  "run.mjs": {
+   "was": "5111739f137b10fbc56c950fbe21c9b814781a575bce89fcb0c5d1707fc8f25b",
+   "now": "48bbab24ca86f33ec6300e5f921c927d03b2e49716a743bc1cf5c2df86c144de",
+   "why": "Added before any held-out run, after generation 1 was proposed. Generation 1 makes a learner write notes before its code, which gives a model that cannot think a place to do it. So a gain could come from the notes and not from the language. The new arm, notes, is the unchanged starting core with the same layout rule and the same three programs with the same notes. It has the same tasks and number of learners. The primary comparison and the acceptance rule are unchanged. Also before any held-out run: generation 1's first version was thrown out because its primer was 2,525 tokens, over the cap of 2,500, and the harness had no words for that. It now tells the next proposer so, and prints it."
+  },
+  "stats.mjs": {
+   "was": "9cec199c2f53577a18b1c81c829dc05e16eab4d5eacdc7e9c18d911cc77170fa",
+   "now": "7c8b0c2a2956fbfcbcfb54245044601286aa967f78a148490ccdef8abd8f0427",
+   "why": "Two more secondary comparisons: notes against v0, and the last generation against notes."
+  }
+ },
+ "added": {
+  "notes.md": "781593c73d22e2438d0ca9f050387a3cb55f7ba4e3528bba6d47f9881f2b1970",
+  "lessons.notes.md": "d3e474191dc6ba5bb2165c86868e8d214b51399ab8ccbcd2f0968bb1312c2de2"
+ }
+}
