@@ -7,8 +7,13 @@ import web from "../src/generated/web.json" with { type: "json" };
 const PAGES = ["/", "/genesis", "/world", "/history", "/play", "/tour", "/tour/cap-table", "/exploits", "/opinions", "/keywords", "/built", "/tour/1"];
 /** The pages that run the compiler; wait for its first verdict there. */
 const LIVE = new Set(["/history", "/play", "/tour/cap-table"]);
-const ready = (page: Page) =>
-  expect(page.getByRole("log", { name: "compiler output" }).first()).toContainText(/wagmi|ngmi/, { timeout: 15_000 });
+const ready = async (page: Page) => {
+  await expect(page.getByRole("log", { name: "compiler output" }).first()).toContainText(/wagmi|ngmi/, { timeout: 15_000 });
+  // The build button fades in as the first verdict lands. Colors are judged on the page at rest, not halfway there.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity),
+  );
+};
 
 test("every page fits 320 px with no sideways scroll", async ({ browser }, info) => {
   test.skip(info.project.name !== "desktop", "one run is enough; it makes its own 320 px window");
