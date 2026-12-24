@@ -1279,14 +1279,16 @@ fn print_sealed(proof: Result<String, String>) -> i32 {
 
 /// The files the rule reads in a folder of dated copies: a name starts with the UTC day the copy was recorded,
 /// `2026-12-13.json`. A file the vintage does not read is never opened, so nothing in it can stop the count.
-fn dated_copies(v: &Vintage, dir: &Path, today: &str) -> Result<Vec<typeshi::rule::Copy>, String> {
+/// `latest` counts one copy, so an older one is listed with no text, for its day alone, unless `every` asks for
+/// them all, as a proof does.
+fn dated_copies(v: &Vintage, dir: &Path, today: &str, every: bool) -> Result<Vec<typeshi::rule::Copy>, String> {
     if !dir.is_dir() {
         return Err(format!(
             "this rule names a vintage, so it needs to know when each copy of the source was recorded. Pass a folder of copies named by the day, like 2026-12-13.json, not {}",
             dir.display()
         ));
     }
-    let mut copies = vec![];
+    let mut files = vec![];
     for entry in fs::read_dir(dir).map_err(|e| format!("can't read {}: {e}", dir.display()))? {
         let path = entry.map_err(|e| e.to_string())?.path();
         let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
@@ -1307,25 +1309,35 @@ fn dated_copies(v: &Vintage, dir: &Path, today: &str) -> Result<Vec<typeshi::rul
         if !v.reads(day, today) {
             continue;
         }
-        let bytes = fs::read(&path).map_err(|e| format!("can't read {}: {e}", path.display()))?;
-        copies.push(typeshi::rule::Copy {
-            recorded: day.to_string(),
-            text: String::from_utf8_lossy(&bytes).into_owned(),
-        });
+        files.push((day.to_string(), path));
     }
-    Ok(copies)
+    let newest = files.iter().map(|(day, _)| day.clone()).max();
+    let one = !every && matches!(v, Vintage::Latest);
+    files
+        .into_iter()
+        .map(|(recorded, path)| {
+            if one && Some(&recorded) != newest.as_ref() {
+                let text = String::new();
+                return Ok(typeshi::rule::Copy { recorded, text });
+            }
+            let bytes = fs::read(&path).map_err(|e| format!("can't read {}: {e}", path.display()))?;
+            let text = String::from_utf8_lossy(&bytes).into_owned();
+            Ok(typeshi::rule::Copy { recorded, text })
+        })
+        .collect()
 }
 
 /// `typeshi count` for a rule with a vintage: every line names the day of the copy it was read from.
 fn count_dated(r: &typeshi::rule::Rule, v: &Vintage, dir: &Path, since: &str, today: &str, flags: &Flags) -> i32 {
-    let copies = match dated_copies(v, dir, today) {
+    let lean = flags.emit.as_deref() == Some("lean");
+    let copies = match dated_copies(v, dir, today, lean) {
         Ok(c) => c,
         Err(e) => {
             eprintln!("error: {e}");
             return NGMI;
         }
     };
-    if flags.emit.as_deref() == Some("lean") {
+    if lean {
         return print_sealed(typeshi::proof::vintage(r, &copies, since, today));
     }
     match typeshi::rule::count_copies(r, &copies, since, today) {

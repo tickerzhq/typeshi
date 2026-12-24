@@ -813,6 +813,38 @@ fn the_cli_counts_a_folder_and_says_where_each_number_came_from() {
     assert!(ok && out.starts_with("2026-09-01 3000 recorded 2026-12-13\n"), "{why}");
     let (ok, _, why) = count(&["--emit", "lean"]);
     assert!(ok, "{why}");
+    // `latest` opens its newest copy alone. 2026-12-01.json is a folder, which can't be read; its day still counts once.
+    let newest = dir.join("newest");
+    std::fs::create_dir_all(newest.join("2026-12-01.json")).unwrap();
+    std::fs::copy(root().join(day), newest.join("2026-12-13.json")).unwrap();
+    let source = read("examples/vintage/jobs_first.shi");
+    let latest = source
+        .replace(", as first published.", ".")
+        .replace("vintage first_published;", "vintage latest;");
+    let latest: String = latest
+        .split_inclusive('\n')
+        .filter(|l| !l.contains("settle on"))
+        .collect();
+    std::fs::write(dir.join("latest.shi"), latest).unwrap();
+    let rule = dir.join("latest.shi");
+    let folder = newest.to_str().unwrap();
+    let args = [
+        "count",
+        rule.to_str().unwrap(),
+        folder,
+        "--today",
+        "2026-12-23",
+        "--since",
+        "2026-09-01",
+    ];
+    let (ok, out, why) = run(&args);
+    assert!(
+        ok && out.starts_with("2026-09-01 3000 recorded 2026-12-13\n"),
+        "{out}{why}"
+    );
+    std::fs::write(newest.join("2026-12-01-again.json"), "").unwrap();
+    let (ok, _, why) = run(&args);
+    assert!(!ok && why.contains("duplicate_recorded_day"), "{why}");
     std::fs::remove_dir_all(&dir).unwrap();
     let (ok, _, why) = run(&["rule", "rules/jobs.shi", "--emit", "hash"]);
     assert!(ok && why.contains("never says which version"), "{why}");
