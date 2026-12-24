@@ -1,0 +1,10 @@
+{
+ "agent": "cold-learner",
+ "model": "model A",
+ "date": "2026-12-24T20:22:54.731Z",
+ "turns": 1,
+ "prompt_sha256": "1953ae3c1fb8f61108b63275c06d27b03c017328224d0defda3c865be4a466e6",
+ "output_tokens": 10218,
+ "thinking_tokens": 3737,
+ "seconds": 77
+}

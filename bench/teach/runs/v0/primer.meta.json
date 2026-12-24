@@ -1,0 +1,10 @@
+{
+ "agent": "primer-teacher",
+ "model": "model A",
+ "date": "2026-12-24T20:21:13.125Z",
+ "turns": 1,
+ "prompt_sha256": "252319f54364afda11927a1f8b011e6b47750958146c7deb1a4ff85f26d81841",
+ "output_tokens": 2422,
+ "thinking_tokens": 323,
+ "seconds": 19
+}

@@ -1,0 +1,87 @@
+{
+  "ledger": "typeshi-teach/1",
+  "note": "Written by `node bench/teach/loop.mjs regrade --write` from the raw answers in runs/. `previous` is the sha256 of the entry before it.",
+  "protocol": "3a1d1a069c5a09f1d61eb38be888949f040fdda9151bc5fba13237151f2d5ccf",
+  "typescript": {
+    "primer": "6d9060988e5c693fa651b90c6f7f4042b378ad359771f5917791225dc34b46a6",
+    "score": {
+      "solved": 16,
+      "of": 16,
+      "programTokens": 8991,
+      "tokensPerSolved": 561.9,
+      "primerTokens": 363,
+      "tokensPerSolvedWithPrimer": 607.3,
+      "answers": [
+        {
+          "POTHOLES": "solved, 295 tokens",
+          "LATEFERRY": "solved, 336 tokens",
+          "GRAINCARS": "solved, 359 tokens",
+          "SOLARGEN": "solved, 331 tokens",
+          "FREEZES": "solved, 312 tokens",
+          "RECALLS": "solved, 305 tokens",
+          "TOLLREV": "solved, 311 tokens",
+          "BIGQUAKES": "solved, 337 tokens",
+          "common": "1906 tokens"
+        },
+        {
+          "POTHOLES": "solved, 297 tokens",
+          "LATEFERRY": "solved, 339 tokens",
+          "GRAINCARS": "solved, 355 tokens",
+          "SOLARGEN": "solved, 333 tokens",
+          "FREEZES": "solved, 315 tokens",
+          "RECALLS": "solved, 302 tokens",
+          "TOLLREV": "solved, 313 tokens",
+          "BIGQUAKES": "solved, 340 tokens",
+          "common": "1905 tokens"
+        }
+      ]
+    }
+  },
+  "version0": {
+    "version": "35f4d0024bfd2b1043fa09826751902417aaa615c8d09e0026b75634578bc311",
+    "primer": "c9fc8320f61854dffac6df15737f740796c2656a700bc81225ef679d74aae3db",
+    "score": {
+      "solved": 16,
+      "of": 16,
+      "programTokens": 4299,
+      "tokensPerSolved": 268.7,
+      "primerTokens": 1508,
+      "tokensPerSolvedWithPrimer": 457.2,
+      "answers": [
+        {
+          "POTHOLES": "solved, 244 tokens",
+          "LATEFERRY": "solved, 270 tokens",
+          "GRAINCARS": "solved, 319 tokens",
+          "SOLARGEN": "solved, 280 tokens",
+          "FREEZES": "solved, 248 tokens",
+          "RECALLS": "solved, 257 tokens",
+          "TOLLREV": "solved, 258 tokens",
+          "BIGQUAKES": "solved, 274 tokens"
+        },
+        {
+          "POTHOLES": "solved, 244 tokens",
+          "LATEFERRY": "solved, 270 tokens",
+          "GRAINCARS": "solved, 319 tokens",
+          "SOLARGEN": "solved, 280 tokens",
+          "FREEZES": "solved, 248 tokens",
+          "RECALLS": "solved, 257 tokens",
+          "TOLLREV": "solved, 258 tokens",
+          "BIGQUAKES": "solved, 273 tokens"
+        }
+      ]
+    }
+  },
+  "entries": [],
+  "current": {
+    "run": "v0",
+    "version": "35f4d0024bfd2b1043fa09826751902417aaa615c8d09e0026b75634578bc311",
+    "score": {
+      "solved": 16,
+      "of": 16,
+      "programTokens": 4299,
+      "tokensPerSolved": 268.7,
+      "primerTokens": 1508,
+      "tokensPerSolvedWithPrimer": 457.2
+    }
+  }
+}
