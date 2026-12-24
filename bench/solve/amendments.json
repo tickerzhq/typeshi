@@ -15,5 +15,8 @@
  "added": {
   "notes.md": "781593c73d22e2438d0ca9f050387a3cb55f7ba4e3528bba6d47f9881f2b1970",
   "lessons.notes.md": "d3e474191dc6ba5bb2165c86868e8d214b51399ab8ccbcd2f0968bb1312c2de2"
- }
+ },
+ "decisions": [
+  "Before any held-out run: one evolved generation is scored, not two. Three of the 32 calls went on a call test and two calls stopped by a time limit of the harness's operator, and one generation used both its attempts. A second generation with every arm would have made 34 calls. So the last generation is g1b, and its pilot run, which only a later proposer would have read, is left out."
+ ]
 }

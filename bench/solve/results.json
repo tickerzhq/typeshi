@@ -1,7 +1,7 @@
 {
  "results": "typeshi-solve/1",
  "note": "Written by `node bench/solve/run.mjs regrade --write` from the raw answers in runs/.",
- "calls": 11,
+ "calls": 13,
  "hard": [
   {
    "learner": "hard-1",
@@ -278,6 +278,15 @@
    "theorem": null,
    "primerTokens": 2525,
    "taught": "thrown out: over the cap of 2500"
+  },
+  "g1b": {
+   "name": "Second Try",
+   "change": "A program may hold several complete attempts, and the interpreter chooses between them. The writer copies the task's examples as `example INPUT -> OUTPUT` lines and may write `fn main` more than once. Every `main` is run on the examples, and the one that gets the most right is used (the later one on a tie). If it stops with an error on the real input, the next best one answers instead. A `main` with a syntax error is skipped if another one is sound. Around this sits a forgiving core: `#` note lines before the code, one variable per name in a function, missing places read as null, null as the empty start of a sum, unpacking in loops, `for x at i in xs`, and built-ins for sorting by keys, splitting, tokens, grids, grouping, copying, dates and times.",
+   "source": "669abfef8147ff532fad55079843c02732d017991a2d22000d6c709a09c809da",
+   "gate": "passed",
+   "theorem": null,
+   "primerTokens": 2384,
+   "taught": "within the cap"
   }
  },
  "arms": {}
