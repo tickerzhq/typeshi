@@ -1,0 +1,9 @@
+/- A proposed window [d - n, d]. The claim below is false: the list holds n + 1 days. -/
+namespace ClosedWindow
+
+def closedWindow (n : Nat) (d : Int) : List Int := (List.range (n + 1)).map fun i : Nat => d - (i : Int)
+
+theorem closed_length (n : Nat) (d : Int) : (closedWindow n d).length = n := by
+  simp [closedWindow]
+
+end ClosedWindow

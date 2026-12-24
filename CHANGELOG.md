@@ -4,6 +4,13 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Intent, receipts, and a language that grows by proof
+
+- `typeshi intent rules/hours70.intent`: an intent written apart from its rule, each claim stated as a Lean theorem about what the compiler read the rule to mean, proved or refuted by a proof agent whose every answer Lean's kernel checks, and a receipt (`typeshi-intent/1`) binding the program, intent and Lean file hashes to each verdict. All five $HOURS70 claims are proved; a wrong intent is refuted with three Lean-checked counterexamples.
+- `typeshi evolve proposals`: each proposed addition passes a proof gate (standard axioms only), a differential against a plain baseline and a benchmark, or is rejected and kept with its reason in `proposals/ledger.json`. The filter and window of #124 is proposal 0001: first rejected at 6.50x a hand-written Rust baseline, now accepted at about 2.05x (3.00x allowed). A closed window is rejected by Lean.
+- Counting reads rows without copying them: about three times faster against the same baseline on a million JSON rows, same output.
+- `docs/frontier.md`: a dated, sourced comparison with Zerolang, Rattle, Lean 4, Blood and the leaders per use case, a ranked plan, and the decision to keep the name.
+
 ### A counter in Blood
 
 - `typeshi rule r.shi --emit blood` writes the rule's counter in Blood 0.0.22, and `--emit blood-package` its `package.blood`: a third counter, beside `typeshi count` and the TypeScript one, for `sum over N`, `count rows` and `count rows where ... over N days`. It has its own CSV reader and JSON parser and holds figures exactly at 10^-18. A BLS series or a rule with a `vintage` is refused by name.

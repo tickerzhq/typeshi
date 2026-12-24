@@ -22,6 +22,7 @@ include = [
     "site/fixtures/lean/perm.shi",
     "site/fixtures/lean/perm.csv",
     "rules/**",
+    "proposals/**",
     "editors/vscode/**",
     "hooks/commit-msg",
     ".gitattributes",

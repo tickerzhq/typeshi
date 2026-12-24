@@ -180,7 +180,7 @@ impl Series {
     }
 }
 
-fn field<'a>(doc: &'a Doc, name: &str) -> Option<&'a Doc> {
+fn field<'a, 'b>(doc: &'a Doc<'b>, name: &str) -> Option<&'a Doc<'b>> {
     let Doc::Obj(fields) = doc else { return None };
     fields.iter().rev().find(|(k, _)| k == name).map(|(_, v)| v)
 }
