@@ -76,7 +76,7 @@ So `loop.mjs` runs every agent from a new empty directory and refuses an answer 
 
 `protocol.json` fixed the tasks, tokenizer, metric and acceptance rule, with the hash of every file they depend on, in commit `720a0bf`, made before the first scored run. Its push was refused at first (the branch name was taken), so on GitHub it appears after the baseline ran and before generation 1 was proposed. Until then the order rests on the commit's own time and the times in `runs/`.
 
-`protocol.json` has not changed. `amendments.json` lists the two harness files that did, after the last run: `typeshi evolve` had since been made to refuse a proposal with no benchmark (#127), so the loop now reads its proof gate alone, and text now enters the sandbox as a value, as CodeQL asked. No task, metric or rule changed, and the ledger is the same byte for byte.
+`protocol.json` has not changed. `amendments.json` lists the two harness files that did, after the last run: `typeshi evolve` had since been made to refuse a proposal with no benchmark (#127), so the loop now reads its proof gate alone, and text now enters the sandbox as a value, as CodeQL asked. Codex's review then found two bugs that touched no verdict: near-ties were compared after rounding, and a primer over the cap stayed pending. No task, metric or rule changed, and the ledger is the same byte for byte.
 
 ## Check it yourself
 

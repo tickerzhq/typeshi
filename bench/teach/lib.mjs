@@ -211,8 +211,15 @@ export function score(answers, primer) {
   const per = (n) => (solved ? +(n / solved).toFixed(1) : null);
   return { solved, of: all.length, programTokens: written, tokensPerSolved: per(written), primerTokens: taught, tokensPerSolvedWithPrimer: per(written + taught * answers.length) };
 }
-/** The acceptance rule. */
-export const accepts = (child, parent, margin) => child.solved > 0 && child.solved >= parent.solved && child.tokensPerSolved <= parent.tokensPerSolved * (1 - margin);
+/** The acceptance rule, on token totals: the rounded tokensPerSolved is only for reading. */
+export const accepts = (child, parent, margin) =>
+  child.solved > 0 && child.solved >= parent.solved && child.programTokens * parent.solved * 1000 <= parent.programTokens * child.solved * Math.round((1 - margin) * 1000);
+/** The verdict on a version that passed the gate. A primer over the cap is rejected without asking a learner. */
+export function judge({ primerTokens, answers, score: s, parent }, P) {
+  if (primerTokens !== null && primerTokens > P.primerTokenCap) return { verdict: "rejected", reason: `the primer is ${primerTokens} tokens, over the ${P.primerTokenCap} allowed` };
+  if (primerTokens === null || answers < P.learners) return { verdict: "pending", reason: "not taught yet" };
+  return { verdict: accepts(s, parent, P.margin) ? "accepted" : "rejected", reason: `${s.solved} of ${s.of} solved against ${parent.solved} of ${parent.of}, ${s.tokensPerSolved} tokens per solved program against ${parent.tokensPerSolved}` };
+}
 
 /** The files that differ from the frozen protocol, amendments.json aside. An amendment names the hash it replaced and why. */
 export const drifted = () => {

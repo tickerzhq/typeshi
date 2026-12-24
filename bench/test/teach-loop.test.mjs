@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { V0, CORPUS, REFS, TASKS, BROKEN, HERE, compile, facts, gate, gradeAnswer, lex, print, canonical, read, drifted, derived, accepts } from "../teach/lib.mjs";
+import { V0, CORPUS, REFS, TASKS, BROKEN, HERE, compile, facts, gate, gradeAnswer, lex, print, canonical, read, drifted, derived, accepts, judge } from "../teach/lib.mjs";
 import { parseProposal, build } from "../teach/loop.mjs";
 
 const answer = (f) => TASKS.map((t) => `### ${t}\n\n\`\`\`\n${f(t)}\n\`\`\``).join("\n\n");
@@ -36,10 +36,13 @@ test("the gate refuses a version that loses, bends or hides something", () => {
   assert.deepEqual(derived('version 1 from "2026-01-01" ;', "v1 2026-01-01"), []);
   assert.deepEqual(derived('version 1 from "2026-01-01" ;', "v 20260101"), ["1", "2026-01-01"]);
 });
-test("the acceptance rule", () => {
-  const s = (solved, tokensPerSolved) => ({ solved, tokensPerSolved });
-  assert.ok(accepts(s(16, 98), s(16, 100), 0.02));
-  assert.ok(!accepts(s(16, 99), s(16, 100), 0.02) && !accepts(s(15, 50), s(16, 100), 0.02) && !accepts(s(0, null), s(0, null), 0.02));
+test("the acceptance rule, at its edge and on exact totals", () => {
+  const s = (solved, programTokens) => ({ solved, of: 16, programTokens, tokensPerSolved: +(programTokens / solved).toFixed(1) });
+  assert.ok(accepts(s(16, 980), s(16, 1000), 0.02));
+  assert.ok(!accepts(s(16, 981), s(16, 1001), 0.02), "1.998% is not 2%, though the rounded figures say so");
+  assert.ok(!accepts(s(15, 500), s(16, 1000), 0.02) && !accepts(s(0, 100), s(0, 100), 0.02));
+  const P = { primerTokenCap: 2000, learners: 2, margin: 0.02 }, j = (primerTokens, answers) => judge({ primerTokens, answers, score: s(16, 900), parent: s(16, 1000) }, P).verdict;
+  assert.deepEqual([j(null, 0), j(2001, 0), j(2001, 2), j(2000, 1), j(2000, 2)], ["pending", "rejected", "rejected", "pending", "accepted"]);
 });
 test("a proposal's parts are read from its raw text", () => {
   const p = parseProposal("NAME: a\nKIND: construct\nCHANGE: b\nWHY: c\nNOTES: d\n- T: e\nTHEOREMS: X.y Z.w\n```js\ncode\n```\n```lean\nproof\n```\n");

@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync, mkdtempSync, copyFileSync, rmSync } from "nod
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { HERE, ROOT, V0, CORPUS, TASKS, read, list, sha, tokens, version, gate, gradeAnswer, score, accepts, drifted } from "./lib.mjs";
+import { HERE, ROOT, V0, CORPUS, TASKS, read, list, sha, tokens, version, gate, gradeAnswer, score, judge, drifted } from "./lib.mjs";
 
 const P = JSON.parse(read("protocol.json"));
 const has = (f) => { try { return read(f); } catch { return null; } };
@@ -66,14 +66,12 @@ export function build() {
     const e = { run: dir, generation: Number(dir.match(/\d+/)[0]), previous: out.entries.length ? sha(JSON.stringify(out.entries.at(-1))) : null, parent: sha(current.code), version: sha(p.code), name: p.name, kind: g.construct ? "construct" : p.kind, change: p.change, why: p.why, gate: g.ok ? { passed: true, programs: CORPUS.length + TASKS.length, lean: g.lean ? p.theorems : null } : { passed: false, why: g.fails.slice(0, 12) } };
     let full = p;
     if (!g.ok) { e.verdict = "rejected"; e.reason = "gate"; }
-    else if (has(`runs/${dir}/primer.raw.md`) === null || learners(dir).length < P.learners) {
-      e.verdict = "pending"; e.reason = "not taught yet";
-    } else {
-      const primer = primerOf(dir), s = grade(dir, p.code, primer);
-      e.primer = sha(primer); e.score = s; e.parentScore = { solved: current.score.solved, of: current.score.of, tokensPerSolved: current.score.tokensPerSolved, tokensPerSolvedWithPrimer: current.score.tokensPerSolvedWithPrimer };
-      const long = s.primerTokens > P.primerTokenCap;
-      e.verdict = !long && accepts(s, current.score, P.margin) ? "accepted" : "rejected";
-      e.reason = long ? `the primer is ${s.primerTokens} tokens, over the ${P.primerTokenCap} allowed` : `${s.solved} of ${s.of} solved against ${current.score.solved} of ${current.score.of}, ${s.tokensPerSolved} tokens per solved program against ${current.score.tokensPerSolved}`;
+    else {
+      const primer = has(`runs/${dir}/primer.raw.md`) === null ? null : primerOf(dir), answers = learners(dir).length;
+      const taught = primer !== null && answers >= P.learners, s = taught ? grade(dir, p.code, primer) : null;
+      if (primer !== null) e.primer = sha(primer);
+      if (taught) { e.score = s; e.parentScore = { solved: current.score.solved, of: current.score.of, tokensPerSolved: current.score.tokensPerSolved, tokensPerSolvedWithPrimer: current.score.tokensPerSolvedWithPrimer }; }
+      Object.assign(e, judge({ primerTokens: primer === null ? null : tokens(primer), answers, score: s, parent: current.score }, P));
       full = { ...p, score: s };
     }
     out.entries.push(e); proposals.push({ ...p, dir, entry: e });
