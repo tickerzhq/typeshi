@@ -1,6 +1,6 @@
 // Writes the held-out tasks: tasks/refs/*.shi, tasks/data/*, tasks/expected.json and tasks/tasks.md (all a learner sees).
 // Ran once, before the first generation. The files it wrote are frozen by the hashes in protocol.json.
-import { writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 const HERE = new URL("./", import.meta.url).pathname, ROOT = HERE + "../../", BIN = ROOT + "target/release/typeshi";
 let seed = 20261224;
@@ -129,6 +129,7 @@ const SEMANTICS = `Every task asks for one counter: a program that reads one dat
 - A count of rows: every row counts once, even a repeated one. With a filter, a row that fails the filter adds nothing but its period still counts as read (so it can report 0). With a window of N periods, each read period reports the total over the N periods ending with it (calendar periods, read or not), and a period whose window starts before the first period read is left out.
 - Periods still filling in are dropped last, from the newest reported.`;
 
+if (!existsSync(BIN)) throw new Error("build the compiler first: cargo build --release");
 for (const d of ["refs", "data"]) { rmSync(HERE + "tasks/" + d, { recursive: true, force: true }); mkdirSync(HERE + "tasks/" + d, { recursive: true }); }
 const expected = {};
 for (const t of T) {
