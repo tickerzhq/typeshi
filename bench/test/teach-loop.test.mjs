@@ -1,8 +1,11 @@
 // The teaching loop's own tests: the tasks, the gate, the graders, and that ledger.json is what the raw answers give.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import { V0, CORPUS, REFS, TASKS, BROKEN, HERE, compile, facts, gate, gradeAnswer, lex, print, canonical, read, drifted, derived, accepts, judge } from "../teach/lib.mjs";
+import { readFileSync, readdirSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { V0, CORPUS, REFS, TASKS, BROKEN, HERE, compile, facts, gate, gradeAnswer, lex, print, canonical, read, drifted, derived, accepts, judge, leanGate, reviewed } from "../teach/lib.mjs";
 import { parseProposal, build } from "../teach/loop.mjs";
 
 const answer = (f) => TASKS.map((t) => `### ${t}\n\n\`\`\`\n${f(t)}\n\`\`\``).join("\n\n");
@@ -44,6 +47,26 @@ function expand(t) { return t.replace(/unit "(\\w+)s";/, 'unit "$1" "$1s";'); }`
   const g = gate({ code, kind: "syntax", lean: null, theorems: [] });
   assert.ok(!g.ok && g.construct, JSON.stringify(g));
   assert.match(g.fails.join(), /Lean/);
+});
+test("a Lean file nobody has read cannot touch this machine", () => {
+  const spot = mkdtempSync(join(homedir(), ".teach-box-")), mark = join(spot, "mark");
+  try {
+    // A true theorem beside a command that writes a file, reads the environment and lists the home folder.
+    const q = JSON.stringify, seen = (x) => `#eval show IO Unit from do\n  ${x}\n`;
+    const bad = `theorem T.ok : 1 = 1 := rfl\n#eval show IO Unit from do\n  try IO.FS.writeFile ${q(mark)} "x" catch _ => pure ()\n`;
+    const g = leanGate(bad, ["T.ok"]);
+    assert.ok(!existsSync(mark), "it wrote outside its box");
+    const box = spawnSync("bwrap", ["--ro-bind", "/", "/", "--unshare-all", "true"]).status === 0;
+    if (!box) { assert.ok(!g.ok); assert.match(g.why, /bubblewrap/); return; }
+    assert.ok(g.ok, JSON.stringify(g));
+    process.env.TEACH_SECRET = "leak";
+    const look = leanGate(`${seen('IO.println s!"env {(← IO.getEnv "TEACH_SECRET").isSome}"')}${seen(`IO.println s!"home {← System.FilePath.pathExists ${q(spot)}}"`)}theorem T.no : 1 = 2 := rfl\n`, ["T.no"]);
+    assert.ok(!look.ok); assert.match(look.detail, /env false/); assert.match(look.detail, /home false/);
+  } finally { delete process.env.TEACH_SECRET; rmSync(spot, { recursive: true, force: true }); }
+  assert.ok(!leanGate("theorem T.ok : 1 = 1 := rfl", ["T.ok;#eval"]).ok);
+});
+test("the proofs that ran without a box are exactly the two that were read", () => {
+  for (const run of ["g2a", "g3a"]) { const p = parseProposal(read(`runs/${run}/proposal.raw.md`)); assert.ok(reviewed(p.lean, p.theorems), run); assert.ok(!reviewed(p.lean + " ", p.theorems)); }
 });
 test("a rule that says the wrong adjustment is not solved", () => {
   const g = gradeAnswer(answer((t) => REFS[t].replace("not seasonally_adjusted;", "seasonally_adjusted;")), V0);
