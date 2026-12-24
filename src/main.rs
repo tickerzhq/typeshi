@@ -214,14 +214,24 @@ fn run() -> i32 {
                 Some(t)
                     if matches!(
                         t.as_str(),
-                        "text" | "json" | "hash" | "bindings" | "code-hash" | "ts" | "anchor" | "manifest" | "lean"
+                        "text"
+                            | "json"
+                            | "hash"
+                            | "bindings"
+                            | "code-hash"
+                            | "ts"
+                            | "blood"
+                            | "blood-package"
+                            | "anchor"
+                            | "manifest"
+                            | "lean"
                     ) =>
                 {
                     flags.emit = Some(t)
                 }
                 _ => {
                     eprintln!(
-                        "error: --emit takes text, json, hash, bindings, code-hash, ts, anchor, manifest or lean"
+                        "error: --emit takes text, json, hash, bindings, code-hash, ts, blood, blood-package, anchor, manifest or lean"
                     );
                     return NGMI;
                 }
@@ -1176,6 +1186,17 @@ fn cmd_rule(file: &Path, flags: &Flags) -> i32 {
         "bindings" => println!("{}", r.bindings_json()),
         "code-hash" => println!("{}", r.code_hash()),
         "ts" => print!("{}", typeshi::rule::typescript(&r, &from)),
+        "blood" | "blood-package" => {
+            if let Some(why) = typeshi::rule::blood::unsupported(&r) {
+                eprintln!("error: {why} ({from})");
+                return NGMI;
+            }
+            if flags.emit.as_deref() == Some("blood") {
+                print!("{}", typeshi::rule::blood::counter(&r, &from));
+            } else {
+                print!("{}", typeshi::rule::blood::package(&r));
+            }
+        }
         "anchor" | "manifest" => {
             if !typeshi::rule::settleable(&r) {
                 eprintln!("error: settlement requires `rights clean`, `grade reference` and a `vintage` that becomes final (`first_published` or `as_of`) in {from}");
