@@ -38,9 +38,11 @@
 
 mod bls;
 mod vintage;
+mod window;
 
 pub(crate) use vintage::dated;
 pub use vintage::{count_copies, Copy, Reading, Vintage, VINTAGE_REQUIRED_FROM};
+pub use window::{Cmp, Filter, MAX_WINDOW};
 
 use crate::diag::Diag;
 use proc_macro2::{Delimiter, Span, TokenStream, TokenTree};
@@ -117,6 +119,10 @@ pub struct Rule {
     pub group: String,
     /// `count rows;`: the number is how many rows the period has, not a sum of one figure per member.
     pub count_rows: bool,
+    /// `count rows where "label" >= N`: only rows whose figure passes count. None counts every row.
+    pub filter: Option<Filter>,
+    /// `count rows ... over N days`: each period's number is the count over the N periods ending with it.
+    pub window: Option<u32>,
     pub seasonally_adjusted: bool,
     pub still_filling: u32,
     pub lands_days: u32,
@@ -267,6 +273,8 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
         members: 0,
         group: String::new(),
         count_rows: false,
+        filter: None,
+        window: None,
         seasonally_adjusted: true,
         still_filling: 0,
         lands_days: 0,
@@ -277,6 +285,7 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
         vintage: None,
     };
     let mut open_when_over: Option<String> = None;
+    let mut window_unit: Option<String> = None;
     let mut seen: Vec<&'static str> = vec![];
     let mut spans: BTreeMap<&'static str, Span> = BTreeMap::new();
     let bad = |s: &[TokenTree], what: &str, diags: &mut Vec<Diag>| {
@@ -497,16 +506,36 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
                 }
                 "sum"
             }
-            "count" => {
-                if ws == ["count", "rows"] {
-                    r.count_rows = true;
-                } else {
-                    bad(
-                        &s,
-                        "write `count rows;`: the number is how many rows the period has",
-                        &mut diags,
-                    );
+            "count" if ws.get(1) == Some(&"rows") => {
+                match window::parse(&w[2..]) {
+                    Ok((filter, win)) => {
+                        r.count_rows = true;
+                        if let Some((label, op, constant)) = filter {
+                            let at = exact(&constant).unwrap_or_default();
+                            r.filter = Some(Filter {
+                                label,
+                                op,
+                                constant,
+                                at,
+                            });
+                            spans.insert("filter", s[2].span());
+                        }
+                        if let Some((n, unit)) = win {
+                            r.window = Some(n);
+                            window_unit = Some(unit);
+                            spans.insert("window", s[0].span());
+                        }
+                    }
+                    Err(why) => bad(&s, &why, &mut diags),
                 }
+                "sum"
+            }
+            "count" => {
+                bad(
+                    &s,
+                    "write `count rows;`: the number is how many rows the period has",
+                    &mut diags,
+                );
                 "sum"
             }
             "not" if ws == ["not", "seasonally_adjusted"] => {
@@ -700,12 +729,60 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Rule>, Vec<Diag>) {
         ));
     }
     if r.count_rows {
-        if !r.row.name.is_empty() || !r.value.name.is_empty() {
+        if !r.row.name.is_empty() {
             diags.push(err(
                 kw,
                 6,
                 "`count rows;` reads no member and no figure.",
-                "drop `one_row_per` and `value`: each row counts once",
+                "drop `one_row_per`: each row counts once",
+            ));
+        }
+        match &r.filter {
+            None if !r.value.name.is_empty() => diags.push(err(
+                kw,
+                6,
+                "`count rows;` reads no member and no figure, unless it filters on the figure.",
+                "drop `value`, or write `count rows where \"<its label>\" >= 70;`",
+            )),
+            Some(f) if r.value.name.is_empty() => diags.push(err(
+                spans.get("filter").copied().unwrap_or(kw),
+                5,
+                format!("the filter compares \"{}\", but the read names no figure.", f.label),
+                format!("add `value \"{}\" = <column>;` to the read", f.label),
+            )),
+            Some(f) if f.label != r.value.label => diags.push(err(
+                spans.get("filter").copied().unwrap_or(kw),
+                5,
+                format!(
+                    "the filter compares \"{}\", but the read's figure is \"{}\".",
+                    f.label, r.value.label
+                ),
+                "name the read's `value` label, so the column it compares is the one the read binds",
+            )),
+            _ => {}
+        }
+        if let (Some(n), Some(unit)) = (r.window, &window_unit) {
+            if !window::unit_ok(&r.cadence, n, unit) {
+                diags.push(err(
+                    spans.get("window").copied().unwrap_or(kw),
+                    5,
+                    format!(
+                        "a window over {n} {unit}, but the rule's period is a {}.",
+                        r.cadence_name()
+                    ),
+                    format!(
+                        "write `over {}`: a window is counted in the rule's own periods",
+                        window::window_words(&r, n)
+                    ),
+                ));
+            }
+        }
+        if (r.filter.is_some() || r.window.is_some()) && r.vintage.is_some() {
+            diags.push(err(
+                spans.get("vintage").copied().unwrap_or(kw),
+                7,
+                "a filter or a window can't be combined with a `vintage` yet.",
+                "count the rule over one copy of the source, or drop the filter and the window",
             ));
         }
         if seen.contains(&"decimals") && r.decimals != 0 {
@@ -781,6 +858,34 @@ fn drift_checks(r: &Rule, spans: &BTreeMap<&'static str, Span>, kw: Span) -> Vec
             }
         }
     }
+    // A filter's bar and a window's length are facts the code decides: the sentence has to say them.
+    if let Some(f) = &r.filter {
+        if !says_number(&lower, &f.constant) {
+            d.push(drift(
+                counts_span,
+                1,
+                format!(
+                    "the rule counts rows {}, but the sentence never says {}.",
+                    f.words(),
+                    f.constant
+                ),
+                "these words leave out the bar the code compares with",
+                &format!("say `{} {}` in the sentence", f.op.words(), f.constant),
+            ));
+        }
+    }
+    if let Some(n) = r.window {
+        let span = window::window_words(r, n);
+        if !lower.contains(&span) {
+            d.push(drift(
+                counts_span,
+                1,
+                format!("each number counts the {span} ending with its period, but the sentence never says {span}."),
+                "these words leave out the window the code counts over",
+                &format!("say `in the {span} ending that {}` in the sentence", r.cadence_name()),
+            ));
+        }
+    }
     let says_not = lower.contains("not seasonally adjusted");
     let says_sa = lower
         .replace("not seasonally adjusted", "")
@@ -837,6 +942,23 @@ fn drift_checks(r: &Rule, spans: &BTreeMap<&'static str, Span>, kw: Span) -> Vec
         ));
     }
     d
+}
+
+/// Whether `text` holds `number` as a number of its own: `70` is in "at 70 or more", not in "170".
+fn says_number(text: &str, number: &str) -> bool {
+    let b = text.as_bytes();
+    text.match_indices(number).any(|(i, _)| {
+        let end = i + number.len();
+        let before_ok = i == 0 || !(b[i - 1].is_ascii_digit() || b[i - 1] == b'.' || b[i - 1] == b'-');
+        // "70." ends a sentence; "70.5" is another number.
+        let after_ok = match b.get(end) {
+            None => true,
+            Some(c) if c.is_ascii_digit() => false,
+            Some(b'.') | Some(b',') => !b.get(end + 1).is_some_and(u8::is_ascii_digit),
+            Some(_) => true,
+        };
+        before_ok && after_ok
+    })
 }
 
 fn cap(s: &str) -> String {
@@ -962,8 +1084,12 @@ impl Rule {
             };
             if self.count_rows {
                 return format!(
-                    "{} rows, each counted once, {} ({}), JSON objects in the array at {}",
-                    self.unit.0, when, self.period.name, at
+                    "{} rows, each counted once, {} ({}){}, JSON objects in the array at {}",
+                    self.unit.0,
+                    when,
+                    self.period.name,
+                    self.figure_text(),
+                    at
                 );
             }
             return format!(
@@ -973,8 +1099,11 @@ impl Rule {
         }
         if self.count_rows {
             return format!(
-                "{} rows, each counted once, {} ({})",
-                self.unit.0, when, self.period.name
+                "{} rows, each counted once, {} ({}){}",
+                self.unit.0,
+                when,
+                self.period.name,
+                self.figure_text()
             );
         }
         format!(
@@ -983,12 +1112,37 @@ impl Rule {
         )
     }
 
+    /// With a filter, the figure the rows are compared on: `, unusual trading score (score)`. Empty otherwise,
+    /// so a rule without one keeps its text and its hash.
+    fn figure_text(&self) -> String {
+        match &self.filter {
+            Some(_) => format!(", {} ({})", self.value.label, self.value.name),
+            None => String::new(),
+        }
+    }
+
+    /// ` whose unusual trading score is at least 70`, then `, over the 7 days ending with it`.
+    fn filter_window_text(&self) -> String {
+        let mut s = String::new();
+        if let Some(f) = &self.filter {
+            let _ = write!(s, " {}", f.words());
+        }
+        if let Some(n) = self.window {
+            let _ = write!(s, ", over the {} ending with it", window::window_words(self, n));
+        }
+        s
+    }
+
     pub fn aggregation_text(&self) -> String {
         if self.bls.is_some() {
             return "none: one series".into();
         }
         if self.count_rows {
-            return format!("count of the rows in the {}", self.cadence_name());
+            return format!(
+                "count of the rows in the {}{}",
+                self.cadence_name(),
+                self.filter_window_text()
+            );
         }
         format!("sum over the {} {}", self.members, self.group)
     }
@@ -1009,9 +1163,13 @@ impl Rule {
         };
         let mut s = if self.count_rows {
             format!(
-                "{whole} {}, {sa}, counted from every row in the {}.",
+                "{whole} {}, {sa}, counted from every row in the {}{}.",
                 self.unit.1,
-                self.cadence_name()
+                self.cadence_name(),
+                self.filter
+                    .as_ref()
+                    .map(|f| format!(" {}", f.words()))
+                    .unwrap_or_default()
             )
         } else {
             format!(
@@ -1155,6 +1313,15 @@ impl Rule {
         }
         if self.count_rows {
             kv.push(("count".to_string(), s("rows")));
+        }
+        if let Some(f) = &self.filter {
+            kv.push((
+                "where".to_string(),
+                s(&format!("{} {} {}", name(&self.value), f.op.symbol(), f.constant)),
+            ));
+        }
+        if let Some(n) = self.window {
+            kv.push(("window".to_string(), Json::Int(i64::from(n))));
         }
         if let Some(limit) = self.row_limit {
             kv.push(("row_limit".to_string(), Json::Int(i64::from(limit))));
@@ -1387,6 +1554,8 @@ pub fn plain_number(s: &str) -> Option<f64> {
 
 /// Fractional digits every value is held at while a period is summed.
 pub const EXACT_DIGITS: u32 = 18;
+/// One, held exactly at 10^-18: what a row that passes a filter adds.
+const ONE: i128 = 1_000_000_000_000_000_000;
 
 /// A plain decimal number as an exact integer at 10^-18, rounded half away from zero past the
 /// 18th decimal. The same digits give the same integer whatever order the rows come in, so a sum
@@ -1529,6 +1698,12 @@ fn count_copy(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap
         if key.is_empty() {
             continue;
         }
+        // A filtered row is still a row of its period, worth one when it passes and nothing when it does not.
+        let v = match &r.filter {
+            Some(f) if f.op.holds(v, f.at) => ONE,
+            Some(_) => 0,
+            None => v,
+        };
         let p = periods.entry(period).or_insert(P {
             by: BTreeMap::new(),
             conflict: false,
@@ -1557,12 +1732,39 @@ fn count_copy(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap
         };
         out.insert(period, scaled);
     }
+    if let Some(n) = r.window {
+        out = window::trailing(r, &out, n, since);
+    }
     // The newest periods the rule calls still filling in are left out.
     for _ in 0..r.still_filling {
         if let Some(k) = out.keys().next_back().cloned() {
             out.remove(&k);
         }
     }
+    Ok(out)
+}
+
+/// For the Lean check of a filtered or windowed count: every row the counter can read, as (day number, figure as
+/// an exact integer at 10^-18), sorted by day, before `since`, `today` and the filter apply. Reading the file stops
+/// here; `lean/WindowCount.lean` takes the rows from this point on.
+pub fn figure_rows(r: &Rule, text: &str) -> Result<Vec<(i64, i128)>, String> {
+    if !r.count_rows || r.filter.is_none() || !matches!(r.cadence, Cadence::Day) {
+        return Err("figure rows are for a daily `count rows where ...` rule".into());
+    }
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let rows = if r.json {
+        json_rows(r, text)?
+    } else {
+        csv_rows(r, text)?
+    };
+    let mut out: Vec<(i64, i128)> = rows
+        .into_iter()
+        .filter_map(|(period, _, value)| {
+            let period: String = period.chars().take(10).collect();
+            Some((days_from_civil(&period)?, exact(&value)?))
+        })
+        .collect();
+    out.sort_by_key(|x| x.0);
     Ok(out)
 }
 
@@ -1665,15 +1867,29 @@ fn csv_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, Strin
                 r.period.name
             ));
         };
+        // A filter reads the figure each row is compared on.
+        let i_value = match &r.filter {
+            Some(_) => Some(col(&r.value).ok_or_else(|| {
+                format!(
+                    "the file has no `{}` column: the source changed its shape, so nothing is counted",
+                    r.value.name
+                )
+            })?),
+            None => None,
+        };
         // Every row counts once: a member of its own and a figure of one.
         return Ok(lines
             .filter(|l| !l.is_empty())
             .enumerate()
             .map(|(n, l)| {
+                let f = csv_fields(l);
                 (
-                    csv_fields(l).get(i_period).cloned().unwrap_or_default(),
+                    f.get(i_period).cloned().unwrap_or_default(),
                     format!("#{n}"),
-                    "1".to_string(),
+                    match i_value {
+                        Some(i) => f.get(i).cloned().unwrap_or_default(),
+                        None => "1".to_string(),
+                    },
                 )
             })
             .collect());
@@ -1728,9 +1944,16 @@ fn json_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, Stri
         let get = |name: &str| kv.iter().rev().find(|(k, _)| k == name).map(|(_, v)| v);
         if r.count_rows {
             let Some(p) = get(&r.period.name) else { continue };
+            let figure = match &r.filter {
+                Some(_) => match get(&r.value.name) {
+                    Some(v) => v.as_figure().unwrap_or_default(),
+                    None => continue,
+                },
+                None => "1".to_string(),
+            };
             carried = true;
             if let Doc::Str(p) = p {
-                out.push((p.clone(), format!("#{}", out.len()), "1".to_string()));
+                out.push((p.clone(), format!("#{}", out.len()), figure));
             }
             continue;
         }
@@ -1743,7 +1966,9 @@ fn json_rows(r: &Rule, text: &str) -> Result<Vec<(String, String, String)>, Stri
         out.push((p.clone(), k, v.and_then(Doc::as_figure).unwrap_or_default()));
     }
     if !rows.is_empty() && !carried {
-        return Err(shape(&if r.count_rows {
+        return Err(shape(&if r.count_rows && r.filter.is_some() {
+            format!("has rows without `{}` and `{}`", r.period.name, r.value.name)
+        } else if r.count_rows {
             format!("has rows without `{}`", r.period.name)
         } else {
             format!(
@@ -2110,6 +2335,26 @@ pub fn text(r: &Rule, from_file: &str) -> String {
             r.cadence_name(),
             r.cadence_name()
         );
+        if let Some(f) = &r.filter {
+            let _ = writeln!(
+                s,
+                "A row counts only when its {} (`{}`) is {} {}. A row whose figure is not a plain number is not a row of this rule; a row that does not pass still marks its {} as read, with nothing added.",
+                f.label,
+                r.value.name,
+                f.op.words(),
+                f.constant,
+                r.cadence_name()
+            );
+        }
+        if let Some(n) = r.window {
+            let span = window::window_words(r, n);
+            let _ = writeln!(
+                s,
+                "Each {p}'s number is the count over the {span} ending with it: exactly {span}, that {p} and the {} before it. A {p} whose window starts before the first {p} read is left out, because part of its window was never read. A {p} in the window with no rows adds nothing.",
+                n - 1,
+                p = r.cadence_name()
+            );
+        }
     } else if r.json {
         let at = if r.rows_at.is_empty() {
             "The document is the array of rows.".to_string()
@@ -2279,10 +2524,21 @@ fn one_file_typescript(r: &Rule, from_file: &str) -> String {
             .unwrap_or_default()
     };
     let (json_reader, csv_lines) = if r.json {
-        (
-            JSON_READER.replace("{row_limit_check}", &row_limit_check("node.length")),
-            String::new(),
-        )
+        let reader = JSON_READER.replace("{row_limit_check}", &row_limit_check("node.length"));
+        let reader = if r.filter.is_some() {
+            reader.replace(
+                r#"if (ROW === "") { out.push({ period: p, key: "row" + out.length, value: "1" }); continue; }"#,
+                r#"// A filter reads the figure each row is compared on.
+    if (ROW === "") {
+      const f = rec[VALUE];
+      out.push({ period: p, key: "row" + out.length, value: (typeof f === "string" ? f : whole(f)) ?? "" });
+      continue;
+    }"#,
+            )
+        } else {
+            reader
+        };
+        (reader, String::new())
     } else {
         let lines = r#"  const lines = text.replace(/^﻿/, "").split(/\r?\n/);"#;
         let limit = row_limit_check("lines.slice(1).filter(Boolean).length");
@@ -2324,7 +2580,7 @@ fn one_file_typescript(r: &Rule, from_file: &str) -> String {
     const raw = f[iValue] ?? "";"#,
         )
     };
-    format!(
+    let ts = format!(
         r#"// Generated by typeshi from {from_file}. Do not edit: change the rule and run `typeshi rule {from_file} --emit ts`.
 // ${ticker}, rule version {version}. One counter for the site and the public recount; `typeshi count` is a second,
 // written apart from this one, and CI checks the two agree on the real file.
@@ -2471,7 +2727,100 @@ export function count(text: string, opts: {{ since?: string; today?: string }} =
         decimals = r.decimals,
         still = r.still_filling,
         monthly = matches!(r.cadence, Cadence::Month),
-    )
+    );
+    filter_window_typescript(r, ts)
+}
+
+/// A rule with a filter or a window gets its counter's extra lines here, so a rule with neither keeps the exact
+/// counter it was published with.
+fn filter_window_typescript(r: &Rule, mut ts: String) -> String {
+    let patch = |ts: &mut String, old: &str, new: &str| {
+        assert_eq!(ts.matches(old).count(), 1, "the counter template changed: {old}");
+        *ts = ts.replace(old, new);
+    };
+    if let Some(f) = &r.filter {
+        // Typed as a string, so `VALUE !== ""` in the shared reader compiles under a strict TypeScript.
+        let value = format!(
+            "const VALUE = {};",
+            json_string(&if r.json {
+                r.value.name.clone()
+            } else {
+                r.value.name.to_lowercase()
+            })
+        );
+        patch(
+            &mut ts,
+            &value,
+            &value.replacen("const VALUE =", "const VALUE: string =", 1),
+        );
+        let anchor = "const I128_MAX = (1n << 127n) - 1n;\n";
+        patch(
+            &mut ts,
+            anchor,
+            &format!(
+                "{anchor}/** The filter: a row counts only when its {label} is {words} {constant}, compared exactly at 10^-18. */\nconst WHERE_AT = {at}n;\nconst passes = (v: bigint): boolean => v {op} WHERE_AT;\n",
+                label = f.label,
+                words = f.op.words(),
+                constant = f.constant,
+                at = f.at,
+                op = if f.op == Cmp::Exactly { "===" } else { f.op.symbol() },
+            ),
+        );
+        if !r.json {
+            patch(
+                &mut ts,
+                "  const iPeriod = head.indexOf(PERIOD);\n  if (iPeriod < 0) throw new Error(\"source_changed_shape\");",
+                "  const iPeriod = head.indexOf(PERIOD), iValue = head.indexOf(VALUE);\n  if (iPeriod < 0 || iValue < 0) throw new Error(\"source_changed_shape\");",
+            );
+            patch(&mut ts, "    const raw = \"1\";", "    const raw = f[iValue] ?? \"\";");
+        }
+        patch(
+            &mut ts,
+            "    const v = exact(raw);\n    if (v === null) continue;\n",
+            "    const figure = exact(raw);\n    if (figure === null) continue;\n    // A row that does not pass still marks its period as read, with nothing added.\n    const v = passes(figure) ? 10n ** BigInt(EXACT_DIGITS) : 0n;\n",
+        );
+    }
+    if let Some(n) = r.window {
+        patch(
+            &mut ts,
+            "const MONTHLY = ",
+            &format!(
+                "/** Each period's number counts the {n} periods ending with it. */\nconst WINDOW = {n};\nconst MONTHLY = "
+            ),
+        );
+        patch(
+            &mut ts,
+            "/** A real calendar day: 2025-02-29 is not one. */",
+            r#"/** The period `back` periods before `period`: a day, a week of seven days, or a month keyed by its first day. */
+function shiftBack(period: string, back: number): string {
+  if (MONTHLY) {
+    const k = Number(period.slice(0, 4)) * 12 + Number(period.slice(5, 7)) - 1 - back;
+    return `${String(Math.floor(k / 12)).padStart(4, "0")}-${String((k % 12) + 1).padStart(2, "0")}-01`;
+  }
+  return new Date(Date.parse(period + "T00:00:00Z") - back * (ENDS_ON >= 0 ? 7 : 1) * 864e5).toISOString().slice(0, 10);
+}
+
+/** A real calendar day: 2025-02-29 is not one. */"#,
+        );
+        patch(
+            &mut ts,
+            "  for (let i = 0; i < STILL_FILLING; i++) {",
+            r#"  // A period whose window starts before the first period read (and never before `since`) is left out: part of its
+  // window was never read.
+  const counted = [...out];
+  out.clear();
+  const floor = counted.length > 0 && counted[0][0] > since ? counted[0][0] : since;
+  for (const [period] of counted) {
+    const first = shiftBack(period, WINDOW - 1);
+    if (first < floor) continue;
+    let total = 0;
+    for (const [k, v] of counted) if (k >= first && k <= period) total += v;
+    out.set(period, total);
+  }
+  for (let i = 0; i < STILL_FILLING; i++) {"#,
+        );
+    }
+    ts
 }
 
 fn byte_list(b: &[u8]) -> String {

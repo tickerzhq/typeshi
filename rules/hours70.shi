@@ -1,0 +1,39 @@
+// hours70.shi: the first rule with a filter and a window. One asset's hourly unusual trading scores from
+// tickerz.com, counted at 70 or more (the score an event opens at) over the 7 days ending each day.
+no_cap HOURS70 {
+    version 1 from "2026-12-24";
+    rulebook "Rulebook v0.2, 2026-10-04";
+    counts "Hourly readings of one asset's unusual trading score at 70 or more, the score an event opens at, in the 7 days ending that day (UTC). Each reading is the newest of its hour in the asset's 30 days of readings at tickerz.com/api/asset/{symbol}.";
+    unit "hour" "hours";
+    decimals 0;
+    grade display;
+
+    source "Tickerz Terminal, one asset's unusual trading scores (scores_30d)" {
+        page "https://tickerz.com/api/asset/{symbol}";
+        terms "Tickerz's own measurement. Free to read and quote with credit; a market settles on it only under a Settlement License.";
+    }
+
+    rights consent_needed {
+        terms_page "https://tickerz.com/terms";
+        clause "Read anything Tickerz publishes for free, and quote or chart it in articles, research and posts with credit to Tickerz and a link. To use it inside your own app or service, buy Pro, or pay per call for the data that call returns. Settling a market on an index needs a Settlement License; reselling the data as a feed or training a model on it needs a license from desk@tickerz.com. Each source's own data stays under its source's terms.";
+        read_on "2026-12-24";
+    }
+
+    read json "https://tickerz.com/api/asset/{symbol}" {
+        rows at "scores_30d";
+        period day = ts;
+        value "unusual trading score" = score;
+    }
+
+    count rows where "unusual trading score" >= 70 over 7 days;
+    not seasonally_adjusted;
+    no rounding;
+    still_filling 0;
+
+    close {
+        lands about 1 day after "the Terminal";
+        open until the day is over;
+        never lands => void;
+        corrections append;
+    }
+}

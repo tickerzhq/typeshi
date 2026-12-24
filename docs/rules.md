@@ -310,6 +310,56 @@ close with `open until the day is over;`. A period counts once it is over, a row
 field is not a row of this rule, and a row listed twice counts twice, because the rows are the events. Both
 counters agree on this, on CSV and on JSON, and a test runs them on the same files.
 
+## Filters and windows
+
+A count of rows can filter on one figure and add up a trailing window. [`rules/hours70.shi`](../rules/hours70.shi)
+counts one asset's hourly unusual trading scores at 70 or more, the score a Tickerz event opens at, over the
+7 days ending each day:
+
+```text
+read json "https://tickerz.com/api/asset/{symbol}" {
+    rows at "scores_30d";
+    period day = ts;
+    value "unusual trading score" = score;
+}
+
+count rows where "unusual trading score" >= 70 over 7 days;
+```
+
+| part | means |
+|---|---|
+| `where "label" >= 70` | a row counts only when its figure is at least 70. `>`, `<=`, `<` and `==` work the same way. The label is the read's `value` label. The constant is a plain number (`70`, `-2.5`, `0.5`) and is compared exactly at 10^-18, as both counters hold figures |
+| `over 7 days` | each day's number is the count over that day and the 6 before it. A weekly rule writes `over 13 weeks`, a monthly one `over 12 months`. 1 to 3,660 periods |
+
+Both are optional. What the counters do:
+
+1. A row whose figure is not a plain number (a JSON `null`, `abc`, a fraction in a JSON number) is not a row of
+   the rule, as a sum skips it.
+2. A row that fails the filter still marks its period as read, with nothing added, so a quiet day prints 0. This is PromQL's `x >= 70` with `bool`, not its default, which drops the row.
+3. The window is `(d - 7, d]` in days: open on the left, closed on the right, the same as a
+   [PromQL range selector](https://prometheus.io/docs/prometheus/latest/querying/basics/#range-vector-selectors)
+   (read 2026-12-24). A day in it with no rows adds nothing.
+4. A period whose window starts before the first period read, or before `since`, is left out: part of its
+   window was never read. On a 30-day file the first 6 days have no number.
+5. `still_filling` applies after the window.
+
+The filter and the window are in the rule's words (`aggregation`, `precision`, `query.rows`), so they are in
+the rule hash, and in the bindings (`where`, `window`), so they are in the code hash. A rule without them
+compiles to the same bytes as before. SHI009 refuses a sentence after `counts` that never says the bar (`70`)
+or the window (`7 days`). A filter or a window can't be combined with a `vintage` yet, and `--emit lean` and
+`typeshi prove` refuse them, pointing here.
+
+`lean/WindowCount.lean` proves, for any rows: the window holds exactly `n` periods (`window_length`,
+`mem_window`); a filter never adds a row (`filter_le_window`); raising the bar of `>=` or `>` never raises a
+count, and for `<=` and `<` never lowers one (`atLeast_antitone`, `moreThan_antitone`, `atMost_monotone`,
+`lessThan_monotone`); a longer window never counts less (`window_monotone`); with at most one row per period a
+count is at most `n` (`count_le_window`), and with at most `k` at most `k * n` (`count_le_per_period`: 24
+hourly readings over 7 days is at most 168). `tests/window.rs`
+writes the rows and the readings of the real $HOURS70 file and ten seeded files into the Lean file, and Lean
+recomputes every one with `decide`; the test fails when they are stale (`TYPESHI_BLESS=1 cargo test --test
+window`, then `scripts/lean-check.sh`). The same test runs the TypeScript counter on every file and a by-hand
+count on the real one.
+
 ## The settlement program
 
 `--emit anchor` writes a program with two instructions. `open_market(id, period_start, strike)`
@@ -400,7 +450,10 @@ bindings into the published hash itself is a new rule version, and goes through 
 - Sources other than one CSV file or one JSON document: several files summed, a chain's own records,
   a period spread over two fields (BLS writes a year and `M01`). `$JOBS` and `$CPI` need that and a
   `change` and `percent change` transform.
-- Transforms other than none, and aggregations other than a sum over a fixed set.
+- Transforms other than none, and aggregations other than a sum over a fixed set or a count of rows (filtered
+  and windowed or not).
+- A filter or a window with a `vintage`, a filter on more than one figure, and a Lean replay of a filtered count
+  from the CLI (`lean/WindowCount.lean` holds the cases `tests/window.rs` writes).
 - Verifying the publisher's Ed25519 signature on the report inside the settlement program; it
   trusts the oracle program's account, which only the publisher can write.
 - The playground and the tour: they run the compiler as WebAssembly, which checks `no_cap` blocks

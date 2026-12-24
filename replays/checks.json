@@ -18,6 +18,7 @@
     {"path": "lean/PaperTables.lean", "sha256": "f8af42ef6f791104a4475c0cbec67295f18360092834ca9a714ec34591f47616"},
     {"path": "lean/PeriodSums.lean", "sha256": "e451642cc268aeda5be59ec8010d114e24c7e9d9206ffab2c4a64dcc1e5a3793"},
     {"path": "lean/Vintage.lean", "sha256": "e93861cc7800f1187375b4da0a2e5ed6d32069f355d50d3867d6d80eb8783bcf"},
+    {"path": "lean/WindowCount.lean", "sha256": "feccb6407d1db978d8e6bef073a1ea1b2616f02d31666b8d20dfe6335793b086"},
     {"path": "replays/corecpi.lean", "sha256": "1a88a462d2ef40035b71d38668e86ee86f5ce34fc4780d04ae29c8ebe23a7fc5"},
     {"path": "replays/cpi.lean", "sha256": "876d044855be88cd11c419bc679f430b4b7969f7efd435bed209a0dd5d41a404"},
     {"path": "replays/jobs.lean", "sha256": "60335b921114b58d31500107193f0e79105cab3f0b61ec6415de03048f3dc6ff"},

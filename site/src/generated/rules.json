@@ -18,6 +18,15 @@
     "release": "cpi"
   },
   {
+    "ticker": "HOURS70",
+    "file": "rules/hours70.shi",
+    "hash": "aeb530fd49568d9f2d54a2905842a0c5b86ffc4bc88528cc36d6a51aaf206995",
+    "cadence": "day",
+    "counts": "Hourly readings of one asset's unusual trading score at 70 or more, the score an event opens at, in the 7 days ending that day (UTC). Each reading is the newest of its hour in the asset's 30 days of readings at tickerz.com/api/asset/{symbol}.",
+    "series": null,
+    "release": null
+  },
+  {
     "ticker": "JOBS",
     "file": "rules/jobs.shi",
     "hash": "fa58c024b1fe9b6d85f9784ebbed8c4574c203a4940306369de01a56e54038b3",
