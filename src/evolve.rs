@@ -294,17 +294,21 @@ fn first_difference(a: &str, b: &str) -> String {
     )
 }
 
-/// Gates 2 and 3 for a proposal that names a program and a baseline.
+/// Gates 2 and 3. A gate with nothing to run fails: a proposal that leaves out its program, its baseline or its
+/// benchmark has not passed them.
 fn program_gates(root: &Path, p: &Proposal, tmp: &Path) -> Vec<Gate> {
     let mut gates = vec![];
-    let (Some((prog, data, through)), Some(base)) = (&p.program, &p.baseline) else {
-        return gates;
-    };
     let fail = |gate, detail: String| Gate {
         gate,
         passed: false,
         detail,
         speed_only: false,
+    };
+    let (Some((prog, data, through)), Some(base)) = (&p.program, &p.baseline) else {
+        return vec![fail(
+            "differential",
+            "the proposal needs a `program` and a `baseline` to compare".into(),
+        )];
     };
     let r = match std::fs::read_to_string(root.join(prog))
         .map_err(|e| e.to_string())
@@ -336,6 +340,13 @@ fn program_gates(root: &Path, p: &Proposal, tmp: &Path) -> Vec<Gate> {
     let ours = typeshi_counts(&r, &text, through);
     let theirs = run_baseline(&bin, &root.join(data), through);
     match (ours, theirs) {
+        (Ok(a), Ok(b)) if a.is_empty() && b.is_empty() => {
+            gates.push(fail(
+                "differential",
+                format!("on {data} both print nothing, so nothing was compared"),
+            ));
+            return gates;
+        }
         (Ok(a), Ok(b)) if a == b => gates.push(Gate {
             gate: "differential",
             passed: true,
@@ -352,6 +363,10 @@ fn program_gates(root: &Path, p: &Proposal, tmp: &Path) -> Vec<Gate> {
         }
     }
     if p.bench_rows == 0 {
+        gates.push(fail(
+            "benchmark",
+            "the proposal needs a `bench` line with at least one row".into(),
+        ));
         return gates;
     }
     let (big, big_through) = synthetic(p.bench_rows);
@@ -548,4 +563,37 @@ pub fn same_verdicts(old: &str, new: &Ledger) -> Result<Vec<String>, String> {
         ));
     }
     Ok(notes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const HEAD: &str = "proposal 0009 x {\n adds keyword \"x\";\n proof \"p.lean\" proves T.t;\n";
+
+    fn gates(body: &str) -> Vec<Gate> {
+        let p = parse(&format!("{HEAD}{body}\n}}")).unwrap();
+        program_gates(Path::new(env!("CARGO_MANIFEST_DIR")), &p, &std::env::temp_dir())
+    }
+
+    #[test]
+    fn a_gate_with_nothing_to_run_fails() {
+        let program = "program \"rules/hours70.shi\" on \"tests/fixtures/rules/asset-btc-2026-12-24.json\" through \"2026-12-24\";";
+        let baseline = "baseline \"proposals/0001-where-window/baseline.rs\";";
+        for (body, gate) in [
+            (String::new(), "differential"),
+            (program.to_string(), "differential"),
+            (baseline.to_string(), "differential"),
+            (format!("{program}\n{baseline}"), "benchmark"),
+            (format!("{program}\n{baseline}\nbench 0 rows within 3.0;"), "benchmark"),
+            // Before the first reading both sides print nothing, which proves nothing.
+            (
+                format!("{}\n{baseline}", program.replace("through \"2026", "through \"2020")),
+                "differential",
+            ),
+        ] {
+            let failed = gates(&body).into_iter().find(|g| !g.passed);
+            assert_eq!(failed.map(|g| g.gate), Some(gate), "{body}");
+        }
+    }
 }

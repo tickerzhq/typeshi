@@ -2,14 +2,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { V0, CORPUS, REFS, TASKS, BROKEN, HERE, compile, facts, gate, gradeAnswer, lex, print, canonical, read, sha, derived, accepts } from "../teach/lib.mjs";
+import { V0, CORPUS, REFS, TASKS, BROKEN, HERE, compile, facts, gate, gradeAnswer, lex, print, canonical, read, drifted, derived, accepts } from "../teach/lib.mjs";
 import { parseProposal, build } from "../teach/loop.mjs";
 
 const answer = (f) => TASKS.map((t) => `### ${t}\n\n\`\`\`\n${f(t)}\n\`\`\``).join("\n\n");
 const solved = (g) => Object.values(g.rows).filter((r) => r.solved).length;
 
-test("nothing the protocol froze has changed", () => {
-  for (const [f, h] of Object.entries(JSON.parse(read("protocol.json")).frozen)) assert.equal(sha(read(f)), h, f);
+test("nothing the protocol froze has changed without an amendment", () => {
+  assert.deepEqual(drifted(), []);
 });
 test("the canonical layout is stable and keeps every token", () => {
   for (const { src } of CORPUS) { assert.equal(canonical(src), src); assert.deepEqual(JSON.stringify(lex(print(lex(src)))), JSON.stringify(lex(src))); }

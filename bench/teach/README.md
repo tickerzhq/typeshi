@@ -72,7 +72,9 @@ So `loop.mjs` runs every agent from a new empty directory and refuses an answer 
 4. **Score.** Two cold learners each write all eight programs in one reply. A program passes when it compiles, carries every fact word for word and gives the expected readings on hidden data. The data has bad dates, repeats, conflicts, missing members and rows on the wrong day. TypeScript is graded on the same facts and readings, not on resembling typeshi.
 5. **Record.** `ledger.json` holds each entry's parent hash, change, primer hash, scores and verdict, and the hash of the entry before it.
 
-`protocol.json` fixed the tasks, tokenizer, metric and acceptance rule, with the hash of every file they depend on, in commit `720a0bf`, made before the first scored run and not changed since. Its push was refused at first (the branch name was taken), so on GitHub it appears after the baseline ran and before generation 1 was proposed. Until then the order rests on the commit's own time and the times in `runs/`.
+`protocol.json` fixed the tasks, tokenizer, metric and acceptance rule, with the hash of every file they depend on, in commit `720a0bf`, made before the first scored run. Its push was refused at first (the branch name was taken), so on GitHub it appears after the baseline ran and before generation 1 was proposed. Until then the order rests on the commit's own time and the times in `runs/`.
+
+`protocol.json` has not changed. `amendments.json` lists the two harness files that did, after the last run: `typeshi evolve` had since been made to refuse a proposal with no benchmark (#127), so the loop now reads its proof gate alone. No task, metric or rule changed, and the ledger is the same byte for byte.
 
 ## Check it yourself
 

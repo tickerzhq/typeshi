@@ -100,9 +100,11 @@ export function leanGate(lean, theorems) {
     writeFileSync(join(d, "proposals/0001-change/proposal"), `proposal 0001 change {\n    adds keyword "change";\n    by "bench/teach";\n    proof "Change.lean" proves ${theorems.join(" ")};\n}\n`);
     const r = run(["evolve", "proposals"], d);
     let e; try { e = JSON.parse(r.stdout).proposals[0]; } catch { return { ok: false, why: (r.stderr || r.stdout).trim().slice(0, 400) }; }
-    if (e.status === "accepted") return { ok: true, why: e.reason };
+    // Only the proof gate is asked here. The loop has its own differential, the corpus round trip, and no speed to compare.
+    const proof = e.gates.find((g) => g.gate === "proof");
+    if (proof?.passed) return { ok: true, why: proof.detail };
     const full = spawnSync("lean", ["Change.lean"], { cwd: d, encoding: "utf8" });
-    return { ok: false, why: e.reason, detail: (full.stdout + full.stderr).trim().slice(0, 1500) };
+    return { ok: false, why: `proof gate: ${proof?.detail}`, detail: (full.stdout + full.stderr).trim().slice(0, 1500) };
   });
 }
 
@@ -209,4 +211,9 @@ export function score(answers, primer) {
 /** The acceptance rule. */
 export const accepts = (child, parent, margin) => child.solved > 0 && child.solved >= parent.solved && child.tokensPerSolved <= parent.tokensPerSolved * (1 - margin);
 
+/** The files that differ from the frozen protocol, amendments.json aside. An amendment names the hash it replaced and why. */
+export const drifted = () => {
+  const am = JSON.parse(read("amendments.json")).files;
+  return Object.entries(JSON.parse(read("protocol.json")).frozen).filter(([f, h]) => sha(read(f)) !== (am[f] ? (am[f].was === h ? am[f].now : null) : h)).map(([f]) => f);
+};
 export const list = (dir) => (existsSync(join(HERE, dir)) ? readdirSync(join(HERE, dir)).sort() : []);

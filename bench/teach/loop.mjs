@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync, mkdtempSync, copyFileSync, rmSync } from "nod
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { HERE, ROOT, V0, CORPUS, TASKS, read, list, sha, tokens, version, gate, gradeAnswer, score, accepts } from "./lib.mjs";
+import { HERE, ROOT, V0, CORPUS, TASKS, read, list, sha, tokens, version, gate, gradeAnswer, score, accepts, drifted } from "./lib.mjs";
 
 const P = JSON.parse(read("protocol.json"));
 const has = (f) => { try { return read(f); } catch { return null; } };
@@ -197,7 +197,8 @@ const inLang = "in the language above";
 
 async function main([cmd, arg, arg2]) {
   if (cmd !== "prompt") {
-    for (const [f, h] of Object.entries(P.frozen)) if (sha(read(f)) !== h) throw new Error(`${f} changed after the protocol was frozen`);
+    const d = drifted();
+    if (d.length) throw new Error(`${d.join(", ")} changed after the protocol was frozen, with no amendment`);
   }
   if (cmd === "baseline") {
     if (has("runs/v0/primer.raw.md") === null) await ask("primer-teacher", teachPrompt("v0"), "v0/primer");
