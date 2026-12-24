@@ -34,7 +34,20 @@ test("the gate refuses a version that loses, bends or hides something", () => {
   no("nonsense(", /does not load/);
   assert.equal(BROKEN.filter((b) => compile(b.src).ok).length, 0);
   assert.deepEqual(derived('version 1 from "2026-01-01" ;', "v1 2026-01-01"), []);
-  assert.deepEqual(derived('version 1 from "2026-01-01" ;', "v 20260101"), ["1", "2026-01-01"]);
+  assert.deepEqual(derived('version 1 from "2026-01-01" ;', "v 20260101"), ["2026-01-01", "1"]);
+});
+test("a literal hidden inside another one still counts as left out", () => {
+  const code = `function contract(b) { return b.replace(/unit "(\\w+)" "\\1s";/, 'unit "$1s";'); }
+function expand(t) { return t.replace(/unit "(\\w+)s";/, 'unit "$1" "$1s";'); }`;
+  assert.deepEqual(derived('unit "claim" "claims";', 'unit "claims";'), ["claim"]);
+  assert.deepEqual(derived('sum over 53 "of 53";', "of 53"), ["53"]);
+  const g = gate({ code, kind: "syntax", lean: null, theorems: [] });
+  assert.ok(!g.ok && g.construct, JSON.stringify(g));
+  assert.match(g.fails.join(), /Lean/);
+});
+test("a rule that says the wrong adjustment is not solved", () => {
+  const g = gradeAnswer(answer((t) => REFS[t].replace("not seasonally_adjusted;", "seasonally_adjusted;")), V0);
+  assert.equal(solved(g), 0, JSON.stringify(g));
 });
 test("the acceptance rule, at its edge and on exact totals", () => {
   const s = (solved, programTokens) => ({ solved, of: 16, programTokens, tokensPerSolved: +(programTokens / solved).toFixed(1) });
@@ -46,6 +59,7 @@ test("the acceptance rule, at its edge and on exact totals", () => {
 });
 test("a proposal's parts are read from its raw text", () => {
   const p = parseProposal("NAME: a\nKIND: construct\nCHANGE: b\nWHY: c\nNOTES: d\n- T: e\nTHEOREMS: X.y Z.w\n```js\ncode\n```\n```lean\nproof\n```\n");
+  assert.deepEqual(parseProposal("NAME: a\nTHEOREMS: X.y\n```javascript\ncode\n```\n").theorems, ["X.y"]);
   assert.deepEqual(p, { name: "a", kind: "construct", change: "b", why: "c", notes: "d\n- T: e", theorems: ["X.y", "Z.w"], code: "code\n", lean: "proof" });
 });
 test("the ledger is what the raw answers give", { skip: readdirSync(HERE).includes("ledger.json") ? false : "no run yet" }, () => {

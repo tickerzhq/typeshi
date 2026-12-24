@@ -84,11 +84,14 @@ export const BROKEN = [
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** Literals of the base program the version's text does not carry word for word. Any means the change derives something. */
 export function derived(base, text) {
-  const need = {}, missing = [];
-  for (const k of lex(base)) if (k.t === "str" || k.t === "num") { const v = k.t === "str" ? k.v.slice(1, -1) : k.v; need[v] = (need[v] ?? 0) + 1; }
-  for (const [v, n] of Object.entries(need)) {
-    const have = /^-?\d+(\.\d+)?$/.test(v) ? (text.match(new RegExp(`(?<![\\d.])${v.replace(".", "\\.")}(?![\\d])`, "g")) ?? []).length : text.split(v).length - 1;
-    if (have < n) missing.push(v);
+  const missing = [], lits = [];
+  for (const k of lex(base)) if (k.t === "str" || k.t === "num") lits.push({ num: k.t === "num", v: k.t === "str" ? k.v.slice(1, -1) : k.v });
+  // Strings before numbers and longest first, each taking its own place in the text, so none is found inside another.
+  lits.sort((a, b) => a.num - b.num || b.v.length - a.v.length);
+  for (const { num, v } of lits) {
+    if (v === "") continue;
+    const at = num ? text.search(new RegExp(`(?<![\\d.])${v.replace(".", "\\.")}(?![\\d])`)) : text.indexOf(v);
+    if (at < 0) { if (!missing.includes(v)) missing.push(v); } else text = `${text.slice(0, at)}\0${text.slice(at + v.length)}`;
   }
   return missing;
 }
@@ -134,7 +137,7 @@ export function gate(p) {
       if (!same(compile(canonical(v.expand(text))), compile(g.src))) say("the compiler's output differs");
     } catch (e) { say(e.message); }
   }
-  const derives = [...missing], construct = p.kind === "construct" || derives.length > 0;
+  const derives = [...missing], construct = /construct/.test(p.kind) || derives.length > 0;
   const lean = construct ? leanGate(p.lean, p.theorems) : null;
   if (lean && !lean.ok) fails.push(`Lean: ${lean.why}${derives.length ? ` (the text leaves out ${derives.slice(0, 3).map((x) => JSON.stringify(x.slice(0, 40))).join(", ")})` : ""}${lean.detail ? `\n${lean.detail}` : ""}`);
   return { ok: fails.length === 0, fails, derives, construct, lean: lean && lean.ok };
@@ -177,7 +180,9 @@ export const blocks = (raw) => Object.fromEntries([...raw.replace(/\r/g, "").mat
 function gradeLang(v, task, text) {
   const base = canonical(v.expand(text)), c = compile(base);
   if (!c.ok) return { why: `refused: ${c.codes.join(", ").slice(0, 200)}` };
-  const why = firstDiff(facts(base), FACTS[task]) ?? readingsDiff(task, count(base, dataFile(task), EXPECTED[task].today), 1);
+  // TypeScript's interface has no field for the adjustment, so only the language is held to it.
+  const adjusted = (src) => tree(lex(src))[0].body.some((n) => n.head[0] === "seasonally_adjusted");
+  const why = firstDiff(facts(base), FACTS[task]) ?? (adjusted(base) !== adjusted(REFS[task]) ? "the seasonal adjustment is wrong" : null) ?? readingsDiff(task, count(base, dataFile(task), EXPECTED[task].today), 1);
   return { why, identical: same(c.out, compile(REFS[task]).out) };
 }
 function gradeTs(task, text, common) {

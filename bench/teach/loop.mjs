@@ -41,7 +41,7 @@ function ask(agent, prompt, out) {
 
 /** A proposal's parts, from the raw reply. */
 export function parseProposal(raw) {
-  const f = (k) => raw.match(new RegExp(`^${k}: *([\\s\\S]*?)(?=\\n(?:NAME|KIND|CHANGE|WHY|NOTES|THEOREMS):|\\n\`\`\`js\\n|$(?![\\s\\S]))`, "m"))?.[1].trim() ?? "";
+  const f = (k) => raw.match(new RegExp(`^${k}: *([\\s\\S]*?)(?=\\n(?:NAME|KIND|CHANGE|WHY|NOTES|THEOREMS):|\\n\`\`\`(?:js|javascript)\\n|$(?![\\s\\S]))`, "m"))?.[1].trim() ?? "";
   const b = (l) => raw.match(new RegExp(`^\`\`\`${l}\\n([\\s\\S]*?)\\n\`\`\``, "m"))?.[1] ?? null;
   const th = f("THEOREMS");
   return { name: f("NAME"), kind: f("KIND").toLowerCase(), change: f("CHANGE"), why: f("WHY"), notes: f("NOTES"), theorems: /^none/i.test(th) ? [] : th.split(/[\s,]+/).filter(Boolean), code: (b("js") ?? b("javascript") ?? "") + "\n", lean: b("lean") };
