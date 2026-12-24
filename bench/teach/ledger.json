@@ -207,18 +207,77 @@
       },
       "verdict": "accepted",
       "reason": "16 of 16 solved against 16 of 16, 133.8 tokens per solved program against 151.6"
+    },
+    {
+      "run": "g3a",
+      "generation": 3,
+      "previous": "8cfefa5dbe7c85e76f5d1919d5001b096a9fdcafc97a9f16ec593959b211b098",
+      "parent": "e8bd1995d9beb55241e29d82d8394b67f1d65f7645b7f874b89b6122141493eb",
+      "version": "3605606be56d69bee24a44ee395de92f3185dedf7f93bc092e75ef108f883900",
+      "name": "short urls",
+      "kind": "construct",
+      "change": "The three urls of a program (source page, rights terms page, csv or json file) are no longer written in full. `https://` is always left out. When the terms page or the file is on exactly the same host as the source page, the host is left out too and the url starts at its `/`. So `https://oui.doleta.gov/unemploy/claims.asp` is written `oui.doleta.gov/unemploy/claims.asp`, and the file on that host is written `csv /unemploy/csv/ar539.csv`. Any other scheme, such as `http://`, is still written, and a full url is still accepted everywhere. All other lines stay as in the parent.",
+      "why": "Every program carries two or three urls whose scheme is always the same and whose host is often already given by the source page, so I estimate a saving of roughly 4 to 11 tokens per program, above the 2% bar. The rule is the familiar one for relative links, and a learner who forgets it and writes the full url still has a correct program.",
+      "gate": {
+        "passed": true,
+        "programs": 18,
+        "lean": [
+          "UrlShort.far_ok",
+          "UrlShort.shorten_ok",
+          "UrlShort.lossless"
+        ]
+      },
+      "primer": "6a0dc241f282c882847f9b9d072a322b53262a06b9bc190abe7613e72e05d2c8",
+      "score": {
+        "solved": 16,
+        "of": 16,
+        "programTokens": 1968,
+        "tokensPerSolved": 123,
+        "primerTokens": 1582,
+        "tokensPerSolvedWithPrimer": 320.8,
+        "answers": [
+          {
+            "POTHOLES": "solved, 103 tokens",
+            "LATEFERRY": "solved, 122 tokens",
+            "GRAINCARS": "solved, 167 tokens",
+            "SOLARGEN": "solved, 134 tokens",
+            "FREEZES": "solved, 103 tokens",
+            "RECALLS": "solved, 117 tokens",
+            "TOLLREV": "solved, 114 tokens",
+            "BIGQUAKES": "solved, 124 tokens"
+          },
+          {
+            "POTHOLES": "solved, 103 tokens",
+            "LATEFERRY": "solved, 122 tokens",
+            "GRAINCARS": "solved, 167 tokens",
+            "SOLARGEN": "solved, 134 tokens",
+            "FREEZES": "solved, 103 tokens",
+            "RECALLS": "solved, 117 tokens",
+            "TOLLREV": "solved, 114 tokens",
+            "BIGQUAKES": "solved, 124 tokens"
+          }
+        ]
+      },
+      "parentScore": {
+        "solved": 16,
+        "of": 16,
+        "tokensPerSolved": 133.8,
+        "tokensPerSolvedWithPrimer": 321.4
+      },
+      "verdict": "accepted",
+      "reason": "16 of 16 solved against 16 of 16, 123 tokens per solved program against 133.8"
     }
   ],
   "current": {
-    "run": "g2a",
-    "version": "e8bd1995d9beb55241e29d82d8394b67f1d65f7645b7f874b89b6122141493eb",
+    "run": "g3a",
+    "version": "3605606be56d69bee24a44ee395de92f3185dedf7f93bc092e75ef108f883900",
     "score": {
       "solved": 16,
       "of": 16,
-      "programTokens": 2140,
-      "tokensPerSolved": 133.8,
-      "primerTokens": 1501,
-      "tokensPerSolvedWithPrimer": 321.4
+      "programTokens": 1968,
+      "tokensPerSolved": 123,
+      "primerTokens": 1582,
+      "tokensPerSolvedWithPrimer": 320.8
     }
   }
 }
