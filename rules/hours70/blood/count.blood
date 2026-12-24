@@ -780,9 +780,28 @@ pub fn json_rows(text: str) -> Vec<Row> fails { Unread } {
 /// A period as it fills: each member's exact figure, and whether two rows for one member disagreed.
 priv struct Tally {
     period: str
-    keys: Vec<str>
-    values: Vec<std.bigint.BigInt>
+    members: Vec<Member>
     conflict: bool
+}
+
+/// One member of a period and its exact figure.
+pub struct Member {
+    key: str
+    value: std.bigint.BigInt
+}
+
+/// Rust's order on `String`: byte by byte, a prefix first.
+pub fn bytes_cmp(a: str, b: str) -> i64 {
+    let n = if a.len() < b.len() { a.len() } else { b.len() }
+    for i in 0..n {
+        let x = a.byte(i)
+        let y = b.byte(i)
+        if x < y { return -1 }
+        if x > y { return 1 }
+    }
+    if a.len() < b.len() { return -1 }
+    if a.len() > b.len() { return 1 }
+    0
 }
 
 /// Whether a figure passes the rule's filter, both exact at 10^-18.
@@ -798,6 +817,7 @@ pub fn passes(figure: std.bigint.BigInt, at: std.bigint.BigInt) -> bool {
 /// period, as the number a print carries. `at` is the filter's bar, exact at 10^-18 (unused without a filter).
 pub fn tally(rows: Vec<Row>, since: str, today: str, at: std.bigint.BigInt, window: u64) -> Vec<Count> {
     let index: Map<str, u64> = Map.new()
+    let members: Map<str, u64> = Map.new()
     let periods: Vec<Tally> = []
     let one = ten_to(18)
     for row in rows {
@@ -821,19 +841,17 @@ pub fn tally(rows: Vec<Row>, since: str, today: str, at: std.bigint.BigInt, wind
         } else {
             slot = periods.len()
             index.insert(period.clone(), slot)
-            periods.push(Tally { period: period.clone(), keys: [], values: [], conflict: false })
+            periods.push(Tally { period: period.clone(), members: [], conflict: false })
         }
-        let found = false
-        for k in 0..periods[slot].keys.len() {
-            if periods[slot].keys[k] == key {
-                found = true
-                if periods[slot].values[k] != v { periods[slot].conflict = true }
-                break
-            }
-        }
-        if !found {
-            periods[slot].keys.push(key)
-            periods[slot].values.push(v)
+        // A member is found by its period and key at once: a period is ten bytes, so the pair is one string.
+        let pair = period.clone()
+        pair.push(key)
+        let seen = members.lookup(pair)
+        if seen is .Some(k) {
+            if periods[slot].members[k].value != v { periods[slot].conflict = true }
+        } else {
+            members.insert(pair.clone(), periods[slot].members.len())
+            periods[slot].members.push(Member { key, value: v })
         }
     }
     periods.sort_by { a, b => a.period.cmp(b.period) }
@@ -844,12 +862,15 @@ pub fn tally(rows: Vec<Row>, since: str, today: str, at: std.bigint.BigInt, wind
     for p in periods {
         // A sum waits for every member; a count of rows waits only for the period to be over.
         if p.conflict { continue }
-        if !COUNT_ROWS && p.keys.len() != ALL_IN { continue }
+        if !COUNT_ROWS && p.members.len() != ALL_IN { continue }
         if !is_over(p.period, today) { continue }
+        // Summed in key order, as Rust sums its map, so a total that leaves the i128 range part way leaves it in both.
+        let sorted = p.members.clone()
+        sorted.sort_by { a, b => bytes_cmp(a.key, b.key).cmp(0) }
         let total = std.bigint.BigInt.zero()
         let fits = true
-        for v in p.values {
-            total = total.add(v)
+        for m in sorted {
+            total = total.add(m.value)
             if !fits_i128(total) { fits = false }
         }
         if !fits { continue }
@@ -954,18 +975,48 @@ priv fn seeded_figure(mut random: std.Tape) -> str {
     figures[random.pick(figures.len())].clone()
 }
 
-/// Up to 60 rows over 25 days from 2026-11-01, with gaps and repeats.
+/// The seeded rows span this many periods of the rule's cadence: its window and twenty more, so every window closes.
+priv fn seeded_span() -> u64 {
+    WINDOW + 20
+}
+
+/// The `p`th period of the seeded span, in the rule's cadence: a day, a week ending on its day, or a month's first day.
+priv fn seeded_period(p: u64) -> str {
+    let start = days_from_civil("2026-01-01") ?? 0
+    if MONTHLY { return month_key(2026 * 12 + p.to_i64()) }
+    if ENDS_ON >= 0 {
+        let first = start + modulo(ENDS_ON - (start + 4), 7)
+        return civil_from_days(first + 7 * p.to_i64())
+    }
+    civil_from_days(start + p.to_i64())
+}
+
+/// Up to 80 rows, with gaps and repeats: a third in the first twenty periods, a third in the last twenty and a third
+/// anywhere, so a window of any length closes on few enough rows for the test runner's memory.
 priv fn seeded_rows(mut random: std.Tape) -> Vec<Row> {
-    let start = days_from_civil("2026-11-01") ?? 0
     let rows: Vec<Row> = []
-    let n = random.pick(60)
+    let n = random.pick(81)
     for i in 0..n {
         let key = "#"
         key.push_u64(i)
-        let period = civil_from_days(start + random.pick(25).to_i64())
-        rows.push(Row { period, key, value: seeded_figure(mut random) })
+        let third = random.pick(3)
+        let p = if third == 0 { random.pick(20) } else if third == 1 { WINDOW + random.pick(20) } else { random.pick(seeded_span()) }
+        rows.push(Row { period: seeded_period(p), key, value: seeded_figure(mut random) })
     }
     rows
+}
+
+/// The seeded span reaches past the window: one passing row a period over it counts every period it can.
+test "the seeded rows close a window" {
+    let rows: Vec<Row> = []
+    for p in 0..seeded_span() {
+        rows.push(Row { period: seeded_period(p), key: "#", value: "1" })
+    }
+    let counts = tally(rows, "0000-00-00", "9999-01-01", std.bigint.BigInt.zero(), WINDOW)
+    let lost: u64 = if WINDOW > 0 { WINDOW - 1 } else { 0 }
+    let open = seeded_span() - lost
+    let filling: u64 = STILL_FILLING
+    assert counts.len() == if filling < open { open - filling } else { 0 }
 }
 
 /// Bars in ascending order, so a later one is higher.
@@ -987,8 +1038,8 @@ test "a stricter bar never counts more" (seed: u64, mut random: std.Tape) {
     let b = bars()
     let i = random.pick(b.len())
     let j = i + random.pick(b.len() - i)
-    let low = tally(rows, "0000-00-00", "2100-01-01", exact(b[i]) ?? std.bigint.BigInt.zero(), WINDOW)
-    let high = tally(rows, "0000-00-00", "2100-01-01", exact(b[j]) ?? std.bigint.BigInt.zero(), WINDOW)
+    let low = tally(rows, "0000-00-00", "9999-01-01", exact(b[i]) ?? std.bigint.BigInt.zero(), WINDOW)
+    let high = tally(rows, "0000-00-00", "9999-01-01", exact(b[j]) ?? std.bigint.BigInt.zero(), WINDOW)
     assert low.len() == high.len()
     for c in high {
         if OP <= 1 {
@@ -1006,7 +1057,7 @@ test "a count is at most the rows in its window" (seed: u64, mut random: std.Tap
     let at = exact(b[random.pick(b.len())]) ?? std.bigint.BigInt.zero()
     let span: u64 = if WINDOW > 0 { WINDOW } else { 1 }
     let unit = ten_to(DECIMALS).to_i64_wrapping()
-    for c in tally(rows, "0000-00-00", "2100-01-01", at, WINDOW) {
+    for c in tally(rows, "0000-00-00", "9999-01-01", at, WINDOW) {
         let first = shift_back(c.period, span - 1)
         let inside: i64 = 0
         for r in rows {

@@ -56,7 +56,13 @@ impl Seed {
     }
 }
 
+/// 60 rows over 25 days from 2026-11-01: the files tests/window.rs and lean/WindowCount.lean recompute.
 pub fn seeded_csv(seed: u64) -> String {
+    seeded_csv_over(seed, "2026-11-01", 25, 60)
+}
+
+/// `rows` rows over `days` days from `start`, with gaps, repeats and one impossible day.
+pub fn seeded_csv_over(seed: u64, start: &str, days: u64, rows: usize) -> String {
     let mut s = Seed(seed);
     let figures = [
         "70",
@@ -72,13 +78,13 @@ pub fn seeded_csv(seed: u64) -> String {
         "-3",
         "70.0000000000000000001",
     ];
-    let start = rule::days_from_civil("2026-11-01").unwrap();
+    let start = rule::days_from_civil(start).unwrap();
     let mut out = String::from("day,score\n");
-    for _ in 0..60 {
+    for _ in 0..rows {
         // Days with gaps, repeats and one impossible day.
         let day = match s.next(20) {
             0 => "2026-02-30".to_string(),
-            _ => rule::civil_from_days(start + s.next(25) as i64),
+            _ => rule::civil_from_days(start + s.next(days) as i64),
         };
         out.push_str(&format!("{day},{}\n", figures[s.next(figures.len() as u64) as usize]));
     }

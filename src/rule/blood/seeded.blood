@@ -8,18 +8,48 @@ priv fn seeded_figure(mut random: std.Tape) -> str {
     figures[random.pick(figures.len())].clone()
 }
 
-/// Up to 60 rows over 25 days from 2026-11-01, with gaps and repeats.
+/// The seeded rows span this many periods of the rule's cadence: its window and twenty more, so every window closes.
+priv fn seeded_span() -> u64 {
+    WINDOW + 20
+}
+
+/// The `p`th period of the seeded span, in the rule's cadence: a day, a week ending on its day, or a month's first day.
+priv fn seeded_period(p: u64) -> str {
+    let start = days_from_civil("2026-01-01") ?? 0
+    if MONTHLY { return month_key(2026 * 12 + p.to_i64()) }
+    if ENDS_ON >= 0 {
+        let first = start + modulo(ENDS_ON - (start + 4), 7)
+        return civil_from_days(first + 7 * p.to_i64())
+    }
+    civil_from_days(start + p.to_i64())
+}
+
+/// Up to 80 rows, with gaps and repeats: a third in the first twenty periods, a third in the last twenty and a third
+/// anywhere, so a window of any length closes on few enough rows for the test runner's memory.
 priv fn seeded_rows(mut random: std.Tape) -> Vec<Row> {
-    let start = days_from_civil("2026-11-01") ?? 0
     let rows: Vec<Row> = []
-    let n = random.pick(60)
+    let n = random.pick(81)
     for i in 0..n {
         let key = "#"
         key.push_u64(i)
-        let period = civil_from_days(start + random.pick(25).to_i64())
-        rows.push(Row { period, key, value: seeded_figure(mut random) })
+        let third = random.pick(3)
+        let p = if third == 0 { random.pick(20) } else if third == 1 { WINDOW + random.pick(20) } else { random.pick(seeded_span()) }
+        rows.push(Row { period: seeded_period(p), key, value: seeded_figure(mut random) })
     }
     rows
+}
+
+/// The seeded span reaches past the window: one passing row a period over it counts every period it can.
+test "the seeded rows close a window" {
+    let rows: Vec<Row> = []
+    for p in 0..seeded_span() {
+        rows.push(Row { period: seeded_period(p), key: "#", value: "1" })
+    }
+    let counts = tally(rows, "0000-00-00", "9999-01-01", std.bigint.BigInt.zero(), WINDOW)
+    let lost: u64 = if WINDOW > 0 { WINDOW - 1 } else { 0 }
+    let open = seeded_span() - lost
+    let filling: u64 = STILL_FILLING
+    assert counts.len() == if filling < open { open - filling } else { 0 }
 }
 
 /// Bars in ascending order, so a later one is higher.

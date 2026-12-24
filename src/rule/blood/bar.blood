@@ -6,8 +6,8 @@ test "a stricter bar never counts more" (seed: u64, mut random: std.Tape) {
     let b = bars()
     let i = random.pick(b.len())
     let j = i + random.pick(b.len() - i)
-    let low = tally(rows, "0000-00-00", "2100-01-01", exact(b[i]) ?? std.bigint.BigInt.zero(), WINDOW)
-    let high = tally(rows, "0000-00-00", "2100-01-01", exact(b[j]) ?? std.bigint.BigInt.zero(), WINDOW)
+    let low = tally(rows, "0000-00-00", "9999-01-01", exact(b[i]) ?? std.bigint.BigInt.zero(), WINDOW)
+    let high = tally(rows, "0000-00-00", "9999-01-01", exact(b[j]) ?? std.bigint.BigInt.zero(), WINDOW)
     assert low.len() == high.len()
     for c in high {
         if OP <= 1 {

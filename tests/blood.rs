@@ -7,7 +7,7 @@
 
 mod common;
 
-use common::seeded::{cases, seeded_csv, synth};
+use common::seeded::{cases, seeded_csv, seeded_csv_over, synth};
 use common::{fixture, root};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -280,6 +280,12 @@ fn the_seeded_files_count_the_same_in_blood_and_rust() {
                 &today,
                 &format!("{name} on seed{other}"),
             );
+            // 90 rows over 50 days, so a 30-day window closes and its count is compared.
+            let wide = seeded_csv_over(other, "2026-10-01", 50, 90);
+            let what = format!("{name} on wide seed{other}");
+            let counts = b.agrees(&r, &wide, "0000-00-00", &today, &what);
+            assert!(!counts.is_empty(), "{what} counted no period");
+            b.agrees(&r, &wide, "2026-10-05", &today, &format!("{what} from October 5"));
         }
     }
     // A long history: 20,000 days, one row each, through the sliding window.
@@ -408,6 +414,31 @@ fn a_json_sum_counts_the_same_in_blood_and_rust() {
             b.agrees(&r, &d, since, today, what);
         }
     }
+    // A running total that leaves the i128 range at 10^-18 in the order the members are read, and not in key order
+    // (BK, BX, MN, QN, SI), which is the order Rust sums them in: the day counts 1 in both.
+    let big = "100000000000000000000";
+    let doc = format!(
+        r#"{{"data":{{"items":[{}]}}}}"#,
+        [
+            ("BK", big.to_string()),
+            ("MN", big.to_string()),
+            ("BX", format!("-{big}")),
+            ("QN", format!("-{big}")),
+            ("SI", "1".to_string())
+        ]
+        .iter()
+        .map(|(b, n)| format!(r#"{{"Borough":"{b}","filed-on":"2026-12-01","n":"{n}"}}"#))
+        .collect::<Vec<_>>()
+        .join(",")
+    );
+    let order = b.agrees(
+        &r,
+        &doc,
+        "0000-00-00",
+        "2026-12-10",
+        "a total that fits only in key order",
+    );
+    assert_eq!(order.get("2026-12-01"), Some(&1), "{order:?}");
     // The document itself the array, two places past the point, and the newest day still filling.
     let r = load(
         &EVICTIONS
@@ -455,6 +486,12 @@ fn count_rows_counts_the_same_in_blood_and_rust() {
         b.agrees(&r, csv, since, today, "filings csv");
     }
     b.agrees(&r, "day\n2026-12-01\n", "0000-00-00", "2026-12-05", "no period column");
+    // 3,000 rows in one day: each row is its own member, found by key, not by a scan of the day's rows.
+    let many = format!("filed-on\n{}", "2026-12-01\n".repeat(3000));
+    assert_eq!(
+        b.agrees(&r, &many, "0000-00-00", "2026-12-05", "3,000 rows in a day")["2026-12-01"],
+        3000
+    );
     b.agrees(&r, "", "0000-00-00", "2026-12-05", "an empty file");
     // A row limit refuses a response that may be capped, before a row is read.
     let capped = load(&filings("csv").replace("        period day", "        row_limit 3;\n        period day"));
