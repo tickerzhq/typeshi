@@ -6,7 +6,9 @@
     "cadence": "month",
     "counts": "The month over month percent change in the US Consumer Price Index for all items less food and energy, seasonally adjusted, one decimal, computed from the published index.",
     "series": "CUSR0000SA0L1E",
-    "release": "cpi"
+    "release": "cpi",
+    "index": true,
+    "aggregation": "none: one series"
   },
   {
     "ticker": "CPI",
@@ -15,7 +17,9 @@
     "cadence": "month",
     "counts": "The month over month percent change in the US Consumer Price Index for all urban consumers, seasonally adjusted, one decimal, computed from the published index.",
     "series": "CUSR0000SA0",
-    "release": "cpi"
+    "release": "cpi",
+    "index": true,
+    "aggregation": "none: one series"
   },
   {
     "ticker": "HOURS70",
@@ -24,7 +28,9 @@
     "cadence": "day",
     "counts": "Hourly readings of one asset's unusual trading score at 70 or more, the score an event opens at, in the 7 days ending that day (UTC). Each reading is the newest of its hour in the asset's 30 days of readings at tickerz.com/api/asset/{symbol}.",
     "series": null,
-    "release": null
+    "release": null,
+    "index": false,
+    "aggregation": "count of the rows in the day whose unusual trading score is at least 70, over the 7 days ending with it"
   },
   {
     "ticker": "JOBS",
@@ -33,7 +39,9 @@
     "cadence": "month",
     "counts": "The monthly change in total nonfarm payroll employment in the United States, seasonally adjusted, in jobs. The Bureau of Labor Statistics publishes the level in thousands. This index stores the change from the previous month, in jobs.",
     "series": "CES0000000001",
-    "release": "empsit"
+    "release": "empsit",
+    "index": true,
+    "aggregation": "none: one series"
   },
   {
     "ticker": "LAYOFFS",
@@ -42,7 +50,9 @@
     "cadence": "week",
     "counts": "People filing a first claim for unemployment insurance in the week, added across the 50 states, DC, Puerto Rico and the Virgin Islands. Not seasonally adjusted. The week ends Saturday.",
     "series": null,
-    "release": null
+    "release": null,
+    "index": true,
+    "aggregation": "sum over the 53 jurisdictions"
   },
   {
     "ticker": "UNEMP",
@@ -51,6 +61,8 @@
     "cadence": "month",
     "counts": "The US unemployment rate, U-3, seasonally adjusted, in percent to one decimal.",
     "series": "LNS14000000",
-    "release": "empsit"
+    "release": "empsit",
+    "index": true,
+    "aggregation": "none: one series"
   }
 ]

@@ -55,6 +55,7 @@ test("agents can reach the original rules, counters and Tickerz evidence without
     if (r.series) expect(reference).toContain(r.series);
     expect(guide).toContain(r.file);
     expect(urls.has("https://github.com/tickerzhq/typeshi/blob/main/" + r.file)).toBe(true);
-    expect(urls.has("https://tickerz.com/api/indices/" + r.ticker.toLowerCase() + "/build")).toBe(true);
+    // An index has a build page on Tickerz; a measure of the Terminal ($HOURS70) does not.
+    expect(urls.has("https://tickerz.com/api/indices/" + r.ticker.toLowerCase() + "/build")).toBe(r.index);
   }
 });

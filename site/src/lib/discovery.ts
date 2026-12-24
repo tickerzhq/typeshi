@@ -13,7 +13,7 @@ export const languageRules = repo + "docs/rules.md";
 
 export const sourceRules = examples.map(r => ({
   ...r, source: repo + r.file, counter: repo + r.file.slice(0, -4) + "/count.ts",
-  build: tickerz + "/api/indices/" + r.ticker.toLowerCase() + "/build",
+  build: r.index ? tickerz + "/api/indices/" + r.ticker.toLowerCase() + "/build" : null,
 }));
 
 export function agentGuide() {
@@ -49,7 +49,7 @@ export function agentGuide() {
     "",
     "## Compiler examples",
     "",
-    ...sourceRules.map(r => `- [$${r.ticker}](${r.source}) · ${r.cadence} · [counter](${r.counter}) · [terms and evidence](${r.build})`),
+    ...sourceRules.map(r => `- [$${r.ticker}](${r.source}) · ${r.cadence} · [counter](${r.counter})` + (r.build ? ` · [terms and evidence](${r.build})` : "")),
     "",
     `[Read the rule grammar](${languageRules}). For a monthly change, supply adjacent months in one Bureau of Labor Statistics release. Missing months leave a gap.`,
     "",
@@ -86,8 +86,8 @@ export function machineDirectory() {
     ["Tickerz", "Rule catalog", catalog, "Index and research rules with their source files and hashes"],
     ["Tickerz", "Recount", replay, "Check counts against the publisher"]);
   for (const r of sourceRules) {
-    rows.push(["Rule", r.ticker, r.source, r.counts], ["Counter", r.ticker, r.counter, r.cadence + " in published units"],
-      ["Tickerz", r.ticker, r.build, "Current eligibility, rights and Oracle rule"]);
+    rows.push(["Rule", r.ticker, r.source, r.counts], ["Counter", r.ticker, r.counter, r.cadence + " in published units"]);
+    if (r.build) rows.push(["Tickerz", r.ticker, r.build, "Current eligibility, rights and Oracle rule"]);
   }
   return rows.map(row => row.map(s => s.replace(/[\t\r\n]+/g, " ")).join("\t")).join("\n") + "\n";
 }
