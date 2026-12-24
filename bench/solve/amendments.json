@@ -3,8 +3,8 @@
  "files": {
   "run.mjs": {
    "was": "5111739f137b10fbc56c950fbe21c9b814781a575bce89fcb0c5d1707fc8f25b",
-   "now": "3165e82dfbf1bc6874664fdb038807f2f40ae436e7f4ac96b1446f66abe11c7a",
-   "why": "Added before any held-out run, after generation 1 was proposed. Generation 1 makes a learner write notes before its code, which gives a model that cannot think a place to do it. So a gain could come from the notes and not from the language. The new arm, notes, is the unchanged starting core with the same layout rule and the same three programs with the same notes. It has the same tasks and number of learners. The primary comparison and the acceptance rule are unchanged. Also before any held-out run: generation 1's first version was thrown out because its primer was 2,525 tokens, over the cap of 2,500, and the harness had no words for that. It now tells the next proposer so, and prints it. After the held-out run: it also grades with the first parser, so that both scores are shown."
+   "now": "5ce5051ba6d2d792e19359c4d5546c6f5e4a83c4b44346c831cf7c63d83d24c1",
+   "why": "Added before any held-out run, after generation 1 was proposed. Generation 1 makes a learner write notes before its code, which gives a model that cannot think a place to do it. So a gain could come from the notes and not from the language. The new arm, notes, is the unchanged starting core with the same layout rule and the same three programs with the same notes. It has the same tasks and number of learners. The primary comparison and the acceptance rule are unchanged. Also before any held-out run: generation 1's first version was thrown out because its primer was 2,525 tokens, over the cap of 2,500, and the harness had no words for that. It now tells the next proposer so, and prints it. After the held-out run: it also grades with the first parser, so that both scores are shown. The command that checked a proposal's Lean file is gone: it ran Lean outside a sandbox, and Lean can run programs while it checks a file. No proposal held a Lean file, so it never ran one."
   },
   "stats.mjs": {
    "was": "9cec199c2f53577a18b1c81c829dc05e16eab4d5eacdc7e9c18d911cc77170fa",

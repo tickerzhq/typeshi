@@ -5,12 +5,11 @@
 //   node bench/solve/run.mjs propose <run>          a proposal, for example g1a, then the gate
 //   node bench/solve/run.mjs held                   every arm on the held-out set, once
 //   node bench/solve/run.mjs regrade [--write]      grade every raw answer again, offline, against results.json
-//   node bench/solve/run.mjs lean [--write]     check the Lean files of the proposals, against lean.json
 //   node bench/solve/run.mjs freeze              hash every file the score depends on, once
 //   node bench/solve/run.mjs prompt <kind> <run>    print a prompt without asking
 // SOLVE_LEARNER names the learners' model for the claude command; the others use its default.
 import { mkdirSync, writeFileSync, mkdtempSync, copyFileSync, rmSync } from "node:fs";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { HERE, SETS, read, has, list, sha, tokens, examples, blocks, blocksFirst, grade } from "./lib.mjs";
@@ -194,21 +193,6 @@ the Lean file, only if there is one
 ${fence}
 `;
 }
-/** The proposals' Lean files: no error, no warning, no sorry, and the theorem rests on the standard axioms only. */
-function lean() {
-  const o = {};
-  for (const d of attempts()) {
-    const p = versionOf(d); if (!p.lean) continue;
-    const dir = mkdtempSync(join(tmpdir(), "lean-"));
-    writeFileSync(join(dir, "C.lean"), `${p.lean}\n#print axioms ${p.theorem}\n`);
-    const r = spawnSync(process.env.LEAN ?? "lean", ["C.lean"], { cwd: dir, encoding: "utf8" }); rmSync(dir, { recursive: true, force: true });
-    if (r.error) throw r.error;
-    const said = (r.stdout + r.stderr).trim(), ax = said.match(/depends on axioms: \[(.*)\]/)?.[1].split(/,\s*/) ?? (/does not depend on any axioms/.test(said) ? [] : null);
-    const ok = r.status === 0 && !/warning|error/.test(said) && ax !== null && ax.every((a) => ["propext", "Quot.sound", "Classical.choice"].includes(a));
-    o[d] = { theorem: p.theorem, holds: ok, ...(ok ? { axioms: ax } : { why: said.slice(0, 500) }) };
-  }
-  return o;
-}
 const armsOf = () => ["ts", "v0", ...(has("notes.md") ? ["notes"] : []), ...held(), "scrambled"];
 
 /** Everything the raw files say. No model is asked. */
@@ -249,7 +233,6 @@ async function main([cmd, a, b]) {
     const files = ["core.js", "lib.mjs", "stats.mjs", "run.mjs", "typescript.md", "lessons.core.md", "lessons.ts.md", "tasks/kit.mjs", "tasks/lessons.mjs", "tasks/pilot.mjs", "tasks/hard.mjs", "tasks/held.mjs", "runs/v0/primer.raw.md", "../../.claude/agents/cold-learner.md", "../../.claude/agents/primer-teacher.md", "../../.claude/agents/language-proposer.md"];
     return writeFileSync(join(HERE, "protocol.json"), JSON.stringify({ ...P, frozen: Object.fromEntries(files.map((f) => [f, sha(read(f))])) }, null, 2) + "\n");
   }
-  if (cmd === "lean") { const o = JSON.stringify(lean(), null, 1) + "\n"; console.log(o); if (a === "--write") writeFileSync(join(HERE, "lean.json"), o); else if (o !== read("lean.json")) { console.error("lean.json is not what Lean says"); process.exitCode = 1; } return; }
   const d = drifted(); if (d.length) throw new Error(`${d.join(", ")} changed after the protocol was frozen, with no amendment`);
   if (cmd !== "regrade" && calls() >= P.callCap) throw new Error(`${P.callCap} model calls are spent`);
   if (cmd === "teach") { if (a !== "v0" && gate(versionOf(a)).length) throw new Error(`${a} did not pass the gate`); await ask("primer-teacher", teachPrompt(a), `${a}/primer`); console.log("primer tokens", tokens(lang(a))); return; }
