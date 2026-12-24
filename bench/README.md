@@ -70,4 +70,10 @@ The gate is `lossless(view, check)` in `evolve.mjs`. `check` is any checker from
 
 Every generation is logged to `bench/generations/gen-NNN.json`, dry or live, with its mode, seed, commit and spend.
 
+## The teaching loop
+
+[`teach/`](teach/README.md) runs the loop with models: one proposes any change to the counting rules' language, another writes a primer, and a fresh one with no tools learns it from the primer alone. It uses Claude Code agents, so it needs no API key. Three generations ran on 2026-12-24. All 48 programs written in the evolved versions passed first try, at 123.0 tokens each in the last one against 268.7 for typeshi as it is and 561.9 for TypeScript. Its limits, and what failed, are in its README.
+
+## Contrapuntal pairs
+
 `evolve/pair.mjs` scores contrapuntal pairs ([arXiv 2610.30059](https://arxiv.org/abs/2610.30059)). The model writes the same intent independently in two views, and the intent is accepted only when both parse to the same tree. The report gives the precision of accepted answers and the phi correlation of the two views' errors. Low correlation is the point.

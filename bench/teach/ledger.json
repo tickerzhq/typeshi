@@ -1,0 +1,283 @@
+{
+  "ledger": "typeshi-teach/1",
+  "note": "Written by `node bench/teach/loop.mjs regrade --write` from the raw answers in runs/. `previous` is the sha256 of the entry before it.",
+  "protocol": "3a1d1a069c5a09f1d61eb38be888949f040fdda9151bc5fba13237151f2d5ccf",
+  "typescript": {
+    "primer": "6d9060988e5c693fa651b90c6f7f4042b378ad359771f5917791225dc34b46a6",
+    "score": {
+      "solved": 16,
+      "of": 16,
+      "programTokens": 8991,
+      "tokensPerSolved": 561.9,
+      "primerTokens": 363,
+      "tokensPerSolvedWithPrimer": 607.3,
+      "answers": [
+        {
+          "POTHOLES": "solved, 295 tokens",
+          "LATEFERRY": "solved, 336 tokens",
+          "GRAINCARS": "solved, 359 tokens",
+          "SOLARGEN": "solved, 331 tokens",
+          "FREEZES": "solved, 312 tokens",
+          "RECALLS": "solved, 305 tokens",
+          "TOLLREV": "solved, 311 tokens",
+          "BIGQUAKES": "solved, 337 tokens",
+          "common": "1906 tokens"
+        },
+        {
+          "POTHOLES": "solved, 297 tokens",
+          "LATEFERRY": "solved, 339 tokens",
+          "GRAINCARS": "solved, 355 tokens",
+          "SOLARGEN": "solved, 333 tokens",
+          "FREEZES": "solved, 315 tokens",
+          "RECALLS": "solved, 302 tokens",
+          "TOLLREV": "solved, 313 tokens",
+          "BIGQUAKES": "solved, 340 tokens",
+          "common": "1905 tokens"
+        }
+      ]
+    }
+  },
+  "version0": {
+    "version": "35f4d0024bfd2b1043fa09826751902417aaa615c8d09e0026b75634578bc311",
+    "primer": "c9fc8320f61854dffac6df15737f740796c2656a700bc81225ef679d74aae3db",
+    "score": {
+      "solved": 16,
+      "of": 16,
+      "programTokens": 4299,
+      "tokensPerSolved": 268.7,
+      "primerTokens": 1508,
+      "tokensPerSolvedWithPrimer": 457.2,
+      "answers": [
+        {
+          "POTHOLES": "solved, 244 tokens",
+          "LATEFERRY": "solved, 270 tokens",
+          "GRAINCARS": "solved, 319 tokens",
+          "SOLARGEN": "solved, 280 tokens",
+          "FREEZES": "solved, 248 tokens",
+          "RECALLS": "solved, 257 tokens",
+          "TOLLREV": "solved, 258 tokens",
+          "BIGQUAKES": "solved, 274 tokens"
+        },
+        {
+          "POTHOLES": "solved, 244 tokens",
+          "LATEFERRY": "solved, 270 tokens",
+          "GRAINCARS": "solved, 319 tokens",
+          "SOLARGEN": "solved, 280 tokens",
+          "FREEZES": "solved, 248 tokens",
+          "RECALLS": "solved, 257 tokens",
+          "TOLLREV": "solved, 258 tokens",
+          "BIGQUAKES": "solved, 273 tokens"
+        }
+      ]
+    }
+  },
+  "entries": [
+    {
+      "run": "g1a",
+      "generation": 1,
+      "previous": null,
+      "parent": "35f4d0024bfd2b1043fa09826751902417aaa615c8d09e0026b75634578bc311",
+      "version": "d0b9ba74ebf6abd32ce3d94e23b83a87d6d460b3bf67a8fee4c316fed416947d",
+      "name": "bare lines",
+      "kind": "syntax",
+      "change": "The whole program gets a new surface: no braces, semicolons, quotes or statement names. A program is a fixed sequence of lines. The first nine are known by position alone (header, rulebook, counts sentence, source name, source page, source terms, rights line, clause, read line). The rest are short keyword lines in a fixed order (`rows`, `per`, `day`/`week`/`month`, `value`, `limit`, `sum` or `count`, `nsa`/`sa`, `vintage`, `settle`). Every string and number of the base program is still written, unchanged. Only punctuation and fixed keywords go, such as `no rounding`, `never lands => void`, `corrections append`, `when final`, and the period word in `open until the day is over`.",
+      "why": "Statement names, quotes, braces and the always-identical closing statements are a large share of each program outside the facts copied word for word, and all of them go. What remains is one fixed template to fill in from top to bottom, with fewer statements to forget.",
+      "gate": {
+        "passed": false,
+        "why": [
+          "the module does not load: Unexpected token 'export'"
+        ]
+      },
+      "verdict": "rejected",
+      "reason": "gate"
+    },
+    {
+      "run": "g1b",
+      "generation": 1,
+      "previous": "e275e35e1ef166814c8913b32e1d570e7853c6bd1e00535d679eea4ae86ac3f4",
+      "parent": "35f4d0024bfd2b1043fa09826751902417aaa615c8d09e0026b75634578bc311",
+      "version": "c23d4f5793e150471624801f17cb350f12931a6cf63318e691f42d232eeac07b",
+      "name": "bare lines by position",
+      "kind": "syntax",
+      "change": "The whole program gets a new surface with no braces, semicolons, quotes or statement names. The first nine lines are known by position alone: header, rulebook, counts sentence, source name, source page, source terms, rights line, clause, read line. After them come short lines that each start with a keyword: `rows`, `per`, `day`/`week`/`month`, `value`, `limit`, `sum`/`count`, `nsa`/`sa`, `vintage`, `settle`. Every string and number of the base program is still written, unchanged and as often as before. Only punctuation and fixed words go, such as `no rounding`, `never lands => void`, `corrections append`, `when final`, and the period word in `open until the day is over`.",
+      "why": "Much of a program is fixed words and punctuation that carry no information, while the facts are copied word for word either way. Nine fixed lines plus a few keyword lines can be taught from two examples, and the keyword lines are accepted in any order, so a learner has little to get wrong.",
+      "gate": {
+        "passed": true,
+        "programs": 18,
+        "lean": null
+      },
+      "primer": "e627b5466c807a22ac21d4fd38a6a4330c1301b827c32dc9082363b39a27967f",
+      "score": {
+        "solved": 16,
+        "of": 16,
+        "programTokens": 2426,
+        "tokensPerSolved": 151.6,
+        "primerTokens": 1563,
+        "tokensPerSolvedWithPrimer": 347,
+        "answers": [
+          {
+            "POTHOLES": "solved, 137 tokens",
+            "LATEFERRY": "solved, 152 tokens",
+            "GRAINCARS": "solved, 196 tokens",
+            "SOLARGEN": "solved, 159 tokens",
+            "FREEZES": "solved, 133 tokens",
+            "RECALLS": "solved, 144 tokens",
+            "TOLLREV": "solved, 141 tokens",
+            "BIGQUAKES": "solved, 151 tokens"
+          },
+          {
+            "POTHOLES": "solved, 137 tokens",
+            "LATEFERRY": "solved, 152 tokens",
+            "GRAINCARS": "solved, 196 tokens",
+            "SOLARGEN": "solved, 159 tokens",
+            "FREEZES": "solved, 133 tokens",
+            "RECALLS": "solved, 144 tokens",
+            "TOLLREV": "solved, 141 tokens",
+            "BIGQUAKES": "solved, 151 tokens"
+          }
+        ]
+      },
+      "parentScore": {
+        "solved": 16,
+        "of": 16,
+        "tokensPerSolved": 268.7,
+        "tokensPerSolvedWithPrimer": 457.2
+      },
+      "verdict": "accepted",
+      "reason": "16 of 16 solved against 16 of 16, 151.6 tokens per solved program against 268.7"
+    },
+    {
+      "run": "g2a",
+      "generation": 2,
+      "previous": "0b3fd48c00a6344e767859266f1dc53da4f038cb184e4ba6eca8d35f8ad64ccf",
+      "parent": "c23d4f5793e150471624801f17cb350f12931a6cf63318e691f42d232eeac07b",
+      "version": "e8bd1995d9beb55241e29d82d8394b67f1d65f7645b7f874b89b6122141493eb",
+      "name": "say only the unusual",
+      "kind": "construct",
+      "change": "The parent's lines and their order stay, but a value is no longer written when it is the usual one or when another line already says it. Version 1, decimals 0, 0 still-filling periods and \"not seasonally adjusted\" are left out. A plural that is the singular plus `s` is left out. The rights read date is left out when it equals the from-date. The second member count of a sum is left out, and so is the filter's label, which the `value` line already gives. Dates in the header, the rights line and `vintage` are written as eight digits (`20261007`). Any value that is not the usual one is still written, so nothing is lost, and mismatches such as `53/52` stay visible for the compiler to refuse.",
+      "why": "By a hand count this removes roughly 15 to 20 of about 150 tokens per program, all of it repeated or default material rather than facts. The learner has less to write in a line order that already scored 16 of 16, and the longer spellings of these fields are still accepted.",
+      "gate": {
+        "passed": true,
+        "programs": 18,
+        "lean": [
+          "Compact.putBack_leaveOut",
+          "Compact.Day.read_compact",
+          "Compact.Day.respelled",
+          "Compact.Day.readOr_lossless",
+          "Compact.Number.lossless",
+          "Compact.lossless"
+        ]
+      },
+      "primer": "d64261c7d0797195068cd05c3f8aad3b27ce209c7ccab672e86e7741b19f2425",
+      "score": {
+        "solved": 16,
+        "of": 16,
+        "programTokens": 2140,
+        "tokensPerSolved": 133.8,
+        "primerTokens": 1501,
+        "tokensPerSolvedWithPrimer": 321.4,
+        "answers": [
+          {
+            "POTHOLES": "solved, 117 tokens",
+            "LATEFERRY": "solved, 132 tokens",
+            "GRAINCARS": "solved, 177 tokens",
+            "SOLARGEN": "solved, 143 tokens",
+            "FREEZES": "solved, 115 tokens",
+            "RECALLS": "solved, 127 tokens",
+            "TOLLREV": "solved, 125 tokens",
+            "BIGQUAKES": "solved, 134 tokens"
+          },
+          {
+            "POTHOLES": "solved, 117 tokens",
+            "LATEFERRY": "solved, 132 tokens",
+            "GRAINCARS": "solved, 177 tokens",
+            "SOLARGEN": "solved, 143 tokens",
+            "FREEZES": "solved, 115 tokens",
+            "RECALLS": "solved, 127 tokens",
+            "TOLLREV": "solved, 125 tokens",
+            "BIGQUAKES": "solved, 134 tokens"
+          }
+        ]
+      },
+      "parentScore": {
+        "solved": 16,
+        "of": 16,
+        "tokensPerSolved": 151.6,
+        "tokensPerSolvedWithPrimer": 347
+      },
+      "verdict": "accepted",
+      "reason": "16 of 16 solved against 16 of 16, 133.8 tokens per solved program against 151.6"
+    },
+    {
+      "run": "g3a",
+      "generation": 3,
+      "previous": "8cfefa5dbe7c85e76f5d1919d5001b096a9fdcafc97a9f16ec593959b211b098",
+      "parent": "e8bd1995d9beb55241e29d82d8394b67f1d65f7645b7f874b89b6122141493eb",
+      "version": "3605606be56d69bee24a44ee395de92f3185dedf7f93bc092e75ef108f883900",
+      "name": "short urls",
+      "kind": "construct",
+      "change": "The three urls of a program (source page, rights terms page, csv or json file) are no longer written in full. `https://` is always left out. When the terms page or the file is on exactly the same host as the source page, the host is left out too and the url starts at its `/`. So `https://oui.doleta.gov/unemploy/claims.asp` is written `oui.doleta.gov/unemploy/claims.asp`, and the file on that host is written `csv /unemploy/csv/ar539.csv`. Any other scheme, such as `http://`, is still written, and a full url is still accepted everywhere. All other lines stay as in the parent.",
+      "why": "Every program carries two or three urls whose scheme is always the same and whose host is often already given by the source page, so I estimate a saving of roughly 4 to 11 tokens per program, above the 2% bar. The rule is the familiar one for relative links, and a learner who forgets it and writes the full url still has a correct program.",
+      "gate": {
+        "passed": true,
+        "programs": 18,
+        "lean": [
+          "UrlShort.far_ok",
+          "UrlShort.shorten_ok",
+          "UrlShort.lossless"
+        ]
+      },
+      "primer": "6a0dc241f282c882847f9b9d072a322b53262a06b9bc190abe7613e72e05d2c8",
+      "score": {
+        "solved": 16,
+        "of": 16,
+        "programTokens": 1968,
+        "tokensPerSolved": 123,
+        "primerTokens": 1582,
+        "tokensPerSolvedWithPrimer": 320.8,
+        "answers": [
+          {
+            "POTHOLES": "solved, 103 tokens",
+            "LATEFERRY": "solved, 122 tokens",
+            "GRAINCARS": "solved, 167 tokens",
+            "SOLARGEN": "solved, 134 tokens",
+            "FREEZES": "solved, 103 tokens",
+            "RECALLS": "solved, 117 tokens",
+            "TOLLREV": "solved, 114 tokens",
+            "BIGQUAKES": "solved, 124 tokens"
+          },
+          {
+            "POTHOLES": "solved, 103 tokens",
+            "LATEFERRY": "solved, 122 tokens",
+            "GRAINCARS": "solved, 167 tokens",
+            "SOLARGEN": "solved, 134 tokens",
+            "FREEZES": "solved, 103 tokens",
+            "RECALLS": "solved, 117 tokens",
+            "TOLLREV": "solved, 114 tokens",
+            "BIGQUAKES": "solved, 124 tokens"
+          }
+        ]
+      },
+      "parentScore": {
+        "solved": 16,
+        "of": 16,
+        "tokensPerSolved": 133.8,
+        "tokensPerSolvedWithPrimer": 321.4
+      },
+      "verdict": "accepted",
+      "reason": "16 of 16 solved against 16 of 16, 123 tokens per solved program against 133.8"
+    }
+  ],
+  "current": {
+    "run": "g3a",
+    "version": "3605606be56d69bee24a44ee395de92f3185dedf7f93bc092e75ef108f883900",
+    "score": {
+      "solved": 16,
+      "of": 16,
+      "programTokens": 1968,
+      "tokensPerSolved": 123,
+      "primerTokens": 1582,
+      "tokensPerSolvedWithPrimer": 320.8
+    }
+  }
+}

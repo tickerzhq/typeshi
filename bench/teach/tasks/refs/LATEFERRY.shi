@@ -1,0 +1,32 @@
+no_cap LATEFERRY {
+    version 1 from "2026-12-22";
+    rulebook "Rulebook v0.2, 2026-10-04";
+    counts "Ferry sailings that left at least 15 minutes late, in the 7 days ending that day.";
+    unit "sailing" "sailings";
+    decimals 0;
+    grade display;
+    source "Harbor Ferries departures feed" {
+        page "https://ferries.example/departures";
+        terms "Free to read with credit.";
+    }
+    rights consent_needed {
+        terms_page "https://ferries.example/legal";
+        clause "Reuse in a product needs our written consent.";
+        read_on "2026-12-21";
+    }
+    read json "https://ferries.example/api/departures" {
+        rows at "data.sailings";
+        period day = left_at;
+        value "minutes late" = delay;
+    }
+    count rows where "minutes late" >= 15 over 7 days;
+    not seasonally_adjusted;
+    no rounding;
+    still_filling 0;
+    close {
+        lands about 1 day after "the feed";
+        open until the day is over;
+        never lands => void;
+        corrections append;
+    }
+}

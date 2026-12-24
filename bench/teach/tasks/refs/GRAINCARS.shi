@@ -1,0 +1,33 @@
+no_cap GRAINCARS {
+    version 1 from "2026-11-02";
+    rulebook "Rulebook v0.2, 2026-10-04";
+    counts "Carloads of grain originated in the week, added across the 4 large railroads. Not seasonally adjusted. The week ends Friday.";
+    unit "carload" "carloads";
+    decimals 0;
+    grade reference;
+    source "Rail Traffic Board, weekly grain carloads" {
+        page "https://rail.example/grain";
+        terms "US government work, public domain.";
+    }
+    rights clean {
+        terms_page "https://rail.example/copyright";
+        clause "Works of the federal government are not subject to copyright in the United States.";
+        read_on "2026-11-01";
+    }
+    read csv "https://rail.example/grain/weekly.csv" {
+        one_row_per "railroad" = rr;
+        period week ending friday = week_end;
+        value "grain carloads" = cars;
+    }
+    sum over 4 "railroads";
+    not seasonally_adjusted;
+    no rounding;
+    still_filling 0;
+    close {
+        lands about 5 days after "the board's file";
+        open until all 4 in;
+        never lands => void;
+        corrections append;
+    }
+    settle on solana "838cdWMpb2WeAT4stt7rgaBcwEcJh5ziS9P9RKLeTw7o" when final;
+}

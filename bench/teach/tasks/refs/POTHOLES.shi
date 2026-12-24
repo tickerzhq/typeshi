@@ -1,0 +1,30 @@
+no_cap POTHOLES {
+    version 1 from "2026-12-20";
+    rulebook "Rulebook v0.2, 2026-10-04";
+    counts "Pothole reports filed with the city on the day, one per row of the file.";
+    unit "report" "reports";
+    decimals 0;
+    grade display;
+    source "Springfield 311 service requests" {
+        page "https://data.springfield.example/311";
+        terms "Open data, CC0 1.0 Universal.";
+    }
+    rights clean {
+        terms_page "https://data.springfield.example/terms";
+        clause "The city waives all rights in this data.";
+        read_on "2026-12-20";
+    }
+    read csv "https://data.springfield.example/311/potholes.csv" {
+        period day = opened_at;
+    }
+    count rows;
+    not seasonally_adjusted;
+    no rounding;
+    still_filling 0;
+    close {
+        lands about 1 day after "the city's file";
+        open until the day is over;
+        never lands => void;
+        corrections append;
+    }
+}

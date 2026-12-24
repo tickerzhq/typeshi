@@ -1,0 +1,31 @@
+no_cap FREEZES {
+    version 1 from "2026-12-23";
+    rulebook "Rulebook v0.3, 2026-12-20";
+    counts "Station readings below -5 degrees in the 3 days ending that day.";
+    unit "reading" "readings";
+    decimals 0;
+    grade display;
+    source "Alpine Weather Service station log" {
+        page "https://alpine.example/stations";
+        terms "Personal use only.";
+    }
+    rights blocked {
+        terms_page "https://alpine.example/terms";
+        clause "Commercial use of station data is prohibited.";
+        read_on "2026-12-22";
+    }
+    read csv "https://alpine.example/stations/log.csv" {
+        period day = "ObservedOn";
+        value "temperature" = temp_c;
+    }
+    count rows where "temperature" < -5 over 3 days;
+    not seasonally_adjusted;
+    no rounding;
+    still_filling 0;
+    close {
+        lands about 2 days after "the station log";
+        open until the day is over;
+        never lands => void;
+        corrections append;
+    }
+}

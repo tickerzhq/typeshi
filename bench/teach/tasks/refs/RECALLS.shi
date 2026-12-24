@@ -1,0 +1,31 @@
+no_cap RECALLS {
+    version 1 from "2026-12-15";
+    rulebook "Rulebook v0.2, 2026-10-04";
+    counts "Product recalls announced in the week, one per row of the file. The week ends Sunday.";
+    unit "recall" "recalls";
+    decimals 0;
+    grade reference;
+    source "Safety Commission recall list, by announcement week" {
+        page "https://safety.example/recalls";
+        terms "US government work, public domain.";
+    }
+    rights clean {
+        terms_page "https://safety.example/policies";
+        clause "Works of the federal government are not subject to copyright in the United States.";
+        read_on "2026-12-14";
+    }
+    read json "https://safety.example/api/recalls.json" {
+        period week ending sunday = "weekEnding";
+        row_limit 5000;
+    }
+    count rows;
+    not seasonally_adjusted;
+    no rounding;
+    still_filling 0;
+    close {
+        lands about 3 days after "the commission's list";
+        open until the week is over;
+        never lands => void;
+        corrections append;
+    }
+}

@@ -1,0 +1,33 @@
+no_cap BIGQUAKES {
+    version 1 from "2026-12-18";
+    rulebook "Rulebook v0.2, 2026-10-04";
+    counts "Catalog entries with a magnitude above 6.5 in the 3 months ending that month.";
+    unit "quake" "quakes";
+    decimals 0;
+    grade display;
+    source "Seismic Network monthly catalog" {
+        page "https://quakes.example/catalog";
+        terms "US government work, public domain.";
+    }
+    rights clean {
+        terms_page "https://quakes.example/use";
+        clause "Works of the federal government are not subject to copyright in the United States.";
+        read_on "2026-12-17";
+    }
+    read json "https://quakes.example/api/catalog" {
+        rows at "catalog";
+        period month = month;
+        value "magnitude" = mag;
+        row_limit 20000;
+    }
+    count rows where "magnitude" > 6.5 over 3 months;
+    not seasonally_adjusted;
+    no rounding;
+    still_filling 1;
+    close {
+        lands about 10 days after "the network's catalog";
+        open until the month is over;
+        never lands => void;
+        corrections append;
+    }
+}

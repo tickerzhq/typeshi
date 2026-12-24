@@ -1,0 +1,33 @@
+no_cap SOLARGEN {
+    version 2 from "2026-12-01";
+    rulebook "Rulebook v0.2, 2026-10-04";
+    counts "Solar power generated in the month, in gigawatt hours, added across the 3 grid regions, not seasonally adjusted.";
+    unit "gigawatt hour" "gigawatt hours";
+    decimals 1;
+    grade candidate;
+    source "Grid Operator, monthly generation by region" {
+        page "https://grid.example/generation";
+        terms "Free to reuse with attribution.";
+    }
+    rights clean {
+        terms_page "https://grid.example/terms";
+        clause "You may copy, publish and adapt this information.";
+        read_on "2026-11-30";
+    }
+    read json "https://grid.example/api/solar" {
+        rows at "items";
+        one_row_per "region" = "Region";
+        period month = "month-start";
+        value "generation" = "gen-gwh";
+    }
+    sum over 3 "grid regions";
+    not seasonally_adjusted;
+    no rounding;
+    still_filling 1;
+    close {
+        lands about 20 days after "the operator's monthly file";
+        open until all 3 in;
+        never lands => void;
+        corrections append;
+    }
+}
