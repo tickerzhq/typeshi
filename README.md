@@ -33,6 +33,16 @@ Give two populations four signals with no assigned meanings. Evolve them apart. 
 - **In the lab** · [Three agent sessions](https://typeshi.tickerz.com/scoreboard#evolution) each wrote the same 12 new programs, all exactly. A layout found by search, with a record’s fields on one line, used 1.2% fewer tokens than the original typeshi. Structured English used 41% fewer than typeshi, but `typeshi check` does not read it.
 - **On the web** · [Five `.shi` files](site/web/) define the site’s routes, navigation and page composition. Next.js and React render them.
 
+## Give it to your agent
+
+Paste this into any coding agent:
+
+```text
+Set up typeshi from https://github.com/tickerzhq/typeshi and read its skill.
+```
+
+[The skill](skills/typeshi/SKILL.md) is one page: set up, the edit and check loop, a program that passes, one the compiler refuses, and how to count a number. `cargo test` runs every example and command in it.
+
 ## Run it locally
 
 ```sh

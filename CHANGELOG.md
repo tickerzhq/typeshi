@@ -4,6 +4,10 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Agent skill
+
+- [`skills/typeshi/SKILL.md`](skills/typeshi/SKILL.md) is one page for a coding agent: set up, the check loop, a program that passes, one the compiler refuses with SHI001, and how to count a number. `tests/skill.rs` runs every example and every `typeshi` command in it.
+
 ### Vintages
 
 - `vintage first_published;`, `vintage as_of "2026-12-31";` or `vintage latest;` in a `no_cap` rule says which version of a revised number it uses. It is in the rule's JSON and hash. Rules without the line compile to the same bytes and keep their hash.
