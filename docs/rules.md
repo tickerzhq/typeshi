@@ -63,7 +63,7 @@ A publisher revises its past, so one month has several numbers. `vintage` says w
 
 | statement | the number | final |
 |---|---|---|
-| `vintage first_published;` | from the first dated copy of the source that counts its period while no copy has shown a newer one | once that copy exists |
+| `vintage first_published;` | from the first dated copy of the source that counts its period while no copy has shown a newer one that is over | once that copy exists |
 | `vintage as_of "YYYY-MM-DD";` | from the copy recorded on that day (UTC), and no other | once the day is over, if a copy was recorded on it |
 | `vintage latest;` | from the newest copy there is | never, so [SHI010](checks/SHI010.md) refuses it in a rule a market settles on |
 
@@ -105,7 +105,8 @@ How the counters enforce it:
 - For `as_of`, only the copy recorded on the day is opened, so no other file can change the count or stop it.
   With no copy from that day the count is refused (`no_copy_on_as_of_day`). An older copy would show a number
   the source may have changed since. Every reading names the day of its copy.
-- For `first_published`, a copy gives at most one number: the one for the newest closed period it has a row for.
+- For `first_published`, a copy gives at most one number: the one for the newest closed period it has a row for,
+  past the `still_filling` ones.
   If that one can't be counted, because the month before it was never published or a member is missing, the
   copy gives nothing, and the period can still count from a later copy while no newer one is out. If a copy
   drops its newest month for a while, the month before is not taken for new.

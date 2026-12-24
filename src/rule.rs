@@ -1029,7 +1029,7 @@ impl Rule {
     pub fn revision_text(&self) -> String {
         let policy = self.policy_text();
         match &self.vintage {
-            Some(v) => format!("{policy} {}", v.words(self.cadence_name())),
+            Some(v) => format!("{policy} {}", v.words(self.cadence_name(), self.still_filling)),
             None => policy,
         }
     }
@@ -1582,7 +1582,8 @@ pub(crate) fn newest_closed(r: &Rule, text: &str, today: &str) -> Result<Option<
                 Cadence::Week(end) => (day + 4).rem_euclid(7) == end as i64,
                 Cadence::Month => &p[8..10] == "01",
                 _ => true,
-            }) && is_over(r, p, today)
+            }) && p.as_str() < today
+                && is_over(r, p, today)
         })
         .collect();
     Ok(closed.into_iter().nth_back(r.still_filling as usize))

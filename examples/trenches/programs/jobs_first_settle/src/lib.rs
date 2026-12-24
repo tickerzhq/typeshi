@@ -3,7 +3,7 @@
 //!
 //! A market on $JOBS: open one with a period and a strike, and it settles on the Tickerz oracle's
 //! $JOBS feed, on the month's closing print (the final one, or a correction of a provisional one), and only while the feed is still
-//! counted under rule version 2, hash d0f94e762a11b980c981e7448fc6457bf8c5514593b9c413dbbaaa650374ad52.
+//! counted under rule version 2, hash 58858a28c6eacb54ca3dc050aef09af414199afe79bdd6fd4f4498bc556a53e8.
 //! If the rule ever changes, this program refuses to settle on the new one: a new rule is a new
 //! program, so the contract can never drift from the rule it was written against.
 use anchor_lang::prelude::*;
@@ -13,13 +13,13 @@ declare_id!("HG3JvbDDryyHFRLhfofwLyWNCKhVYeskShN6HT3TyZ2K");
 /// The ticker as the feed stores it: ASCII, zero padded to 20 bytes.
 pub const TICKER: [u8; 20] = [74, 79, 66, 83, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 /// sha256 of the rule's canonical JSON.
-pub const RULE_HASH: [u8; 32] = [208, 249, 78, 118, 42, 17, 185, 128, 201, 129, 231, 68, 143, 198, 69, 123, 248, 197, 81, 69, 147, 185, 196, 19, 219, 186, 170, 101, 3, 116, 173, 82];
+pub const RULE_HASH: [u8; 32] = [88, 133, 138, 40, 198, 234, 203, 84, 202, 61, 192, 80, 174, 240, 154, 244, 20, 25, 154, 254, 121, 189, 214, 253, 79, 68, 152, 188, 85, 106, 83, 232];
 pub const RULE_VERSION: u32 = 2;
 pub const DECIMALS: u8 = 0;
 pub const CADENCE: u8 = 3;
 /// sha256 of the rule hash with the column bindings and closing numbers the counters read
 /// (`typeshi rule --emit bindings`): the recount that backs a print can be checked against it.
-pub const CODE_HASH: [u8; 32] = [134, 200, 11, 116, 255, 65, 23, 177, 88, 139, 30, 135, 54, 25, 78, 246, 216, 120, 168, 18, 94, 144, 99, 47, 252, 10, 86, 204, 61, 226, 171, 44];
+pub const CODE_HASH: [u8; 32] = [157, 186, 161, 118, 176, 8, 50, 150, 102, 231, 79, 74, 149, 8, 52, 8, 90, 126, 143, 81, 98, 142, 169, 8, 104, 156, 167, 57, 92, 90, 86, 105];
 /// The day of the month (1 to 31) of a day count since 1970-01-01, proleptic Gregorian.
 fn day_of_month(days: i64) -> i64 {
     let z = days + 719_468;

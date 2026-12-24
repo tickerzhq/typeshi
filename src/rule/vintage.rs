@@ -113,9 +113,14 @@ impl Vintage {
     }
 
     /// What the counters do, in words, for a period called `p`.
-    pub(super) fn words(&self, p: &str) -> String {
+    pub(super) fn words(&self, p: &str, still_filling: u32) -> String {
+        let past = if still_filling > 0 {
+            format!(", leaving out the newest {still_filling} still filling in")
+        } else {
+            String::new()
+        };
         match self {
-            Self::FirstPublished => format!("The number is the one first published: the {p} is read from the first dated copy kept of the source that counts it while no copy has shown a newer {p}. A later revision never changes it. A {p} with no such copy is not counted."),
+            Self::FirstPublished => format!("The number is the one first published: the {p} is read from the first dated copy kept of the source that counts it while no copy has shown a newer {p} that is over{past}. A later revision never changes it. A {p} with no such copy is not counted."),
             Self::AsOf(day) => format!("The number is the one in the copy of the source recorded on {day} (UTC), and every {p} is read from that copy alone. A change the source made after the copy was taken is not in it. Nothing is counted until the day is over, or when no copy was recorded on it."),
             Self::Latest => format!("The number is the one in the newest copy of the source, so any {p} can change with the next copy. No market may settle on it."),
         }
@@ -160,9 +165,14 @@ pub fn count_copies(r: &Rule, copies: &[Copy], since: &str, today: &str) -> Resu
     }
     let mut out: BTreeMap<String, Reading> = BTreeMap::new();
     let mut held: Option<String> = None;
+    // `newest_closed` leaves out the periods still filling in, so the count must not leave out others.
+    let whole = Rule {
+        still_filling: if first { 0 } else { r.still_filling },
+        ..r.clone()
+    };
     for c in copies {
         let named = |e: String| format!("{e} (the copy recorded on {})", c.recorded);
-        let mut readings = count_copy(r, &c.text, "0000-00-00", &c.recorded).map_err(named)?;
+        let mut readings = count_copy(&whole, &c.text, "0000-00-00", &c.recorded).map_err(named)?;
         if first {
             // Only the newest closed period the copy has a row for, and none older than an earlier copy had.
             // When the newest can't be counted or was dropped, the one before it is a revised number.
@@ -187,7 +197,11 @@ pub(super) fn typescript(one_file: &str, r: &Rule, v: &Vintage) -> String {
         (_, true) => JSON_PERIODS,
         _ => CSV_PERIODS,
     };
-    let private = one_file.replacen("export function count(", "function countCopy(", 1);
+    let mut private = one_file.replacen("export function count(", "function countCopy(", 1);
+    if *v == Vintage::FirstPublished {
+        // `newestClosed` leaves out the periods still filling in, so the count must not leave out others.
+        private = private.replacen(STILL_FILLING_LOOP, "", 1);
+    }
     let day = match v {
         Vintage::AsOf(day) => day.as_str(),
         _ => "",
@@ -199,6 +213,12 @@ pub(super) fn typescript(one_file: &str, r: &Rule, v: &Vintage) -> String {
         rows.replace("{newestOf}", NEWEST_OF)
     )
 }
+
+const STILL_FILLING_LOOP: &str = r#"  for (let i = 0; i < STILL_FILLING; i++) {
+    const last = [...out.keys()].pop();
+    if (last !== undefined) out.delete(last);
+  }
+"#;
 
 const BLS_PERIODS: &str = r#"
 /** The newest closed month a copy has a row for, counted or not. */
@@ -238,7 +258,7 @@ const NEWEST_OF: &str = r#"
 function newestOf(rows: unknown[], today: string): string | undefined {
   const closed = rows
     .map((p) => (typeof p === "string" ? p.slice(0, 10) : ""))
-    .filter((p) => /^\d{4}-\d{2}-\d{2}$/.test(p) && isDay(p) && isOver(p, today))
+    .filter((p) => /^\d{4}-\d{2}-\d{2}$/.test(p) && isDay(p) && p < today && isOver(p, today))
     .filter((p) => ENDS_ON < 0 || new Date(p + "T00:00:00Z").getUTCDay() === ENDS_ON)
     .filter((p) => !MONTHLY || p.slice(8, 10) === "01");
   return [...new Set(closed)].sort().reverse()[STILL_FILLING];

@@ -154,7 +154,7 @@ impl Series {
         let levels = self.levels(text)?;
         let mut out = BTreeMap::new();
         for (period, &level) in &levels {
-            if period.as_str() < since || !is_over(rule, period, today) {
+            if period.as_str() < since || period.as_str() >= today || !is_over(rule, period, today) {
                 continue;
             }
             let scaled = match self.transform {

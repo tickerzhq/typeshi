@@ -512,6 +512,78 @@ no_cap EVICTIONS {
     }
 }
 
+/// A layoffs rule read by the day, summed over two states, with its newest `still` days left out.
+fn two_states(still: u32) -> Rule {
+    let src = read("rules/layoffs.shi")
+        .replace("week ending saturday = rptdate", "day = rptdate")
+        .replace(" The week ends Saturday.", &words("vintage first_published;"))
+        .replace("sum over 53", "sum over 2")
+        .replace("open until all 53 in", "open until all 2 in")
+        .replace("    // how a market settles on it\n", "    vintage first_published;\n");
+    let r = one(&with_still_filling(&src, still));
+    assert_eq!(r.still_filling, still);
+    r
+}
+
+fn with_still_filling(src: &str, still: u32) -> String {
+    src.lines()
+        .map(|l| match l.trim_start().starts_with("still_filling ") {
+            true => format!("    still_filling {still};"),
+            false => l.to_string(),
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// The newest day is always in for one state of two. With one day left out as still filling in, the day
+/// before it counts from each copy, in both counters.
+#[test]
+fn a_day_still_filling_in_does_not_hide_the_day_before_it() {
+    let archive: Vec<Copy> = (5..=8)
+        .map(|day| {
+            let mut text = "st,rptdate,c3\n".to_string();
+            for d in 1..day {
+                text += &format!("CA,2026-12-{d:02},{d}\n");
+                if d + 1 < day {
+                    text += &format!("NY,2026-12-{d:02},0\n");
+                }
+            }
+            copy(&format!("2026-12-{day:02}"), &text)
+        })
+        .collect();
+    for (still, want) in [(0, vec![]), (1, vec![3, 4, 5, 6])] {
+        let r = two_states(still);
+        let want: Vec<Row> = want
+            .iter()
+            .map(|d| (format!("2026-12-{d:02}"), *d as i64, format!("2026-12-{:02}", d + 2)))
+            .collect();
+        assert_eq!(counted(&r, &archive, "0000-01-01", "2026-12-23"), want, "{still}");
+        assert_eq!(
+            ts(&r, &[(archive.clone(), "0000-01-01", "2026-12-23")]),
+            [Ok(want)],
+            "{still}"
+        );
+    }
+}
+
+/// A placeholder far in the future is not over, so it hides no month.
+#[test]
+fn a_placeholder_in_the_year_9999_hides_nothing() {
+    let r = one(&read("examples/vintage/jobs_first.shi"));
+    let archive = vec![copy(
+        "2026-10-05",
+        &release(&[
+            ("9999-12", "-"),
+            ("9999-11", "1"),
+            ("2026-09", "101"),
+            ("2026-08", "100"),
+        ]),
+    )];
+    let want: Vec<Row> = vec![("2026-09-01".into(), 1000, "2026-10-05".into())];
+    assert_eq!(counted(&r, &archive, "0000-01-01", "2026-12-23"), want);
+    assert_eq!(ts(&r, &[(archive, "0000-01-01", "2026-12-23")]), [Ok(want)]);
+}
+
 #[test]
 fn today_is_a_day_and_not_a_time() {
     // `2026-12-13T09:00:00Z` sorts after `2026-12-13`, and that day is not over.

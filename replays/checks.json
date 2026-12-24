@@ -22,7 +22,7 @@
     {"path": "replays/cpi.lean", "sha256": "876d044855be88cd11c419bc679f430b4b7969f7efd435bed209a0dd5d41a404"},
     {"path": "replays/jobs.lean", "sha256": "60335b921114b58d31500107193f0e79105cab3f0b61ec6415de03048f3dc6ff"},
     {"path": "replays/jobs_as_of.lean", "sha256": "0c899c0c7190f5c42ffc5b5226be7f9899d2bbe578bac0d35d0415e63276f9cf"},
-    {"path": "replays/jobs_first.lean", "sha256": "636a4556e9362378eedd4a451f234919ad21943b644891fe940dc5fae473d5f6"},
+    {"path": "replays/jobs_first.lean", "sha256": "dbbd45d82b9bb2baf391a6a037283d3972e49a0d6ce280ac6dde54a6dd11e54c"},
     {"path": "replays/layoffs.lean", "sha256": "2612357f563041a40caf4b7a99cebd6684a1444373d9b4fee794fe2aadc71a7c"},
     {"path": "replays/perm.lean", "sha256": "7b2737f2b8134e373bb1c7c988c4add34d615edc280d0e90195de0bb9fa34649"},
     {"path": "replays/unemp.lean", "sha256": "11796234c52e9a978646573a8c9cc049c85a7eee57f19b8507ffd9d1a6627cb8"},
