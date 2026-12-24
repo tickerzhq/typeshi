@@ -4,6 +4,10 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### The teaching loop
+
+- `bench/teach`: a model redesigns the language of counting rules, another writes a primer, and a cold model with no tools learns it from the primer alone. Three generations ran on 2026-12-24 against a protocol fixed beforehand: 48 of 48 programs passed first try, at 123.0 tokens each in the last version against 268.7 for typeshi as it is and 561.9 for TypeScript. The tasks were easy enough that every version solved all of them, so only size could improve. Every raw answer is committed and `node bench/teach/loop.mjs regrade` grades them again. The compiler does not read the evolved versions.
+
 ### Intent, receipts, and a language that grows by proof
 
 - `typeshi intent rules/hours70.intent`: an intent written apart from its rule, each claim stated as a Lean theorem about what the compiler read the rule to mean, proved or refuted by a proof agent whose every answer Lean's kernel checks, and a receipt (`typeshi-intent/1`) binding the program, intent and Lean file hashes to each verdict. All five $HOURS70 claims are proved; a wrong intent is refuted with three Lean-checked counterexamples.

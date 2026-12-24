@@ -78,6 +78,12 @@ jobs:
           ./target/release/typeshi intent rules/hours70.intent --locked
           cargo test --locked --test intent
           ./target/release/typeshi evolve proposals --locked
+      # The teaching loop: every committed raw answer graded again gives the committed ledger. No model is asked.
+      - run: |
+          export LEAN="$RUNNER_TEMP/lean-4.36.0-linux/bin/lean"
+          npm ci --prefix site --ignore-scripts
+          node bench/teach/loop.mjs regrade
+          node --test bench/test/teach-loop.test.mjs
 
   msrv:
     name: msrv (1.85)
