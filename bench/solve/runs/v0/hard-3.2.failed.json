@@ -1,0 +1,11 @@
+{
+ "agent": "cold-learner",
+ "model": "model C",
+ "date": "2026-12-24T22:33:39.606Z",
+ "turns": 1,
+ "prompt_sha256": "539b555e8561e309a2dbc02d5e1eb610a2b1ad390a4d9771d273dcebe6363929",
+ "output_tokens": 67284,
+ "thinking_tokens": 55655,
+ "seconds": 266,
+ "why": "### bank\n```\nfn main(input) {\n  let acc = {};\n  let hist = [];\n  let failed = 0;\n  let row = 0;\n  let locked = false;\n  for c in input {\n    let op = c[0];\n    if op == \"undo\" {\n      if locked { locked = false; row = 0; continue; }\n      if len(hist) == 0 {\n        failed = failed + 1; row = row + 1;\n        if row >= 3 { locked = true; }\n        continue;\n      }\n      let r = remove(hist, len(hist) - 1);\n      let k = r[0];\n      if k == \"in\" {\n        if r[3] { remove(acc, r[1]); } else { acc[r[1]][0] = acc[r[1]][0] - r[2]; }\n      } else if k == \"out\" {\n        acc[r[1]][0] = acc[r[1]][0]"
+}

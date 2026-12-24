@@ -1,0 +1,274 @@
+{
+ "results": "typeshi-solve/1",
+ "note": "Written by `node bench/solve/run.mjs regrade --write` from the raw answers in runs/.",
+ "calls": 9,
+ "hard": [
+  {
+   "learner": "hard-1",
+   "model": "model C",
+   "thinking": "on",
+   "solved": 12,
+   "of": 12,
+   "rows": {
+    "bank": {
+     "solved": true,
+     "tokens": 892
+    },
+    "lots": {
+     "solved": true,
+     "tokens": 334
+    },
+    "calc": {
+     "solved": true,
+     "tokens": 1279
+    },
+    "sessions": {
+     "solved": true,
+     "tokens": 376
+    },
+    "book": {
+     "solved": true,
+     "tokens": 933
+    },
+    "workdays": {
+     "solved": true,
+     "tokens": 805
+    },
+    "justify": {
+     "solved": true,
+     "tokens": 542
+    },
+    "machine": {
+     "solved": true,
+     "tokens": 937
+    },
+    "routes": {
+     "solved": true,
+     "tokens": 805
+    },
+    "crew": {
+     "solved": true,
+     "tokens": 891
+    },
+    "cache": {
+     "solved": true,
+     "tokens": 549
+    },
+    "league": {
+     "solved": true,
+     "tokens": 844
+    }
+   }
+  },
+  {
+   "learner": "hard-2",
+   "model": "model C",
+   "thinking": "on",
+   "solved": 12,
+   "of": 12,
+   "rows": {
+    "bank": {
+     "solved": true,
+     "tokens": 954
+    },
+    "lots": {
+     "solved": true,
+     "tokens": 330
+    },
+    "calc": {
+     "solved": true,
+     "tokens": 1110
+    },
+    "sessions": {
+     "solved": true,
+     "tokens": 460
+    },
+    "book": {
+     "solved": true,
+     "tokens": 914
+    },
+    "workdays": {
+     "solved": true,
+     "tokens": 715
+    },
+    "justify": {
+     "solved": true,
+     "tokens": 572
+    },
+    "machine": {
+     "solved": true,
+     "tokens": 893
+    },
+    "routes": {
+     "solved": true,
+     "tokens": 665
+    },
+    "crew": {
+     "solved": true,
+     "tokens": 709
+    },
+    "cache": {
+     "solved": true,
+     "tokens": 650
+    },
+    "league": {
+     "solved": true,
+     "tokens": 787
+    }
+   }
+  },
+  {
+   "learner": "hard-4",
+   "model": "model B",
+   "thinking": "off",
+   "solved": 1,
+   "of": 12,
+   "rows": {
+    "bank": {
+     "solved": false,
+     "tokens": 899,
+     "why": "55 of 63 inputs wrong, first a wrong value"
+    },
+    "lots": {
+     "solved": false,
+     "tokens": 405,
+     "why": "58 of 62 inputs wrong, first a wrong value"
+    },
+    "calc": {
+     "solved": false,
+     "tokens": 1308,
+     "why": "42 of 77 inputs wrong, first stopped: / on number and list"
+    },
+    "sessions": {
+     "solved": false,
+     "tokens": 545,
+     "why": "10 of 63 inputs wrong, first a wrong value"
+    },
+    "book": {
+     "solved": true,
+     "tokens": 1244
+    },
+    "workdays": {
+     "solved": false,
+     "tokens": 841,
+     "why": "2 of 64 inputs wrong, first a wrong value"
+    },
+    "justify": {
+     "solved": false,
+     "tokens": 613,
+     "why": "11 of 64 inputs wrong, first a wrong value"
+    },
+    "machine": {
+     "solved": false,
+     "tokens": 1150,
+     "why": "31 of 65 inputs wrong, first a wrong value"
+    },
+    "routes": {
+     "solved": false,
+     "tokens": 860,
+     "why": "41 of 63 inputs wrong, first stopped: too long"
+    },
+    "crew": {
+     "solved": false,
+     "tokens": 689,
+     "why": "35 of 63 inputs wrong, first a wrong value"
+    },
+    "cache": {
+     "solved": false,
+     "tokens": 627,
+     "why": "51 of 62 inputs wrong, first stopped: no place 0 in 0"
+    },
+    "league": {
+     "solved": false,
+     "tokens": 1080,
+     "why": "41 of 63 inputs wrong, first a wrong value"
+    }
+   }
+  }
+ ],
+ "pilot": {
+  "v0": [
+   {
+    "learner": 1,
+    "solved": 8,
+    "of": 16,
+    "rows": {
+     "account": {
+      "solved": false,
+      "tokens": 154,
+      "why": "39 of 62 inputs wrong, first a wrong value"
+     },
+     "lots": {
+      "solved": true,
+      "tokens": 262
+     },
+     "sum": {
+      "solved": false,
+      "tokens": 479,
+      "why": "46 of 66 inputs wrong, first stopped: not a number"
+     },
+     "sessions": {
+      "solved": true,
+      "tokens": 299
+     },
+     "later": {
+      "solved": true,
+      "tokens": 449
+     },
+     "wrap": {
+      "solved": true,
+      "tokens": 426
+     },
+     "machine": {
+      "solved": false,
+      "tokens": 510,
+      "why": "63 of 65 inputs wrong, first stopped: expected list or text or map, got number"
+     },
+     "routes": {
+      "solved": true,
+      "tokens": 480
+     },
+     "order": {
+      "solved": true,
+      "tokens": 281
+     },
+     "cache": {
+      "solved": true,
+      "tokens": 388
+     },
+     "league": {
+      "solved": false,
+      "tokens": 720,
+      "why": "51 of 63 inputs wrong, first a wrong value"
+     },
+     "fall": {
+      "solved": false,
+      "tokens": 422,
+      "why": "12 of 64 inputs wrong, first a wrong value"
+     },
+     "gaps": {
+      "solved": false,
+      "tokens": 434,
+      "why": "18 of 63 inputs wrong, first a wrong value"
+     },
+     "typing": {
+      "solved": false,
+      "tokens": 337,
+      "why": "23 of 65 inputs wrong, first a wrong value"
+     },
+     "brackets": {
+      "solved": true,
+      "tokens": 358
+     },
+     "tills": {
+      "solved": false,
+      "tokens": 343,
+      "why": "16 of 63 inputs wrong, first a wrong value"
+     }
+    }
+   }
+  ]
+ },
+ "proposals": {},
+ "arms": {}
+}

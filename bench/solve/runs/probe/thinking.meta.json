@@ -1,0 +1,9 @@
+{
+ "agent": "cold-learner",
+ "model": "model C",
+ "date": "2026-12-24T22:29:00Z",
+ "turns": 1,
+ "output_tokens": 733,
+ "thinking_tokens": 0,
+ "why": "a test, outside any arm, that a learner's thinking can be switched off"
+}
