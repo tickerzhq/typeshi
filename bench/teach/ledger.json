@@ -71,7 +71,27 @@
       ]
     }
   },
-  "entries": [],
+  "entries": [
+    {
+      "run": "g1a",
+      "generation": 1,
+      "previous": null,
+      "parent": "35f4d0024bfd2b1043fa09826751902417aaa615c8d09e0026b75634578bc311",
+      "version": "d0b9ba74ebf6abd32ce3d94e23b83a87d6d460b3bf67a8fee4c316fed416947d",
+      "name": "bare lines",
+      "kind": "syntax",
+      "change": "The whole program gets a new surface: no braces, semicolons, quotes or statement names. A program is a fixed sequence of lines. The first nine are known by position alone (header, rulebook, counts sentence, source name, source page, source terms, rights line, clause, read line). The rest are short keyword lines in a fixed order (`rows`, `per`, `day`/`week`/`month`, `value`, `limit`, `sum` or `count`, `nsa`/`sa`, `vintage`, `settle`). Every string and number of the base program is still written, unchanged. Only punctuation and fixed keywords go, such as `no rounding`, `never lands => void`, `corrections append`, `when final`, and the period word in `open until the day is over`.",
+      "why": "Statement names, quotes, braces and the always-identical closing statements are a large share of each program outside the facts copied word for word, and all of them go. What remains is one fixed template to fill in from top to bottom, with fewer statements to forget.",
+      "gate": {
+        "passed": false,
+        "why": [
+          "the module does not load: Unexpected token 'export'"
+        ]
+      },
+      "verdict": "rejected",
+      "reason": "gate"
+    }
+  ],
   "current": {
     "run": "v0",
     "version": "35f4d0024bfd2b1043fa09826751902417aaa615c8d09e0026b75634578bc311",
