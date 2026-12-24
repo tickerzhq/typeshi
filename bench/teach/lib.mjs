@@ -26,12 +26,15 @@ export const V0 = "function contract(base) { return base; }\nfunction expand(tex
 export function version(code) {
   const ctx = vm.createContext(Object.create(null), { codeGeneration: { strings: false, wasm: false } });
   vm.runInContext(`${LANG}\n${code}\n;if (typeof contract !== "function" || typeof expand !== "function") throw new Error("the module must define contract and expand");`, ctx, { timeout: 2000 });
-  const call = (f) => (s) => {
-    const r = JSON.parse(vm.runInContext(`(() => { try { const r = ${f}(${JSON.stringify(s)}); return JSON.stringify(typeof r === "string" ? { ok: r } : { err: "${f} did not return a string" }); } catch (e) { return JSON.stringify({ err: String(e && e.message || e) }); } })()`, ctx, { timeout: 2000 }));
+  // The text goes in as a value, never as part of the code.
+  const script = (f) => new vm.Script(`(() => { try { const r = ${f}(__text); return JSON.stringify(typeof r === "string" ? { ok: r } : { err: "${f} did not return a string" }); } catch (e) { return JSON.stringify({ err: String(e && e.message || e) }); } })()`);
+  const call = (run) => (s) => {
+    ctx.__text = String(s);
+    const r = JSON.parse(run.runInContext(ctx, { timeout: 2000 }));
     if (r.err !== undefined) throw new Error(r.err);
     return r.ok;
   };
-  return { contract: call("contract"), expand: call("expand") };
+  return { contract: call(script("contract")), expand: call(script("expand")) };
 }
 
 const tmp = (f) => { const d = mkdtempSync(join(tmpdir(), "teach-")); try { return f(d); } finally { rmSync(d, { recursive: true, force: true }); } };

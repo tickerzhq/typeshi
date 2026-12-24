@@ -4,8 +4,8 @@
   "files": {
     "lib.mjs": {
       "was": "eb2e870633fe3b07add3dd2eb5cd7e45472e29400d02ee2610e8f5ed8bf7e5f3",
-      "now": "4a7f7d5f605d9b9968138d034e841559e369cf7a02106d5097384c78c2e12ebb",
-      "why": "typeshi evolve, as merged in #127, refuses a proposal with no baseline and benchmark. The loop only ever asked it for the proof gate, so it now reads that gate alone. drifted() was added to check this file."
+      "now": "d671a5c9ecf5e45e9b4fcc3ac9c1eb69c89cbd931221a5ec0cd0b6b5ce92c5aa",
+      "why": "typeshi evolve, as merged in #127, refuses a proposal with no baseline and benchmark. The loop only ever asked it for the proof gate, so it now reads that gate alone. drifted() was added to check this file. Text now enters the sandbox as a value instead of quoted into code, as CodeQL asked."
     },
     "loop.mjs": {
       "was": "b1964e7b4a3e45997712618a44973c9eb797d058ca77a1f92546a2606bc4f1c4",
