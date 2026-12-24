@@ -21,6 +21,8 @@ const names: Record<string, [button: string, why: string]> = {
   program: ["The program", "Lean built the program for the rule, and its bytes are not these."],
   hole: ["The proof", "Lean alone only warns about this and ends without an error. The check that ships with the program refuses it, because the list of axioms now names sorryAx, the mark of a missing proof."],
 };
+// The program runs on the page's own thread, one step at a time. A file twice the size of the real one stays quick.
+const LIMIT = 64_000;
 const breaks = Object.keys(names).map((name) => data.refusals.breaks.find((b) => b.name === name)!);
 
 type Answer = {file: string; day: string; fail: boolean} & ({printed: string; status: number; steps: number; read: number} | {error: string});
@@ -45,6 +47,7 @@ export default function Counter() {
     const wait = setTimeout(() => {
       try {
         const input = new TextEncoder().encode(file);
+        if (input.length > LIMIT) throw new Error(`the file is over ${format(LIMIT)} bytes, more than this page reads at once`);
         setAnswer({file, day, fail, ...run(program, input, fail ? {failAt: Math.floor(input.length / 2) + 1} : {})});
       } catch (error) {
         setAnswer({file, day, fail, error: (error as Error).message});
