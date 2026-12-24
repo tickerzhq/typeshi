@@ -4,6 +4,13 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Filters and windows
+
+- `count rows where "label" >= 70;` counts only the rows whose figure passes a comparison (`>=`, `>`, `<=`, `<`, `==`) with one constant, compared exactly. `over 7 days` (or `weeks`, `months`) gives each period the count over the periods ending with it. Both are in the rule hash and the code hash; a rule without them keeps its bytes.
+- SHI009 refuses a sentence that never says the bar or the window. A filter must name the read's own `value` label.
+- `rules/hours70.shi`, the first rule written with both: hourly unusual trading scores at 70 or more over 7 days, from tickerz.com. Both counters, a by-hand count and Lean agree on the real BTC file read 2026-12-24.
+- `lean/WindowCount.lean` proves the window holds exactly `n` periods, the filter is monotone in its bar, and a count is bounded by its window, and recomputes the counters' own output on 11 files with `decide` (`tests/window.rs`).
+
 ### Vintages
 
 - `vintage first_published;`, `vintage as_of "2026-12-31";` or `vintage latest;` in a `no_cap` rule says which version of a revised number it uses. It is in the rule's JSON and hash. Rules without the line compile to the same bytes and keep their hash.

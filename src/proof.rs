@@ -25,6 +25,9 @@ pub struct DailyReplay {
 
 /// Compile one bounded CSV row-count run into a standalone Lean file without executing it.
 pub fn daily_rows(rule: &Rule, bytes: &[u8], since: &str, today: &str) -> Result<DailyReplay, String> {
+    if rule.filter.is_some() || rule.window.is_some() {
+        return Err("Lean replay of a filtered or windowed count is not written yet: lean/WindowCount.lean proves the rule itself".into());
+    }
     if !rule.count_rows || rule.cadence != Cadence::Day || rule.json || rule.decimals != 0 || rule.still_filling != 0 {
         return Err("Lean replay needs a daily CSV `count rows` rule with decimals 0 and still_filling 0".into());
     }

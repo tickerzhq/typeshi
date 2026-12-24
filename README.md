@@ -83,6 +83,8 @@ no_cap LAYOFFS {
 
 A source that revises its past has several numbers for one month. `vintage first_published;` or `vintage as_of "2026-12-31";` says which one settles, and both counters and the contract hold to it. On the Bureau of Labor Statistics' own answers, September 2026 is 29,000 jobs under the first and 3,000 as it stood on 2026-12-13. A new rule that settles without saying fails with [`SHI010`](docs/checks/SHI010.md). [Which version of the number](docs/rules.md#which-version-of-the-number)
 
+`count rows where "unusual trading score" >= 70 over 7 days;` counts only the rows whose figure passes a comparison with one constant, and gives each day the count over the 7 days ending with it. On Tickerz's own hourly scores for BTC, read 2026-12-24, both counters and Lean agree on every day they count: 45 hours at 70 or more in the week to 2026-12-05. [Filters and windows](docs/rules.md#filters-and-windows)
+
 For a capped source, put `row_limit N;` inside `read` to refuse responses that reach the publisher's limit. [Counting rules](docs/rules.md)
 
 [Monthly releases](docs/rules.md#monthly-releases) use `read bls` for published levels, changes in jobs and rounded percent changes. Run the same release through the native recount and the generated TypeScript counter.
