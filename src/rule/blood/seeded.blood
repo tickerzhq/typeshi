@@ -1,0 +1,35 @@
+
+// properties: lean/WindowCount.lean, checked on seeded rows
+// ---------------------------------------------------------------------------------------------
+
+/// Figures a seeded row may carry: some pass, some do not, some are no number at all.
+priv fn seeded_figure(mut random: std.Tape) -> str {
+    let figures: Vec<str> = ["70", "70.000", "69.5", "71", "-2.5", "0.5", "0", "1e2", "abc", "", "-3", "70.0000000000000000001"]
+    figures[random.pick(figures.len())].clone()
+}
+
+/// Up to 60 rows over 25 days from 2026-11-01, with gaps and repeats.
+priv fn seeded_rows(mut random: std.Tape) -> Vec<Row> {
+    let start = days_from_civil("2026-11-01") ?? 0
+    let rows: Vec<Row> = []
+    let n = random.pick(60)
+    for i in 0..n {
+        let key = "#"
+        key.push_u64(i)
+        let period = civil_from_days(start + random.pick(25).to_i64())
+        rows.push(Row { period, key, value: seeded_figure(mut random) })
+    }
+    rows
+}
+
+/// Bars in ascending order, so a later one is higher.
+priv fn bars() -> Vec<str> {
+    ["-3", "0", "0.5", "69.5", "70", "71", "100"]
+}
+
+priv fn value_at(counts: Vec<Count>, period: str) -> i64 {
+    for c in counts {
+        if c.period == period { return c.value }
+    }
+    0
+}

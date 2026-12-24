@@ -1,0 +1,19 @@
+
+/// atLeast_antitone and moreThan_antitone (a higher bar never counts more), atMost_monotone and lessThan_monotone (a
+/// lower bar never counts more): the same rows under two bars, period by period.
+test "a stricter bar never counts more" (seed: u64, mut random: std.Tape) {
+    let rows = seeded_rows(mut random)
+    let b = bars()
+    let i = random.pick(b.len())
+    let j = i + random.pick(b.len() - i)
+    let low = tally(rows, "0000-00-00", "2100-01-01", exact(b[i]) ?? std.bigint.BigInt.zero(), WINDOW)
+    let high = tally(rows, "0000-00-00", "2100-01-01", exact(b[j]) ?? std.bigint.BigInt.zero(), WINDOW)
+    assert low.len() == high.len()
+    for c in high {
+        if OP <= 1 {
+            assert c.value <= value_at(low, c.period)
+        } else {
+            assert value_at(low, c.period) <= c.value
+        }
+    }
+}

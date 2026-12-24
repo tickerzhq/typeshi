@@ -1,0 +1,903 @@
+
+/// Why a file is not counted: the source changed its shape, or a response may be capped.
+pub struct Unread {
+    pub why: str
+}
+
+/// One period's number: the period and the scaled integer a print carries (value times 10^DECIMALS).
+@derive(Eq)
+pub struct Count {
+    pub period: str
+    pub value: i64
+}
+
+/// One row as read: its period, its member and its figure, all as text, before any rule applies.
+pub struct Row {
+    pub period: str
+    pub key: str
+    pub value: str
+}
+
+// exact decimals
+// ---------------------------------------------------------------------------------------------
+
+/// 10^n as a big integer.
+priv fn ten_to(n: u32) -> std.bigint.BigInt {
+    std.bigint.BigInt.pow(std.bigint.BigInt.from_u64(10), n)
+}
+
+/// The largest value an exact figure may hold, 2^127 - 1: what the Rust counter's i128 holds.
+priv fn i128_max() -> std.bigint.BigInt {
+    std.bigint.BigInt.from_u64(1).shl(127).sub(std.bigint.BigInt.one())
+}
+
+/// Whether a big integer fits in an i128.
+priv fn fits_i128(x: std.bigint.BigInt) -> bool {
+    let hi = i128_max()
+    x <= hi && x >= hi.neg().sub(std.bigint.BigInt.one())
+}
+
+/// Division rounding toward minus infinity, for a positive divisor.
+priv fn floor_div(a: std.bigint.BigInt, q: std.bigint.BigInt) -> std.bigint.BigInt {
+    let (d, r) = std.bigint.BigInt.div_rem(a, q) ?? (std.bigint.BigInt.zero(), std.bigint.BigInt.zero())
+    if r.is_neg() { d.sub(std.bigint.BigInt.one()) } else { d }
+}
+
+priv fn is_digit(c: u8) -> bool {
+    c >= '0' && c <= '9'
+}
+
+/// A plain decimal number: `123`, `-4.5`, `1e3`, `.5`, `5.`. Anything else (empty, `NaN`, `0x10`) is no number.
+pub fn plain(s: str) -> bool {
+    let n = s.len()
+    let i: u64 = 0
+    if i < n && (s.byte(i) == '+' || s.byte(i) == '-') { i += 1 }
+    let digits: u64 = 0
+    while i < n && is_digit(s.byte(i)) {
+        i += 1
+        digits += 1
+    }
+    if i < n && s.byte(i) == '.' {
+        i += 1
+        while i < n && is_digit(s.byte(i)) {
+            i += 1
+            digits += 1
+        }
+    }
+    if digits == 0 { return false }
+    if i < n && (s.byte(i) == 'e' || s.byte(i) == 'E') {
+        i += 1
+        if i < n && (s.byte(i) == '+' || s.byte(i) == '-') { i += 1 }
+        let e = i
+        while i < n && is_digit(s.byte(i)) { i += 1 }
+        if i == e { return false }
+    }
+    i == n
+}
+
+/// A plain number as an exact integer at 10^-18, rounded half away from zero past the 18th decimal. None when it
+/// is no plain number, its exponent is past 40, or it does not fit in an i128.
+pub fn exact(s: str) -> Option<std.bigint.BigInt> {
+    if !plain(s) { return .None }
+    let n = s.len()
+    let i: u64 = 0
+    let neg = false
+    if s.byte(0) == '-' {
+        neg = true
+        i = 1
+    } else if s.byte(0) == '+' {
+        i = 1
+    }
+    let digits: Vec<u8> = []
+    let int_len: i64 = 0
+    while i < n && is_digit(s.byte(i)) {
+        digits.push(s.byte(i) - '0')
+        int_len += 1
+        i += 1
+    }
+    if i < n && s.byte(i) == '.' {
+        i += 1
+        while i < n && is_digit(s.byte(i)) {
+            digits.push(s.byte(i) - '0')
+            i += 1
+        }
+    }
+    let exp: i64 = 0
+    if i < n {
+        // past the `e`; a sign and digits follow, as `plain` checked
+        i += 1
+        let eneg = false
+        if s.byte(i) == '+' {
+            i += 1
+        } else if s.byte(i) == '-' {
+            eneg = true
+            i += 1
+        }
+        while i < n {
+            exp = exp * 10 + (s.byte(i) - '0').to_i64()
+            if exp > 40 { return .None }
+            i += 1
+        }
+        if eneg { exp = 0 - exp }
+    }
+    let shift: i64 = 18 + int_len + exp - digits.len().to_i64()
+    let keep: u64 = digits.len()
+    let up = false
+    if shift < 0 {
+        let drop = (0 - shift).to_u64()
+        if drop > digits.len() {
+            keep = 0
+        } else {
+            keep = digits.len() - drop
+            up = digits[keep] >= 5
+        }
+    }
+    let m = std.bigint.BigInt.zero()
+    let ten = std.bigint.BigInt.from_u64(10)
+    for k in 0..keep {
+        m = m.mul(ten).add(std.bigint.BigInt.from_u64(digits[k].to_u64()))
+    }
+    if shift > 0 { m = m.mul(ten_to(shift.to_u32())) }
+    if up { m = m.add(std.bigint.BigInt.one()) }
+    if m > i128_max() { return .None }
+    .Some(if neg { m.neg() } else { m })
+}
+
+// the calendar
+// ---------------------------------------------------------------------------------------------
+
+/// x mod m, never negative.
+priv fn modulo(x: i64, m: i64) -> i64 {
+    let r = x % m
+    if r < 0 { r + m } else { r }
+}
+
+/// x / m, rounded toward minus infinity.
+priv fn div_floor(x: i64, m: i64) -> i64 {
+    let q = x / m
+    if x % m < 0 { q - 1 } else { q }
+}
+
+pub fn days_in_month(y: i64, m: i64) -> i64 {
+    if m == 2 {
+        if (modulo(y, 4) == 0 && modulo(y, 100) != 0) || modulo(y, 400) == 0 { 29 } else { 28 }
+    } else if m == 4 || m == 6 || m == 9 || m == 11 {
+        30
+    } else {
+        31
+    }
+}
+
+/// The first ten bytes of a period when they are `YYYY-MM-DD` digits and dashes.
+priv fn date_text(s: str) -> Option<str> {
+    if s.len() < 10 { return .None }
+    for i in 0..10 {
+        let c = s.byte(i)
+        if i == 4 || i == 7 {
+            if c != '-' { return .None }
+        } else if !is_digit(c) {
+            return .None
+        }
+    }
+    .Some(s[0..10].clone())
+}
+
+priv fn digits_at(s: str, from: u64, to: u64) -> i64 {
+    let n: i64 = 0
+    for i in from..to { n = n * 10 + (s.byte(i) - '0').to_i64() }
+    n
+}
+
+/// Days since 1970-01-01 for a `YYYY-MM-DD` date (proleptic Gregorian). None for a day no calendar has.
+pub fn days_from_civil(d: str) -> Option<i64> {
+    let .Some(t) = date_text(d) else { return .None }
+    if d.len() != 10 { return .None }
+    let y = digits_at(t, 0, 4)
+    let m = digits_at(t, 5, 7)
+    let day = digits_at(t, 8, 10)
+    if m < 1 || m > 12 || day < 1 || day > days_in_month(y, m) { return .None }
+    let y2 = if m <= 2 { y - 1 } else { y }
+    let era = div_floor(y2, 400)
+    let yoe = y2 - era * 400
+    let mp = modulo(m + 9, 12)
+    let doy = (153 * mp + 2) / 5 + day - 1
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    .Some(era * 146097 + doe - 719468)
+}
+
+priv fn pad(mut s: str, n: i64, width: u64) {
+    let t = ""
+    t.push_i64(n)
+    let k = t.len()
+    while k < width {
+        s.push("0")
+        k += 1
+    }
+    s.push(t)
+}
+
+/// The `YYYY-MM-DD` of a day number.
+pub fn civil_from_days(z0: i64) -> str {
+    let z = z0 + 719468
+    let era = div_floor(z, 146097)
+    let doe = z - era * 146097
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
+    let mp = (5 * doy + 2) / 153
+    let d = doy - (153 * mp + 2) / 5 + 1
+    let m = if mp < 10 { mp + 3 } else { mp - 9 }
+    let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 }
+    let s = ""
+    pad(mut s, y, 4)
+    s.push("-")
+    pad(mut s, m, 2)
+    s.push("-")
+    pad(mut s, d, 2)
+    s
+}
+
+/// A month key `YYYY-MM-01` from a count of months since year 0.
+priv fn month_key(k: i64) -> str {
+    let s = ""
+    pad(mut s, div_floor(k, 12), 4)
+    s.push("-")
+    pad(mut s, modulo(k, 12) + 1, 2)
+    s.push("-01")
+    s
+}
+
+/// Whether a period is over on `today`: a day or a week once today is past it, a month once its next month has
+/// begun.
+pub fn is_over(period: str, today: str) -> bool {
+    if !MONTHLY { return period < today }
+    let k = digits_at(period, 0, 4) * 12 + digits_at(period, 5, 7) - 1
+    month_key(k + 1) <= today
+}
+
+/// The period `back` periods before `period`: a day, a week of seven days, or a month keyed by its first day.
+pub fn shift_back(period: str, back: u64) -> str {
+    if MONTHLY {
+        return month_key(digits_at(period, 0, 4) * 12 + digits_at(period, 5, 7) - 1 - back.to_i64())
+    }
+    let step: i64 = if ENDS_ON >= 0 { 7 } else { 1 }
+    let d = days_from_civil(period) ?? 0
+    civil_from_days(d - step * back.to_i64())
+}
+
+// reading CSV
+// ---------------------------------------------------------------------------------------------
+
+/// One CSV line into fields: commas split, double quotes group, `""` is a quote. Fields are trimmed.
+pub fn fields(line: str) -> Vec<str> {
+    let out: Vec<str> = []
+    let cur = std.bytes.Bytes.new()
+    let quoted = false
+    let n = line.len()
+    let i: u64 = 0
+    while i < n {
+        let c = line.byte(i)
+        if c == '"' && quoted && i + 1 < n && line.byte(i + 1) == '"' {
+            cur.push_byte('"')
+            i += 1
+        } else if c == '"' {
+            quoted = !quoted
+        } else if c == ',' && !quoted {
+            out.push((cur.to_str() ?? "").trim())
+            cur.clear()
+        } else {
+            cur.push_byte(c)
+        }
+        i += 1
+    }
+    out.push((cur.to_str() ?? "").trim())
+    out
+}
+
+/// The lines of a text: split at `\n`, one `\r` before it dropped, no last empty line.
+priv fn lines_of(text: str) -> Vec<str> {
+    let out: Vec<str> = []
+    let n = text.len()
+    let start: u64 = 0
+    let i: u64 = 0
+    while i < n {
+        if text.byte(i) == '\n' {
+            let end = if i > start && text.byte(i - 1) == '\r' { i - 1 } else { i }
+            out.push(text[start..end].clone())
+            start = i + 1
+        }
+        i += 1
+    }
+    if start < n {
+        let end = if text.byte(n - 1) == '\r' { n - 1 } else { n }
+        out.push(text[start..end].clone())
+    }
+    out
+}
+
+priv fn position(head: Vec<str>, name: str) -> Option<u64> {
+    for i in 0..head.len() {
+        if head[i] == name { return .Some(i) }
+    }
+    .None
+}
+
+priv fn cell(f: Vec<str>, i: u64) -> str {
+    f.get_cloned(i) ?? ""
+}
+
+priv fn changed(name: str) -> str {
+    "the file has no `$name` column: the source changed its shape, so nothing is counted"
+}
+
+/// The rows of a CSV file as (period, member, value) text, columns found by header name.
+pub fn csv_rows(text: str) -> Vec<Row> fails { Unread } {
+    let lines = lines_of(text)
+    let header = lines.get_cloned(0) ?? ""
+    if ROW_LIMIT > 0 {
+        let filled: u64 = 0
+        for k in 1..lines.len() {
+            if !lines[k].is_empty() { filled += 1 }
+        }
+        if filled >= ROW_LIMIT { fail Unread { why: "source_row_limit_reached" } }
+    }
+    let head: Vec<str> = []
+    for h in fields(header) { head.push(std.text.lower(h)) }
+    let out: Vec<Row> = []
+    if COUNT_ROWS {
+        let .Some(i_period) = position(head, PERIOD) else { fail Unread { why: changed(PERIOD) } }
+        let i_value: u64 = 0
+        if FILTERED {
+            let .Some(v) = position(head, VALUE) else { fail Unread { why: changed(VALUE) } }
+            i_value = v
+        }
+        let n: u64 = 0
+        for k in 1..lines.len() {
+            if lines[k].is_empty() { continue }
+            let f = fields(lines[k])
+            let key = "#"
+            key.push_u64(n)
+            out.push(Row { period: cell(f, i_period), key, value: if FILTERED { cell(f, i_value) } else { "1" } })
+            n += 1
+        }
+        return out
+    }
+    let (.Some(i_row), .Some(i_period), .Some(i_value)) = (position(head, ROW), position(head, PERIOD), position(head, VALUE)) else {
+        fail Unread { why: "the file has no `$ROW`, `$PERIOD` or `$VALUE` column: the source changed its shape, so nothing is counted" }
+    }
+    for k in 1..lines.len() {
+        if lines[k].is_empty() { continue }
+        let f = fields(lines[k])
+        out.push(Row { period: cell(f, i_period), key: cell(f, i_row), value: cell(f, i_value) })
+    }
+    out
+}
+
+// reading JSON
+// ---------------------------------------------------------------------------------------------
+
+/// A parsed JSON document. Numbers keep their text: the counter reads them as text.
+pub enum Doc {
+    Null
+    Bool
+    Num(str)
+    Str(str)
+    Arr(Vec<Doc>)
+    Obj(Vec<Field>)
+}
+
+/// One key of an object and its value.
+pub struct Field {
+    pub key: str
+    pub doc: Doc
+}
+
+priv struct Bad {
+    why: str
+}
+
+priv fn bad(at: u64) -> Bad {
+    Bad { why: "unexpected text at byte $at" }
+}
+
+priv fn skip_ws(b: [u8], mut i: u64) {
+    while i < b.len() && (b[i] == ' ' || b[i] == '\t' || b[i] == '\n' || b[i] == '\r') { i += 1 }
+}
+
+priv fn hex_digit(c: u8) -> Option<u32> {
+    if c >= '0' && c <= '9' { return .Some((c - '0').to_u32()) }
+    if c >= 'a' && c <= 'f' { return .Some((c - 'a').to_u32() + 10) }
+    if c >= 'A' && c <= 'F' { return .Some((c - 'A').to_u32() + 10) }
+    .None
+}
+
+priv fn hex4(b: [u8], mut i: u64) -> u32 fails { Bad } {
+    if i + 4 > b.len() { fail Bad { why: "bad \\u escape at byte $i" } }
+    let v: u32 = 0
+    for k in 0..4 {
+        let .Some(h) = hex_digit(b[i + k]) else { fail Bad { why: "bad \\u escape at byte $i" } }
+        v = v * 16 + h
+    }
+    i += 4
+    v
+}
+
+/// A code point as UTF-8.
+priv fn push_char(mut out: std.bytes.Bytes, c: u32) {
+    if c < 0x80 {
+        out.push_byte(c.to_u8())
+    } else if c < 0x800 {
+        out.push_byte((0xC0 | (c >> 6)).to_u8())
+        out.push_byte((0x80 | (c & 0x3F)).to_u8())
+    } else if c < 0x10000 {
+        out.push_byte((0xE0 | (c >> 12)).to_u8())
+        out.push_byte((0x80 | ((c >> 6) & 0x3F)).to_u8())
+        out.push_byte((0x80 | (c & 0x3F)).to_u8())
+    } else {
+        out.push_byte((0xF0 | (c >> 18)).to_u8())
+        out.push_byte((0x80 | ((c >> 12) & 0x3F)).to_u8())
+        out.push_byte((0x80 | ((c >> 6) & 0x3F)).to_u8())
+        out.push_byte((0x80 | (c & 0x3F)).to_u8())
+    }
+}
+
+priv fn json_string(b: [u8], mut i: u64) -> str fails { Bad } {
+    i += 1
+    let out = std.bytes.Bytes.new()
+    loop {
+        if i >= b.len() { fail Bad { why: "unterminated or bad string at byte $i" } }
+        let c = b[i]
+        if c == '"' {
+            i += 1
+            break
+        }
+        if c < 0x20 { fail Bad { why: "unterminated or bad string at byte $i" } }
+        if c != '\\' {
+            out.push_byte(c)
+            i += 1
+            continue
+        }
+        i += 1
+        if i >= b.len() { fail Bad { why: "bad escape at byte $i" } }
+        let e = b[i]
+        i += 1
+        if e == '"' {
+            out.push_byte('"')
+        } else if e == '\\' {
+            out.push_byte('\\')
+        } else if e == '/' {
+            out.push_byte('/')
+        } else if e == 'b' {
+            out.push_byte(8)
+        } else if e == 'f' {
+            out.push_byte(12)
+        } else if e == 'n' {
+            out.push_byte('\n')
+        } else if e == 'r' {
+            out.push_byte('\r')
+        } else if e == 't' {
+            out.push_byte('\t')
+        } else if e == 'u' {
+            let hi = hex4(b, mut i)?
+            let paired = false
+            if hi >= 0xD800 && hi < 0xDC00 && i + 1 < b.len() && b[i] == '\\' && b[i + 1] == 'u' {
+                let save = i
+                i += 2
+                let lo = hex4(b, mut i)?
+                if lo >= 0xDC00 && lo < 0xE000 {
+                    push_char(mut out, 0x10000 + ((hi - 0xD800) << 10) + (lo - 0xDC00))
+                    paired = true
+                } else {
+                    i = save
+                }
+            }
+            if !paired {
+                if hi >= 0xD800 && hi < 0xE000 {
+                    // A lone surrogate is not a character: keep it distinct, spelled out.
+                    push_char(mut out, 0xFFFD)
+                    let digits = "0123456789abcdef"
+                    for k in 0..4 {
+                        let shift: u32 = 12 - 4 * k.to_u32()
+                        out.push_byte(digits.byte(((hi >> shift) & 0xF).to_u64()))
+                    }
+                } else {
+                    push_char(mut out, hi)
+                }
+            }
+        } else {
+            fail Bad { why: "bad escape at byte ${i - 1}" }
+        }
+    }
+    out.to_str() catch { std.Malformed { .. } => { fail Bad { why: "a string that is not UTF-8" } } }
+}
+
+priv fn json_number(b: [u8], mut i: u64) -> str fails { Bad } {
+    let start = i
+    if i < b.len() && b[i] == '-' { i += 1 }
+    if i < b.len() && b[i] == '0' {
+        i += 1
+    } else if i < b.len() && b[i] >= '1' && b[i] <= '9' {
+        while i < b.len() && is_digit(b[i]) { i += 1 }
+    } else {
+        fail Bad { why: "bad number at byte $start" }
+    }
+    if i < b.len() && b[i] == '.' {
+        i += 1
+        let f = i
+        while i < b.len() && is_digit(b[i]) { i += 1 }
+        if i == f { fail Bad { why: "bad number at byte $start" } }
+    }
+    if i < b.len() && (b[i] == 'e' || b[i] == 'E') {
+        i += 1
+        if i < b.len() && (b[i] == '+' || b[i] == '-') { i += 1 }
+        let f = i
+        while i < b.len() && is_digit(b[i]) { i += 1 }
+        if i == f { fail Bad { why: "bad number at byte $start" } }
+    }
+    std.text.from_utf8_slice(b[start..i]) catch { std.Malformed { .. } => { fail bad(start) } }
+}
+
+priv fn literal(b: [u8], mut i: u64, word: str) fails { Bad } {
+    if i + word.len() > b.len() { fail bad(i) }
+    for k in 0..word.len() {
+        if b[i + k] != word.byte(k) { fail bad(i) }
+    }
+    i += word.len()
+}
+
+/// RFC 8259, strictly: what `JSON.parse` accepts. A key repeated in an object keeps every value; a reader takes the
+/// last, as `JSON.parse` does. Nesting deeper than 1000 is refused.
+priv fn json_value(b: [u8], mut i: u64, depth: u64) -> Doc fails { Bad } {
+    if depth > 1000 { fail Bad { why: "nested too deep" } }
+    if i >= b.len() { fail bad(i) }
+    let c = b[i]
+    if c == '{' {
+        i += 1
+        let kv: Vec<Field> = []
+        skip_ws(b, mut i)
+        if i < b.len() && b[i] == '}' {
+            i += 1
+            return .Obj(kv)
+        }
+        loop {
+            skip_ws(b, mut i)
+            if i >= b.len() || b[i] != '"' { fail Bad { why: "expected a key at byte $i" } }
+            let k = json_string(b, mut i)?
+            skip_ws(b, mut i)
+            if i >= b.len() || b[i] != ':' { fail Bad { why: "expected `:` at byte $i" } }
+            i += 1
+            skip_ws(b, mut i)
+            let v = json_value(b, mut i, depth + 1)?
+            kv.push(Field { key: k, doc: v })
+            skip_ws(b, mut i)
+            if i < b.len() && b[i] == ',' {
+                i += 1
+            } else if i < b.len() && b[i] == '}' {
+                i += 1
+                return .Obj(kv)
+            } else {
+                fail Bad { why: "expected `,` or `}` at byte $i" }
+            }
+        }
+    }
+    if c == '[' {
+        i += 1
+        let v: Vec<Doc> = []
+        skip_ws(b, mut i)
+        if i < b.len() && b[i] == ']' {
+            i += 1
+            return .Arr(v)
+        }
+        loop {
+            skip_ws(b, mut i)
+            v.push(json_value(b, mut i, depth + 1)?)
+            skip_ws(b, mut i)
+            if i < b.len() && b[i] == ',' {
+                i += 1
+            } else if i < b.len() && b[i] == ']' {
+                i += 1
+                return .Arr(v)
+            } else {
+                fail Bad { why: "expected `,` or `]` at byte $i" }
+            }
+        }
+    }
+    if c == '"' { return .Str(json_string(b, mut i)?) }
+    if c == 't' {
+        literal(b, mut i, "true")?
+        return .Bool
+    }
+    if c == 'f' {
+        literal(b, mut i, "false")?
+        return .Bool
+    }
+    if c == 'n' {
+        literal(b, mut i, "null")?
+        return .Null
+    }
+    if c == '-' || is_digit(c) { return .Num(json_number(b, mut i)?) }
+    fail bad(i)
+}
+
+priv fn parse_json(text: str) -> Doc fails { Bad } {
+    let b = std.bytes.of_str(text)
+    let i: u64 = 0
+    skip_ws(b, mut i)
+    let d = json_value(b, mut i, 0)?
+    skip_ws(b, mut i)
+    if i != b.len() { fail Bad { why: "stray text at byte $i" } }
+    d
+}
+
+/// The largest whole number a double holds exactly, 2^53 - 1.
+priv const SAFE_INT: f64 = 9007199254740991.0
+
+/// A figure the counter can sum: a string (checked later, as a CSV cell is), or a number that is a whole number a
+/// double holds exactly, written without a fraction or exponent.
+priv fn as_figure(d: Doc) -> Option<str> {
+    match d {
+        .Str(s) => .Some(s.clone()),
+        .Num(t) => {
+            let v = std.num.parse_f64(t) ?? 0.5
+            if v != v || v > SAFE_INT || v < 0.0 - SAFE_INT { return .None }
+            let w = v.to_i64()
+            if w.to_f64() != v { return .None }
+            let s = ""
+            s.push_i64(w)
+            .Some(s)
+        },
+        _ => .None,
+    }
+}
+
+/// A member of a period: a string, or a whole number written out.
+priv fn as_member(d: Doc) -> Option<str> {
+    match d {
+        .Str(s) => .Some(s.clone()),
+        .Num(_) => as_figure(d),
+        _ => .None,
+    }
+}
+
+/// The last value of a key in an object, as `JSON.parse` keeps it.
+priv fn field_of(kv: Vec<Field>, name: str) -> Option<Doc> {
+    let k = kv.len()
+    while k > 0 {
+        k -= 1
+        if kv[k].key == name { return .Some(kv[k].doc.clone()) }
+    }
+    .None
+}
+
+priv fn shape(why: str) -> Unread {
+    Unread { why: "the document $why: the source changed its shape, so nothing is counted" }
+}
+
+/// The rows of a JSON document as (period, member, value) text: the objects in the array at ROWS_AT, fields found
+/// by exact name. A row without a readable member or figure keeps its period and is skipped later, as a CSV cell
+/// that is not a number is.
+pub fn json_rows(text: str) -> Vec<Row> fails { Unread } {
+    let doc = parse_json(text) catch { Bad { why } => { fail shape("is not JSON ($why)") } }
+    let node = doc
+    for step in rows_at() {
+        let next: Option<Doc> = match node {
+            .Obj(kv) => field_of(kv, step),
+            _ => .None,
+        }
+        let .Some(n) = next else { fail shape("has no `$step` where the rows should be") }
+        node = n
+    }
+    let .Arr(rows) = node else { fail shape("has no array of rows there") }
+    if ROW_LIMIT > 0 && rows.len() >= ROW_LIMIT { fail Unread { why: "source_row_limit_reached" } }
+    let out: Vec<Row> = []
+    let carried = false
+    for row in rows {
+        let .Obj(kv) = row else { continue }
+        if COUNT_ROWS {
+            let .Some(p) = field_of(kv, PERIOD) else { continue }
+            let figure = "1"
+            if FILTERED {
+                let .Some(v) = field_of(kv, VALUE) else { continue }
+                figure = as_figure(v) ?? ""
+            }
+            carried = true
+            if p is .Str(ps) {
+                let key = "#"
+                key.push_u64(out.len())
+                out.push(Row { period: ps.clone(), key, value: figure })
+            }
+            continue
+        }
+        let p = field_of(kv, PERIOD)
+        let k = field_of(kv, ROW)
+        let v = field_of(kv, VALUE)
+        if p.is_some() && k.is_some() && v.is_some() { carried = true }
+        let .Some(pd) = p else { continue }
+        let .Str(ps) = pd else { continue }
+        let key = match k {
+            .Some(kd) => as_member(kd) ?? "",
+            .None => "",
+        }
+        let value = match v {
+            .Some(vd) => as_figure(vd) ?? "",
+            .None => "",
+        }
+        out.push(Row { period: ps.clone(), key, value })
+    }
+    if rows.len() > 0 && !carried {
+        if COUNT_ROWS && FILTERED { fail shape("has rows without `$PERIOD` and `$VALUE`") }
+        if COUNT_ROWS { fail shape("has rows without `$PERIOD`") }
+        fail shape("has rows without `$ROW`, `$PERIOD` and `$VALUE`")
+    }
+    out
+}
+
+// counting
+// ---------------------------------------------------------------------------------------------
+
+/// A period as it fills: each member's exact figure, and whether two rows for one member disagreed.
+priv struct Tally {
+    period: str
+    keys: Vec<str>
+    values: Vec<std.bigint.BigInt>
+    conflict: bool
+}
+
+/// Whether a figure passes the rule's filter, both exact at 10^-18.
+pub fn passes(figure: std.bigint.BigInt, at: std.bigint.BigInt) -> bool {
+    if OP == 0 { return figure >= at }
+    if OP == 1 { return figure > at }
+    if OP == 2 { return figure <= at }
+    if OP == 3 { return figure < at }
+    figure == at
+}
+
+/// Count rows already read: every closed, complete period from `since` up to (not including) `today`, sorted by
+/// period, as the number a print carries. `at` is the filter's bar, exact at 10^-18 (unused without a filter).
+pub fn tally(rows: Vec<Row>, since: str, today: str, at: std.bigint.BigInt, window: u64) -> Vec<Count> {
+    let index: Map<str, u64> = Map.new()
+    let periods: Vec<Tally> = []
+    let one = ten_to(18)
+    for row in rows {
+        let .Some(period) = date_text(row.period) else { continue }
+        let .Some(day) = days_from_civil(period) else { continue }
+        if period < since { continue }
+        // A week is keyed by the day it ends on; a row keyed by any other day is not a week of this rule.
+        if ENDS_ON >= 0 && modulo(day + 4, 7) != ENDS_ON { continue }
+        // A month is keyed by its first day.
+        if MONTHLY && period.byte(8) != '0' { continue }
+        if MONTHLY && period.byte(9) != '1' { continue }
+        let key = std.text.upper(row.key)
+        let .Some(figure) = exact(row.value) else { continue }
+        if key.is_empty() { continue }
+        // A filtered row is still a row of its period, worth one when it passes and nothing when it does not.
+        let v = if !FILTERED { figure } else if passes(figure, at) { one.clone() } else { std.bigint.BigInt.zero() }
+        let at_index = index.lookup(period)
+        let slot: u64 = 0
+        if at_index is .Some(s) {
+            slot = s
+        } else {
+            slot = periods.len()
+            index.insert(period.clone(), slot)
+            periods.push(Tally { period: period.clone(), keys: [], values: [], conflict: false })
+        }
+        let found = false
+        for k in 0..periods[slot].keys.len() {
+            if periods[slot].keys[k] == key {
+                found = true
+                if periods[slot].values[k] != v { periods[slot].conflict = true }
+                break
+            }
+        }
+        if !found {
+            periods[slot].keys.push(key)
+            periods[slot].values.push(v)
+        }
+    }
+    periods.sort_by { a, b => a.period.cmp(b.period) }
+    // floor(total * 10^DECIMALS + 0.5), done on exact integers: q is even, so q / 2 is exact.
+    let q = ten_to(18 - DECIMALS)
+    let half = floor_div(q, std.bigint.BigInt.from_u64(2))
+    let counted: Vec<Count> = []
+    for p in periods {
+        // A sum waits for every member; a count of rows waits only for the period to be over.
+        if p.conflict { continue }
+        if !COUNT_ROWS && p.keys.len() != ALL_IN { continue }
+        if !is_over(p.period, today) { continue }
+        let total = std.bigint.BigInt.zero()
+        let fits = true
+        for v in p.values {
+            total = total.add(v)
+            if !fits_i128(total) { fits = false }
+        }
+        if !fits { continue }
+        let scaled = floor_div(total.add(half), q)
+        let .Ok(n) = (try std.bigint.BigInt.to_i64_checked(scaled)) else { continue }
+        counted.push(Count { period: p.period.clone(), value: n })
+    }
+    let out: Vec<Count> = []
+    if window > 0 {
+        // A period whose window starts before the first period read (and never before `since`) is left out: part of
+        // its window was never read. Periods are sorted, so the window slides.
+        let floor = since.clone()
+        if counted.len() > 0 && counted[0].period > since { floor = counted[0].period.clone() }
+        let total: i64 = 0
+        let lo: u64 = 0
+        for c in counted {
+            total += c.value
+            let first = shift_back(c.period, window - 1)
+            while counted[lo].period < first {
+                total -= counted[lo].value
+                lo += 1
+            }
+            if first >= floor { out.push(Count { period: c.period.clone(), value: total }) }
+        }
+    } else {
+        out = counted
+    }
+    // The newest periods the rule calls still filling in are left out.
+    for _ in 0..STILL_FILLING {
+        if out.len() > 0 { out.pop() ?? Count { period: "", value: 0 } }
+    }
+    out
+}
+
+/// Count a file under the rule, as `typeshi count` does.
+pub fn count(text: str, since: str, today: str) -> Vec<Count> fails { Unread } {
+    let body = if text.starts_with("\u{feff}") { text[3..].clone() } else { text.clone() }
+    let rows = if JSON { json_rows(body)? } else { csv_rows(body)? }
+    let at = exact(WHERE) ?? std.bigint.BigInt.zero()
+    tally(rows, since, today, at, WINDOW)
+}
+
+/// `count <file> <since> <today>`: one line per period, `YYYY-MM-DD <scaled integer>`; exit 1 when the file is not
+/// counted.
+pub fn main() -> u8 {
+    let code: u8 = 0
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() != 3 {
+            std.sys.Stdio.eprintln("usage: count <file> <since YYYY-MM-DD> <today YYYY-MM-DD>")
+            return 2
+        }
+        let text = std.sys.Fs.read_text(args[0]) catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("cannot read ${args[0]}")
+                return 2
+            },
+            std.Malformed { .. } => {
+                std.sys.Stdio.eprintln("${args[0]} is not UTF-8")
+                return 2
+            },
+        }
+        let counts = count(text, args[1], args[2]) catch {
+            Unread { why } => {
+                std.sys.Stdio.eprintln(why)
+                return 1
+            },
+        }
+        let s = ""
+        for c in counts {
+            s.push(c.period)
+            s.push(" ")
+            s.push_i64(c.value)
+            s.push("\n")
+        }
+        std.sys.Stdio.write_out(s) catch { std.sys.IoError { .. } => { code = 1 } }
+    }
+    code
+}
+
+priv fn exact_is(s: str, want: std.bigint.BigInt) -> bool {
+    if exact(s) is .Some(v) { v == want } else { false }
+}
+
+test "an exact figure keeps 18 places and rounds half away from zero past them" {
+    assert exact_is("0.5", std.bigint.BigInt.from_u64(500_000_000_000_000_000))
+    assert exact_is("-1e-18", std.bigint.BigInt.from_i64(-1))
+    assert exact_is("0.0000000000000000005", std.bigint.BigInt.one())
+    assert exact_is("-0.0000000000000000004", std.bigint.BigInt.zero())
+    assert exact_is(".5e1", ten_to(18).mul(std.bigint.BigInt.from_u64(5)))
+    assert exact("1e41").is_none() && exact("NaN").is_none() && exact("").is_none() && exact("0x10").is_none()
+    assert days_from_civil("2026-02-29").is_none()
+    assert civil_from_days(days_from_civil("2024-02-29") ?? 0) == "2024-02-29"
+}

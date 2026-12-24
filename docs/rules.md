@@ -9,6 +9,7 @@ compiles it to every place the rule has to be the same:
 | the rule as data | `typeshi rule r.shi --emit json` | `tickerz-rule/1` canonical JSON, byte for byte what tickerz.com serves |
 | the rule in words | `typeshi rule r.shi` | plain English for an auditor or a venue's rulebook, every sentence generated from what the counter does |
 | the counter | `typeshi rule r.shi --emit ts` | a TypeScript module with no imports: the site reads with it, the public recount runs it |
+| the check in Blood | `typeshi rule r.shi --emit blood` (and `--emit blood-package`) | a Blood program, a third counter written apart from the other two, with seeded property tests of the Lean theorems. Blood is pre-alpha: [The Blood counter](#the-blood-counter) |
 | the recount | `typeshi count r.shi source.csv` | the compiler runs the rule itself: a second counter, written apart from the TypeScript one. The source is the CSV or JSON file the rule reads |
 | the contract | `typeshi rule r.shi --emit anchor` | an Anchor 1.2 program that settles a market on the feed, only on a final print, only while the feed's rule hash is this one |
 
@@ -360,6 +361,26 @@ recomputes every one with `decide`; the test fails when they are stale (`TYPESHI
 window`, then `scripts/lean-check.sh`). The same test runs the TypeScript counter on every file and a by-hand
 count on the real one.
 
+## The Blood counter
+
+`typeshi rule r.shi --emit blood` writes the counter in [Blood](https://blood-lang.org) 0.0.22, and `--emit blood-package` its `package.blood`. It is a third counter, beside `typeshi count` (Rust) and the TypeScript one, and it shares no code with either: it has its own CSV reader, its own strict JSON parser, and holds figures exactly at 10^-18 as `std.bigint` integers, since Blood has no i128. It skips the same rows, closes the same periods, floors a window at the first period read and never before `since`, and leaves out the periods still filling in last.
+
+```sh
+typeshi rule rules/hours70.shi --emit blood > count.blood
+typeshi rule rules/hours70.shi --emit blood-package > package.blood
+blood run -- asset-btc.json 2026-11-25 2026-12-24   # one line per period: the day and the value times 10^decimals
+blood test                                          # the seeded properties below
+```
+
+| Blood checks | how |
+|---|---|
+| the constants | `DECIMALS` and `WINDOW` are refinement types (`u32 where self <= 18`, `u64 where self <= 3660`): `blood check` refuses a value out of range |
+| a stricter bar never counts more | a rule with `>=`, `>`, `<=` or `<` gets a seeded test (`atLeast_antitone` and the three others in `lean/WindowCount.lean`): the same random rows under two bars, period by period. `==` has no direction, so it gets none |
+| a count is at most the rows in its window | every filtered rule gets a seeded test of `count_le_window`: each period's count against the rows whose day falls in its window |
+| it agrees with Rust | `tests/blood.rs` runs it against `rule::count` on every committed rule and fixture, the seeded files of `tests/window.rs`, and files written for each branch of the readers (a JSON sum, `count rows` in both formats, row limits, weeks, months, places, still filling). It runs when `TYPESHI_BLOOD` names a `blood` binary or `blood` is on PATH; CI's blood job installs the pinned release |
+
+Blood is pre-alpha. Its counter is for checking: a market never settles on it, and it is never on tickerz.com's request path, until Blood reaches 1.0. It reads no network and uses none of Blood's crypto, which Blood itself calls unaudited. A BLS series and a rule with a `vintage` have no Blood counter yet, and `--emit blood` says so. Two known edges: a member is upper-cased with Blood's Unicode mapping, which keeps `ß` where Rust writes `SS`, and a CSV field is trimmed of ASCII whitespace only. No committed source has either.
+
 ## The settlement program
 
 `--emit anchor` writes a program with two instructions. `open_market(id, period_start, strike)`
@@ -386,6 +407,10 @@ T=target/debug/typeshi
 $T rule rules/layoffs.shi --emit text > rules/layoffs/RULE.md
 $T rule rules/layoffs.shi --emit json > rules/layoffs/rule.json
 $T rule rules/layoffs.shi --emit ts > rules/layoffs/count.ts
+for n in layoffs hours70; do   # every rule but the BLS series
+  $T rule rules/$n.shi --emit blood > rules/$n/blood/count.blood
+  $T rule rules/$n.shi --emit blood-package > rules/$n/blood/package.blood
+done
 $T rule rules/layoffs.shi --emit anchor > examples/trenches/programs/layoffs_settle/src/lib.rs
 $T rule rules/layoffs.shi --emit manifest > examples/trenches/programs/layoffs_settle/Cargo.toml
 scripts/vintage-example.sh   # everything written from examples/vintage/*.shi

@@ -1,0 +1,17 @@
+
+/// count_le_window: a period's count is at most the rows whose day falls in its window, at 10^DECIMALS each.
+test "a count is at most the rows in its window" (seed: u64, mut random: std.Tape) {
+    let rows = seeded_rows(mut random)
+    let b = bars()
+    let at = exact(b[random.pick(b.len())]) ?? std.bigint.BigInt.zero()
+    let span: u64 = if WINDOW > 0 { WINDOW } else { 1 }
+    let unit = ten_to(DECIMALS).to_i64_wrapping()
+    for c in tally(rows, "0000-00-00", "2100-01-01", at, WINDOW) {
+        let first = shift_back(c.period, span - 1)
+        let inside: i64 = 0
+        for r in rows {
+            if r.period >= first && r.period <= c.period { inside += 1 }
+        }
+        assert c.value <= inside * unit
+    }
+}
