@@ -46,9 +46,12 @@ test("the grader refuses another task's program, a dropped step, a dropped owner
 });
 
 test("a comment or another error message does not fail an answer", () => {
-  const lend = TASKS[1], src = write(lend, SHIPPED).replace('"not covered"', '"too much"').replace("// not financial advice", "// hi");
+  const lend = TASKS[1], src = write(lend, SHIPPED).replace('"not covered"', '"too much"').replace("    frame Market {", "    // the oracle\n    frame Market {");
   assert.match(src, /too much/);
+  assert.match(src, /the oracle/);
   assert.equal(grade(src, lend, SHIPPED).pass, true);
+  // One comment is part of the language: a function that moves money must say it.
+  assert.equal(grade(src.replace("// not financial advice", ""), lend, SHIPPED).pass, false);
 });
 
 test("a proposal is refused for an unknown key, a word used twice, a keyword, a name in use, too much or nothing", () => {
