@@ -1,0 +1,9 @@
+// The first addition the loop replayed: the filter and window of typeshi PR #124.
+proposal 0001 where_window {
+    adds keyword "count rows where LABEL OP C over N days";
+    by "an agent session on 2026-12-24 (typeshi PR #124), replayed through typeshi evolve";
+    proof "lean/WindowCount.lean" proves TypeshiWindow.window_length TypeshiWindow.mem_window TypeshiWindow.filter_le_window TypeshiWindow.atLeast_antitone TypeshiWindow.moreThan_antitone TypeshiWindow.atMost_monotone TypeshiWindow.lessThan_monotone TypeshiWindow.window_monotone TypeshiWindow.count_le_window TypeshiWindow.count_le_per_period;
+    program "rules/hours70.shi" on "tests/fixtures/rules/asset-btc-2026-12-24.json" through "2026-12-24";
+    baseline "proposals/0001-where-window/baseline.rs";
+    bench 1_000_000 rows within 3.0;
+}

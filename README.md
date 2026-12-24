@@ -109,6 +109,8 @@ For a daily CSV `count rows` rule, `typeshi count rule.shi data.csv --emit lean`
 | `typeshi rule <file>` | a `no_cap` counting rule in plain English with its hash. `--emit json`, `hash`, `ts`, `anchor` or `manifest` for the other targets |
 | `typeshi count <file> <data>` | count a CSV or JSON source file under a `no_cap` rule: one line per closed period. `--since`, `--today`, `--json`, `--emit lean` for daily CSV row counts |
 | `typeshi prove <file> <data> --day <date>` | a Linux program for one day of a counting rule, with a theorem Lean checks for every file. Research demo, [what it proves](docs/proven.md) |
+| `typeshi intent <file>` | prove a rule meets its stated intent in Lean, with a receipt that binds both hashes. [Intent and receipts](docs/intent.md) |
+| `typeshi evolve [dir]` | run each language proposal through its proof, differential and benchmark gates; rejected ones stay in `proposals/ledger.json` |
 | `typeshi verify <replay>` | check a sealed Lean replay's sha256 and ML-DSA-65 signature |
 | `typeshi expand <file>` | print the Rust a `.shi` turns into |
 | `typeshi plain <file>` | the same program in the plain dialect. Same Rust, same checks |

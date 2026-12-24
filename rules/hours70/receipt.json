@@ -1,0 +1,17 @@
+{
+  "receipt": "typeshi-intent/1",
+  "ticker": "HOURS70",
+  "verdict": "meets its intent",
+  "program": {"path": "rules/hours70.shi", "sha256": "6b31e896aa8603b7486267c61671ef8ea5d9e8d0f46a77a9c785509bd622fd42", "rule_hash": "aeb530fd49568d9f2d54a2905842a0c5b86ffc4bc88528cc36d6a51aaf206995", "code_hash": "3e2cecaacb58fda7ed7bc03c3b841697edff4eff3670d34637a7a714a00c2ee9"},
+  "intent": {"path": "rules/hours70.intent", "sha256": "2fdebf183a019416c50185dc586bc59bfb43ffd489d36e1631a2d3006d1e6324"},
+  "proof": {"lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)", "sha256": "bd97d545cc23b4b30d7483b7c8735563f1311ec7d1737dc3c0ad9a51441ac8bb", "kernel": "Lean 4, core only; rerun `lean` on the file to check every theorem below"},
+  "replay": {"data_sha256": "d3c9c21064b47f55fa74d74f6f5d7bc66006969bc0e0ae59a3186c275c17acb7", "rows": 719, "days": 24, "through": "2026-12-24"},
+  "compiler": "typeshi 0.1.0",
+  "claims": [
+    {"claim": "counts rows where \"unusual trading score\" >= 70 over 7 days", "theorem": "intent_counts", "status": "proved", "by": "by intro d rows; rfl"},
+    {"claim": "at most 168 with at most 24 rows a day", "theorem": "intent_at_most", "status": "proved", "by": "by intro d rows h; exact Nat.le_trans (count_le_per_period programOp programBar 24 programWindow d rows h) (by decide)"},
+    {"claim": "a higher bar never counts more", "theorem": "intent_higher_bar", "status": "proved", "by": "by intro c c' d rows h; exact atLeast_antitone c c' h programWindow d rows"},
+    {"claim": "a longer window never counts less", "theorem": "intent_longer_window", "status": "proved", "by": "by intro n n' d rows h; exact window_monotone programOp programBar n n' h d rows"},
+    {"claim": "replays \"tests/fixtures/rules/asset-btc-2026-12-24.json\" on \"2026-12-24\"", "theorem": "intent_replays", "status": "proved", "by": "by decide"}
+  ]
+}
