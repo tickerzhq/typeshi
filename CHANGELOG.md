@@ -8,6 +8,20 @@ Every release of typeshi. The format follows [Keep a Changelog](https://keepacha
 
 - [`skills/typeshi/SKILL.md`](skills/typeshi/SKILL.md) is one page for a coding agent: set up, the check loop, a program that passes, one the compiler refuses with SHI001, and how to count a number. `tests/skill.rs` runs every example and every `typeshi` command in it.
 
+### A counter in Blood
+
+- `typeshi rule r.shi --emit blood` writes the rule's counter in Blood 0.0.22, and `--emit blood-package` its `package.blood`: a third counter, beside `typeshi count` and the TypeScript one, for `sum over N`, `count rows` and `count rows where ... over N days`. It has its own CSV reader and JSON parser and holds figures exactly at 10^-18. A BLS series or a rule with a `vintage` is refused by name.
+- A filtered rule's Blood counter carries seeded property tests of `lean/WindowCount.lean`: a stricter bar never counts more, and a count is at most the rows in its window. `DECIMALS` and `WINDOW` are refinement types, so `blood check` refuses one out of range.
+- `tests/blood.rs` runs it against `rule::count` on every committed rule and fixture and the seeded files of `tests/window.rs`, when `blood` is on PATH or `TYPESHI_BLOOD` names one. CI's new blood job installs the pinned release, checked against its SHA-256.
+- Blood is pre-alpha: this counter is for checking, never the one a market settles on, until Blood reaches 1.0. `rules/layoffs/blood/` and `rules/hours70/blood/` are generated and tested for staleness.
+
+### Filters and windows
+
+- `count rows where "label" >= 70;` counts only the rows whose figure passes a comparison (`>=`, `>`, `<=`, `<`, `==`) with one constant, compared exactly. `over 7 days` (or `weeks`, `months`) gives each period the count over the periods ending with it. Both are in the rule hash and the code hash; a rule without them keeps its bytes.
+- SHI009 refuses a sentence that never says the bar or the window. A filter must name the read's own `value` label.
+- `rules/hours70.shi`, the first rule written with both: hourly unusual trading scores at 70 or more over 7 days, from tickerz.com. Both counters, a by-hand count and Lean agree on the real BTC file read 2026-12-24.
+- `lean/WindowCount.lean` proves the window holds exactly `n` periods, the filter is monotone in its bar, and a count is bounded by its window, and recomputes the counters' own output on 11 files with `decide` (`tests/window.rs`).
+
 ### Vintages
 
 - `vintage first_published;`, `vintage as_of "2026-12-31";` or `vintage latest;` in a `no_cap` rule says which version of a revised number it uses. It is in the rule's JSON and hash. Rules without the line compile to the same bytes and keep their hash.

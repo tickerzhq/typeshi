@@ -177,6 +177,26 @@
           }
         },
         {
+          "match": "\\b(count)\\s+(rows)\\b(?:\\s+(where)\\b)?(?:[^;]*?\\s(over)\\s+[0-9][0-9_]*\\s+(days?|weeks?|months?)\\b)?",
+          "captures": {
+            "1": {
+              "name": "keyword.control.rule.typeshi"
+            },
+            "2": {
+              "name": "keyword.control.rule.typeshi"
+            },
+            "3": {
+              "name": "keyword.control.rule.typeshi"
+            },
+            "4": {
+              "name": "keyword.control.rule.typeshi"
+            },
+            "5": {
+              "name": "constant.language.rule.typeshi"
+            }
+          }
+        },
+        {
           "match": "\\b(row_limit)(?=\\s+[0-9][0-9_]*\\s*;)",
           "captures": {
             "1": {

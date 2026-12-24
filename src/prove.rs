@@ -17,6 +17,12 @@ pub fn sentence(r: &Rule, day: &str, at_least: Option<u32>) -> Result<String, St
     if r.json {
         return Err("only a rule that reads a csv can be proved: this one reads json".into());
     }
+    if r.filter.is_some() || r.window.is_some() {
+        return Err(
+            "a filtered or windowed count can't be proved by this command yet: lean/WindowCount.lean proves the rule"
+                .into(),
+        );
+    }
     if !r.count_rows || !matches!(r.cadence, Cadence::Day) {
         return Err("only a rule that counts the rows of a day can be proved so far".into());
     }

@@ -1,6 +1,8 @@
 //! Helpers shared by the integration tests.
 #![allow(dead_code)]
 
+pub mod seeded;
+
 use std::path::{Path, PathBuf};
 
 pub fn root() -> &'static Path {

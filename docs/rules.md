@@ -9,6 +9,7 @@ compiles it to every place the rule has to be the same:
 | the rule as data | `typeshi rule r.shi --emit json` | `tickerz-rule/1` canonical JSON, byte for byte what tickerz.com serves |
 | the rule in words | `typeshi rule r.shi` | plain English for an auditor or a venue's rulebook, every sentence generated from what the counter does |
 | the counter | `typeshi rule r.shi --emit ts` | a TypeScript module with no imports: the site reads with it, the public recount runs it |
+| the check in Blood | `typeshi rule r.shi --emit blood` (and `--emit blood-package`) | a Blood program, a third counter written apart from the other two, with seeded property tests of the Lean theorems. Blood is pre-alpha: [The Blood counter](#the-blood-counter) |
 | the recount | `typeshi count r.shi source.csv` | the compiler runs the rule itself: a second counter, written apart from the TypeScript one. The source is the CSV or JSON file the rule reads |
 | the contract | `typeshi rule r.shi --emit anchor` | an Anchor 1.2 program that settles a market on the feed, only on a final print, only while the feed's rule hash is this one |
 
@@ -310,6 +311,77 @@ close with `open until the day is over;`. A period counts once it is over, a row
 field is not a row of this rule, and a row listed twice counts twice, because the rows are the events. Both
 counters agree on this, on CSV and on JSON, and a test runs them on the same files.
 
+## Filters and windows
+
+A count of rows can filter on one figure and add up a trailing window. [`rules/hours70.shi`](../rules/hours70.shi)
+counts one asset's hourly unusual trading scores at 70 or more, the score a Tickerz event opens at, over the
+7 days ending each day:
+
+```text
+read json "https://tickerz.com/api/asset/{symbol}" {
+    rows at "scores_30d";
+    period day = ts;
+    value "unusual trading score" = score;
+}
+
+count rows where "unusual trading score" >= 70 over 7 days;
+```
+
+| part | means |
+|---|---|
+| `where "label" >= 70` | a row counts only when its figure is at least 70. `>`, `<=`, `<` and `==` work the same way. The label is the read's `value` label. The constant is a plain number (`70`, `-2.5`, `0.5`) and is compared exactly at 10^-18, as both counters hold figures |
+| `over 7 days` | each day's number is the count over that day and the 6 before it. A weekly rule writes `over 13 weeks`, a monthly one `over 12 months`. 1 to 3,660 periods |
+
+Both are optional. What the counters do:
+
+1. A row whose figure is not a plain number (a JSON `null`, `abc`, a fraction in a JSON number) is not a row of
+   the rule, as a sum skips it.
+2. A row that fails the filter still marks its period as read, with nothing added, so a quiet day prints 0. This is PromQL's `x >= 70` with `bool`, not its default, which drops the row.
+3. The window is `(d - 7, d]` in days: open on the left, closed on the right, the same as a
+   [PromQL range selector](https://prometheus.io/docs/prometheus/latest/querying/basics/#range-vector-selectors)
+   (read 2026-12-24). A day in it with no rows adds nothing.
+4. A period whose window starts before the first period read, or before `since`, is left out: part of its
+   window was never read. On a 30-day file the first 6 days have no number.
+5. `still_filling` applies after the window.
+
+The filter and the window are in the rule's words (`aggregation`, `precision`, `query.rows`), so they are in
+the rule hash, and in the bindings (`where`, `window`), so they are in the code hash. A rule without them
+compiles to the same bytes as before. SHI009 refuses a sentence after `counts` that never says the bar (`70`)
+or the window (`7 days`). A filter or a window can't be combined with a `vintage` yet, and `--emit lean` and
+`typeshi prove` refuse them, pointing here.
+
+`lean/WindowCount.lean` proves, for any rows: the window holds exactly `n` periods (`window_length`,
+`mem_window`); a filter never adds a row (`filter_le_window`); raising the bar of `>=` or `>` never raises a
+count, and for `<=` and `<` never lowers one (`atLeast_antitone`, `moreThan_antitone`, `atMost_monotone`,
+`lessThan_monotone`); a longer window never counts less (`window_monotone`); with at most one row per period a
+count is at most `n` (`count_le_window`), and with at most `k` at most `k * n` (`count_le_per_period`: 24
+hourly readings over 7 days is at most 168). `tests/window.rs`
+writes the rows and the readings of the real $HOURS70 file and ten seeded files into the Lean file, and Lean
+recomputes every one with `decide`; the test fails when they are stale (`TYPESHI_BLESS=1 cargo test --test
+window`, then `scripts/lean-check.sh`). The same test runs the TypeScript counter on every file and a by-hand
+count on the real one.
+
+## The Blood counter
+
+`typeshi rule r.shi --emit blood` writes the counter in [Blood](https://blood-lang.org) 0.0.22, and `--emit blood-package` its `package.blood`. It is a third counter, beside `typeshi count` (Rust) and the TypeScript one, and it shares no code with either: it has its own CSV reader, its own strict JSON parser, and holds figures exactly at 10^-18 as `std.bigint` integers, since Blood has no i128. It skips the same rows, closes the same periods, floors a window at the first period read and never before `since`, and leaves out the periods still filling in last.
+
+```sh
+typeshi rule rules/hours70.shi --emit blood > count.blood
+typeshi rule rules/hours70.shi --emit blood-package > package.blood
+blood run -- asset-btc.json 2026-11-25 2026-12-24   # one line per period: the day and the value times 10^decimals
+blood test                                          # the seeded properties below
+```
+
+| Blood checks | how |
+|---|---|
+| the constants | `DECIMALS` and `WINDOW` are refinement types (`u32 where self <= 18`, `u64 where self <= 3660`): `blood check` refuses a value out of range |
+| a stricter bar never counts more | a rule with `>=`, `>`, `<=` or `<` gets a seeded test (`atLeast_antitone` and the three others in `lean/WindowCount.lean`): the same random rows under two bars, period by period. `==` has no direction, so it gets none |
+| a count is at most the rows in its window | every filtered rule gets a seeded test of `count_le_window`: each period's count against the rows whose day falls in its window |
+| the seeded rows close a window | the random rows span the rule's window and twenty more of its days, weeks or months, so the two tests above have counts to compare |
+| it agrees with Rust | `tests/blood.rs` runs it against `rule::count` on every committed rule and fixture, the seeded files of `tests/window.rs`, and files written for each branch of the readers (a JSON sum, `count rows` in both formats, row limits, weeks, months, places, still filling). It runs when `TYPESHI_BLOOD` names a `blood` binary or `blood` is on PATH; CI's blood job installs the pinned release |
+
+Blood is pre-alpha. Its counter is for checking: a market never settles on it, and it is never on tickerz.com's request path, until Blood reaches 1.0. It reads no network and uses none of Blood's crypto, which Blood itself calls unaudited. A BLS series and a rule with a `vintage` have no Blood counter yet, and `--emit blood` says so. Two known edges: a member is upper-cased with Blood's Unicode mapping, which keeps `ß` where Rust writes `SS`, and a CSV field is trimmed of ASCII whitespace only. No committed source has either.
+
 ## The settlement program
 
 `--emit anchor` writes a program with two instructions. `open_market(id, period_start, strike)`
@@ -336,6 +408,10 @@ T=target/debug/typeshi
 $T rule rules/layoffs.shi --emit text > rules/layoffs/RULE.md
 $T rule rules/layoffs.shi --emit json > rules/layoffs/rule.json
 $T rule rules/layoffs.shi --emit ts > rules/layoffs/count.ts
+for n in layoffs hours70; do   # every rule but the BLS series
+  $T rule rules/$n.shi --emit blood > rules/$n/blood/count.blood
+  $T rule rules/$n.shi --emit blood-package > rules/$n/blood/package.blood
+done
 $T rule rules/layoffs.shi --emit anchor > examples/trenches/programs/layoffs_settle/src/lib.rs
 $T rule rules/layoffs.shi --emit manifest > examples/trenches/programs/layoffs_settle/Cargo.toml
 scripts/vintage-example.sh   # everything written from examples/vintage/*.shi
@@ -400,7 +476,10 @@ bindings into the published hash itself is a new rule version, and goes through 
 - Sources other than one CSV file or one JSON document: several files summed, a chain's own records,
   a period spread over two fields (BLS writes a year and `M01`). `$JOBS` and `$CPI` need that and a
   `change` and `percent change` transform.
-- Transforms other than none, and aggregations other than a sum over a fixed set.
+- Transforms other than none, and aggregations other than a sum over a fixed set or a count of rows (filtered
+  and windowed or not).
+- A filter or a window with a `vintage`, a filter on more than one figure, and a Lean replay of a filtered count
+  from the CLI (`lean/WindowCount.lean` holds the cases `tests/window.rs` writes).
 - Verifying the publisher's Ed25519 signature on the report inside the settlement program; it
   trusts the oracle program's account, which only the publisher can write.
 - The playground and the tour: they run the compiler as WebAssembly, which checks `no_cap` blocks

@@ -1,0 +1,5 @@
+Package {
+    name: "rule_hours70"
+    version: "1.0.0"
+    entry: "rule_hours70.main"
+}

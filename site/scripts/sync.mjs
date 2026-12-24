@@ -412,8 +412,10 @@ const examplesForAgents = readdirSync(join(repo, "rules")).filter(name => name.e
   for (const [key, hash] of [["RULE_HASH", compiled.hash], ["CODE_HASH", compiled.code_hash]]) {
     if (!counter.includes(`export const ${key} = "${hash}";`)) throw new Error(`sync: stale ${key} in ${dir}/count.ts`);
   }
+  // A rule over a Tickerz Terminal reading ($HOURS70) is a measure, not an index: it has no index build page.
+  const index = !spec.query.file?.startsWith("https://tickerz.com/");
   return { ticker: spec.ticker, file, hash: compiled.hash, cadence: spec.cadence, counts: spec.counts,
-    series: spec.query.series ?? null, release: spec.query.release ?? null };
+    series: spec.query.series ?? null, release: spec.query.release ?? null, index, aggregation: spec.aggregation };
 });
 
 // The rules with a vintage too, so a browser compiler from before `vintage` or SHI010 fails the build.
