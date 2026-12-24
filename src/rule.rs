@@ -36,12 +36,10 @@
 //!
 //! The full grammar is in `docs/rules.md`.
 
-mod blood;
 mod bls;
 mod vintage;
 mod window;
 
-pub use blood::{blood, counter as rows_counter, rows as blood_rows};
 pub(crate) use vintage::dated;
 pub use vintage::{count_copies, Copy, Reading, Vintage, VINTAGE_REQUIRED_FROM};
 pub use window::{Cmp, Filter, MAX_WINDOW};

@@ -1,4 +1,4 @@
-//! The intent loop: $HOURS70's receipt, a wrong intent refuted, the proposals ledger, and the Blood target.
+//! The intent loop: $HOURS70's receipt, a wrong intent refuted, and the proposals ledger.
 //!
 //! Lean runs only where `TYPESHI_LEAN` names it (CI's lean job); everywhere else the receipt and ledger are
 //! checked against the files they hash, and Lean's verdicts are taken from CI.
@@ -114,40 +114,4 @@ fn the_ledger_holds_every_proposal_on_its_current_inputs() {
     assert!(verdicts["0001"].starts_with("accepted"), "{verdicts:?}");
     assert!(verdicts["0002"].starts_with("rejected"));
     assert!(ledger.contains("proof gate: Lean refused"));
-}
-
-#[test]
-fn the_blood_program_is_current_and_counts_as_the_rust_counter_does() {
-    let r = hours70();
-    assert_eq!(
-        read("rules/hours70/hours70.blood"),
-        rule::blood(&r, "rules/hours70.shi").unwrap(),
-        "rules/hours70/hours70.blood is stale: run `typeshi rule rules/hours70.shi --emit blood`"
-    );
-    // The Blood program's algorithm, run in Rust on the rows it would read, against `typeshi count`.
-    let doc = read("tests/fixtures/rules/asset-btc-2026-12-24.json");
-    let rows: Vec<(i64, i64)> = rule::blood_rows(&r, &doc)
-        .unwrap()
-        .lines()
-        .map(|l| {
-            let (d, v) = l.split_once(' ').unwrap();
-            (d.parse().unwrap(), v.parse().unwrap())
-        })
-        .collect();
-    let f = r.filter.as_ref().unwrap();
-    let today = rule::days_from_civil("2026-12-24").unwrap();
-    let got = rule::rows_counter(
-        Some(f.op),
-        (f.at / 1_000_000_000_000) as i64,
-        r.window.unwrap(),
-        today,
-        &rows,
-    );
-    let want: Vec<(i64, i64)> = rule::count(&r, &doc, "", "2026-12-24")
-        .unwrap()
-        .into_iter()
-        .map(|(p, n)| (rule::days_from_civil(&p).unwrap(), n))
-        .collect();
-    assert_eq!(got, want);
-    assert_eq!(want.len(), 24);
 }
