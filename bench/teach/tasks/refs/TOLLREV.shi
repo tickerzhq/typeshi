@@ -1,0 +1,32 @@
+no_cap TOLLREV {
+    version 1 from "2026-12-10";
+    rulebook "Rulebook v0.3, 2026-12-20";
+    counts "Toll revenue collected on the day, in dollars, added across the 2 bridges.";
+    unit "dollar" "dollars";
+    decimals 2;
+    grade candidate;
+    source "Bridge Authority daily toll ledger" {
+        page "https://bridges.example/tolls";
+        terms "Public record.";
+    }
+    rights clean {
+        terms_page "https://bridges.example/records";
+        clause "Public records may be inspected and copied by any person.";
+        read_on "2026-12-09";
+    }
+    read csv "https://bridges.example/tolls/daily.csv" {
+        one_row_per "bridge" = bridge;
+        period day = date;
+        value "toll revenue" = revenue;
+    }
+    sum over 2 "bridges";
+    not seasonally_adjusted;
+    no rounding;
+    still_filling 2;
+    close {
+        lands about 4 days after "the authority's ledger";
+        open until all 2 in;
+        never lands => void;
+        corrections append;
+    }
+}

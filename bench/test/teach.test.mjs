@@ -1,0 +1,50 @@
+// The teaching loop's own tests: the tasks, the gate, the graders, and that ledger.json is what the raw answers give.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { V0, CORPUS, REFS, TASKS, BROKEN, HERE, compile, facts, gate, gradeAnswer, lex, print, canonical, read, sha, derived, accepts } from "../teach/lib.mjs";
+import { parseProposal, build } from "../teach/loop.mjs";
+
+const answer = (f) => TASKS.map((t) => `### ${t}\n\n\`\`\`\n${f(t)}\n\`\`\``).join("\n\n");
+const solved = (g) => Object.values(g.rows).filter((r) => r.solved).length;
+
+test("nothing the protocol froze has changed", () => {
+  for (const [f, h] of Object.entries(JSON.parse(read("protocol.json")).frozen)) assert.equal(sha(read(f)), h, f);
+});
+test("the canonical layout is stable and keeps every token", () => {
+  for (const { src } of CORPUS) { assert.equal(canonical(src), src); assert.deepEqual(JSON.stringify(lex(print(lex(src)))), JSON.stringify(lex(src))); }
+});
+test("the reference answers solve every task, and the second counter agrees with the expected readings", () => {
+  const g = gradeAnswer(answer((t) => REFS[t]), V0);
+  assert.equal(solved(g), 8, JSON.stringify(g));
+  const ts = answer((t) => `${compile(REFS[t]).out.ts.replace(/^0\n/, "").replace("export function count(", "function counter(")}\nexport const meta = ${JSON.stringify(facts(REFS[t]))};\nexport const count = (text: string, today: string) => [...counter(text, { today })];`);
+  assert.equal(solved(gradeAnswer(ts, null)), 8, JSON.stringify(gradeAnswer(ts, null)));
+});
+test("wrong answers fail for the right reason", () => {
+  const bad = { POTHOLES: ["opened_at", "opened"], LATEFERRY: [">= 15", "> 15"], GRAINCARS: ["friday", "saturday"], SOLARGEN: ["still_filling 1", "still_filling 0"], FREEZES: ["Personal use only.", "Personal use."], RECALLS: ["row_limit 5000;", ""], TOLLREV: ["decimals 2", "decimals 1"], BIGQUAKES: ["over 3 months", "over 2 months"] };
+  const g = gradeAnswer(answer((t) => { assert.ok(REFS[t].includes(bad[t][0]), t); return REFS[t].replace(...bad[t]); }), V0);
+  assert.equal(solved(g), 0, JSON.stringify(g));
+});
+test("the gate refuses a version that loses, bends or hides something", () => {
+  assert.ok(gate({ code: V0, kind: "syntax", theorems: [] }).ok);
+  const no = (code, re) => { const g = gate({ code, kind: "syntax", lean: null, theorems: [] }); assert.ok(!g.ok); assert.match(g.fails.join("\n"), re); };
+  no('function contract(b) { return b.replace(/grade \\w+;/, ""); } function expand(t) { return t; }', /round trip/);
+  no('function contract(b) { return b.replace(/decimals 0;\\n/, ""); } function expand(t) { return /decimals/.test(t) ? t : t.replace(/( *)grade/, "$1decimals 0;\\n$1grade"); }', /Lean/);
+  no("function contract(b) { return process.env.HOME; } function expand(t) { return t; }", /process is not defined/);
+  no("nonsense(", /does not load/);
+  assert.equal(BROKEN.filter((b) => compile(b.src).ok).length, 0);
+  assert.deepEqual(derived('version 1 from "2026-01-01" ;', "v1 2026-01-01"), []);
+  assert.deepEqual(derived('version 1 from "2026-01-01" ;', "v 20260101"), ["1", "2026-01-01"]);
+});
+test("the acceptance rule", () => {
+  const s = (solved, tokensPerSolved) => ({ solved, tokensPerSolved });
+  assert.ok(accepts(s(16, 98), s(16, 100), 0.02));
+  assert.ok(!accepts(s(16, 99), s(16, 100), 0.02) && !accepts(s(15, 50), s(16, 100), 0.02) && !accepts(s(0, null), s(0, null), 0.02));
+});
+test("a proposal's parts are read from its raw text", () => {
+  const p = parseProposal("NAME: a\nKIND: construct\nCHANGE: b\nWHY: c\nNOTES: d\n- T: e\nTHEOREMS: X.y Z.w\n```js\ncode\n```\n```lean\nproof\n```\n");
+  assert.deepEqual(p, { name: "a", kind: "construct", change: "b", why: "c", notes: "d\n- T: e", theorems: ["X.y", "Z.w"], code: "code\n", lean: "proof" });
+});
+test("the ledger is what the raw answers give", { skip: readdirSync(HERE).includes("ledger.json") ? false : "no run yet" }, () => {
+  assert.equal(JSON.stringify(build().out, null, 2) + "\n", readFileSync(HERE + "ledger.json", "utf8"));
+});
