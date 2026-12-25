@@ -29,9 +29,13 @@ ${shown.map((t, i) => `Example ${i + 1}, for the form only:\n${example(t)}`).joi
 
 Answer in exactly that form, with a NAME of one or two lowercase words joined by "-", and nothing else.`;
 }
-export function parseTask(raw) {
-  const name = raw.match(/^\**NAME:?\**:? *`?([a-z][a-z0-9-]{1,30})`? *$/m)?.[1], text = raw.match(/^\**TEXT:?\**:? *([\s\S]*?)\n+```/m)?.[1]?.trim(), code = raw.match(/^```(?:js|javascript)?\n([\s\S]*?)\n```/m)?.[1];
-  if (!name || !text || !code) return { why: "not in the form" };
+/** The model likes typeset characters. They mean the same as the plain ones. */
+const PLAIN = { "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u00a0": " ", "\u202f": " ", "\u2009": " ", "\u2007": " ", "\u200b": "", "\u2026": "...", "\u00d7": "*", "\u2264": "<=", "\u2265": ">=", "\u2260": "!=", "\u2192": "->", "\u2208": "in", "\u2022": "-", "\u00f7": "/" };
+export const plain = (s) => s.replace(/[^\x00-\x7f]/g, (c) => PLAIN[c] ?? c);
+export function parseTask(answer) {
+  const raw = plain(answer.replace(/\r/g, "")), name = raw.match(/^[#*\s]*NAME[:*\s]*`?"?([A-Za-z][A-Za-z0-9 _-]{1,40}?)"?`?[*\s]*$/m)?.[1].trim().toLowerCase().replace(/[ _]+/g, "-");
+  const text = raw.match(/^[#*\s]*TEXT[:*]*\s*([\s\S]*?)\n\s*```/m)?.[1]?.trim(), code = raw.match(/^\s*```(?:js|javascript|JS)?[ \t]*\n([\s\S]*?)\n\s*```/m)?.[1];
+  if (!name || !text || !code) return { why: `not in the form, no ${[!name && "name", !text && "text", !code && "code"].filter(Boolean).join(", ")}` };
   if (/[^\x00-\x7f]/.test(text + code)) return { why: "characters beyond ASCII" };
   if (/Math\.random|\bDate\b|require|import|process|globalThis/.test(code)) return { why: "uses what it may not" };
   const words = text.split(/\s+/).length; if (words < 35 || words > 230) return { why: "text too short or too long" };
@@ -73,7 +77,7 @@ export async function boxed(jobs) {
 const safely = (jobs, or) => boxed(jobs).catch(() => jobs.map(() => or));
 
 async function run(dir) {
-  mkdirSync(dir, { recursive: true }); const ask = asker(D.cap_usd), t0 = Date.now(), ts = base("ts"), tock = base("g1b"), why = {}, count = { asked: 0, valid: 0, agreed: 0, both: 0 }, names = new Set();
+  mkdirSync(dir, { recursive: true }); for (const f of ["tasks", "tries", "refused"]) writeFileSync(join(dir, `${f}.jsonl`), ""); const ask = asker(D.cap_usd), t0 = Date.now(), ts = base("ts"), tock = base("g1b"), why = {}, count = { asked: 0, valid: 0, agreed: 0, both: 0 }, names = new Set();
   const save = (f, x) => appendFileSync(join(dir, f), JSON.stringify(x) + "\n"), miss = (w) => { const k = w.split(":")[0]; why[k] = (why[k] ?? 0) + 1; }, late = () => Date.now() - t0 > D.minutes * 60000;
   const model = (effort) => ({ ...D.writer, extra: { reasoning_effort: effort } }), sampling = D.sampling;
   /** Some tries at a task in one language. The right programs. */
@@ -85,7 +89,7 @@ async function run(dir) {
   async function one(n) {
     if (late()) return; count.asked++;
     let r; try { r = await ask(model(n % 2 ? "medium" : "low"), "You write programming tasks and their exact solutions.", writePrompt(n), sampling); } catch (e) { return miss(e.message.slice(0, 40)); }
-    const p = parseTask(r.text); if (p.why) return miss(p.why); const no = near(`${p.name} ${p.text}`); if (no) return miss(no.replace(/ of .*/, "")); 
+    const p = parseTask(r.text); if (p.why) { save("refused.jsonl", { n, why: p.why, finish: r.finish, text: r.text }); return miss(p.why); } const no = near(`${p.name} ${p.text}`); if (no) return miss(no.replace(/ of .*/, "")); 
     const [m] = await safely([{ make: p.code, seed: 1000 + n }], { why: "the box failed" }); if (m.why) return miss(m.why); count.valid++;
     const name = names.has(p.name) ? `${p.name}-${n}` : p.name; names.add(name); const t = { id: `t${n}`, name, text: p.text, cases: m.cases };
     const a = await tries(t, "ts", ts, D.typescript_tries, "low"); if (!a.length) return miss("no other program agrees with its solution"); count.agreed++;
@@ -94,8 +98,8 @@ async function run(dir) {
   }
   const tick = setInterval(() => console.log(`${Math.round((Date.now() - t0) / 60000)}m ${ask.spent().toFixed(2)} USD ${JSON.stringify(count)}`), 120_000);
   // Forty tasks at a time, so one that is begun is soon finished.
-  let next = 0; await Promise.all(Array.from({ length: 40 }, async () => { while (next < D.asks) await one(next++).catch((e) => miss(e.message.slice(0, 60))); }));
+  let next = D.first; const end = D.first + D.asks; await Promise.all(Array.from({ length: 40 }, async () => { while (next < end) await one(next++).catch((e) => miss(e.message.slice(0, 60))); }));
   clearInterval(tick); ask.end(); writeFileSync(join(dir, "summary.json"), JSON.stringify({ protocol: D.protocol, ...count, usd: +ask.spent().toFixed(4), minutes: Math.round((Date.now() - t0) / 60000), refused: why }, null, 1) + "\n");
-  for (const f of ["tasks", "tries"]) writeFileSync(join(dir, `${f}.jsonl.gz`), gzipSync(readFileSync(join(dir, `${f}.jsonl`)))); console.log(JSON.stringify({ ...count, usd: ask.spent() }), why);
+  for (const f of ["tasks", "tries", "refused"]) writeFileSync(join(dir, `${f}.jsonl.gz`), gzipSync(readFileSync(join(dir, `${f}.jsonl`)))); console.log(JSON.stringify({ ...count, usd: ask.spent() }), why);
 }
 if (process.argv[1] === new URL(import.meta.url).pathname) await run(process.argv[3]);
