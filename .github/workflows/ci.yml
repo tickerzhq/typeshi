@@ -42,7 +42,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-      - run: node --test bench/test/wordless.test.mjs
+      - run: node --test bench/test/wordless.test.mjs bench/test/nested.test.mjs
       # The harder test of the language loop: every committed raw answer graded again gives the committed results. No model is asked.
       - run: |
           npm ci --prefix site --ignore-scripts

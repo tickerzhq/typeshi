@@ -32,7 +32,7 @@ export function complete(out, n) {
   if (!Array.isArray(out) || out.length !== n) throw new Error("the interpreter did not answer every job");
   return out;
 }
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+export const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export function solves(source, programs, tasks) {
   const jobs = [], at = [];
   tasks.forEach((t, k) => hidden(k).forEach((i) => { jobs.push([programs[k] ?? "", i]); at.push([k, apply(t, i)]); }));
@@ -41,7 +41,7 @@ export function solves(source, programs, tasks) {
   return ok;
 }
 
-function ask(prompt) {
+export function ask(prompt) {
   const cwd = mkdtempSync(join(tmpdir(), "wordless-"));
   mkdirSync(join(cwd, ".claude/agents"), { recursive: true });
   writeFileSync(join(cwd, ".claude/agents/mind.md"), "---\nname: mind\ndescription: One mind in the wordless experiment. No tools.\ntools: []\n---\nAnswer in exactly the format the message asks for. You have no tools and one try.\n");
@@ -52,7 +52,7 @@ function ask(prompt) {
     c.stdin.end(prompt);
   });
 }
-const save = (dir, name, prompt, raw) => { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, `${name}.prompt.md`), prompt); writeFileSync(join(dir, `${name}.raw.md`), raw); };
+export const save = (dir, name, prompt, raw) => { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, `${name}.prompt.md`), prompt); writeFileSync(join(dir, `${name}.raw.md`), raw); };
 
 export function readInvention(raw) {
   const source = raw.match(/```(?:js|javascript)\n([\s\S]*?)```/)?.[1], list = raw.match(/```json\n([\s\S]*?)```/)?.[1];
