@@ -1,0 +1,38 @@
+{
+  "protocol": "tock-loop/1",
+  "frozen_on": "2026-12-25",
+  "question": "Can a loop with no human in it make the language better for a model that learns it cold?",
+  "how": "Each round: pick parents by Thompson sampling, let a model edit the interpreter, the primer or both after seeing where learners failed, run the gate, replay old programs on the new interpreter and let the model repair its edit, then teach the survivors to fresh learners. Versions that look good get more learners, so a lucky score does not last. Which kind of change and which proposer gets picked is learned from what worked. Every few rounds a model rewrites the loop's own playbook from the whole record.",
+  "learner": { "name": "qwen3-coder-30b", "id": "qwen.qwen3-coder-30b-a3b-v1:0", "usd_per_million": [0.15, 0.6] },
+  "why_this_learner": "In bench/gpu's run the redesign g1b gave this model nothing over v0 (193 and 191 of 1200), so there is room and no head start.",
+  "proposers": [
+    { "name": "gpt-oss-20b", "id": "openai.gpt-oss-20b-1:0", "usd_per_million": [0.07, 0.3], "extra": { "reasoning_effort": "high" }, "max_tokens": 16000 },
+    { "name": "qwen3-coder-30b", "id": "qwen.qwen3-coder-30b-a3b-v1:0", "usd_per_million": [0.15, 0.6], "max_tokens": 8000 }
+  ],
+  "seeds": ["v0", "g1b"],
+  "practice": "bench/solve's pilot and held tasks, 40 in all. The held ones have been used up by earlier runs, so they are practice here.",
+  "sampling": { "temperature": 0.7, "top_p": 0.95, "max_tokens": 4096 },
+  "first_learners": 4,
+  "proposals": 6,
+  "children": 4,
+  "screen_learners": 2,
+  "bandit_picks": 2,
+  "bandit_learners": 2,
+  "playbook_every": 3,
+  "rounds": 14,
+  "evolve_usd": 8.5,
+  "evolve_minutes": 120,
+  "final_learners": 4,
+  "exam": {
+    "tasks": "all 24 of tasks.mjs. No proposer, playbook or practice learner ever sees one.",
+    "arms": ["best", "v0", "g1b", "ts"],
+    "learners": 16,
+    "models": [
+      { "name": "qwen3-coder-30b", "id": "qwen.qwen3-coder-30b-a3b-v1:0", "usd_per_million": [0.15, 0.6] },
+      { "name": "gpt-oss-20b", "id": "openai.gpt-oss-20b-1:0", "usd_per_million": [0.07, 0.3], "extra": { "reasoning_effort": "low" } }
+    ],
+    "primary": "On the model it was improved for: best against v0 and best against g1b, exact two-sided sign-flip test paired by task. The loop is said to work only if both are better with p < 0.05.",
+    "secondary": "Best against ts, and the same three on gpt-oss-20b, a model it was not improved for."
+  },
+  "cap_usd": 13
+}

@@ -1,0 +1,17 @@
+{
+  "protocol": "tock-thinking/1",
+  "frozen_on": "2026-12-25",
+  "question": "Does a model get more out of a new language when it thinks longer before it answers?",
+  "why": "In bench/gpu's run the redesigned language (g1b) helped gpt-oss-20b, by 20 points over the language it came from (v0), and did not help the two other models. Only gpt-oss-20b thinks before it answers, so model and thinking could not be told apart. Here the model stays the same and only its thinking changes.",
+  "model": { "name": "gpt-oss-20b", "id": "openai.gpt-oss-20b-1:0", "usd_per_million": [0.07, 0.3] },
+  "efforts": ["low", "medium", "high"],
+  "arms": ["ts", "v0", "g1b"],
+  "tasks": "all 24 of tasks.mjs, written for this and never shown to a model before",
+  "learners": 16,
+  "sampling": { "temperature": 0.7, "top_p": 0.95, "max_tokens": 16000 },
+  "metric": "Programs solved, by bench/solve's grader: right on 60 hidden inputs and the edge cases. One try. Cut off is not solved.",
+  "primary": "Per task, (g1b minus v0 at high) minus (g1b minus v0 at low), exact two-sided sign-flip test over the 24 tasks, p < 0.05.",
+  "secondary": "g1b against v0 and g1b against ts at each effort, the same difference for g1b against ts, and high against low in each arm. For reading, not corrected for their number.",
+  "stopping": "All learners are asked and no score is looked at before. Only learners with an answer in all nine cells for all 24 tasks are counted.",
+  "cap_usd": 10
+}

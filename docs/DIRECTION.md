@@ -29,6 +29,9 @@ signal means something?
 | Can models redesign tock and teach each version on? | Yes, three times. All 48 programs passed. Only size improved | [bench/teach](../bench/teach/README.md) |
 | Does a redesigned language make a model better at hard tasks? | Not shown: 32 of 72 against 22, p = 0.051. Plain TypeScript got 28 | [bench/solve](../bench/solve/README.md) |
 | Does it hold for other model families? | Not shown. The redesigned language beat the starting one on one open model of three, 444 of 1,200 programs against 204, and changed nothing on the other two. TypeScript solved 687 on that same model | [bench/gpu](../bench/gpu/BEDROCK.md) |
+| Does it hold on new tasks? | On that one model, yes: 134 of 384 against 60, on 24 tasks written afterwards, and 253 against 192 when it thinks longer. TypeScript got 200 and 294 | [bench/loop](../bench/loop/README.md) |
+| How does it do against other languages? | On that model it is level with Go, Rust and Ruby within noise, and behind Python and TypeScript | [bench/loop](../bench/loop/README.md) |
+| Can it be fast? | On programs that model wrote, compiled tock took 0.75 microseconds an input, Rust 0.94, Go 1.01 and TypeScript 1.42, over 14 tasks. Rust was faster on 5 of them | [bench/compiler](../bench/compiler/README.md) |
 
 ## The parts
 
