@@ -1,14 +1,104 @@
 {
-  "stage": "pilot",
+  "stage": "full",
+  "protocol": "typeshi-bedrock/1",
+  "frozen_on": "2026-12-25",
+  "question": "Do open models that learn the language another model redesigned (g1b) solve more problems than open models that learn the language it started from (v0)?",
+  "separate": "These learners are open models on Amazon Bedrock. Their answers are never added to bench/solve's hosted learners or to the GPU run in protocol.json, which has not been made.",
+  "learner": "One independent answer to each of the 24 held-out tasks of an arm, one task a prompt. Bedrock takes no seed for these models and does not name a revision, so an answer cannot be made again. The saved answers are the record. gpt-oss-20b thinks before it answers, at low effort. The other two do not.",
+  "metric": "Programs solved, by bench/solve's grader: right on 60 hidden inputs and the edge cases. One try. Cut off is not solved. Before grading, bedrock.mjs reads a program that lacks its code fence, by one rule for every arm, and the number of answers it touched is reported.",
+  "primary": "g1b against v0, in each model: bench/solve's exact two-sided sign-flip test, paired by task, p < 0.05. Every other comparison is secondary.",
+  "claim": "Better is claimed only if at least two of the three models show it and none shows the opposite. A model with both arms under 5% is at the floor and counts for neither side. Otherwise the result is 'not shown'.",
+  "control": "If g1b does not beat scrambled in the models that show a gain, no gain may be put down to the language. A gain over v0 that is not a gain over notes may be the advice and not the language.",
+  "power": "bench/solve's own simulation, 24 tasks and 50 learners, one model: a gain of 10 points is found 85 to 94% of the time, 8 points 66 to 79%.",
+  "stopping": "All 50 learners of all three models are asked and no score is looked at before. A model that reaches its cap in USD stops, and is then reported as unfinished.",
+  "pilot": "3 learners a model on the 16 practice tasks, 0.53 USD, graded before this was frozen. It set the number of learners and showed the need for the reading rule. The proposer of g1b had seen results on those practice tasks, so pilot scores favour g1b and are not evidence. No open model has been asked a held-out task.",
   "models": [
-    { "name": "gpt-oss-20b", "id": "openai.gpt-oss-20b-1:0", "revision": "bedrock us-east-1", "usd_per_million": [0.07, 0.3], "extra": { "reasoning_effort": "low" } },
-    { "name": "qwen3-coder-30b", "id": "qwen.qwen3-coder-30b-a3b-v1:0", "revision": "bedrock us-east-1", "usd_per_million": [0.15, 0.6] },
-    { "name": "ministral-3-8b", "id": "mistral.ministral-3-8b-instruct", "revision": "bedrock us-east-1", "usd_per_million": [0.15, 0.15] }
+    {
+      "name": "gpt-oss-20b",
+      "id": "openai.gpt-oss-20b-1:0",
+      "revision": "bedrock us-east-1",
+      "usd_per_million": [
+        0.07,
+        0.3
+      ],
+      "extra": {
+        "reasoning_effort": "low"
+      }
+    },
+    {
+      "name": "qwen3-coder-30b",
+      "id": "qwen.qwen3-coder-30b-a3b-v1:0",
+      "revision": "bedrock us-east-1",
+      "usd_per_million": [
+        0.15,
+        0.6
+      ]
+    },
+    {
+      "name": "ministral-3-8b",
+      "id": "mistral.ministral-3-8b-instruct",
+      "revision": "bedrock us-east-1",
+      "usd_per_million": [
+        0.15,
+        0.15
+      ]
+    }
   ],
   "stages": {
-    "smoke": { "set": ["podium"], "arms": ["ts"], "learners": 1, "chunk": 1, "at_once": 1, "cap": 0.02 },
-    "pilot": { "set": "pilot", "arms": ["ts", "v0", "notes", "g1b", "scrambled"], "learners": 3, "chunk": 3, "at_once": 20, "cap": 0.5 }
+    "smoke": {
+      "set": [
+        "podium"
+      ],
+      "arms": [
+        "ts"
+      ],
+      "learners": 1,
+      "chunk": 1,
+      "at_once": 1,
+      "cap": 0.02
+    },
+    "pilot": {
+      "set": "pilot",
+      "arms": [
+        "ts",
+        "v0",
+        "notes",
+        "g1b",
+        "scrambled"
+      ],
+      "learners": 3,
+      "chunk": 3,
+      "at_once": 20,
+      "cap": 0.5
+    },
+    "full": {
+      "set": "held",
+      "arms": [
+        "ts",
+        "v0",
+        "notes",
+        "g1b",
+        "scrambled"
+      ],
+      "learners": 50,
+      "chunk": 5,
+      "at_once": 30,
+      "cap": {
+        "gpt-oss-20b": 4,
+        "qwen3-coder-30b": 12,
+        "ministral-3-8b": 6
+      }
+    }
+  },
+  "frozen": {
+    "rules": "ed2f5258f4eca0991095d360afaaeda6771811e8d2c9d942a1e2965820634b07",
+    "prompts": "e5ec61dc62239d6ee8743fd7a3bf38573a0968b1935b1130a94f9fe36889c64e",
+    "files": {
+      "bedrock.py": "71e0dfd990881ebc1877e573e967229efabe401a4e1e283e766b401f4b7a3b6d",
+      "bedrock.mjs": "bb5a64c0710937d0db5f9eff3a2204418a008d4884a695f9b86dc00738fbefa9",
+      "lib.mjs": "cad36bd1a53c898f1bf4d14d7dbcb91be3a31dffeb254f5865b916ab93a214ab",
+      "worker.mjs": "d44d908d0db848bf26e25751bbb3ca8a299b76c8704620970c6ac438f7329d2f",
+      "protocol.json": "261e01e467cd2929b289a791aa206c6c0ac5900f273e70a5615278f8a50b7d41"
+    }
   }
 }
-
-
