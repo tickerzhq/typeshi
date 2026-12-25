@@ -55,7 +55,7 @@ export function gate(inv, world) {
   return why;
 }
 
-const seedOf = (name) => [...name].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 100000;
+export const seedOf = (name) => [...name].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 100000;
 const RULE = "- A program is a string with no letters, no digits and no spaces, in any script. Symbols only.";
 const MIND = "- Another mind will learn your notation only from programs and what they do to lists. Nobody will explain it, and it will never see your interpreter. Before it sees them, every symbol is swapped for a random mark, so what a symbol usually means is no help. Only where it appears, and what changes, can teach it.";
 const CODE = "First a js block that defines function run(program, list) and returns the new list, plain JavaScript with no imports or exports. It has to run any program your notation allows, parts inside parts included.";
