@@ -33,6 +33,7 @@ signal means something?
 | Does it hold on new tasks? | On that one model, yes: 134 of 384 against 60, on 24 tasks written afterwards, and 253 against 192 when it thinks longer. TypeScript got 200 and 294 | [bench/loop](../bench/loop/README.md) |
 | Can a loop with no person in it improve it? | Not shown. Nine rounds with two small open models as designers gave a version level with the one it started from | [bench/loop](../bench/loop/README.md) |
 | How does it do against other languages? | On that model it is level with Go, Rust and Ruby within noise, and behind Python and TypeScript | [bench/loop](../bench/loop/README.md) |
+| Does a model trained on it do better? | Yes, and it still trails TypeScript. After the same practice in each, one open model went from 532 to 757 of 1,592 new problems in tock, and from 737 to 869 in TypeScript | [bench/train](../bench/train/README.md) |
 | Can it be fast? | On programs that model wrote, compiled tock took 0.76 microseconds an input, Rust 0.93, Go 1.11 and TypeScript 1.43, over 14 tasks. Rust was faster on 5 of them | [bench/compiler](../bench/compiler/README.md) |
 
 ## The parts

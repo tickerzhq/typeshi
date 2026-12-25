@@ -35,3 +35,8 @@ test("the numbers in the write-ups are the ones in the saved results", async () 
   const exam = JSON.parse(read("../loop/runs/loop/results.json")); assert.equal(exam.works, false);
   for (const m of Object.values(exam.models)) for (const [a, c] of Object.entries(m.cells)) assert.ok(loop.includes(`${c.solved} (${((100 * c.solved) / c.of).toFixed(1)}%)`), a);
 });
+test("the numbers in the training write-up are the ones in its saved results", async () => {
+  const { readFileSync } = await import("node:fs"), read = (p) => readFileSync(new URL(p, import.meta.url), "utf8"), page = read("../train/README.md"), { sets } = JSON.parse(read("../train/runs/results.json"));
+  for (const s of Object.values(sets)) for (const [n, c] of Object.entries(s.cells)) assert.ok(page.includes(`${c.solved} (${((100 * c.solved) / c.of).toFixed(1)}%)`), n);
+  const main = sets.new.tests[0]; assert.ok(page.includes(`${(-main.points).toFixed(1)} points behind trained TypeScript, p = ${main.p}. TypeScript was ahead on ${main.tasksDown} tasks, tock on ${main.tasksUp}.`));
+});
