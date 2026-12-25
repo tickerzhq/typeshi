@@ -1,5 +1,7 @@
 # AGENTS.md
 
+Read [docs/DIRECTION.md](docs/DIRECTION.md) first. tock is a language AI invents, changes and teaches to other AI. The compiler below is its working ground, and money and counting are its first uses.
+
 tock compiles .shi sources into Anchor Rust, counters and agent policies. The Rust CLI exports Lean proofs of daily row counts. The site uses the compiler as WebAssembly and builds its routes from site/web/*.shi.
 
 ## Commands

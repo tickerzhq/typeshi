@@ -3,7 +3,7 @@
 What happens to a message between two agents when nobody makes them use human words? This
 folder measures it. Two populations evolve a shared code under a fixed bit budget, and the
 result is scored against English, JSON, compressed JSON and the information floor, on real
-Tickerz readings. The code they end up with is translated back into typeshi so a person can
+Tickerz readings. The code they end up with is translated back into tock so a person can
 read it, and Lean checks the translation.
 
 The numbers are in [RESULTS.md](RESULTS.md) and [results.json](results.json). Both are written
@@ -128,7 +128,7 @@ seeds and 10,000 generations:
 
 [Converge.lean](Converge.lean) holds seed 3's six tables and proves, reading by reading, that all
 945 domain readings come back exactly. [converge.shi](converge.shi) is the same protocol in
-typeshi; `tests/compression.rs` compiles it and checks its encoder and decoder against the Lean
+tock; `tests/compression.rs` compiles it and checks its encoder and decoder against the Lean
 tables on every value and every code, and recounts the 945.
 
 ## Learning on a noisy channel (fifth run)

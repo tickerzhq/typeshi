@@ -10,4 +10,4 @@ The code names the parts: 7 bits index, 3 band, 2 direction, so 100% is possible
 | Darwinian learning | 93.8% | 93.2% | 72.1% | 62.9% | 0 of 3 | never, never, never |
 | Lamarckian learning | 99.7% | 99.3% | 91% | 86.7% | 3 of 3 | 4250, 5750, 2000 |
 
-Converge.lean holds the final protocol of the lamarckian learning arm, seed 3, and proves it gets 945 of the 945 domain readings through: it encodes each part, decodes the message, and compares. converge.shi is the same protocol in typeshi.
+Converge.lean holds the final protocol of the lamarckian learning arm, seed 3, and proves it gets 945 of the 945 domain readings through: it encodes each part, decodes the message, and compares. converge.shi is the same protocol in tock.
