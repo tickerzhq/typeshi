@@ -1,8 +1,8 @@
 # A compiler for the redesigned language
 
 The language a model redesigned (`g1b`, "Second Try", in [bench/solve](../solve/README.md)) ran on an interpreter in JavaScript that read the
-whole program again for every input. This compiles it to native code, through Rust. On programs a model wrote, it went from 248
-microseconds an input to 0.75, and it was the fastest of the six languages measured.
+whole program again for every input. This compiles it to native code, through Rust. On programs a model wrote, it went from 246
+microseconds an input to 0.76, and it was the fastest of the six languages measured.
 
 ## Speed, 2026-12-25
 
@@ -11,13 +11,13 @@ up to three for each language and task, on the 14 tasks that every language has 
 
 | Language | Microseconds an input, geometric mean | Median task | Time against tock | Fastest on |
 |---|---|---|---|---|
-| **tock, compiled** | 0.75 | 0.55 | 1.00 | 8 |
-| Rust | 0.94 | 0.76 | 1.26 | 5 |
-| Go | 1.01 | 0.91 | 1.36 | 0 |
-| TypeScript | 1.42 | 1.13 | 1.90 | 1 |
-| Python | 3.06 | 2.21 | 4.09 | 0 |
-| Ruby | 5.79 | 4.95 | 7.76 | 0 |
-| tock, interpreted | 248.12 | 249.88 | 332.17 | 0 |
+| **tock, compiled** | 0.76 | 0.55 | 1.00 | 7 |
+| Rust | 0.93 | 0.72 | 1.23 | 5 |
+| Go | 1.11 | 1.02 | 1.47 | 1 |
+| TypeScript | 1.43 | 1.18 | 1.89 | 1 |
+| Python | 3.06 | 2.25 | 4.04 | 0 |
+| Ruby | 5.65 | 4.84 | 7.47 | 0 |
+| tock, interpreted | 245.86 | 247.76 | 325.20 | 0 |
 
 What this does and does not say:
 
@@ -25,7 +25,7 @@ What this does and does not say:
 - tock is slower than Rust on 5 of the 14 tasks. Fourteen tasks are too few to call its lead over Rust settled. The worst is a search that keeps its places in a map keyed by lists.
 - Tock's memory for a run is one block that is thrown away at the end. The other languages manage memory as they do by default.
 - Every program gets decoded JSON and gives back JSON values, in its own language's usual form. Building, starting and decoding are not timed.
-- Building takes longer than for Rust: 4.2 seconds a program against 1.2, because the runtime is built again each time.
+- Building takes longer than for Rust: 4.5 seconds a program against 1.1, because the runtime is built again each time.
 - One machine, a shared one with 4 cores. Programs took turns over five rounds and the best round of each counts.
 
 `node bench/compiler/time.mjs 0 1` measures it again and `time.mjs table` prints it from `runs/`.

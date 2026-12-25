@@ -32,4 +32,6 @@ test("the numbers in the write-ups are the ones in the saved results", async () 
   const loop = read("../loop/README.md"), think = JSON.parse(read("../loop/runs/think/results.json")).cells, langs = JSON.parse(read("../loop/runs/langs/results.json")).models["gpt-oss-20b"];
   for (const arm of ["ts", "v0", "g1b"]) for (const e of ["low", "medium"]) assert.ok(loop.includes(`${think[`${arm}/${e}`].solved} (`), `${arm}/${e}`);
   for (const [l, n] of [["python", "Python"], ["go", "Go"], ["rust", "Rust"], ["ruby", "Ruby"]]) assert.ok(loop.includes(`| ${n} | ${langs[l].solved} (`), n);
+  const exam = JSON.parse(read("../loop/runs/loop/results.json")); assert.equal(exam.works, false);
+  for (const m of Object.values(exam.models)) for (const [a, c] of Object.entries(m.cells)) assert.ok(loop.includes(`${c.solved} (${((100 * c.solved) / c.of).toFixed(1)}%)`), a);
 });

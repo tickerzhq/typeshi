@@ -47,6 +47,24 @@ Speed is measured in [bench/compiler](../compiler/README.md).
 
 ## The loop
 
-[loop.mjs](loop.mjs) improves the language with no person in it: a model edits the interpreter or the primer after seeing where learners failed, a gate and
+[loop.mjs](loop.mjs) improves the language with no person in it. A model edits the interpreter or the primer after seeing where learners failed, a gate and
 a replay of old programs check the edit, new learners try it, and which kinds of edit get asked for is learned from what worked. The best version then sits an exam
-on the 24 tasks, which the loop never sees. Its rules are in [loop.json](loop.json). It has not finished yet, and no result is claimed.
+on the 24 tasks, which the loop never sees. Its rules were pushed before it started ([loop.json](loop.json)).
+
+**It did not make the language better.** Nine rounds, 28 new versions, 10.50 USD, on 2026-12-25.
+
+| Right, of 384 | qwen3-coder-30b, the learner it was tuned on | gpt-oss-20b, low effort, never used as a learner |
+|---|---|---|
+| The starting language (v0) | 33 (8.6%) | 74 (19.3%) |
+| The redesigned language (g1b) | 46 (12.0%) | 134 (34.9%) |
+| The loop's best version | 44 (11.5%) | 134 (34.9%) |
+| TypeScript | 92 (24.0%) | 213 (55.5%) |
+
+- The rule was: better than v0 and than g1b on qwen3-coder-30b, both with p < 0.05. It was 2.9 points ahead of v0 (p = 0.47) and 0.5 points behind g1b (p = 0.88).
+- The version it chose is g1b with three small edits to the primer. The interpreter is the same.
+- The designers were gpt-oss-20b and qwen3-coder-30b, the open models the AWS role allows. 26 of their 54 proposals were refused, most because the edit was not in the format or named
+  lines that are not there. g1b itself came from a stronger model.
+- On gpt-oss-20b g1b beat v0 again, for the third run. The second and third used the same 24 tasks.
+- A flaw in the loop: the learner it was tuned on had shown no gain from a redesign before, so there was little for the loop to see.
+
+Every version, proposal and answer is in `runs/loop`.
