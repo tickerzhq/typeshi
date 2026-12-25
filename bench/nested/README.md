@@ -1,6 +1,26 @@
 # A wordless language with grammar
 
-The rules below were fixed, committed and pushed before the first model call. Results are added after.
+**Eight learners who were told nothing solved 128 of 128 questions in languages with choices, loops and programs inside programs. Eight more solved 127 of 128 in languages whose inventors also decided what there is to say.** Run on 2026-12-25.
+
+| what the learner saw | `given` world | `free` world |
+|---|---|---|
+| random marks, and what they do (`veiled`) | 128 of 128 | 127 of 128 |
+| the same marks in another order (`jumbled`) | 2 of 32 | not run |
+| each program beside the wrong results (`scrambled`) | 0 of 64 | not run |
+| the notation and its interpreter (`source`) | 63 of 64 | 64 of 64 |
+
+Half the `given` questions combine forms in a way no shown program does. Veiled learners solved all 64 of those. One learner of a `free` language wrote its grammar down before answering, from the marks alone: which pair of marks chooses, which repeats, and that the repeat count is read from the list (`runs/free-fay/veiled-4.raw.md`).
+
+## Read these numbers with care
+
+- **Two of the four jumbled learners gave no answer that counts.** Each wrote past 200,000 tokens on marks with no order to find, and the run ended without one clean answer. They were not tried again. The 2 of 32 is over the two that finished, so the third test below rests on two learners.
+- **The `free` world has no controls.** They were planned and stopped, because a learner given broken marks costs many times what a real one does. Its row was never part of the verdict.
+- **The grammars are familiar.** All four inventors chose marks that open and close around a part, as most programming languages do. A learner that has read a great deal of code may already expect that. The marks were hidden, the habit was not.
+- **Repeating twice or three times was not a loop.** Both `given` inventors wrote the part out again instead. Their real loop is "do this until that is true", which three questions need or can use. The `free` languages count their repeats from the list itself.
+- **One model family,** as inventor and as learner. Sixteen veiled learners in all.
+- **Nothing here is proved in Lean.** Programs are judged by running them.
+
+The rules below were fixed, committed and pushed before the first model call. They are unchanged.
 
 [bench/wordless](../wordless/README.md) showed that a model can learn a small language with no words from examples alone. In that language one symbol did one thing and a program was a line of them. Here that is not enough. A program can choose, repeat, join two results, and hold another program inside it.
 
@@ -49,3 +69,9 @@ The `free` world is reported beside it by the same four arms. It is not part of 
 node bench/nested/run.mjs grade          # grades every saved answer again, no model
 node --test bench/test/nested.test.mjs
 ```
+
+## Next
+
+- Another family of models as the learner. If the grammar is only familiar to its own kind, this is where it shows.
+- A language that is not brackets: an inventor told that nothing may open and close.
+- Then the question this is for: can a language like this let a mind solve something it could not solve before?

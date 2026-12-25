@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Programs without words, with conditions, repetition and programs inside programs.
 //   node bench/nested/run.mjs invent <world>-<name>   one model call. Worlds: given, free
-//   node bench/nested/run.mjs learn <world>-<name>    ten model calls
+//   node bench/nested/run.mjs learn <world>-<name> [arm,arm]   ten model calls, or only those arms
 //   node bench/nested/run.mjs grade                   no model: grades every saved answer again and prints the table
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -110,7 +110,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(failed.length ? `refused\n${failed.join("\n")}` : "passed the gate");
   } else if (cmd === "learn") {
     const inv = readInvention(readFileSync(file, "utf8"), world); if (gate(inv, world).length) throw new Error("this invention did not pass the gate");
-    const text = prompts(inv, world, seedOf(run)), all = Object.entries(ARMS).flatMap(([arm, n]) => Array.from({ length: n }, (_, i) => [`${arm}-${i + 1}`, text[arm]])).filter(([f]) => !existsSync(join(dir, `${f}.raw.md`)));
+    const text = prompts(inv, world, seedOf(run)), only = process.argv[4]?.split(","), all = Object.entries(ARMS).filter(([arm]) => !only || only.includes(arm)).flatMap(([arm, n]) => Array.from({ length: n }, (_, i) => [`${arm}-${i + 1}`, text[arm]])).filter(([f]) => !existsSync(join(dir, `${f}.raw.md`)));
     for (let i = 0; i < all.length; i += 5) await Promise.all(all.slice(i, i + 5).map(async ([f, p]) => save(dir, f, p, await ask(p))));
     console.table(regrade().filter((r) => r.run === run));
   } else console.log(process.argv.includes("--json") ? JSON.stringify(regrade(), null, 2) : (console.table(regrade()), ""));
