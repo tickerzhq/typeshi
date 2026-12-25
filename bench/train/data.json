@@ -1,7 +1,7 @@
 {
-  "protocol": "tock-train-data/1",
+  "protocol": "tock-train-data/2",
   "frozen_on": "2026-12-25",
-  "what": "Practice for training a model to write tock and, as the control, the same model to write TypeScript. A model writes new tasks. A task is kept if an independent program, written from its text alone, gives the same answers. Programs in both languages come from the same model, and only right ones are kept.",
+  "what": "More practice for training a model to write tock and, as the control, the same model to write TypeScript. A model writes new tasks. Both languages get the same number of tries at each, and a task is kept if a right program came in either. So neither language alone decides what is on the exam. In the first round only TypeScript did.",
   "exam": "The 24 tasks of bench/loop are never shown to the writer. A written task that shares wording or a subject with one of them, or with bench/solve's, is thrown out.",
   "writer": {
     "name": "gpt-oss-20b",
@@ -11,17 +11,17 @@
       0.3
     ]
   },
-  "first": 1860,
+  "first": 5000,
   "asks": 2600,
-  "typescript_tries": 3,
-  "tock_tries": 4,
-  "tock_tries_medium": 3,
   "sampling": {
     "temperature": 0.8,
     "top_p": 0.95,
     "max_tokens": 12000
   },
-  "amended": "2026-12-25: the first 1,800 asks gave 63 tasks, because 1,197 answers with a typeset dash or quote were refused. Those characters are now read as the plain ones. A trial of 60 gave 16 more, and showed code with no fence or in several blocks, which is now read too. All tasks made are kept, and asks go on from where the last run ended.",
   "cap_usd": 10,
-  "minutes": 280
+  "minutes": 280,
+  "tries": 3,
+  "tries_medium": 3,
+  "batches": 2,
+  "cap": "10 USD a batch, 20 in all"
 }
