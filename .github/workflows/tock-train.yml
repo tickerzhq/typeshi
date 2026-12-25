@@ -1,0 +1,40 @@
+# Makes the practice data for training a model on tock (bench/train/data.json). It starts when that file changes on this branch.
+name: tock train data
+
+on:
+  push:
+    branches: [claude/tock-train]
+    paths: [bench/train/data.json]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: tock-train-data
+
+jobs:
+  data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: |
+          npm ci --prefix site --ignore-scripts
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install -q boto3
+          echo "PYTHON=$RUNNER_TEMP/py/bin/python" >> "$GITHUB_ENV"
+          sudo apt-get install -y -qq bubblewrap && sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: node --no-warnings bench/train/data.mjs run out
+        env:
+          AWS_LEARNER_ROLE: arn:aws:iam::139672756741:role/typeshi-bedrock-learners # a name, not a key: only this repository's branches can open it
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: train-data
+          path: out
+          retention-days: 90
