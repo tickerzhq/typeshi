@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { held, train } from "../nested/world.mjs";
-import { inventPrompt as nestedPrompt } from "../nested/run.mjs";
+import { readAnswer } from "../nested/families.mjs";
+import { inventPrompt as nestedPrompt, seedOf } from "../nested/run.mjs";
 import { fences, gradeAnswer, inventPrompt, load, regrade } from "../unfenced/run.mjs";
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), a = { inc: "+", dbl: "=", neg: "~", sq: "^", rev: "<", sort: "/", tail: "!", pos: ">", even: "%", big: "#" };
@@ -30,6 +31,11 @@ test("the inventor is told what the first inventors were told, and one rule more
 test("the first learners' answers get the scores they had, and no answer solves nothing", () => {
   const was = JSON.parse(readFileSync(at("../nested/results.json"), "utf8")).filter((r) => r.arm === "veiled" && r.learner === 1);
   for (const r of was) { const { inv, world } = load(r.run, at("../nested/runs")), seed = [...r.run].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) % 100000; assert.equal(gradeAnswer(inv, world, seed, "veiled", readFileSync(at(`../nested/runs/${r.run}/veiled-1.raw.md`), "utf8")).ok.map(Number).join(""), r.ok); assert.ok(gradeAnswer(inv, world, seed, "veiled", "Stopped after fifteen minutes without an answer.").ok.every((x) => !x)); }
+});
+test("an answer that is no program costs its own question and moves no other", () => {
+  const run = "given-cor", { inv, world } = load(run, at("../nested/runs")), src = readFileSync(at(`../nested/runs/${run}/source-1.raw.md`), "utf8"), list = readAnswer(src), full = gradeAnswer(inv, world, seedOf(run), "source", src).ok;
+  assert.ok(full.filter(Boolean).length >= 15);
+  for (const bad of [null, "two words", "+".repeat(201)]) assert.deepEqual(gradeAnswer(inv, world, seedOf(run), "source", "```json\n" + JSON.stringify(list.map((p, k) => (k === 2 ? bad : p))) + "\n```").ok, full.map((x, k) => k !== 2 && x), String(bad).slice(0, 9));
 });
 test("the committed table is the saved answers graded again, and the page says what it says", () => {
   const rows = JSON.parse(readFileSync(at("../unfenced/results.json"), "utf8")), page = readFileSync(at("../unfenced/README.md"), "utf8"); assert.deepEqual(rows, regrade());

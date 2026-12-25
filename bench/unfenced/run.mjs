@@ -40,7 +40,7 @@ export const gate = (inv, world) => [...nestedGate(inv, world), ...fences([...in
 /** Right on every hidden list. Where the programs do not finish together each is run by itself, so an endless one costs only its own question. */
 export function gradeAnswer(inv, world, seed, arm, raw) {
   const v = veil(inv, seed), list = readAnswer(raw), wrote = Array.from({ length: N }, (_, k) => (typeof list[k] !== "string" ? "" : arm === "source" ? list[k] : v.show(list[k]))), want = meanings(inv, world).hide;
-  const go = (ks) => { const out = execute(inv.source, ks.flatMap((k) => hidden(k).map((l) => [wrote[k], l]))); let at = 0; return ks.map((k) => wordless(wrote[k]) && same(hidden(k).map(() => out[at++]), want[k])); };
+  const go = (ks) => { const out = execute(inv.source, ks.flatMap((k) => hidden(k).map((l) => [wrote[k], l]))); let at = 0; return ks.map((k) => { const got = hidden(k).map(() => out[at++]); return wordless(wrote[k]) && same(got, want[k]); }); };
   const all = wrote.map((_, k) => k); let ok;
   try { ok = go(all); } catch { ok = all.map((k) => { try { return go([k])[0]; } catch { /* floor: a program that does not finish is wrong */ return false; } }); }
   return { ok, answered: wrote.filter(Boolean).length };
