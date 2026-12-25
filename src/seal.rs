@@ -84,7 +84,7 @@ pub fn check(sealed: &str, pin: Option<&str>) -> Result<Checked, String> {
             .ok_or(format!("not a sealed replay: line {} should start `-- {name} `", i + 1))
     };
     if head.first() != Some(&FIRST) {
-        return Err("not a sealed replay: the first line is not the typeshi seal".into());
+        return Err("not a sealed replay: the first line is not the tock seal".into());
     }
     let (want, context, key_sha, key, sig) = (
         field(1, "sha256")?,
@@ -185,11 +185,11 @@ mod tests {
             let bytes: Vec<u8> = (0..n).map(|i| (i * 37 + 11) as u8).collect();
             assert_eq!(b64_decode(&b64_encode(&bytes)).as_deref(), Some(&bytes[..]));
         }
-        assert_eq!(b64_encode(b"typeshi"), "dHlwZXNoaQ==");
-        assert_eq!(b64_decode("dHlwZXNoaQ="), None);
+        assert_eq!(b64_encode(b"tock"), "dG9jaw==");
+        assert_eq!(b64_decode("dG9jaw="), None);
     }
 
-    /// A known answer shared with tickerz (src/lib/__tests__/typeshiReplay.test.ts), which signs with
+    /// A known answer shared with tickerz (src/lib/__tests__/tockReplay.test.ts), which signs with
     /// @noble/post-quantum: the same seed and bytes give the same signature in both.
     #[test]
     fn known_answer_matches_the_tickerz_signer() {

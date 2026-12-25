@@ -9,6 +9,10 @@ const markdown = [{ type: "header" as const, key: "accept", value: "(.*)text/mar
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The language was called typeshi until December 2026. Its old address forwards for good, path and query kept.
+  async redirects() {
+    return [{ source: "/:path*", has: [{ type: "host" as const, value: "typeshi\\.tickerz\\.com" }], destination: "https://tock.tickerz.com/:path*", permanent: true }];
+  },
   async rewrites() {
     return { beforeFiles: twins.map(([source, destination]) => ({ source, destination, has: markdown })), afterFiles: [], fallback: [] };
   },
@@ -26,9 +30,9 @@ const config: NextConfig = {
         source, headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
       })),
       {
-        // The site loads the compiler as /typeshi.wasm?v=<content hash> (src/generated/wasm.ts, written by
+        // The site loads the compiler as /tock.wasm?v=<content hash> (src/generated/wasm.ts, written by
         // scripts/sync.mjs). A new build is a new URL, so that one is cached for good.
-        source: "/typeshi.wasm",
+        source: "/tock.wasm",
         has: [{ type: "query", key: "v" }],
         headers: [
           { key: "Content-Type", value: "application/wasm" },
@@ -37,7 +41,7 @@ const config: NextConfig = {
       },
       {
         // Without the hash, always check: an old copy kept for an hour ran the previous compiler after a deploy.
-        source: "/typeshi.wasm",
+        source: "/tock.wasm",
         missing: [{ type: "query", key: "v" }],
         headers: [
           { key: "Content-Type", value: "application/wasm" },

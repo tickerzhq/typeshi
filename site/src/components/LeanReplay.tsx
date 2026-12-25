@@ -71,7 +71,7 @@ export default function LeanReplay({ example }: { example: LeanReplayRequest }) 
           <Glyph name={choosing ? "close" : "upload"} />{choosing ? "Cancel" : local ? "Choose another CSV" : "Try your own CSV"}
         </button>
         <p className="m-0 max-w-[65ch] text-small text-ink-2" id={`${id}-sample`}>
-          {choosing ? "Pick a date column and typeshi writes the counting rule for you."
+          {choosing ? "Pick a date column and tock writes the counting rule for you."
             : local ? "The receipt hashes the CSV shown here. Imported dates keep their original calendar day."
             : "This archived two-day sample of New Orleans permit filings may differ from current city records. You can also paste a daily rule and up to 512 dated rows."}
         </p>
@@ -85,7 +85,7 @@ export default function LeanReplay({ example }: { example: LeanReplayRequest }) 
       <form onSubmit={(event) => { event.preventDefault(); void generate(input); }} aria-describedby={`${id}-sample`}>
         <div className={s.panes}>
           <label className={s.pane}>
-            <span>TypeShi rule <code>.shi</code></span>
+            <span>Tock rule <code>.shi</code></span>
             <textarea value={input.src} spellCheck={false} autoCapitalize="off" maxLength={65_536} required onChange={(event) => set({ ...input, src: event.target.value })} />
           </label>
           <label className={s.pane}>

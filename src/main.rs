@@ -1,4 +1,4 @@
-//! `typeshi`: the CLI. Exit code 0 is wagmi, 1 is ngmi.
+//! `tock`: the CLI. Exit code 0 is wagmi, 1 is ngmi.
 
 use std::collections::BTreeMap;
 use std::env;
@@ -9,37 +9,37 @@ use std::process::{Command, ExitStatus, Stdio};
 use std::thread::{self, JoinHandle};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use typeshi::banter;
-use typeshi::remap::{Generated, Remap};
-use typeshi::rule::Vintage;
+use tock::banter;
+use tock::remap::{Generated, Remap};
+use tock::rule::Vintage;
 
 const WAGMI: i32 = 0;
 const NGMI: i32 = 1;
 
 const HELP: &str = "\
-typeshi: a programming language for checkable rules.
+tock: a programming language for checkable rules.
 
 usage:
-  typeshi demo             recount archived permit filings offline, then remove one row and count again
-  typeshi demo --emit lean print the standalone Lean proof for the original sample
-  typeshi new <name>       a new project: a program, a LiteSVM test, Anchor.toml
-  typeshi build [dir]      turn every .shi into Anchor Rust, then `anchor build`
-  typeshi test [dir]       build, then `cargo test`, then a verdict
-  typeshi check [dir]      typeshi's own checks only. no anchor, no writes. fast, for CI
-  typeshi expand <file>    print the Rust a .shi file turns into
-  typeshi plain <file>     the same program in the plain dialect: same Rust, same checks
-  typeshi slang <file>     a plain program back in the slang: same Rust, same checks
-  typeshi explain [code]   what a check catches, the exploit behind it, the fix (e.g. SHI001)
-  typeshi allowance <file> an agent's pocket_money as wallet policy JSON: Coinbase CDP, Turnkey, Privy
-  typeshi rule <file>      a no_cap counting rule in plain English, with its hash (--emit for the rest)
-  typeshi count <file> <data> count a CSV or JSON source file under a no_cap rule: one line per closed period
-  typeshi prove <file> <data> --day <YYYY-MM-DD>  a Linux program for one day of the rule, its Lean theorem,
+  tock demo             recount archived permit filings offline, then remove one row and count again
+  tock demo --emit lean print the standalone Lean proof for the original sample
+  tock new <name>       a new project: a program, a LiteSVM test, Anchor.toml
+  tock build [dir]      turn every .shi into Anchor Rust, then `anchor build`
+  tock test [dir]       build, then `cargo test`, then a verdict
+  tock check [dir]      tock's own checks only. no anchor, no writes. fast, for CI
+  tock expand <file>    print the Rust a .shi file turns into
+  tock plain <file>     the same program in the plain dialect: same Rust, same checks
+  tock slang <file>     a plain program back in the slang: same Rust, same checks
+  tock explain [code]   what a check catches, the exploit behind it, the fix (e.g. SHI001)
+  tock allowance <file> an agent's pocket_money as wallet policy JSON: Coinbase CDP, Turnkey, Privy
+  tock rule <file>      a no_cap counting rule in plain English, with its hash (--emit for the rest)
+  tock count <file> <data> count a CSV or JSON source file under a no_cap rule: one line per closed period
+  tock prove <file> <data> --day <YYYY-MM-DD>  a Linux program for one day of the rule, its Lean theorem,
                            and the count it prints for the data (research demo, needs lean/proven built)
-  typeshi intent <file>    prove a rule meets its stated intent (a .intent file) in Lean, and print its receipt
-  typeshi evolve [dir]     run each language proposal through its proof, differential and benchmark gates
-  typeshi verify <replay>  check a sealed Lean replay's sha256 and ML-DSA-65 signature
-  typeshi fud [dir]        a roast of your code (also: typeshi --fud)
-  typeshi wen moon         answers the question
+  tock intent <file>    prove a rule meets its stated intent (a .intent file) in Lean, and print its receipt
+  tock evolve [dir]     run each language proposal through its proof, differential and benchmark gates
+  tock verify <replay>  check a sealed Lean replay's sha256 and ML-DSA-65 signature
+  tock fud [dir]        a roast of your code (also: tock --fud)
+  tock wen moon         answers the question
 
 check flags:
   --json                   one JSON diagnostic per line on stdout, for editors and CI
@@ -54,7 +54,7 @@ rule flags:
                            counter, the Anchor settlement program, its Cargo.toml
 
 count flags:
-                           a rule with a `vintage` counts a folder of dated copies: `typeshi count r.shi copies/`
+                           a rule with a `vintage` counts a folder of dated copies: `tock count r.shi copies/`
   --since <YYYY-MM-DD>     periods from this day
   --today <YYYY-MM-DD>     count as if on this day: later periods are not closed yet (default: today, UTC)
   --json                   one JSON object per period
@@ -260,14 +260,14 @@ fn run() -> i32 {
                 }
             },
             "--day" => match args.next() {
-                Some(d) if typeshi::rule::days_from_civil(&d).is_some() => flags.day = Some(d),
+                Some(d) if tock::rule::days_from_civil(&d).is_some() => flags.day = Some(d),
                 _ => {
                     eprintln!("error: --day takes a date like 2026-12-07");
                     return NGMI;
                 }
             },
             "--since" | "--today" => match args.next() {
-                Some(d) if typeshi::rule::days_from_civil(&d).is_some() => {
+                Some(d) if tock::rule::days_from_civil(&d).is_some() => {
                     if a == "--since" {
                         flags.since = Some(d)
                     } else {
@@ -291,7 +291,7 @@ fn run() -> i32 {
                 return WAGMI;
             }
             "-V" | "--version" => {
-                println!("typeshi {}", env!("CARGO_PKG_VERSION"));
+                println!("tock {}", env!("CARGO_PKG_VERSION"));
                 return WAGMI;
             }
             s if s.starts_with("--leverage=") => match banter::parse_leverage(&s["--leverage=".len()..]) {
@@ -302,7 +302,7 @@ fn run() -> i32 {
                 }
             },
             s if s.starts_with("--") => {
-                eprintln!("error: unknown flag `{s}`. skill issue. try `typeshi --help`");
+                eprintln!("error: unknown flag `{s}`. skill issue. try `tock --help`");
                 return NGMI;
             }
             _ => pos.push(a),
@@ -318,13 +318,13 @@ fn run() -> i32 {
     }
     let cmd = pos.first().map(|s| s.as_str()).unwrap_or("help");
     if flags.emit.as_deref() == Some("lean") && (cmd != "count" || flags.json) {
-        eprintln!("error: use `typeshi count ... --emit lean` or `typeshi demo --emit lean` without --json");
+        eprintln!("error: use `tock count ... --emit lean` or `tock demo --emit lean` without --json");
         return NGMI;
     }
     let dir = PathBuf::from(pos.get(1).map(|s| s.as_str()).unwrap_or("."));
     match cmd {
         "build" => {
-            out.header("typeshi build");
+            out.header("tock build");
             let mut st = State::load(&dir);
             let (ok, _) = build(&out, &dir, &flags, &mut st);
             let code = after_build(&out, &dir, ok, &mut st);
@@ -336,38 +336,38 @@ fn run() -> i32 {
         "new" => match pos.get(1) {
             Some(name) => cmd_new(&out, name),
             None => {
-                eprintln!("error: new what, ser? `typeshi new gm_counter`");
+                eprintln!("error: new what, ser? `tock new gm_counter`");
                 NGMI
             }
         },
         "expand" => match pos.get(1) {
             Some(f) => cmd_expand(&out, Path::new(f), &flags),
             None => {
-                eprintln!("error: expand what, ser? `typeshi expand lib.shi`");
+                eprintln!("error: expand what, ser? `tock expand lib.shi`");
                 NGMI
             }
         },
-        "plain" => cmd_dialect(pos.get(1), "plain", typeshi::dialect::to_plain),
-        "slang" => cmd_dialect(pos.get(1), "slang", typeshi::dialect::to_slang),
+        "plain" => cmd_dialect(pos.get(1), "plain", tock::dialect::to_plain),
+        "slang" => cmd_dialect(pos.get(1), "slang", tock::dialect::to_slang),
         "explain" => cmd_explain(pos.get(1).map(|s| s.as_str())),
         "allowance" => match pos.get(1) {
             Some(f) => cmd_allowance(Path::new(f), &flags),
             None => {
-                eprintln!("error: allowance for what, ser? `typeshi allowance agent.shi --to turnkey`");
+                eprintln!("error: allowance for what, ser? `tock allowance agent.shi --to turnkey`");
                 NGMI
             }
         },
         "rule" => match pos.get(1) {
             Some(f) => cmd_rule(Path::new(f), &flags),
             None => {
-                eprintln!("error: rule for what, ser? `typeshi rule rules/layoffs.shi`");
+                eprintln!("error: rule for what, ser? `tock rule rules/layoffs.shi`");
                 NGMI
             }
         },
         "count" => match (pos.get(1), pos.get(2)) {
             (Some(f), Some(data)) => cmd_count(Path::new(f), Path::new(data), &flags),
             _ => {
-                eprintln!("error: count what, ser? `typeshi count rules/layoffs.shi ar539.csv`");
+                eprintln!("error: count what, ser? `tock count rules/layoffs.shi ar539.csv`");
                 NGMI
             }
         },
@@ -380,14 +380,14 @@ fn run() -> i32 {
                 }
             },
             _ => {
-                eprintln!("error: prove what, ser? `typeshi prove rules/perm.shi perm.csv --day 2026-12-07`");
+                eprintln!("error: prove what, ser? `tock prove rules/perm.shi perm.csv --day 2026-12-07`");
                 NGMI
             }
         },
         "intent" => match pos.get(1) {
             Some(f) => cmd_intent(f, &flags),
             None => {
-                eprintln!("error: intent for what, ser? `typeshi intent rules/hours70.intent`");
+                eprintln!("error: intent for what, ser? `tock intent rules/hours70.intent`");
                 NGMI
             }
         },
@@ -395,21 +395,21 @@ fn run() -> i32 {
         "verify" => match pos.get(1) {
             Some(f) => cmd_verify(Path::new(f), &flags),
             None => {
-                eprintln!("error: verify what, ser? `typeshi verify replays/jobs.lean`");
+                eprintln!("error: verify what, ser? `tock verify replays/jobs.lean`");
                 NGMI
             }
         },
         "fud" => cmd_fud(&out, dir.to_str().unwrap_or(".")),
         "wen" if pos.get(1).map(|s| s == "moon").unwrap_or(false) => {
-            println!("{}", typeshi::wen_moon());
+            println!("{}", tock::wen_moon());
             WAGMI
         }
         "wen-moon" => {
-            println!("{}", typeshi::wen_moon());
+            println!("{}", tock::wen_moon());
             WAGMI
         }
         "wen" => {
-            println!("wen what, ser? try `typeshi wen moon`.");
+            println!("wen what, ser? try `tock wen moon`.");
             NGMI
         }
         _ => {
@@ -429,7 +429,7 @@ fn now() -> (u64, u64) {
 }
 
 // ---------------------------------------------------------------------------
-// state: target/typeshi/state
+// state: target/tock/state
 
 struct State {
     kv: BTreeMap<String, u64>,
@@ -437,7 +437,7 @@ struct State {
 
 impl State {
     fn path(dir: &Path) -> PathBuf {
-        dir.join("target").join("typeshi").join("state")
+        dir.join("target").join("tock").join("state")
     }
     fn load(dir: &Path) -> State {
         let mut kv = BTreeMap::new();
@@ -523,7 +523,7 @@ fn has_rust_tests(dir: &Path) -> bool {
             }
         } else if p.extension().map(|x| x == "rs").unwrap_or(false) {
             if let Ok(s) = fs::read_to_string(&p) {
-                if s.contains("#[test]") && !s.contains("@generated by typeshi") {
+                if s.contains("#[test]") && !s.contains("@generated by tock") {
                     return true;
                 }
             }
@@ -574,12 +574,12 @@ fn transpile_all(out: &Out, dir: &Path, flags: &Flags) -> Transpiled {
             .file_name()
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or_default();
-        let opts = typeshi::Options {
+        let opts = tock::Options {
             strip_logs: flags.gigamaxx,
             source_name: name,
         };
         let shown = shown_path(&f, dir);
-        match typeshi::transpile(&src, &opts) {
+        match tock::transpile(&src, &opts) {
             Ok(o) => {
                 for d in &o.diags {
                     eprint!("{}", d.render(&shown, &src, color));
@@ -640,7 +640,7 @@ fn build(out: &Out, dir: &Path, flags: &Flags, st: &mut State) -> (bool, Vec<Gen
     }
     let t = transpile_all(out, dir, flags);
     if !t.tests && dir.is_dir() && !has_rust_tests(dir) {
-        let w = typeshi::Diag::warning("no tests found. the trenches are proud of you.", 0, 0, 1, "");
+        let w = tock::Diag::warning("no tests found. the trenches are proud of you.", 0, 0, 1, "");
         eprint!("{}", w.render("", "", out.color));
     }
     st.set("last_programs", t.programs.len() as u64);
@@ -772,7 +772,7 @@ fn after_build(out: &Out, dir: &Path, ok: bool, st: &mut State) -> i32 {
 // test
 
 fn cmd_test(out: &Out, dir: &Path, flags: &Flags) -> i32 {
-    out.header("typeshi test");
+    out.header("tock test");
     let mut st = State::load(dir);
     let (built, generated) = build(out, dir, flags, &mut st);
     if !built {
@@ -838,7 +838,7 @@ fn cmd_test(out: &Out, dir: &Path, flags: &Flags) -> i32 {
     }
     let ok = status && failed == 0;
     if passed + failed == 0 && status {
-        let w = typeshi::Diag::warning("no tests found. the trenches are proud of you.", 0, 0, 1, "");
+        let w = tock::Diag::warning("no tests found. the trenches are proud of you.", 0, 0, 1, "");
         eprint!("{}", w.render("", "", out.color));
     } else if !status && failed == 0 {
         out.say("the tests didn't even compile. it's so over.");
@@ -882,7 +882,7 @@ fn cmd_check(out: &Out, dir: &Path, flags: &Flags) -> i32 {
     let color = stderr_color(out);
     let (mut errors, mut warnings) = (0usize, 0usize);
     let mut codes: Vec<&'static str> = vec![];
-    let mut report = |file: &str, src: &str, d: &typeshi::Diag| {
+    let mut report = |file: &str, src: &str, d: &tock::Diag| {
         if d.is_error() {
             errors += 1;
         } else {
@@ -903,7 +903,7 @@ fn cmd_check(out: &Out, dir: &Path, flags: &Flags) -> i32 {
     find_shi(dir, &mut files);
     if files.is_empty() {
         let msg = format!("no .shi files under {}. nothing to check.", dir.display());
-        report("", "", &typeshi::Diag::error(msg, 0, 0, 1, ""));
+        report("", "", &tock::Diag::error(msg, 0, 0, 1, ""));
     }
     let mut tests = false;
     for f in &files {
@@ -914,19 +914,19 @@ fn cmd_check(out: &Out, dir: &Path, flags: &Flags) -> i32 {
                 report(
                     &shown,
                     "",
-                    &typeshi::Diag::error(format!("can't read it: {e}"), 0, 0, 1, ""),
+                    &tock::Diag::error(format!("can't read it: {e}"), 0, 0, 1, ""),
                 );
                 continue;
             }
         };
-        let opts = typeshi::Options {
+        let opts = tock::Options {
             strip_logs: flags.gigamaxx,
             source_name: f
                 .file_name()
                 .map(|n| n.to_string_lossy().to_string())
                 .unwrap_or_default(),
         };
-        match typeshi::transpile(&src, &opts) {
+        match tock::transpile(&src, &opts) {
             Ok(o) => {
                 tests |= o.has_tests;
                 for d in &o.diags {
@@ -937,15 +937,15 @@ fn cmd_check(out: &Out, dir: &Path, flags: &Flags) -> i32 {
                     let rs = target.strip_prefix(dir).unwrap_or(&target).display().to_string();
                     let stale = match fs::read_to_string(&target) {
                         Ok(s) if s == o.rust => None,
-                        Ok(_) => Some(typeshi::Diag::error(
-                            format!("`{rs}` is stale. run `typeshi build --emit-only` and commit it."),
+                        Ok(_) => Some(tock::Diag::error(
+                            format!("`{rs}` is stale. run `tock build --emit-only` and commit it."),
                             0,
                             0,
                             1,
                             "or someone edited it. nobody can edit it.",
                         )),
-                        Err(_) => Some(typeshi::Diag::error(
-                            format!("`{rs}` is missing. run `typeshi build --emit-only` and commit it."),
+                        Err(_) => Some(tock::Diag::error(
+                            format!("`{rs}` is missing. run `tock build --emit-only` and commit it."),
                             0,
                             0,
                             1,
@@ -968,7 +968,7 @@ fn cmd_check(out: &Out, dir: &Path, flags: &Flags) -> i32 {
         report(
             "",
             "",
-            &typeshi::Diag::warning("no tests found. the trenches are proud of you.", 0, 0, 1, ""),
+            &tock::Diag::warning("no tests found. the trenches are proud of you.", 0, 0, 1, ""),
         );
     }
     if flags.json {
@@ -988,7 +988,7 @@ fn cmd_check(out: &Out, dir: &Path, flags: &Flags) -> i32 {
         n(warnings, "warning")
     ));
     if !codes.is_empty() {
-        let list: Vec<String> = codes.iter().map(|c| format!("`typeshi explain {c}`")).collect();
+        let list: Vec<String> = codes.iter().map(|c| format!("`tock explain {c}`")).collect();
         eprintln!(
             "these guard real money. what each one catches and why: {}",
             list.join(", ")
@@ -1000,23 +1000,23 @@ fn cmd_check(out: &Out, dir: &Path, flags: &Flags) -> i32 {
     out.verdict(errors == 0)
 }
 
-/// `typeshi explain SHI001`: the check's page, as text. With no code, every check.
+/// `tock explain SHI001`: the check's page, as text. With no code, every check.
 fn cmd_explain(code: Option<&str>) -> i32 {
     match code {
         None => {
-            println!("the checks that guard money. `typeshi explain <code>` for one.\n");
-            for c in typeshi::guard::CHECKS {
+            println!("the checks that guard money. `tock explain <code>` for one.\n");
+            for c in tock::guard::CHECKS {
                 println!("  {}  {}", c.code, c.title);
             }
             WAGMI
         }
-        Some(code) => match typeshi::guard::explain(code) {
+        Some(code) => match tock::guard::explain(code) {
             Some(c) => {
                 print!("{}", c.doc);
                 WAGMI
             }
             None => {
-                eprintln!("error: no check `{code}`. `typeshi explain` lists them.");
+                eprintln!("error: no check `{code}`. `tock explain` lists them.");
                 NGMI
             }
         },
@@ -1024,7 +1024,7 @@ fn cmd_explain(code: Option<&str>) -> i32 {
 }
 
 fn cmd_new(out: &Out, name: &str) -> i32 {
-    use typeshi::scaffold;
+    use tock::scaffold;
     if let Some(why) = scaffold::check_name(name) {
         eprintln!("error: {why}");
         return NGMI;
@@ -1052,7 +1052,7 @@ fn cmd_new(out: &Out, name: &str) -> i32 {
     let program = scaffold::program_name(name);
     let shi = root.join("programs").join(&program).join("src").join("lib.shi");
     let src = fs::read_to_string(&shi).unwrap_or_default();
-    match typeshi::transpile(&src, &typeshi::Options::default()) {
+    match tock::transpile(&src, &tock::Options::default()) {
         Ok(o) => {
             if let Err(e) = fs::write(shi.with_extension("rs"), o.rust) {
                 eprintln!("error: can't write lib.rs: {e}");
@@ -1067,7 +1067,7 @@ fn cmd_new(out: &Out, name: &str) -> i32 {
             return NGMI;
         }
     }
-    out.header("typeshi new");
+    out.header("tock new");
     out.say(&format!("stealth launched {name}/"));
     let made = [
         (format!("programs/{program}/src/lib.shi"), "your program"),
@@ -1083,8 +1083,8 @@ fn cmd_new(out: &Out, name: &str) -> i32 {
     }
     out.say("next:");
     out.say(&format!("  cd {name}"));
-    out.say("  typeshi check            typeshi's checks. needs nothing else");
-    out.say("  typeshi test --arch v1   build and test. needs the Solana CLI and Anchor 1.2");
+    out.say("  tock check            tock's checks. needs nothing else");
+    out.say("  tock test --arch v1   build and test. needs the Solana CLI and Anchor 1.2");
     out.say(&format!(
         "program id {id} is fine for localnet. to deploy, put the address from `anchor keys list` in gm!() and Anchor.toml."
     ));
@@ -1106,13 +1106,13 @@ fn cmd_expand(out: &Out, file: &Path, flags: &Flags) -> i32 {
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_default();
-    let opts = typeshi::Options {
+    let opts = tock::Options {
         strip_logs: flags.gigamaxx,
         source_name: name,
     };
     let shown = file.display().to_string();
     let color = stderr_color(out);
-    match typeshi::transpile(&src, &opts) {
+    match tock::transpile(&src, &opts) {
         Ok(o) => {
             for d in &o.diags {
                 eprint!("{}", d.render(&shown, &src, color));
@@ -1135,7 +1135,7 @@ fn cmd_fud(out: &Out, dir: &str) -> i32 {
     let mut longest: Option<(String, usize)> = None;
     for f in files {
         if let Ok(src) = fs::read_to_string(&f) {
-            if let Ok(o) = typeshi::transpile(&src, &typeshi::Options::default()) {
+            if let Ok(o) = tock::transpile(&src, &tock::Options::default()) {
                 for (n, l) in o.fns {
                     if longest.as_ref().map(|(_, m)| l > *m).unwrap_or(true) {
                         longest = Some((n, l));
@@ -1149,10 +1149,10 @@ fn cmd_fud(out: &Out, dir: &str) -> i32 {
     WAGMI
 }
 
-/// `typeshi allowance <file>`: every pocket_money in a file, as the policy JSON each wallet takes.
+/// `tock allowance <file>`: every pocket_money in a file, as the policy JSON each wallet takes.
 /// JSON goes to stdout, so it can be piped into a wallet's API; notes and errors go to stderr.
 /// The one rule in a file, or the diagnostics that refuse it.
-fn load_rule(file: &Path) -> Result<typeshi::rule::Rule, i32> {
+fn load_rule(file: &Path) -> Result<tock::rule::Rule, i32> {
     let src = match fs::read_to_string(file) {
         Ok(s) => s,
         Err(e) => {
@@ -1162,7 +1162,7 @@ fn load_rule(file: &Path) -> Result<typeshi::rule::Rule, i32> {
     };
     let shown = file.display().to_string();
     let color = std::io::stderr().is_terminal() && env::var_os("NO_COLOR").is_none();
-    match typeshi::rule::from_source(&src) {
+    match tock::rule::from_source(&src) {
         Ok(mut rules) if rules.len() == 1 => Ok(rules.remove(0)),
         Ok(_) => {
             eprintln!("error: one no_cap rule per file, ser: {shown} has more");
@@ -1189,40 +1189,40 @@ fn cmd_rule(file: &Path, flags: &Flags) -> i32 {
         Err(c) => return c,
     };
     let from = rule_path(file);
-    if typeshi::rule::vintage_unstated(&r) {
-        let then = if typeshi::rule::settleable(&r) {
+    if tock::rule::vintage_unstated(&r) {
+        let then = if tock::rule::settleable(&r) {
             "A new version of the rule must"
         } else {
             "No market may settle on it until it does"
         };
-        eprintln!("note: {from} never says which version of a revised number counts. {then}: `typeshi explain SHI010`");
+        eprintln!("note: {from} never says which version of a revised number counts. {then}: `tock explain SHI010`");
     }
     match flags.emit.as_deref().unwrap_or("text") {
         "json" => println!("{}", r.json()),
         "hash" => println!("{}", r.hash()),
         "bindings" => println!("{}", r.bindings_json()),
         "code-hash" => println!("{}", r.code_hash()),
-        "ts" => print!("{}", typeshi::rule::typescript(&r, &from)),
+        "ts" => print!("{}", tock::rule::typescript(&r, &from)),
         "blood" | "blood-package" => {
-            if let Some(why) = typeshi::rule::blood::unsupported(&r) {
+            if let Some(why) = tock::rule::blood::unsupported(&r) {
                 eprintln!("error: {why} ({from})");
                 return NGMI;
             }
             if flags.emit.as_deref() == Some("blood") {
-                print!("{}", typeshi::rule::blood::counter(&r, &from));
+                print!("{}", tock::rule::blood::counter(&r, &from));
             } else {
-                print!("{}", typeshi::rule::blood::package(&r));
+                print!("{}", tock::rule::blood::package(&r));
             }
         }
         "anchor" | "manifest" => {
-            if !typeshi::rule::settleable(&r) {
+            if !tock::rule::settleable(&r) {
                 eprintln!("error: settlement requires `rights clean`, `grade reference` and a `vintage` that becomes final (`first_published` or `as_of`) in {from}");
                 return NGMI;
             }
             let out = if flags.emit.as_deref() == Some("anchor") {
-                typeshi::rule::anchor(&r, &from)
+                tock::rule::anchor(&r, &from)
             } else {
-                r.settle_on.as_ref().map(|_| typeshi::rule::anchor_manifest(&r))
+                r.settle_on.as_ref().map(|_| tock::rule::anchor_manifest(&r))
             };
             match out {
                 Some(s) => print!("{s}"),
@@ -1234,14 +1234,14 @@ fn cmd_rule(file: &Path, flags: &Flags) -> i32 {
                 }
             }
         }
-        _ => print!("{}", typeshi::rule::text(&r, &from)),
+        _ => print!("{}", tock::rule::text(&r, &from)),
     }
     WAGMI
 }
 
 /// Embed the same New Orleans sample as /play/lean so an installed binary works offline.
 fn cmd_demo(args: &[String]) -> Result<(), String> {
-    const USAGE: &str = "usage: typeshi demo [--emit lean]";
+    const USAGE: &str = "usage: tock demo [--emit lean]";
     const SRC: &str = include_str!("../site/fixtures/lean/perm.shi");
     const CSV: &str = include_str!("../site/fixtures/lean/perm.csv");
     let emit = match args {
@@ -1254,15 +1254,15 @@ fn cmd_demo(args: &[String]) -> Result<(), String> {
         _ => return Err(USAGE.into()),
     };
 
-    let rules = typeshi::rule::from_source(SRC).map_err(|_| "the bundled permit rule failed to compile")?;
+    let rules = tock::rule::from_source(SRC).map_err(|_| "the bundled permit rule failed to compile")?;
     let [rule] = rules.as_slice() else {
         return Err("expected one bundled permit rule".into());
     };
-    let replay = |csv: &str| typeshi::proof::daily_rows(rule, csv.as_bytes(), "2026-12-05", "2026-12-08");
+    let replay = |csv: &str| tock::proof::daily_rows(rule, csv.as_bytes(), "2026-12-05", "2026-12-08");
     let original = replay(CSV)?;
     if emit {
-        let seed = env::var(typeshi::seal::SEED_ENV).ok();
-        print!("{}", typeshi::seal::seal(&original.proof, seed.as_deref())?);
+        let seed = env::var(tock::seal::SEED_ENV).ok();
+        print!("{}", tock::seal::seal(&original.proof, seed.as_deref())?);
         return Ok(());
     }
 
@@ -1287,23 +1287,23 @@ fn cmd_demo(args: &[String]) -> Result<(), String> {
     println!("  {date}   {before} -> {after} filings\n");
     println!("Rule hash (SHA-256)\n{}\n", original.rule_hash);
     println!("Check the original counts with Lean 4.36.0");
-    println!("  typeshi demo --emit lean > Replay.lean");
+    println!("  tock demo --emit lean > Replay.lean");
     println!("  lean Replay.lean\n");
     println!("Lean checks the totals over the supplied dates.");
     println!("CSV parsing and source authenticity are outside the proof.\n");
-    println!("Try your own CSV at https://typeshi.tickerz.com/play/lean");
+    println!("Try your own CSV at https://tock.tickerz.com/play/lean");
     Ok(())
 }
 
 /// The day it is now, in UTC.
 fn today() -> String {
-    typeshi::rule::civil_from_days((now().0 / 86_400) as i64)
+    tock::rule::civil_from_days((now().0 / 86_400) as i64)
 }
 
 /// A Lean replay, sealed with its sha256 always, and signed when the seed is in this environment.
 fn print_sealed(proof: Result<String, String>) -> i32 {
-    let seed = env::var(typeshi::seal::SEED_ENV).ok();
-    match proof.and_then(|proof| typeshi::seal::seal(&proof, seed.as_deref())) {
+    let seed = env::var(tock::seal::SEED_ENV).ok();
+    match proof.and_then(|proof| tock::seal::seal(&proof, seed.as_deref())) {
         Ok(sealed) => {
             print!("{sealed}");
             WAGMI
@@ -1319,7 +1319,7 @@ fn print_sealed(proof: Result<String, String>) -> i32 {
 /// `2026-12-13.json`. A file the vintage does not read is never opened, so nothing in it can stop the count.
 /// `latest` counts one copy, so an older one is listed with no text, for its day alone, unless `every` asks for
 /// them all, as a proof does.
-fn dated_copies(v: &Vintage, dir: &Path, today: &str, every: bool) -> Result<Vec<typeshi::rule::Copy>, String> {
+fn dated_copies(v: &Vintage, dir: &Path, today: &str, every: bool) -> Result<Vec<tock::rule::Copy>, String> {
     if !dir.is_dir() {
         return Err(format!(
             "this rule names a vintage, so it needs to know when each copy of the source was recorded. Pass a folder of copies named by the day, like 2026-12-13.json, not {}",
@@ -1333,7 +1333,7 @@ fn dated_copies(v: &Vintage, dir: &Path, today: &str, every: bool) -> Result<Vec
         if name.starts_with('.') {
             continue;
         }
-        let day = name.get(..10).filter(|d| typeshi::rule::days_from_civil(d).is_some());
+        let day = name.get(..10).filter(|d| tock::rule::days_from_civil(d).is_some());
         let day = match (day, v) {
             (Some(day), _) => day,
             (None, Vintage::AsOf(_)) => continue,
@@ -1356,17 +1356,17 @@ fn dated_copies(v: &Vintage, dir: &Path, today: &str, every: bool) -> Result<Vec
         .map(|(recorded, path)| {
             if one && Some(&recorded) != newest.as_ref() {
                 let text = String::new();
-                return Ok(typeshi::rule::Copy { recorded, text });
+                return Ok(tock::rule::Copy { recorded, text });
             }
             let bytes = fs::read(&path).map_err(|e| format!("can't read {}: {e}", path.display()))?;
             let text = String::from_utf8_lossy(&bytes).into_owned();
-            Ok(typeshi::rule::Copy { recorded, text })
+            Ok(tock::rule::Copy { recorded, text })
         })
         .collect()
 }
 
-/// `typeshi count` for a rule with a vintage: every line names the day of the copy it was read from.
-fn count_dated(r: &typeshi::rule::Rule, v: &Vintage, dir: &Path, since: &str, today: &str, flags: &Flags) -> i32 {
+/// `tock count` for a rule with a vintage: every line names the day of the copy it was read from.
+fn count_dated(r: &tock::rule::Rule, v: &Vintage, dir: &Path, since: &str, today: &str, flags: &Flags) -> i32 {
     let lean = flags.emit.as_deref() == Some("lean");
     let copies = match dated_copies(v, dir, today, lean) {
         Ok(c) => c,
@@ -1376,9 +1376,9 @@ fn count_dated(r: &typeshi::rule::Rule, v: &Vintage, dir: &Path, since: &str, to
         }
     };
     if lean {
-        return print_sealed(typeshi::proof::vintage(r, &copies, since, today));
+        return print_sealed(tock::proof::vintage(r, &copies, since, today));
     }
-    match typeshi::rule::count_copies(r, &copies, since, today) {
+    match tock::rule::count_copies(r, &copies, since, today) {
         Ok(periods) => {
             for (p, x) in &periods {
                 if flags.json {
@@ -1427,10 +1427,10 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
         }
     };
     if flags.emit.as_deref() == Some("lean") {
-        return print_sealed(typeshi::proof::replay(&r, &bytes, since, &today).map(|replay| replay.proof));
+        return print_sealed(tock::proof::replay(&r, &bytes, since, &today).map(|replay| replay.proof));
     }
     let text = String::from_utf8_lossy(&bytes);
-    match typeshi::rule::count(&r, &text, since, &today) {
+    match tock::rule::count(&r, &text, since, &today) {
         Ok(periods) => {
             for (p, v) in &periods {
                 if flags.json {
@@ -1456,17 +1456,17 @@ fn cmd_count(file: &Path, data: &Path, flags: &Flags) -> i32 {
 /// certificate, Lean's kernel checks the certificate, and only then the program runs on the data.
 fn cmd_prove(file: &Path, data: &Path, day: &str, flags: &Flags) -> Result<(), String> {
     let r = load_rule(file).map_err(|_| "the rule does not compile".to_string())?;
-    let sentence = typeshi::prove::sentence(&r, day, flags.at_least)?;
+    let sentence = tock::prove::sentence(&r, day, flags.at_least)?;
     let rows = fs::read(data).map_err(|e| format!("can't read {}: {e}", data.display()))?;
     let today = flags.today.clone().unwrap_or_else(today);
-    typeshi::prove::reported(&r, day, &String::from_utf8_lossy(&rows), &today)?;
-    let home = env::var_os("TYPESHI_PROVEN")
+    tock::prove::reported(&r, day, &String::from_utf8_lossy(&rows), &today)?;
+    let home = env::var_os("TOCK_PROVEN")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("lean/proven"));
     let tool = home.join(".lake/build/bin/proven");
     if !tool.is_file() {
         return Err(format!(
-            "no proven compiler at {}. Build it with `sh lean/proven/build.sh`, or set TYPESHI_PROVEN to its folder",
+            "no proven compiler at {}. Build it with `sh lean/proven/build.sh`, or set TOCK_PROVEN to its folder",
             tool.display()
         ));
     }
@@ -1498,7 +1498,7 @@ fn cmd_prove(file: &Path, data: &Path, day: &str, flags: &Flags) -> Result<(), S
             .arg(&certificate),
     )?;
     let about = fs::read_to_string(&certificate).map_err(|e| e.to_string())?;
-    if typeshi::prove::certified(&about) != fs::read(&program).ok() {
+    if tock::prove::certified(&about) != fs::read(&program).ok() {
         return Err("the certificate is about another program".into());
     }
     println!("rule        {sentence}");
@@ -1515,13 +1515,13 @@ fn cmd_prove(file: &Path, data: &Path, day: &str, flags: &Flags) -> Result<(), S
             .arg(&certificate)
             .current_dir(&home),
     )?;
-    if said.trim() != typeshi::prove::ACCEPTED {
+    if said.trim() != tock::prove::ACCEPTED {
         return Err(format!("Lean did not accept the certificate as expected:\n{said}"));
     }
     println!("checked     by Lean's kernel, for every file under 2^61 bytes: this count, or none if a read fails");
     let printed = run("the program", Command::new(&program).stdin(bytes))
         .map_err(|e| format!("{e}It gives no count when the file can't be read to its end."))?;
-    println!("printed     {}", typeshi::prove::meaning(&printed)?);
+    println!("printed     {}", tock::prove::meaning(&printed)?);
     Ok(())
 }
 
@@ -1534,9 +1534,9 @@ fn cmd_verify(file: &Path, flags: &Flags) -> i32 {
             return NGMI;
         }
     };
-    let pin = flags.key.as_deref().unwrap_or(typeshi::seal::COMPANY_KEY_SHA256);
-    match typeshi::seal::check(&text, Some(pin)) {
-        Ok(typeshi::seal::Checked {
+    let pin = flags.key.as_deref().unwrap_or(tock::seal::COMPANY_KEY_SHA256);
+    match tock::seal::check(&text, Some(pin)) {
+        Ok(tock::seal::Checked {
             sha256,
             signer: Some(key),
         }) => {
@@ -1545,7 +1545,7 @@ fn cmd_verify(file: &Path, flags: &Flags) -> i32 {
             println!("now check the replay itself: lean {}", file.display());
             WAGMI
         }
-        Ok(typeshi::seal::Checked { sha256, signer: None }) => {
+        Ok(tock::seal::Checked { sha256, signer: None }) => {
             println!("sha256 {sha256}");
             eprintln!("unsigned: the hash holds, but no key signed this replay");
             NGMI
@@ -1567,7 +1567,7 @@ fn cmd_allowance(file: &Path, flags: &Flags) -> i32 {
     };
     let shown = file.display().to_string();
     let color = std::io::stderr().is_terminal() && env::var_os("NO_COLOR").is_none();
-    let all = match typeshi::policy::from_source(&src) {
+    let all = match tock::policy::from_source(&src) {
         Ok(a) => a,
         Err(diags) => {
             for d in &diags {
@@ -1581,16 +1581,16 @@ fn cmd_allowance(file: &Path, flags: &Flags) -> i32 {
         Some(f) => vec![f],
         None => vec!["cdp", "turnkey", "privy"],
     };
-    let one = |a: &typeshi::policy::Allowance, f: &str| match f {
-        "cdp" => typeshi::policy::cdp(a),
-        "turnkey" => typeshi::policy::turnkey(a),
-        _ => typeshi::policy::privy(a),
+    let one = |a: &tock::policy::Allowance, f: &str| match f {
+        "cdp" => tock::policy::cdp(a),
+        "turnkey" => tock::policy::turnkey(a),
+        _ => tock::policy::privy(a),
     };
     let indent = |s: &str| s.trim_end().replace('\n', "\n  ");
     if all.len() == 1 && formats.len() == 1 {
         print!("{}", one(&all[0], formats[0]));
     } else {
-        let per = |a: &typeshi::policy::Allowance| {
+        let per = |a: &tock::policy::Allowance| {
             if formats.len() == 1 {
                 indent(&one(a, formats[0]))
             } else {
@@ -1612,17 +1612,17 @@ fn cmd_allowance(file: &Path, flags: &Flags) -> i32 {
         }
     }
     for f in &formats {
-        if let Some(n) = typeshi::policy::notes(f) {
+        if let Some(n) = tock::policy::notes(f) {
             eprintln!("note ({f}): {n}");
         }
     }
     WAGMI
 }
 
-/// `typeshi plain` and `typeshi slang`: print the file rewritten in the other dialect.
+/// `tock plain` and `tock slang`: print the file rewritten in the other dialect.
 fn cmd_dialect(file: Option<&String>, what: &str, rewrite: fn(&str) -> Result<String, String>) -> i32 {
     let Some(file) = file else {
-        eprintln!("error: {what} what? `typeshi {what} lib.shi`");
+        eprintln!("error: {what} what? `tock {what} lib.shi`");
         return NGMI;
     };
     match std::fs::read_to_string(file)
@@ -1642,14 +1642,14 @@ fn cmd_dialect(file: Option<&String>, what: &str, rewrite: fn(&str) -> Result<St
 
 fn lean_bin() -> String {
     std::env::var("LEAN")
-        .or_else(|_| std::env::var("TYPESHI_LEAN"))
+        .or_else(|_| std::env::var("TOCK_LEAN"))
         .unwrap_or_else(|_| "lean".into())
 }
 
-/// `typeshi intent rules/x.intent`: prove the rule meets its intent and print the receipt; `--write` keeps
+/// `tock intent rules/x.intent`: prove the rule meets its intent and print the receipt; `--write` keeps
 /// `rules/x/Intent.lean` and `rules/x/receipt.json`, `--locked` fails when they differ from this run.
 fn cmd_intent(path: &str, flags: &Flags) -> i32 {
-    let out = match typeshi::intent::run(Path::new("."), path, &lean_bin()) {
+    let out = match tock::intent::run(Path::new("."), path, &lean_bin()) {
         Ok(o) => o,
         Err(e) => {
             eprintln!("error: {e}");
@@ -1659,14 +1659,14 @@ fn cmd_intent(path: &str, flags: &Flags) -> i32 {
     for v in &out.verdicts {
         eprintln!("{:<10} {}  ({}: {})", v.status, v.claim, v.theorem, v.by);
     }
-    let dir = typeshi::intent::out_dir(path);
+    let dir = tock::intent::out_dir(path);
     let (lean, receipt) = (dir.join("Intent.lean"), dir.join("receipt.json"));
     if flags.locked {
         let same = std::fs::read_to_string(&lean).ok().as_deref() == Some(out.lean.as_str())
             && std::fs::read_to_string(&receipt).ok().as_deref() == Some(out.receipt.as_str());
         if !same {
             eprintln!(
-                "error: {} or {} is stale: run `typeshi intent {path} --write`",
+                "error: {} or {} is stale: run `tock intent {path} --write`",
                 lean.display(),
                 receipt.display()
             );
@@ -1691,10 +1691,10 @@ fn cmd_intent(path: &str, flags: &Flags) -> i32 {
     }
 }
 
-/// `typeshi evolve proposals`: every proposal through its gates. `--write` keeps proposals/ledger.json,
+/// `tock evolve proposals`: every proposal through its gates. `--write` keeps proposals/ledger.json,
 /// `--locked` fails when a verdict differs from the committed ledger.
 fn cmd_evolve(dir: &str, flags: &Flags) -> i32 {
-    let ledger = match typeshi::evolve::run(Path::new("."), dir, &lean_bin()) {
+    let ledger = match tock::evolve::run(Path::new("."), dir, &lean_bin()) {
         Ok(l) => l,
         Err(e) => {
             eprintln!("error: {e}");
@@ -1707,10 +1707,10 @@ fn cmd_evolve(dir: &str, flags: &Flags) -> i32 {
     let file = Path::new(dir).join("ledger.json");
     if flags.locked {
         let old = std::fs::read_to_string(&file).unwrap_or_default();
-        match typeshi::evolve::same_verdicts(&old, &ledger) {
+        match tock::evolve::same_verdicts(&old, &ledger) {
             Ok(notes) => notes.iter().for_each(|n| eprintln!("note: {n}")),
             Err(e) => {
-                eprintln!("error: {e}: run `typeshi evolve {dir} --write`");
+                eprintln!("error: {e}: run `tock evolve {dir} --write`");
                 return NGMI;
             }
         }

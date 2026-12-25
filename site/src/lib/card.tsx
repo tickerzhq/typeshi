@@ -67,7 +67,7 @@ function Mark() {
         fn
       </div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
-        <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: "-0.02em", color: c["text-primary"] }}>typeshi</span>
+        <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: "-0.02em", color: c["text-primary"] }}>tock</span>
         <span style={{ fontFamily: MONO, fontSize: 20, color: c["text-tertiary"] }}>v{content.version}</span>
       </div>
     </div>
@@ -206,7 +206,7 @@ export async function card({ path, kicker, title, titleLength, titleSize: fixed,
   );
 }
 
-/** Lines of typeshi beside the lines of Rust the compiler writes for them, the arrows in one column,
+/** Lines of tock beside the lines of Rust the compiler writes for them, the arrows in one column,
  * colored as on the home: the slang in its editor color, the Rust plain. */
 export function pairLines(pairs: string[][]): Line[] {
   const w = Math.max(...pairs.map(([shi]) => shi.length));

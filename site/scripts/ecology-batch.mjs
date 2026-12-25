@@ -95,7 +95,7 @@ if (import.meta.main) {
   const lineage = replay(run);
   const report = { run, comparison, lineage };
   const { a, b } = lineage.world;
-  const output = process.env.SIGNAL_OUTPUT || mkdtempSync(join(tmpdir(), "typeshi-ecology-"));
+  const output = process.env.SIGNAL_OUTPUT || mkdtempSync(join(tmpdir(), "tock-ecology-"));
   mkdirSync(output, { recursive: true });
   writeFileSync(join(output, "ecology-report.json"), JSON.stringify(report, null, 2) + "\n");
   writeFileSync(join(output, "relay.lean"), relayProof(a[0], b[0]));

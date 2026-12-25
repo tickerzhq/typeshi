@@ -1,6 +1,6 @@
 //! Runs the compiled print_feed program in LiteSVM: list a ticker, print twice,
-//! fail a zero print, say gm. Prints `cortisol: <n> CU` for `typeshi test`.
-//! Needs `anchor build` (or `typeshi build`) first, for target/deploy/print_feed.so.
+//! fail a zero print, say gm. Prints `cortisol: <n> CU` for `tock test`.
+//! Needs `anchor build` (or `tock build`) first, for target/deploy/print_feed.so.
 
 use {
     anchor_lang::{

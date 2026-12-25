@@ -1,7 +1,7 @@
 {
-  "sourceHash": "847d0db3cc5db399c8f243ce20f7bed7cb7b18ef80fe8e1899718cb7efd602f8",
+  "sourceHash": "594dfe08dd67be7d5be06e4d9927d01f20f5a0a10686ff7edf340d04eb090b43",
   "home": {
-    "title": "typeshi · What if AI could redesign its own programming language?",
+    "title": "tock · What if AI could redesign its own programming language?",
     "description": "Can one AI teach another a discovery without words? Translate their signals, evolve a program and replay real Tickerz data."
   },
   "pages": [
@@ -9,31 +9,31 @@
       "path": "/built",
       "priority": 0.5,
       "title": "how it's built",
-      "description": "See how typeshi defines the pages of this Next.js site and how its Rust compiler runs in the browser."
+      "description": "See how tock defines the pages of this Next.js site and how its Rust compiler runs in the browser."
     },
     {
       "path": "/",
       "priority": 1,
-      "title": "typeshi · What if AI could redesign its own programming language?",
+      "title": "tock · What if AI could redesign its own programming language?",
       "description": "Can one AI teach another a discovery without words? Translate their signals, evolve a program and replay real Tickerz data."
     },
     {
       "path": "/play",
       "priority": 0.8,
       "title": "playground",
-      "description": "Write typeshi and watch it turn into Anchor Rust, live. The real compiler, running in your browser."
+      "description": "Write tock and watch it turn into Anchor Rust, live. The real compiler, running in your browser."
     },
     {
       "path": "/play/lean",
       "priority": 0.8,
       "title": "Lean replay",
-      "description": "Pick a date column in your CSV. Generate a typeshi rule, daily totals, a receipt and a proof you can check in Lean. Your data stays in your browser."
+      "description": "Pick a date column in your CSV. Generate a tock rule, daily totals, a receipt and a proof you can check in Lean. Your data stays in your browser."
     },
     {
       "path": "/tour",
       "priority": 0.9,
       "title": "tour",
-      "description": "Learn typeshi in 25 short lessons, each checked by the real compiler in your browser."
+      "description": "Learn tock in 25 short lessons, each checked by the real compiler in your browser."
     },
     {
       "path": "/tour/[slug]",
@@ -71,25 +71,25 @@
       "path": "/opinions",
       "priority": 0.6,
       "title": "opinions",
-      "description": "The compiler has opinions: banned moves that don't compile, six error codes that never change, and what typeshi build says when you fail again."
+      "description": "The compiler has opinions: banned moves that don't compile, six error codes that never change, and what tock build says when you fail again."
     },
     {
       "path": "/exploits",
       "priority": 0.8,
       "title": "exploits",
-      "description": "8 real exploits, about $469M and 1,027 SOL of losses, rewritten in typeshi. None of them compile, a fixed version of each does, and near misses that still compile show where the checks stop."
+      "description": "8 real exploits, about $469M and 1,027 SOL of losses, rewritten in tock. None of them compile, a fixed version of each does, and near misses that still compile show where the checks stop."
     },
     {
       "path": "/keywords",
       "priority": 0.6,
       "title": "keywords",
-      "description": "Every typeshi keyword, and the Rust or Anchor it becomes. Plus how the compiler works."
+      "description": "Every tock keyword, and the Rust or Anchor it becomes. Plus how the compiler works."
     },
     {
       "path": "/roadmap",
       "priority": 0.6,
       "title": "roadmap",
-      "description": "What typeshi does today, what it is building next, the targets measured on a public scoreboard, and clearly labeled projections from five to forty years out."
+      "description": "What tock does today, what it is building next, the targets measured on a public scoreboard, and clearly labeled projections from five to forty years out."
     },
     {
       "path": "/scoreboard",
@@ -101,7 +101,7 @@
       "path": "/history",
       "priority": 0.5,
       "title": "history",
-      "description": "Where typeshi started: a Solana language in crypto slang whose compiler refused the bugs behind 8 real exploits. Archived, and it still compiles."
+      "description": "Where tock started: a Solana language in crypto slang whose compiler refused the bugs behind 8 real exploits. Archived, and it still compiles."
     }
   ],
   "nav": {
@@ -145,7 +145,7 @@
       {
         "href": "/history",
         "label": "History",
-        "line": "Where typeshi started: a Solana language",
+        "line": "Where tock started: a Solana language",
         "icon": "BookOpen"
       }
     ],
@@ -171,7 +171,7 @@
         "label": "How it's built"
       },
       {
-        "href": "https://github.com/tickerzhq/typeshi/tree/main/docs/checks",
+        "href": "https://github.com/tickerzhq/tock/tree/main/docs/checks",
         "label": "The checks"
       },
       {
@@ -179,11 +179,11 @@
         "label": "llms.txt"
       },
       {
-        "href": "https://github.com/tickerzhq/typeshi/releases",
+        "href": "https://github.com/tickerzhq/tock/releases",
         "label": "Releases"
       },
       {
-        "href": "https://github.com/tickerzhq/typeshi",
+        "href": "https://github.com/tickerzhq/tock",
         "label": "GitHub"
       },
       {
@@ -253,7 +253,7 @@
             "label": "Keywords"
           },
           {
-            "href": "https://github.com/tickerzhq/typeshi/tree/main/docs/checks",
+            "href": "https://github.com/tickerzhq/tock/tree/main/docs/checks",
             "label": "The checks"
           }
         ]
@@ -266,7 +266,7 @@
             "label": "How it's built"
           },
           {
-            "href": "https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md",
+            "href": "https://github.com/tickerzhq/tock/blob/main/docs/rules.md",
             "label": "Counting rules"
           },
           {
@@ -274,11 +274,11 @@
             "label": "llms.txt"
           },
           {
-            "href": "/tokens/typeshi.resolver.json",
+            "href": "/tokens/tock.resolver.json",
             "label": "Design tokens"
           },
           {
-            "href": "https://github.com/tickerzhq/typeshi/releases",
+            "href": "https://github.com/tickerzhq/tock/releases",
             "label": "Releases"
           }
         ]
@@ -299,11 +299,11 @@
             "label": "Roadmap"
           },
           {
-            "href": "https://github.com/tickerzhq/typeshi",
+            "href": "https://github.com/tickerzhq/tock",
             "label": "GitHub"
           },
           {
-            "href": "https://github.com/tickerzhq/typeshi/blob/main/CHANGELOG.md",
+            "href": "https://github.com/tickerzhq/tock/blob/main/CHANGELOG.md",
             "label": "Changelog"
           },
           {

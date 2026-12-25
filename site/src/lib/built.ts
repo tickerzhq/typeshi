@@ -16,7 +16,7 @@ const pkg = JSON.parse(readFileSync(join(site, "package.json"), "utf8")) as {
 export const npm = (name: string) => (pkg.dependencies[name] ?? pkg.devDependencies[name]).replace(/^[\^~]/, "");
 
 const kb = (bytes: number) => Math.round(bytes / 1024);
-const wasm = readFileSync(join(site, "public/typeshi.wasm"));
+const wasm = readFileSync(join(site, "public/tock.wasm"));
 export const wasmKB = kb(wasm.length);
 export const wasmGzipKB = kb(gzipSync(wasm, { level: 9 }).length);
 

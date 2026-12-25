@@ -4,7 +4,7 @@
 pub const VESTING: &str = "your build is vesting. 6-month cliff. come back later.";
 pub const VESTING_ANYWAY: &str = "(jk. building anyway.)";
 
-/// Repeated build failures escalate. State lives in `target/typeshi/state`.
+/// Repeated build failures escalate. State lives in `target/tock/state`.
 pub const ESCALATION: [&str; 5] = [
     "skill issue.",
     "have you tried turning your strategy off.",
@@ -18,7 +18,7 @@ pub fn escalation(fail_streak: u64) -> &'static str {
     ESCALATION[i]
 }
 
-/// `typeshi --fud`: self-roasts. Targets: VCs, KOLs, farmers, insiders, the SEC as an institution, and us.
+/// `tock --fud`: self-roasts. Targets: VCs, KOLs, farmers, insiders, the SEC as an institution, and us.
 pub const FUD: [&str; 18] = [
     "anon, why is this function 400 lines. team is hiding something.",
     "no tests, no audit, no docs. the roadmap is a vibe and the vibe is bearish.",
@@ -52,7 +52,7 @@ pub fn cortisol_verdict(cu: u64) -> &'static str {
 pub fn cortisol_line(cu: Option<u64>) -> String {
     match cu {
         Some(cu) => format!("cortisol: {} CU. {}.", group_digits(cu), cortisol_verdict(cu)),
-        None => "cortisol: unmeasured. run `typeshi test` with a test that prints `cortisol: <n> CU`. mid.".into(),
+        None => "cortisol: unmeasured. run `tock test` with a test that prints `cortisol: <n> CU`. mid.".into(),
     }
 }
 

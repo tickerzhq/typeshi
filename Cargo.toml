@@ -1,12 +1,12 @@
 [package]
-name = "typeshi"
+name = "tock"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.85"
 description = "A programming language for checkable rules. Compile counters, Solana programs and agent policies, and export Lean proofs of daily row counts."
 license = "MIT"
-repository = "https://github.com/tickerzhq/typeshi"
-homepage = "https://typeshi.tickerz.com"
+repository = "https://github.com/tickerzhq/tock"
+homepage = "https://tock.tickerz.com"
 readme = "README.md"
 keywords = ["language", "compiler", "lean", "solana", "oracle"]
 categories = ["development-tools", "compilers", "command-line-utilities"]
@@ -33,11 +33,11 @@ include = [
 ]
 
 [lib]
-name = "typeshi"
+name = "tock"
 path = "src/lib.rs"
 
 [[bin]]
-name = "typeshi"
+name = "tock"
 path = "src/main.rs"
 
 [dependencies]

@@ -1,12 +1,12 @@
-//! `no_cap` counting rules. The live `$LAYOFFS` rule, written in typeshi, has to compile to the
+//! `no_cap` counting rules. The live `$LAYOFFS` rule, written in tock, has to compile to the
 //! exact bytes tickerz.com serves and hashes, and its counter has to reproduce the published weeks
 //! from the Labor Department's own file. Every generated file is checked fresh.
 
 mod common;
 
 use common::{fixture, root};
-use typeshi::rule::{self, Rule};
-use typeshi::{transpile, Options};
+use tock::rule::{self, Rule};
+use tock::{transpile, Options};
 
 /// sha256 of the canonical JSON of $LAYOFFS rule version 1, as tickerz.com/api/indices/layoffs/rule
 /// served it on 2026-12-07 and the oracle's Solana feed holds it.
@@ -102,7 +102,7 @@ fn published() -> Vec<(String, i64, i64, bool)> {
 fn the_counter_reproduces_the_published_weeks() {
     let r = layoffs();
     // The Labor Department's ar539.csv, every row from 2026-08-01, as read on 2026-12-07
-    // (User-Agent tickerz-agent/typeshi), byte for byte.
+    // (User-Agent tickerz-agent/tock), byte for byte.
     let weeks = rule::count(
         &r,
         &fixture("rules/ar539-from-2026-08-01.csv"),
@@ -162,7 +162,7 @@ fn a_week_not_closed_or_not_complete_is_not_counted() {
 
 #[test]
 fn a_rule_is_not_a_program() {
-    // `typeshi check` reads a rule file without asking for a stealth_launch, and finds nothing wrong.
+    // `tock check` reads a rule file without asking for a stealth_launch, and finds nothing wrong.
     let src = std::fs::read_to_string(root().join("rules/layoffs.shi")).unwrap();
     let o = transpile(&src, &Options::default()).unwrap_or_else(|d| panic!("{d:?}"));
     assert!(o.diags.iter().all(|d| !d.is_error()), "{:?}", o.diags);
@@ -340,7 +340,7 @@ fn a_monthly_market_opens_only_on_the_first() {
     }
 }
 
-/// Run the TypeScript counter typeshi writes for `r` on `csv`, with Node, and return what it counts.
+/// Run the TypeScript counter tock writes for `r` on `csv`, with Node, and return what it counts.
 fn ts_count(r: &Rule, csv: &str, since: &str, today: &str) -> Vec<(String, f64)> {
     ts_run(r, csv, since, today).unwrap_or_else(|e| panic!("{e}"))
 }
@@ -350,7 +350,7 @@ fn ts_run(r: &Rule, csv: &str, since: &str, today: &str) -> Result<Vec<(String, 
     // One directory per call: the tests run in parallel, so a shared one would mix their files.
     static RUN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let n = RUN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-    let dir = std::env::temp_dir().join(format!("typeshi-ts-{}-{n}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("tock-ts-{}-{n}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("count.ts"), rule::typescript(r, "rules/test.shi")).unwrap();
     std::fs::write(dir.join("in.csv"), csv).unwrap();
@@ -694,7 +694,7 @@ fn lean_replay_checks_every_closed_period() {
     std::fs::write(temp.join("rule.shi"), filings("csv")).unwrap();
     let emit = |csv: &str, since: &str, today: &str| {
         std::fs::write(temp.join("data.csv"), csv).unwrap();
-        let out = std::process::Command::new(env!("CARGO_BIN_EXE_typeshi"))
+        let out = std::process::Command::new(env!("CARGO_BIN_EXE_tock"))
             .current_dir(&temp)
             .args([
                 "count", "rule.shi", "data.csv", "--since", since, "--today", today, "--emit", "lean",
@@ -712,7 +712,7 @@ fn lean_replay_checks_every_closed_period() {
     assert!(proof.contains(&rule::hex(&rule::sha256(csv.as_bytes()))));
 
     // The Lean CI job supplies its pinned compiler. The CLI assertions also run on Rust-only machines.
-    if let Some(lean) = std::env::var_os("TYPESHI_LEAN") {
+    if let Some(lean) = std::env::var_os("TOCK_LEAN") {
         let file = temp.join("Replay.lean");
         let check = |proof: &str| {
             std::fs::write(&file, proof).unwrap();
@@ -941,9 +941,9 @@ mod bls;
 
 /// The command scripts/replays.sh runs for each committed replay, unsigned.
 fn replay_of(args: &[&str]) -> String {
-    let out = std::process::Command::new(env!("CARGO_BIN_EXE_typeshi"))
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_tock"))
         .current_dir(root())
-        .env_remove(typeshi::seal::SEED_ENV)
+        .env_remove(tock::seal::SEED_ENV)
         .arg("count")
         .args(args)
         .args(["--emit", "lean"])
@@ -979,7 +979,7 @@ fn every_production_counter_has_a_fresh_sealed_replay() {
         let fresh = replay_of(&args);
         let committed = std::fs::read_to_string(root().join(format!("replays/{name}.lean"))).unwrap();
         assert_eq!(committed, fresh, "replays/{name}.lean is stale: run scripts/replays.sh");
-        let checked = typeshi::seal::check(&committed, None).unwrap();
+        let checked = tock::seal::check(&committed, None).unwrap();
         assert_eq!(checked.signer, None);
         // Every reading the counter publishes is a claim Lean has to prove.
         let file = args[1];
@@ -1009,7 +1009,7 @@ fn the_vintage_replays_are_fresh() {
         ]);
         let committed = std::fs::read_to_string(root().join(format!("replays/{name}.lean"))).unwrap();
         assert_eq!(committed, fresh, "replays/{name}.lean is stale: run scripts/replays.sh");
-        assert!(typeshi::seal::check(&committed, None).is_ok());
+        assert!(tock::seal::check(&committed, None).is_ok());
     }
 }
 
@@ -1057,7 +1057,7 @@ fn the_lean_check_record_covers_every_lean_file_as_committed() {
 
 #[test]
 fn a_signed_replay_holds_only_for_its_bytes_and_its_key() {
-    use typeshi::seal;
+    use tock::seal;
     let replay = std::fs::read_to_string(root().join("replays/jobs.lean")).unwrap();
     let body = seal::body(&replay).unwrap();
     // A fixed test seed, never the company key.
@@ -1096,9 +1096,9 @@ fn a_signed_replay_holds_only_for_its_bytes_and_its_key() {
 #[test]
 fn the_october_recount_carries_the_same_seal_the_cli_writes() {
     let october = std::fs::read_to_string(root().join("site/public/recount/october.lean")).unwrap();
-    let checked = typeshi::seal::check(&october, None).unwrap();
-    let body = typeshi::seal::body(&october).unwrap();
-    assert_eq!(typeshi::seal::seal(body, None).unwrap(), october);
+    let checked = tock::seal::check(&october, None).unwrap();
+    let body = tock::seal::body(&october).unwrap();
+    assert_eq!(tock::seal::seal(body, None).unwrap(), october);
     assert_eq!(checked.sha256, rule::hex(&rule::sha256(body.as_bytes())));
 }
 
@@ -1113,7 +1113,7 @@ fn a_monthly_sum_replay_reports_only_months_that_are_over() {
     let csv = "st,rptdate,c3\nAL,2026-11-01,5\nAK,2026-11-01,7\nAL,2026-12-01,1\nAK,2026-12-01,2\n";
     std::fs::write(temp.join("rule.shi"), rule).unwrap();
     std::fs::write(temp.join("data.csv"), csv).unwrap();
-    let out = std::process::Command::new(env!("CARGO_BIN_EXE_typeshi"))
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_tock"))
         .current_dir(&temp)
         .args([
             "count",
@@ -1135,7 +1135,7 @@ fn a_monthly_sum_replay_reports_only_months_that_are_over() {
         proof.contains(&format!("def reported : List (Int × Int) := [({nov}, 12)]")),
         "{proof}"
     );
-    if let Some(lean) = std::env::var_os("TYPESHI_LEAN") {
+    if let Some(lean) = std::env::var_os("TOCK_LEAN") {
         let file = temp.join("Replay.lean");
         std::fs::write(&file, &proof).unwrap();
         let ok = std::process::Command::new(&lean).arg(&file).output().unwrap();

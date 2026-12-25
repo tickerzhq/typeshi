@@ -2,12 +2,12 @@
 //! Rust tests its error index: each `shi,fail` example must raise that code, each `shi,pass` example
 //! must compile without it, and the page's title must match the compiler's. Each page also shows
 //! its first refused example and its first fix in the plain dialect (```shi,fail,plain and
-//! ```shi,pass,plain): those must be exactly what `typeshi plain` writes, and every example on
+//! ```shi,pass,plain): those must be exactly what `tock plain` writes, and every example on
 //! every page must get the same verdict in both dialects.
 
 use std::fs;
-use typeshi::dialect::to_plain;
-use typeshi::{guard::CHECKS, transpile, Options};
+use tock::dialect::to_plain;
+use tock::{guard::CHECKS, transpile, Options};
 
 /// (kind, source) for every ```shi,fail and ```shi,pass block, plain ones included.
 fn examples(doc: &str) -> Vec<(&str, String)> {
@@ -118,7 +118,7 @@ fn verdict(src: &str) -> Result<String, Vec<String>> {
 }
 
 #[test]
-fn every_plain_example_is_what_typeshi_plain_writes() {
+fn every_plain_example_is_what_tock_plain_writes() {
     for c in CHECKS {
         let ex = tagged(c.doc);
         let slang: Vec<_> = ex.iter().filter(|(_, plain, _)| !plain).collect();
@@ -140,7 +140,7 @@ fn every_plain_example_is_what_typeshi_plain_writes() {
             assert_ne!(&want, src, "{}: the plain rewrite changed nothing", c.code);
             assert_eq!(
                 psrc, &want,
-                "{}: the plain {kind} example is not what `typeshi plain` writes",
+                "{}: the plain {kind} example is not what `tock plain` writes",
                 c.code
             );
         }
@@ -182,6 +182,6 @@ fn every_page_is_a_check() {
 
 #[test]
 fn explain_finds_a_check_in_any_case() {
-    assert_eq!(typeshi::guard::explain("shi001").map(|c| c.code), Some("SHI001"));
-    assert!(typeshi::guard::explain("E0382").is_none());
+    assert_eq!(tock::guard::explain("shi001").map(|c| c.code), Some("SHI001"));
+    assert!(tock::guard::explain("E0382").is_none());
 }

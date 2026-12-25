@@ -1,4 +1,4 @@
-// lend.shi: borrow USDC against SOL, written in typeshi.
+// lend.shi: borrow USDC against SOL, written in tock.
 // amounts have units, prices say what they are a price of, debts are marked as owed,
 // and every conversion and every instruction's money is checked when it compiles.
 
@@ -107,7 +107,7 @@ stealth_launch lend {
     }
 
     /// the collateral, priced in USDC: SOL (9 decimals) times SOL_USDC (8) is 17 decimals,
-    /// so divide by 10^11 for USDC (6). typeshi checks that arithmetic (SHI007).
+    /// so divide by 10^11 for USDC (6). tock checks that arithmetic (SHI007).
     // not financial advice
     lock_in fn borrow(ctx, amount: USDC) -> W {
         let value: USDC = ((per_my_last_email!(loan.collateral) as u128)

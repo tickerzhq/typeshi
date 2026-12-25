@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
   const src = decodeShared(code);
   if (!src) return { title: "not found" };
   const v = verdict(src);
-  const title = v.program ? `${v.program}, a typeshi program` : "a typeshi program";
+  const title = v.program ? `${v.program}, a tock program` : "a tock program";
   return { ...pageMeta({ path: `/p/${code}`, title, description: v.headline }), robots: { index: false } };
 }
 
@@ -21,7 +21,7 @@ export async function Shared({ params }: { params: Promise<{ code: string }> }) 
   if (!src) notFound();
   return (
     <>
-      <h1 className="visually-hidden">a shared typeshi program</h1>
+      <h1 className="visually-hidden">a shared tock program</h1>
       <Playground examples={content.examples as Example[]} words={content.editor as EditorWords} initialSource={src} full />
     </>
   );

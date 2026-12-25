@@ -3,7 +3,7 @@ import runs from "./runs.json";
 
 const run = runs.suites.roundtrip;
 
-export const alt = "The typeshi scoreboard. Round-trip results for the code, English and machine views.";
+export const alt = "The tock scoreboard. Round-trip results for the code, English and machine views.";
 export const size = CARD;
 export const contentType = "image/png";
 

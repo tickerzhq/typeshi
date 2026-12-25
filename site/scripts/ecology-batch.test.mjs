@@ -31,7 +31,7 @@ test("exchange replaces generation 256 and replays identically from a saved worl
 });
 
 test("the CLI retains every paired outcome and exports the lineage’s first relay", t => {
-  const output = mkdtempSync(join(tmpdir(), "typeshi-ecology-test-"));
+  const output = mkdtempSync(join(tmpdir(), "tock-ecology-test-"));
   t.after(() => rmSync(output, { recursive: true, force: true }));
   const summary = join(output, "summary.md");
   writeFileSync(summary, "Prior step\n");

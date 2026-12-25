@@ -1,7 +1,7 @@
 import { PAGES } from "@/lib/built";
 import { CARD, card } from "@/lib/card";
 
-export const alt = `How typeshi and a site-specific web adapter generate ${PAGES.length} public pages for this site.`;
+export const alt = `How tock and a site-specific web adapter generate ${PAGES.length} public pages for this site.`;
 export const size = CARD;
 export const contentType = "image/png";
 
@@ -11,9 +11,9 @@ export default function Image() {
   return card({
     path: "/built",
     title: "how it's built.",
-    lede: `typeshi defines the routes and sections for all ${PAGES.length} public pages on this site.`,
+    lede: `tock defines the routes and sections for all ${PAGES.length} public pages on this site.`,
     terminal: {
-      caption: "This page · from typeshi to Next.js",
+      caption: "This page · from tock to Next.js",
       lines: [
         {
           text: [

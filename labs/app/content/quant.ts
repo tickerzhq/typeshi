@@ -1,6 +1,6 @@
 // The quant layer: can the Tickerz indexes be tested as signals yet? Every number here is read from
 // public/quant.json, the study's results.json as committed in tickerz (tests/quant.test.mjs pins its
-// sha256, and checks the bytes against the pinned commit when a tickerz checkout sits beside typeshi). The paper record that runs forward from it is checked in typeshi.
+// sha256, and checks the bytes against the pinned commit when a tickerz checkout sits beside tock). The paper record that runs forward from it is checked in tock.
 import study from "../../public/quant.json" with {type: "json"};
 import type {Block} from "./blocks.ts";
 
@@ -24,7 +24,7 @@ const deep = study.per_index.filter((r) => r.timely_first_prints >= 60).length;
 
 export const title = "The quant layer";
 export const question = "Can the Tickerz indexes be tested as trading signals yet?";
-export const answer = `Not yet. Of ${format(t.rows)} periods on file, ${format(t.timely_first_prints)} were first published and sealed on time, so the point in time record is too young for a backtest. In sample, surprises in ${listed(persists.map((x) => ticker(x.ticker)))} persist, and ${listed(noise.map((x) => ticker(x.ticker)))} behave like noise. A paper record now runs forward from December 16, 2026, under rules written and checked in typeshi.`;
+export const answer = `Not yet. Of ${format(t.rows)} periods on file, ${format(t.timely_first_prints)} were first published and sealed on time, so the point in time record is too young for a backtest. In sample, surprises in ${listed(persists.map((x) => ticker(x.ticker)))} persist, and ${listed(noise.map((x) => ticker(x.ticker)))} behave like noise. A paper record now runs forward from December 16, 2026, under rules written and checked in tock.`;
 
 export const table: Block = {table: {
   label: "After a surprise, how often the next first print moved back toward normal",
@@ -42,15 +42,15 @@ export const proof: Block[] = [
   {h2: "What runs now"},
   {p: "Two hypotheses are registered before the data exists: after a $YESNO or $TRENCHES surprise the next first print moves back toward normal more often than noise would (H1), and after an $ICE surprise it moves further away (H2). Only surprises sealed on or after December 16, 2026 count. A third rule (X1) explores the other callable indexes and is not registered."},
   {p: "Each surprise opens one simulated stake at its no information price plus costs of 23 thousandths, settled on the next first print. A rule stops opening once it is 10 stakes below its own peak. Nothing is ordered, no venue price is read and no money moves."},
-  {p: "The rules are written in typeshi, in paper_rules.shi: side, entry, price, outcome, profit and loss, and the stop. Every function is run on golden tables written by tickerz's own rules, and Lean checks the price, outcome and side tables."},
+  {p: "The rules are written in tock, in paper_rules.shi: side, entry, price, outcome, profit and loss, and the stop. Every function is run on golden tables written by tickerz's own rules, and Lean checks the price, outcome and side tables."},
 ];
 
 export const sources: [string, string][] = [
   ["Download the study's results", "/quant.json"],
   ["The live paper record", "https://tickerz.com/data/paper-record.json"],
   ["The study on Tickerz", "https://tickerz.com/research/surprises-persist"],
-  ["The rules in typeshi", "https://github.com/tickerzhq/typeshi/blob/main/examples/trenches/programs/paper_rules/src/lib.shi"],
-  ["How the rules are checked", "https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md#the-paper-records-rules"],
+  ["The rules in tock", "https://github.com/tickerzhq/tock/blob/main/examples/trenches/programs/paper_rules/src/lib.shi"],
+  ["How the rules are checked", "https://github.com/tickerzhq/tock/blob/main/docs/rules.md#the-paper-records-rules"],
 ];
 
 /** The page and its Markdown twin read this one list. */

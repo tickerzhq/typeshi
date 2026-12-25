@@ -11,7 +11,7 @@ export const proof: Block[] = [
 ];
 export const sources: [string, string][] = [
   ["Download checks", "/inheritance.json"],
-  ["Code and Lean proof", "https://github.com/tickerzhq/typeshi/tree/main/labs/inheritance"],
+  ["Code and Lean proof", "https://github.com/tickerzhq/tock/tree/main/labs/inheritance"],
   ["ECB", "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"],
   ["Time zone releases", "https://pypi.org/project/tzdata/"],
   ["Forecast replay", "/virgil-replay.html"],

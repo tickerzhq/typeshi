@@ -2,7 +2,7 @@ import spec from "../../../../public/openapi.json" with { type: "json" };
 
 export const dynamic = "force-static";
 
-const origin = "https://typeshi.tickerz.com";
+const origin = "https://tock.tickerz.com";
 const contact = origin + "/lab/contact/";
 
 export function GET() {

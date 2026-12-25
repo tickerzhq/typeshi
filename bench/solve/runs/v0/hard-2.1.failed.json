@@ -1,0 +1,7 @@
+{
+ "agent": "cold-learner",
+ "model": "model C",
+ "date": "2026-12-24T22:24:00Z",
+ "thinking": "meant to be off, but was not: see runs/probe",
+ "why": "stopped by hand after 115 seconds, before it answered. Counted as a call."
+}

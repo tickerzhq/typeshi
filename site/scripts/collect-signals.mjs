@@ -14,7 +14,7 @@ async function publicPulls() {
   try {
     const response = await fetch(guide.requests[1].url, {
       credentials: "omit", redirect: "error", signal: AbortSignal.timeout(10000),
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "typeshi-signal-replay" },
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "tock-signal-replay" },
     });
     if (!response.ok) return null;
     const data = await response.json();

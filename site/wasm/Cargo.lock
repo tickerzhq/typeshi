@@ -114,7 +114,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "typeshi"
+name = "tock"
 version = "0.1.0"
 dependencies = [
  "prettyplease",
@@ -123,11 +123,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "typeshi-wasm"
+name = "tock-wasm"
 version = "0.1.0"
 dependencies = [
  "serde_json",
- "typeshi",
+ "tock",
  "wasm-bindgen",
 ]
 

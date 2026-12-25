@@ -1,4 +1,4 @@
-// Pulls everything the site says about typeshi out of the repo itself, so the
+// Pulls everything the site says about tock out of the repo itself, so the
 // site can't drift from the compiler: the examples, the banned moves, the fixed
 // error codes, the keyword table, the editor's keyword lists, and the real
 // compiler output for every example (run through the same wasm the page loads).
@@ -42,8 +42,8 @@ for (const name of ["jobs", "unemp", "cpi", "corecpi"]) {
 }
 
 // The compiler, exactly as the browser loads it.
-const wasm = await import(join(site, "src/wasm/typeshi_wasm.js"));
-wasm.initSync({ module: readFileSync(join(site, "public/typeshi.wasm")) });
+const wasm = await import(join(site, "src/wasm/tock_wasm.js"));
+wasm.initSync({ module: readFileSync(join(site, "public/tock.wasm")) });
 const compile = (src) => JSON.parse(wasm.transpile(src, false));
 
 // --- constants from src/transpile.rs -------------------------------------------
@@ -66,13 +66,13 @@ const starter = starterRaw
 
 // --- examples --------------------------------------------------------------------
 const examples = [
-  { id: "gm_counter", title: "gm counter", blurb: "what `typeshi new` gives you. counts gms, farms aura.", source: starter },
+  { id: "gm_counter", title: "gm counter", blurb: "what `tock new` gives you. counts gms, farms aura.", source: starter },
   { id: "print_feed", title: "print feed", blurb: "an append-only feed. prints are forever.", file: "examples/trenches/programs/print_feed/src/lib.shi" },
   { id: "vault", title: "vault", blurb: "a USDC vault with a fee. every instruction's money adds up (SHI006).", file: "examples/trenches/programs/vault/src/lib.shi" },
   { id: "lend", title: "lend", blurb: "borrow USDC against SOL: a price, a health check and debts, every conversion checked (SHI007).", file: "examples/trenches/programs/lend/src/lib.shi" },
   { id: "degen_desk", title: "degen desk", blurb: "every keyword in one program. a toy. do not run a desk on it.", file: "examples/trenches/programs/degen_desk/src/lib.shi" },
-  { id: "open_vault", title: "open vault", blurb: "anyone can drain it. typeshi refuses (SHI001).", file: "tests/fixtures/open_vault.shi" },
-  { id: "mixed_units", title: "mixed units", blurb: "1 SOL credits 1,000 USDC. typeshi refuses (SHI002).", file: "tests/fixtures/mixed_units.shi" },
+  { id: "open_vault", title: "open vault", blurb: "anyone can drain it. tock refuses (SHI001).", file: "tests/fixtures/open_vault.shi" },
+  { id: "mixed_units", title: "mixed units", blurb: "1 SOL credits 1,000 USDC. tock refuses (SHI002).", file: "tests/fixtures/mixed_units.shi" },
   { id: "rug", title: "rug", blurb: "a banned move. it does not compile.", file: "tests/fixtures/rug.shi" },
   { id: "edit_a_print", title: "edit a print", blurb: "#[on_god] means immutable. nobody can edit it.", file: "tests/fixtures/edit_a_print.shi" },
   { id: "no_disclaimer", title: "no disclaimer", blurb: "moves money without saying `// not financial advice`.", file: "tests/fixtures/no_disclaimer.shi" },
@@ -85,7 +85,7 @@ const examples = [
     id: e.id,
     title: e.title,
     blurb: e.blurb,
-    path: e.file ?? "src/scaffold.rs (typeshi new)",
+    path: e.file ?? "src/scaffold.rs (tock new)",
     source,
     ok: result.ok,
     rustLines: result.ok ? result.rust.split("\n").length : 0,
@@ -119,7 +119,7 @@ const phrasebook = [
   [`probably_nothing!("gm. we're live.");`, `msg!("gm. we're live.");`],
   ["were_so_back!()", "Ok(())"],
 ];
-// The README header's roast: brand/preview.txt, which tests/brand.rs keeps equal to what `typeshi check` prints.
+// The README header's roast: brand/preview.txt, which tests/brand.rs keeps equal to what `tock check` prints.
 const preview = read("brand/preview.txt").trimEnd().split("\n");
 if (!compile(read("tests/fixtures/rug.shi")).diags.some((d) => d.rendered.split("\n")[0] === preview[0]))
   throw new Error("sync: brand/preview.txt no longer starts with what the wasm says about tests/fixtures/rug.shi. run npm run wasm");
@@ -140,7 +140,7 @@ const kwSection = readme.split("## Keywords")[1]?.split("\n## ")[0];
 if (!kwSection) throw new Error("sync: '## Keywords' not found in README.md");
 const keywords = kwSection
   .split("\n")
-  .filter((l) => l.startsWith("| ") && !l.startsWith("| typeshi") && !l.startsWith("|---"))
+  .filter((l) => l.startsWith("| ") && !l.startsWith("| tock") && !l.startsWith("|---"))
   .map((l) => {
     // Split on pipes that aren't inside backticks.
     const cells = [];
@@ -165,7 +165,7 @@ const confessions = between("Confessions do exactly", "\n\nBanned moves");
 const cope = between("Every program gets `enum Cope`", "\n\nThe full tour");
 
 // --- editor keyword lists from the VS Code grammar --------------------------------
-const grammar = JSON.parse(read("editors/vscode/syntaxes/typeshi.tmLanguage.json"));
+const grammar = JSON.parse(read("editors/vscode/syntaxes/tock.tmLanguage.json"));
 const words = (scope) => {
   for (const group of Object.values(grammar.repository)) {
     for (const p of group.patterns ?? [group]) {
@@ -178,11 +178,11 @@ const words = (scope) => {
   throw new Error(`sync: scope ${scope} not found in the grammar`);
 };
 const editor = {
-  banned: words("invalid.illegal.banned-move.typeshi"),
-  confessions: words("support.function.macro.confession.typeshi"),
-  macros: words("support.function.macro.typeshi"),
-  attributes: [...words("keyword.other.attribute.typeshi"), ...words("keyword.other.constraint.typeshi")],
-  accounts: words("variable.language.typeshi"),
+  banned: words("invalid.illegal.banned-move.tock"),
+  confessions: words("support.function.macro.confession.tock"),
+  macros: words("support.function.macro.tock"),
+  attributes: [...words("keyword.other.attribute.tock"), ...words("keyword.other.constraint.tock")],
+  accounts: words("variable.language.tock"),
   control: ["bull", "bear", "mogs", "cuz", "cope", "stealth_launch", "pocket_money", "frame", "term_sheet", "cap_table", "alpha_leak", "type_shi", "deadass", "ticker", "lock_in", "ape", "few_understand"],
   values: ["diamond_hands", "paper_hands", "W", "ebitda", "L", "wen_moon"],
   // The plain dialect's words, where each counts and the slang it stands for, from the compiler's own table.
@@ -300,8 +300,8 @@ for (const row of keywords) {
 }
 
 // --- the exploit benchmark, from docs/exploits/*.shi ------------------------------------
-// Each file is a real incident rewritten in typeshi, its header the facts and the source. The build
-// fails if the compiler in public/typeshi.wasm accepts one, or refuses it with a different check.
+// Each file is a real incident rewritten in tock, its header the facts and the source. The build
+// fails if the compiler in public/tock.wasm accepts one, or refuses it with a different check.
 const checkTitles = Object.fromEntries(
   readdirSync(join(repo, "docs/checks"))
     .filter((f) => /^SHI\d{3}\.md$/.test(f))
@@ -524,7 +524,7 @@ const allowance = (() => {
 })();
 
 // Show the homepage example in three views, using the benchmark's own renderers and parsers. The code view is
-// real typeshi: it must pass the same wasm compiler the playground loads.
+// real tock: it must pass the same wasm compiler the playground loads.
 const treeModule = join(repo, "bench/evolve/tree.mjs");
 const { BASE, DEMO, renderAny, parseAny, same } = await import(treeModule);
 const { lossless } = await import(join(repo, "bench/evolve/evolve.mjs"));
@@ -539,7 +539,7 @@ for (const [name, text] of Object.entries(views)) {
 }
 {
   const r = wasmCheck(views.code);
-  if (!r.ok) throw new Error(`sync: typeshi check refuses the homepage vault: ${r.out}`);
+  if (!r.ok) throw new Error(`sync: tock check refuses the homepage vault: ${r.out}`);
 }
 
 // Code mutations recorded in the dry generations. A grammar reaches the homepage only through the gate: it
@@ -576,10 +576,10 @@ writeFileSync(
 // --- the compiler's URL, content-addressed ------------------------------------------------------
 // A new build is a new URL, so browsers can keep the compiler forever and a deploy never runs an old
 // one (next.config.ts sets the headers). The worker and the main-thread fallback both load it.
-const wasmHash = createHash("sha256").update(readFileSync(join(site, "public/typeshi.wasm"))).digest("hex").slice(0, 16);
+const wasmHash = createHash("sha256").update(readFileSync(join(site, "public/tock.wasm"))).digest("hex").slice(0, 16);
 writeFileSync(
   join(site, "src/generated/wasm.ts"),
-  `// @generated by scripts/sync.mjs from public/typeshi.wasm. do not edit.\nexport const WASM_URL = "/typeshi.wasm?v=${wasmHash}";\n`,
+  `// @generated by scripts/sync.mjs from public/tock.wasm. do not edit.\nexport const WASM_URL = "/tock.wasm?v=${wasmHash}";\n`,
 );
 
 console.log(`sync: ${tour.length} tour lessons, ${examples.length} examples, ${exploits.length} exploits (about $${exploitTotal.usdM}M), ${banned.length} banned moves, ${keywords.length} keyword rows, v${version}`);

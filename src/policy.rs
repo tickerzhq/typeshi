@@ -7,7 +7,7 @@
 //! pocket_money trader {
 //!     ticker USDC = 6;
 //!     mint USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
-//!     cap USDC = 250;                 // whole USDC per transfer; typeshi writes 250000000
+//!     cap USDC = 250;                 // whole USDC per transfer; tock writes 250000000
 //!     pay USDC => ["..."];            // the token accounts it may pay
 //!     cap SOL = 0.05;                 // native SOL per transfer, in lamports
 //!     pay SOL => ["..."];
@@ -258,7 +258,7 @@ pub fn check_item(b: &[TokenTree]) -> (Option<Allowance>, Vec<Diag>) {
                     3,
                     "a cap reads like `cap USDC = 250;`: whole units per transfer.",
                     "here",
-                    "typeshi turns it into the smallest unit",
+                    "tock turns it into the smallest unit",
                 )),
             },
             "pay" => {
@@ -527,7 +527,7 @@ pub fn cdp(al: &Allowance) -> String {
     }
     format!(
         "{{\n  \"description\": {},\n  \"scope\": \"account\",\n  \"rules\": [\n{}\n  ]\n}}\n",
-        js(&format!("typeshi pocket_money {}", al.name)),
+        js(&format!("tock pocket_money {}", al.name)),
         rules.join(",\n")
     )
 }
@@ -582,9 +582,9 @@ pub fn turnkey(al: &Allowance) -> String {
     let notes = al.assets.iter().map(what).collect::<Vec<_>>().join("; ");
     format!(
         "{{\n  \"policyName\": {},\n  \"effect\": \"EFFECT_ALLOW\",\n{consensus}  \"condition\": {},\n  \"notes\": {}\n}}\n",
-        js(&format!("typeshi pocket_money {}", al.name)),
+        js(&format!("tock pocket_money {}", al.name)),
         js(&condition),
-        js(&format!("written by typeshi: {notes}"))
+        js(&format!("written by tock: {notes}"))
     )
 }
 
@@ -638,7 +638,7 @@ pub fn privy(al: &Allowance) -> String {
     }
     format!(
         "{{\n  \"version\": \"1.0\",\n  \"name\": {},\n  \"chain_type\": \"solana\",\n  \"rules\": [\n{}\n  ]\n}}\n",
-        js(&format!("typeshi pocket_money {}", al.name)),
+        js(&format!("tock pocket_money {}", al.name)),
         rules.join(",\n")
     )
 }

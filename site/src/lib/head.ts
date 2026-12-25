@@ -2,10 +2,10 @@
 // (not a "use client" one) so the server can inline them as text.
 
 /** localStorage key: "light" when the reader picked the light theme. Dark is the default. */
-export const THEME_KEY = "typeshi:theme";
+export const THEME_KEY = "tock:theme";
 
 /** sessionStorage key: the direction of the lesson the reader is moving to. */
-export const SLIDE_KEY = "typeshi:slide";
+export const SLIDE_KEY = "tock:slide";
 
 /** Puts the light theme on before the first paint, so a light reader never sees a dark flash. */
 const theme = `try{if(localStorage.getItem("${THEME_KEY}")==="light")document.documentElement.dataset.theme="light"}catch(e){}`;

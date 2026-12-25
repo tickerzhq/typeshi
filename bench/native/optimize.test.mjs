@@ -1,7 +1,7 @@
 // node --test bench/native/optimize.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
-import { transpile } from "../../site/src/wasm/typeshi_wasm.js";
+import { transpile } from "../../site/src/wasm/tock_wasm.js";
 import { CORPUS, NEGATIVES, PROGRAM_ID, codeView, renderCode } from "./tree.mjs";
 import { dialects, optimizeSource, study } from "./optimize.mjs";
 

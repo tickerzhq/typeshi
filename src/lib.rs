@@ -1,9 +1,9 @@
-//! # typeshi
+//! # tock
 //!
 //! lock in fn.
 //!
 //! A slang layer over Rust that compiles to real Solana programs. You write
-//! `.shi`, `typeshi build` turns it into plain Anchor Rust, and `anchor build`
+//! `.shi`, `tock build` turns it into plain Anchor Rust, and `anchor build`
 //! does the rest. Made by Tickerz (tickerz.com): everything gets a ticker.
 //!
 //! ```
@@ -21,9 +21,9 @@
 //!         }
 //!     }
 //! "#;
-//! let out = typeshi::transpile(src, &typeshi::Options::default()).unwrap();
+//! let out = tock::transpile(src, &tock::Options::default()).unwrap();
 //! assert!(out.rust.contains("pub fn bump(ctx: Context<Bump>) -> Result<()>"));
-//! assert_eq!(typeshi::wen_moon(), "soon\u{2122}");
+//! assert_eq!(tock::wen_moon(), "soon\u{2122}");
 //! ```
 
 pub mod banter;

@@ -48,7 +48,7 @@ export function Participate({ title, description }: Section) {
             <div><span className="mb-2 block font-mono text-code text-ink-2">{d.origin} · Rule {d.genome.law}</span>{d.idea}</div><Glyph name="next" size="md" /></a>)}
           <details className="text-small text-ink-2">
             <summary className="min-h-11 cursor-pointer py-3 text-ink">Run a continuous experiment</summary>
-            <p className="mt-0">Volunteers run the <a href="https://github.com/tickerzhq/typeshi/blob/main/site/scripts/genesis-batch.mjs">open runner</a> on their own hardware. Each round inherits the last winner, tests new proposals and saves a program, its Rust output and a Lean file.</p>
+            <p className="mt-0">Volunteers run the <a href="https://github.com/tickerzhq/tock/blob/main/site/scripts/genesis-batch.mjs">open runner</a> on their own hardware. Each round inherits the last winner, tests new proposals and saves a program, its Rust output and a Lean file.</p>
             <p>People and AI clients can add proposals through a local folder. Public proposals are opt-in. Each runner keeps its own history. The site shows reproducible runs.</p>
           </details>
         </div>

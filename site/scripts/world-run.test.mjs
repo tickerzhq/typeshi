@@ -18,7 +18,7 @@ test("every published world reproduces, including every failure and tie", () => 
 test("replay instructions are bounded and deterministic", () => {
   for (const setup of [original, { seed: 22, contact: 0, code: "1032" }, { seed: 42, contact: 239, code: "3201" }]) {
     for (const generation of [0, 7, END]) {
-      const link = new URL(runPath(setup, generation), "https://typeshi.tickerz.com");
+      const link = new URL(runPath(setup, generation), "https://tock.tickerz.com");
       assert.deepEqual(readRun(link.search), { setup, generation });
     }
   }

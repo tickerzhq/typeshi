@@ -862,7 +862,7 @@ pub fn tally(rows: Vec<Row>, since: str, today: str, at: std.bigint.BigInt, wind
     out
 }
 
-/// Count a file under the rule, as `typeshi count` does.
+/// Count a file under the rule, as `tock count` does.
 pub fn count(text: str, since: str, today: str) -> Vec<Count> fails { Unread } {
     let body = if text.starts_with("\u{feff}") { text[3..].clone() } else { text.clone() }
     let rows = if JSON { json_rows(body)? } else { csv_rows(body)? }

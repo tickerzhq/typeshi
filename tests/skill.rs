@@ -1,11 +1,11 @@
-//! skills/typeshi/SKILL.md is what an agent reads before it writes typeshi, so what it teaches has to be true: each
+//! skills/tock/SKILL.md is what an agent reads before it writes tock, so what it teaches has to be true: each
 //! `shi` block compiles, each `shi,fail=CODE` block is refused with that code, and each command that reads files in
 //! this repository runs.
 
 use std::process::Command;
-use typeshi::{transpile, Level, Options};
+use tock::{transpile, Level, Options};
 
-const SKILL: &str = include_str!("../skills/typeshi/SKILL.md");
+const SKILL: &str = include_str!("../skills/tock/SKILL.md");
 
 /// The fenced blocks as (info string, body).
 fn blocks() -> Vec<(&'static str, &'static str)> {
@@ -44,12 +44,12 @@ fn every_program_does_what_the_skill_says() {
 fn every_command_on_a_file_in_this_repository_runs() {
     let mut ran = 0;
     for (_, body) in blocks().into_iter().filter(|(info, _)| *info == "sh") {
-        for line in body.lines().filter(|l| l.starts_with("typeshi ")) {
-            let out = Command::new(env!("CARGO_BIN_EXE_typeshi"))
+        for line in body.lines().filter(|l| l.starts_with("tock ")) {
+            let out = Command::new(env!("CARGO_BIN_EXE_tock"))
                 .args(line.split_whitespace().skip(1))
                 .current_dir(env!("CARGO_MANIFEST_DIR"))
                 .output()
-                .expect("run typeshi");
+                .expect("run tock");
             assert!(out.status.success(), "{line}: {}", String::from_utf8_lossy(&out.stderr));
             assert!(!out.stdout.is_empty(), "{line}");
             ran += 1;
@@ -61,6 +61,6 @@ fn every_command_on_a_file_in_this_repository_runs() {
 #[test]
 fn the_readme_points_an_agent_at_the_skill() {
     let readme = include_str!("../README.md");
-    assert!(readme.contains("Set up typeshi from https://github.com/tickerzhq/typeshi and read its skill."));
-    assert!(readme.contains("](skills/typeshi/SKILL.md)"));
+    assert!(readme.contains("Set up tock from https://github.com/tickerzhq/tock and read its skill."));
+    assert!(readme.contains("](skills/tock/SKILL.md)"));
 }

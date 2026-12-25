@@ -1,7 +1,7 @@
 //! `count rows where "label" >= N over M days;`: the filter and the window, on the first real rule written with
 //! them ($HOURS70, one asset's hourly unusual trading scores from tickerz.com) and on seeded files.
 //!
-//! Three counters have to agree: the compiler's own (`typeshi count`), the TypeScript it writes, and the Lean
+//! Three counters have to agree: the compiler's own (`tock count`), the TypeScript it writes, and the Lean
 //! definition in lean/WindowCount.lean, which recomputes every case below with `decide`. This file writes those
 //! cases into the Lean file and fails when they are stale: `TYPESHI_BLESS=1 cargo test --test window` rewrites them,
 //! then `scripts/lean-check.sh` checks them.
@@ -11,9 +11,9 @@ mod common;
 use common::seeded::{cases, synth};
 use common::{fixture, root};
 use std::collections::BTreeMap;
-use typeshi::rule::{self, Cmp, Rule};
+use tock::rule::{self, Cmp, Rule};
 
-/// sha256 of the canonical JSON of $HOURS70 version 1. Tickerz pins the same hash (src/lib/typeshi/hours70.ts).
+/// sha256 of the canonical JSON of $HOURS70 version 1. Tickerz pins the same hash (src/lib/tock/hours70.ts).
 const HOURS70_HASH: &str = "aeb530fd49568d9f2d54a2905842a0c5b86ffc4bc88528cc36d6a51aaf206995";
 const BTC: &str = "rules/asset-btc-2026-12-24.json";
 const READ_ON: &str = "2026-12-24";
@@ -196,7 +196,7 @@ fn the_checks_refuse_what_the_code_could_not_do_honestly() {
     assert!(errors(&dated).contains("can't be combined with a `vintage`"));
     // The Lean exports refuse it, and say where its proof is.
     let r = rule::from_source(&ok).unwrap().remove(0);
-    let replay = typeshi::proof::replay(&r, b"day,score\n2026-12-01,70\n", "2026-12-01", "2026-12-02");
+    let replay = tock::proof::replay(&r, b"day,score\n2026-12-01,70\n", "2026-12-01", "2026-12-02");
     assert!(replay.err().unwrap().contains("lean/WindowCount.lean"));
 }
 
@@ -314,7 +314,7 @@ fn the_lean_cases_are_the_counters_own_output() {
 fn ts_run(r: &Rule, text: &str, since: &str, today: &str) -> Result<Vec<(String, f64)>, String> {
     static RUN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let n = RUN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-    let dir = std::env::temp_dir().join(format!("typeshi-window-{}-{n}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("tock-window-{}-{n}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("count.ts"), rule::typescript(r, "rules/test.shi")).unwrap();
     std::fs::write(dir.join("in.txt"), text).unwrap();

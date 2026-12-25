@@ -1,4 +1,4 @@
-//! `typeshi evolve`: the language proposes an addition, and keeps it only when the proof and a benchmark pass.
+//! `tock evolve`: the language proposes an addition, and keeps it only when the proof and a benchmark pass.
 //!
 //! A proposal (`proposals/NNNN-name/proposal`) names what it adds (a keyword, a rule or a library function), who
 //! proposed it, the Lean file and theorems that prove its meaning, a program that uses it, and a plain baseline: a
@@ -6,8 +6,8 @@
 //!
 //! 1. **proof**: Lean checks the file with no warning, and every named theorem depends only on Lean's standard
 //!    axioms (`propext`, `Classical.choice`, `Quot.sound`), so no `sorry` gets through.
-//! 2. **differential**: the program, counted by typeshi, prints exactly what the baseline prints on the real data.
-//! 3. **benchmark**: on a generated file of `bench` rows, both print the same again, and typeshi takes at most
+//! 2. **differential**: the program, counted by tock, prints exactly what the baseline prints on the real data.
+//! 3. **benchmark**: on a generated file of `bench` rows, both print the same again, and tock takes at most
 //!    `within` times the baseline's time.
 //!
 //! Every verdict goes in `proposals/ledger.json`, rejected ones with their reason, and stays there.
@@ -207,7 +207,7 @@ fn proof_gate(root: &Path, p: &Proposal, lean: &str, tmp: &Path) -> Gate {
     }
 }
 
-fn typeshi_counts(r: &rule::Rule, text: &str, through: &str) -> Result<String, String> {
+fn tock_counts(r: &rule::Rule, text: &str, through: &str) -> Result<String, String> {
     Ok(rule::count(r, text, "", through)?
         .into_iter()
         .map(|(d, n)| format!("{d} {n}\n"))
@@ -284,11 +284,11 @@ fn run_baseline(bin: &Path, data: &Path, through: &str) -> Result<String, String
 fn first_difference(a: &str, b: &str) -> String {
     for (x, y) in a.lines().zip(b.lines()) {
         if x != y {
-            return format!("typeshi `{x}`, baseline `{y}`");
+            return format!("tock `{x}`, baseline `{y}`");
         }
     }
     format!(
-        "typeshi prints {} lines, the baseline {}",
+        "tock prints {} lines, the baseline {}",
         a.lines().count(),
         b.lines().count()
     )
@@ -337,7 +337,7 @@ fn program_gates(root: &Path, p: &Proposal, tmp: &Path) -> Vec<Gate> {
         Err(e) => return vec![fail("differential", format!("could not run rustc: {e}"))],
     }
     let text = std::fs::read_to_string(root.join(data)).unwrap_or_default();
-    let ours = typeshi_counts(&r, &text, through);
+    let ours = tock_counts(&r, &text, through);
     let theirs = run_baseline(&bin, &root.join(data), through);
     match (ours, theirs) {
         (Ok(a), Ok(b)) if a.is_empty() && b.is_empty() => {
@@ -350,7 +350,7 @@ fn program_gates(root: &Path, p: &Proposal, tmp: &Path) -> Vec<Gate> {
         (Ok(a), Ok(b)) if a == b => gates.push(Gate {
             gate: "differential",
             passed: true,
-            detail: format!("typeshi and {base} print the same {} days on {data}", a.lines().count()),
+            detail: format!("tock and {base} print the same {} days on {data}", a.lines().count()),
             speed_only: false,
         }),
         (Ok(a), Ok(b)) => {
@@ -378,7 +378,7 @@ fn program_gates(root: &Path, p: &Proposal, tmp: &Path) -> Vec<Gate> {
     let raced = race(
         || {
             let t = std::fs::read_to_string(&big_path).map_err(|e| e.to_string())?;
-            typeshi_counts(&r, &t, &big_through)
+            tock_counts(&r, &t, &big_through)
         },
         || run_baseline(&bin, &big_path, &big_through),
     );
@@ -391,7 +391,7 @@ fn program_gates(root: &Path, p: &Proposal, tmp: &Path) -> Vec<Gate> {
                 gate: "benchmark",
                 passed,
                 detail: format!(
-                    "{} generated rows: typeshi {ta:.0} ms, baseline {tb:.0} ms ({ratio:.2}x, allowed {:.2}x){}",
+                    "{} generated rows: tock {ta:.0} ms, baseline {tb:.0} ms ({ratio:.2}x, allowed {:.2}x){}",
                     p.bench_rows,
                     p.within,
                     if same {
@@ -431,7 +431,7 @@ pub fn run(root: &Path, dir: &str, lean: &str) -> Result<Ledger, String> {
         .filter(|p| p.join("proposal").is_file())
         .collect();
     folders.sort();
-    let tmp = std::env::temp_dir().join(format!("typeshi-evolve-{}", std::process::id()));
+    let tmp = std::env::temp_dir().join(format!("tock-evolve-{}", std::process::id()));
     std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
     let mut entries = vec![];
     for f in folders {
@@ -468,7 +468,7 @@ pub fn run(root: &Path, dir: &str, lean: &str) -> Result<Ledger, String> {
 
 impl Ledger {
     pub fn json(&self) -> String {
-        let mut o = String::from("{\n  \"ledger\": \"typeshi-evolve/1\",\n  \"note\": \"Written by `typeshi evolve proposals --write`. A proposal is added only when every gate passes; a rejected one stays here with its reason. `too-slow` is a rejection on time alone, the one verdict that can differ by machine.\",\n  \"verdicts\": [\n");
+        let mut o = String::from("{\n  \"ledger\": \"typeshi-evolve/1\",\n  \"note\": \"Written by `tock evolve proposals --write`. A proposal is added only when every gate passes; a rejected one stays here with its reason. `too-slow` is a rejection on time alone, the one verdict that can differ by machine.\",\n  \"verdicts\": [\n");
         let v: Vec<String> = self
             .entries
             .iter()

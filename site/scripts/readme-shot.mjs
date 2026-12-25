@@ -13,7 +13,7 @@ try {
     const page = await browser.newPage({
       viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, reducedMotion: "reduce",
     });
-    await page.addInitScript((value) => localStorage.setItem("typeshi:theme", value), theme);
+    await page.addInitScript((value) => localStorage.setItem("tock:theme", value), theme);
     await page.goto(base);
     const editor = page.getByRole("region", { name: "Program views" });
     const hash = editor.locator("[data-tree-id]");

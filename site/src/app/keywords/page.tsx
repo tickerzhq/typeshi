@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/meta";
 export const metadata = pageMeta({
   "path": "/keywords",
   "title": "keywords",
-  "description": "Every typeshi keyword, and the Rust or Anchor it becomes. Plus how the compiler works."
+  "description": "Every tock keyword, and the Rust or Anchor it becomes. Plus how the compiler works."
 });
 
 export default function Page() {

@@ -1,7 +1,7 @@
 [package]
 name = "paper_rules"
 version = "0.1.0"
-description = "Written in typeshi. The Tickerz paper record's decision rules. Simulated only: no orders, no money."
+description = "Written in tock. The Tickerz paper record's decision rules. Simulated only: no orders, no money."
 edition.workspace = true
 rust-version.workspace = true
 publish = false

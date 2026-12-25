@@ -4,13 +4,13 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { initSync, lean_replay } from "../src/wasm/typeshi_wasm.js";
+import { initSync, lean_replay } from "../src/wasm/tock_wasm.js";
 import { train, encode, decode, TRAIN } from "../src/lib/signals.ts";
 import { learnTranslation, selectMessages, shuffledTraining } from "../src/lib/translate.ts";
 import { signalProof } from "../src/lib/signal-proof.ts";
 import { octoberProof } from "./recount-proof.mjs";
 
-const wasm = readFileSync(new URL("../public/typeshi.wasm", import.meta.url));
+const wasm = readFileSync(new URL("../public/tock.wasm", import.meta.url));
 const source = readFileSync(new URL("../fixtures/lean/perm.shi", import.meta.url), "utf8");
 const csv = readFileSync(new URL("../fixtures/lean/perm.csv", import.meta.url), "utf8");
 initSync({ module: wasm });
@@ -24,9 +24,9 @@ assert.deepEqual(result.readings, [
   { period: "2026-12-07", value: "23" },
 ]);
 
-const lean = process.env.TYPESHI_LEAN;
-assert(lean, "TYPESHI_LEAN must point to the pinned Lean executable");
-const dir = mkdtempSync(join(tmpdir(), "typeshi-lean-sample-"));
+const lean = process.env.TOCK_LEAN;
+assert(lean, "TOCK_LEAN must point to the pinned Lean executable");
+const dir = mkdtempSync(join(tmpdir(), "tock-lean-sample-"));
 try {
   const proof = join(dir, "Replay.lean");
   writeFileSync(proof, result.proof);

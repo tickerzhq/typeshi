@@ -1,7 +1,7 @@
 [package]
 name = "print_feed"
 version = "0.1.0"
-description = "Written in typeshi. lock in fn."
+description = "Written in tock. lock in fn."
 edition.workspace = true
 rust-version.workspace = true
 publish = false

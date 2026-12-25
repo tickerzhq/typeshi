@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import content from "../src/generated/content.json" with { type: "json" };
 
 const term = (page: Page) => page.getByRole("log", { name: "compiler output" });
-const source = (page: Page) => page.getByRole("textbox", { name: /typeshi source/ });
+const source = (page: Page) => page.getByRole("textbox", { name: /tock source/ });
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1000) < 860;
 
 async function showRust(page: Page) {
@@ -67,7 +67,7 @@ test("build escalates on repeat failures", async ({ page }) => {
   await page.getByLabel("example program").selectOption("rug");
   const build = page.getByRole("button", { name: /^build/ });
   await build.click();
-  await expect(term(page)).toContainText("$ typeshi build");
+  await expect(term(page)).toContainText("$ tock build");
   await expect(term(page)).toContainText("skill issue.");
   await build.click();
   await expect(term(page)).toContainText("have you tried turning your strategy off.");

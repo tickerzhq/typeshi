@@ -30,7 +30,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
       </nav>
       <div className="mt-10 flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-line pt-4 font-mono text-label tracking-wide text-ink-2">
         <span className="font-bold text-ink">
-          typeshi <span className="ml-2 font-normal text-ink-3">a language any AI can learn, change and teach to another AI.</span>
+          tock <span className="ml-2 font-normal text-ink-3">a language any AI can learn, change and teach to another AI.</span>
         </span>
         <span>MIT</span>
         <span>Not affiliated with TypeScript or Microsoft</span>

@@ -1,4 +1,4 @@
-// The TypeScript counter typeshi writes for $LAYOFFS, run on the Labor Department's own file, against the numbers
+// The TypeScript counter tock writes for $LAYOFFS, run on the Labor Department's own file, against the numbers
 // Tickerz published. `cargo test` runs the compiler's own counter on the same file (tests/rule.rs); this runs the
 // generated one, so the two are checked against the same record.
 //
@@ -11,7 +11,7 @@ import { BINDINGS_JSON, CODE_HASH, count, exact, RULE_HASH, RULE_JSON } from "..
 const root = new URL("../../", import.meta.url);
 const read = (p: string) => readFileSync(new URL(p, root), "utf8");
 
-// The rule the counter carries is the rule typeshi compiled, and its hash is the one tickerz.com serves.
+// The rule the counter carries is the rule tock compiled, and its hash is the one tickerz.com serves.
 assert.equal(createHash("sha256").update(RULE_JSON, "utf8").digest("hex"), RULE_HASH);
 assert.equal(RULE_JSON, read("rules/layoffs/rule.json").trimEnd());
 assert.equal(RULE_HASH, "366fbd018f1631f043a6a21e4145e4ec60296b35de6c89c6f43bbf34f429018f");

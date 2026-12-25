@@ -15,8 +15,8 @@ import LedgerFigure from "./LedgerFigure";
 import {question,line,projects,agents} from "./content/home";
 
 
-const ts="https://typeshi.tickerz.com";
-const repo="https://github.com/tickerzhq/typeshi/tree/main/labs";
+const ts="https://tock.tickerz.com";
+const repo="https://github.com/tickerzhq/tock/tree/main/labs";
 const format=(x:number)=>x.toLocaleString("en-US");
 const pct=(x:number,total=neural.totals.total)=>(x*100/total).toFixed(1)+"%";
 const claim=first.claim,live=first.result.live;
@@ -30,12 +30,12 @@ const data=[
     [pct(n.partners),"Original partners"],[pct(n.strangers),"Strangers"],[pct(n.random4),"Four random examples"],[pct(n.chosen4),"Four chosen examples"],[pct(n.random8),"Eight random examples"],[pct(n.latent16),"16 examples, wider signal"]]},
   {name:"Memory",link:"#research",action:"Change the groups",rows:[
     [format(memory.n),"Simulated worlds"],["120","Generations after contact"],[pct(m.direct,m.total),"No dictionary"],[pct(m.originalHits,m.total),"Old dictionary"],[pct(m.freshHits,m.total),"Fresh dictionary"]]},
-  {name:"typeshi",link:"#typeshi",action:"See the first mismatch",rows:[
+  {name:"tock",link:"#tock",action:"See the first mismatch",rows:[
     [String(rules.candidates.length),"Versions compiled"],[String(rules.candidates[2].weeks),"Weeks checked per version"],[String(rules.candidates.filter(c=>!c.differences).length),"Matched every week"],[format(audit.tests),"Input checks"],[format(audit.passed),"Checks passed"]]}
 ];
-const links=[["Research","Methods","/methods","Results","/#results","Source",repo],["Agents","Research index","/research.json","API","/openapi.json","Challenge","/api/challenge"],["Machine text","llms.txt","/llms.txt","Full text","/llms-full.txt","agents.txt","/agents.txt"],["Tickerz","Indexes","https://tickerz.com/x","Developers","https://tickerz.com/docs","typeshi",ts]];
+const links=[["Research","Methods","/methods","Results","/#results","Source",repo],["Agents","Research index","/research.json","API","/openapi.json","Challenge","/api/challenge"],["Machine text","llms.txt","/llms.txt","Full text","/llms-full.txt","agents.txt","/agents.txt"],["Tickerz","Indexes","https://tickerz.com/x","Developers","https://tickerz.com/docs","tock",ts]];
 const graph={"@context":"https://schema.org","@graph":[{"@type":"WebSite",name:"Tickerz Labs",url:lab+"/"},
-  ...[["transfer","Forecast transfer","Hold one portal out and test a rule learned from the others."],["neural","Can strangers learn each other’s signals?","Four chosen examples versus random examples across independently trained small networks."],["migration","Migration and meaning","Route success after exchanging members in 128 simulated worlds."],["memory","Updating a dictionary","Comparison of translation strategies 120 generations after contact."],["rules","Replaying the claims rule","Comparison of 23 typeshi counter variants against 18 published weeks."]].map(([id,name,description])=>({"@type":"Dataset",name,description,url:lab+"/"+id+".json",creator:{"@type":"Organization",name:"Tickerz",url:"https://tickerz.com"},distribution:{"@type":"DataDownload",encodingFormat:"application/json",contentUrl:lab+"/"+id+".json"}}))]};
+  ...[["transfer","Forecast transfer","Hold one portal out and test a rule learned from the others."],["neural","Can strangers learn each other’s signals?","Four chosen examples versus random examples across independently trained small networks."],["migration","Migration and meaning","Route success after exchanging members in 128 simulated worlds."],["memory","Updating a dictionary","Comparison of translation strategies 120 generations after contact."],["rules","Replaying the claims rule","Comparison of 23 tock counter variants against 18 published weeks."]].map(([id,name,description])=>({"@type":"Dataset",name,description,url:lab+"/"+id+".json",creator:{"@type":"Organization",name:"Tickerz",url:"https://tickerz.com"},distribution:{"@type":"DataDownload",encodingFormat:"application/json",contentUrl:lab+"/"+id+".json"}}))]};
 const nav="group relative flex h-14 shrink-0 items-center gap-1 whitespace-nowrap px-3 font-sans text-fs-button font-medium text-stone outline-none transition-colors hover:text-bone focus-visible:text-bone g8:h-16";
 export default function Home(){
   return <>
@@ -78,10 +78,10 @@ export default function Home(){
       </section>
       <Rounds/>
       <Study/>
-      <section id="typeshi" className="tk-sec tk-rule tk-rs">
+      <section id="tock" className="tk-sec tk-rule tk-rs">
         <div className="split"><div>
           <h2 className="tk-h2">Can we catch a bad rewrite before it ships?</h2>
-          <p className="copy">We tried {rules.candidates.length} versions of the typeshi rule that counts US unemployment claims. Only one matched Tickerz’s record for all {rules.candidates[2].weeks} weeks.</p>
+          <p className="copy">We tried {rules.candidates.length} versions of the tock rule that counts US unemployment claims. Only one matched Tickerz’s record for all {rules.candidates[2].weeks} weeks.</p>
           <a className="tk-sec-more" href="/rules.json">Compare the versions <Glyph name="next"/></a>
         </div><div>
           <h3 className="chart-label">Claims for the week ending August 1, 2026</h3>
@@ -97,7 +97,7 @@ export default function Home(){
         <div className="split"><div>
           <h2 className="tk-h2">Does a forecasting rule travel?</h2>
           <p className="copy">We left one data portal out at a time. The others decided whether forecasts should give more weight to the same day of the week. We tested their choice on later counts from the missing portal.</p>
-          <a className="tk-sec-more" href="/methods#transfer">How typeshi and Virgil check the result <Glyph name="next"/></a>
+          <a className="tk-sec-more" href="/methods#transfer">How tock and Virgil check the result <Glyph name="next"/></a>
           <a className="tk-sec-more" href="/virgil-replay.html">Replay forecasts and revisions <Glyph name="next"/></a>
           <a className="tk-sec-more" href="/inheritance">When is an old answer still right? <Glyph name="next"/></a>
         </div><div>

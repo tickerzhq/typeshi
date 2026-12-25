@@ -8,10 +8,10 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { discover } from "../src/lib/genesis.ts";
 import { synthesize } from "../src/lib/genesis-code.ts";
-import { initSync, transpile } from "../src/wasm/typeshi_wasm.js";
+import { initSync, transpile } from "../src/wasm/tock_wasm.js";
 
 const prefix = "typeshi-genesis-v1=";
-const root = join(homedir(), ".typeshi", "genesis");
+const root = join(homedir(), ".tock", "genesis");
 const founder = { law: 110, goal: 150, symbols: 2 };
 const byte = n => Number.isInteger(n) && n >= 0 && n <= 255;
 const valid = g => byte(g?.law) && byte(g?.goal) && [1, 2, 4, 8].includes(g.symbols);
@@ -56,10 +56,10 @@ function restore(path) {
 
 async function publicPulls() {
   try {
-    const url = "https://api.github.com/repos/tickerzhq/typeshi/pulls?state=open&per_page=30&sort=created&direction=desc";
+    const url = "https://api.github.com/repos/tickerzhq/tock/pulls?state=open&per_page=30&sort=created&direction=desc";
     const res = await fetch(url, {
       credentials: "omit", redirect: "error", signal: AbortSignal.timeout(10000),
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "typeshi-genesis" },
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "tock-genesis" },
     });
     const rows = res.ok ? await res.json() : null;
     return Array.isArray(rows) ? rows.slice(0, 30) : null;
@@ -73,7 +73,7 @@ function evaluate(proposal, rounds, culture) {
   const eras = discover(genome, seed, rounds, culture);
   const last = eras.at(-1);
   const { initial, final, unseen, silent, training, silentTraining, score } = last;
-  const url = "https://typeshi.tickerz.com/genesis?" + new URLSearchParams({ ...genome, seed });
+  const url = "https://tock.tickerz.com/genesis?" + new URLSearchParams({ ...genome, seed });
   return {
     trial: { ...proposal, marker: marker(proposal), rounds, startUrl: url, result: last.genome,
       initial, final, unseen, silent, training, silentTraining, score },
@@ -124,9 +124,9 @@ export function step(inbox, outbox, pulls = undefined) {
   const best = results.reduce((a, b) =>
     b.trial.training > b.trial.silentTraining && b.trial.score > a.trial.score ? b : a);
   const { source, proof, kind, bytes, baseline } = synthesize(best.era);
-  initSync({ module: readFileSync(new URL("../public/typeshi.wasm", import.meta.url)) });
+  initSync({ module: readFileSync(new URL("../public/tock.wasm", import.meta.url)) });
   const compiled = JSON.parse(transpile(source, false));
-  if (!compiled.ok) throw new Error("Generated program failed the typeshi compiler checks");
+  if (!compiled.ok) throw new Error("Generated program failed the tock compiler checks");
   // Only the built-in compiler reads generated code. Never run the outputs.
   publish(join(outbox, "latest.shi"), source);
   publish(join(outbox, "latest.lean"), proof);

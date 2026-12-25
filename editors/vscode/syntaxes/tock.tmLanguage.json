@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
-  "name": "typeshi",
-  "scopeName": "source.typeshi",
+  "name": "tock",
+  "scopeName": "source.tock",
   "fileTypes": [
     "shi"
   ],
@@ -44,45 +44,45 @@
     "comments": {
       "patterns": [
         {
-          "name": "comment.line.documentation.typeshi",
+          "name": "comment.line.documentation.tock",
           "match": "//[/!].*$"
         },
         {
-          "name": "comment.line.double-slash.typeshi",
+          "name": "comment.line.double-slash.tock",
           "match": "//.*$"
         },
         {
-          "name": "comment.block.typeshi",
+          "name": "comment.block.tock",
           "begin": "/\\*",
           "end": "\\*/"
         }
       ]
     },
     "attributes": {
-      "name": "meta.attribute.typeshi",
+      "name": "meta.attribute.tock",
       "begin": "#!?\\[",
       "end": "\\]",
       "beginCaptures": {
         "0": {
-          "name": "punctuation.definition.attribute.typeshi"
+          "name": "punctuation.definition.attribute.tock"
         }
       },
       "endCaptures": {
         "0": {
-          "name": "punctuation.definition.attribute.typeshi"
+          "name": "punctuation.definition.attribute.tock"
         }
       },
       "patterns": [
         {
-          "name": "keyword.other.attribute.typeshi",
+          "name": "keyword.other.attribute.tock",
           "match": "\\b(on_god|tokenmaxx|vc_backed|printer_go_brrr|iou|mints|owed|immutable)\\b"
         },
         {
-          "name": "keyword.other.constraint.typeshi",
+          "name": "keyword.other.constraint.tock",
           "match": "\\b(rent_free|golden_parachute|graduate|public)\\b"
         },
         {
-          "name": "variable.language.typeshi",
+          "name": "variable.language.tock",
           "match": "\\b(ser|exit_liquidity|cabal|anon|kol)\\b"
         },
         {
@@ -92,7 +92,7 @@
           "include": "#numbers"
         },
         {
-          "name": "entity.other.attribute-name.typeshi",
+          "name": "entity.other.attribute-name.tock",
           "match": "[A-Za-z_][A-Za-z0-9_]*"
         }
       ]
@@ -100,17 +100,17 @@
     "strings": {
       "patterns": [
         {
-          "name": "string.quoted.double.raw.typeshi",
+          "name": "string.quoted.double.raw.tock",
           "begin": "b?r(#*)\"",
           "end": "\"\\1"
         },
         {
-          "name": "string.quoted.double.typeshi",
+          "name": "string.quoted.double.tock",
           "begin": "b?\"",
           "end": "\"",
           "patterns": [
             {
-              "name": "constant.character.escape.typeshi",
+              "name": "constant.character.escape.tock",
               "match": "\\\\(?:[nrt0\\\\'\\\"]|x[0-9A-Fa-f]{2}|u\\{[0-9A-Fa-f_]{1,6}\\}|\\n)"
             }
           ]
@@ -118,36 +118,36 @@
       ]
     },
     "chars": {
-      "name": "string.quoted.single.char.typeshi",
+      "name": "string.quoted.single.char.tock",
       "match": "b?'(?:[^'\\\\]|\\\\(?:[nrt0\\\\'\\\"]|x[0-9A-Fa-f]{2}|u\\{[0-9A-Fa-f_]{1,6}\\}))'"
     },
     "lifetimes": {
       "match": "(')([A-Za-z_][A-Za-z0-9_]*)(?!')",
       "captures": {
         "1": {
-          "name": "punctuation.definition.lifetime.typeshi"
+          "name": "punctuation.definition.lifetime.tock"
         },
         "2": {
-          "name": "storage.modifier.lifetime.typeshi"
+          "name": "storage.modifier.lifetime.tock"
         }
       }
     },
     "macros": {
       "patterns": [
         {
-          "name": "invalid.illegal.banned-move.typeshi",
+          "name": "invalid.illegal.banned-move.tock",
           "match": "\\b(deploy_on_friday|insider_trading|exit_scam|honeypot|dev_sold|ponzi|rug)!"
         },
         {
-          "name": "support.function.macro.confession.typeshi",
+          "name": "support.function.macro.confession.tock",
           "match": "\\b(sell_the_bottom|trust_the_dev|buy_the_top|vc_unlock|kol_promo|airdrop|bullish|audit)!"
         },
         {
-          "name": "support.function.macro.typeshi",
+          "name": "support.function.macro.tock",
           "match": "\\b(transfer_lamports|not_before|declare_id|not_after|lamports|transfer|require|forbid|mint|burn|fail|get|set|add|log|per_my_last_email|probably_nothing|hostile_takeover|printer_go_brrr|funds_are_safu|mark_to_market|freeze_revoked|bonding_curve|this_is_fine|were_so_back|trust_me_bro|number_go_up|mint_revoked|its_so_over|margin_call|touch_grass|liquidated|aura_farm|looksmaxx|full_send|lp_burned|send_it|bundled|layoffs|seethe|ascend|fired|rekt|hodl|fren|bags|wen|bps|mew|gm)!"
         },
         {
-          "name": "entity.name.function.macro.typeshi",
+          "name": "entity.name.function.macro.tock",
           "match": "\\b[A-Za-z_][A-Za-z0-9_]*!"
         }
       ]
@@ -158,10 +158,10 @@
           "match": "\\b(stealth_launch|program)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
-              "name": "keyword.declaration.program.typeshi"
+              "name": "keyword.declaration.program.tock"
             },
             "2": {
-              "name": "entity.name.namespace.typeshi"
+              "name": "entity.name.namespace.tock"
             }
           }
         },
@@ -169,10 +169,10 @@
           "match": "\\b(no_cap|rule)\\s+([A-Za-z_][A-Za-z0-9_.]*)",
           "captures": {
             "1": {
-              "name": "keyword.declaration.rule.typeshi"
+              "name": "keyword.declaration.rule.tock"
             },
             "2": {
-              "name": "entity.name.namespace.typeshi"
+              "name": "entity.name.namespace.tock"
             }
           }
         },
@@ -180,19 +180,19 @@
           "match": "\\b(count)\\s+(rows)\\b(?:\\s+(where)\\b)?(?:[^;]*?\\s(over)\\s+[0-9][0-9_]*\\s+(days?|weeks?|months?)\\b)?",
           "captures": {
             "1": {
-              "name": "keyword.control.rule.typeshi"
+              "name": "keyword.control.rule.tock"
             },
             "2": {
-              "name": "keyword.control.rule.typeshi"
+              "name": "keyword.control.rule.tock"
             },
             "3": {
-              "name": "keyword.control.rule.typeshi"
+              "name": "keyword.control.rule.tock"
             },
             "4": {
-              "name": "keyword.control.rule.typeshi"
+              "name": "keyword.control.rule.tock"
             },
             "5": {
-              "name": "constant.language.rule.typeshi"
+              "name": "constant.language.rule.tock"
             }
           }
         },
@@ -200,7 +200,7 @@
           "match": "\\b(row_limit)(?=\\s+[0-9][0-9_]*\\s*;)",
           "captures": {
             "1": {
-              "name": "keyword.control.rule.typeshi"
+              "name": "keyword.control.rule.tock"
             }
           }
         },
@@ -208,13 +208,13 @@
           "match": "\\b(vintage)\\s+(?:(first_published|latest)(?=\\s*;)|(as_of)(?=\\s+\"))",
           "captures": {
             "1": {
-              "name": "keyword.control.rule.typeshi"
+              "name": "keyword.control.rule.tock"
             },
             "2": {
-              "name": "constant.language.rule.typeshi"
+              "name": "constant.language.rule.tock"
             },
             "3": {
-              "name": "constant.language.rule.typeshi"
+              "name": "constant.language.rule.tock"
             }
           }
         },
@@ -222,10 +222,10 @@
           "match": "\\b(pocket_money|allowance)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
-              "name": "keyword.declaration.allowance.typeshi"
+              "name": "keyword.declaration.allowance.tock"
             },
             "2": {
-              "name": "entity.name.namespace.typeshi"
+              "name": "entity.name.namespace.tock"
             }
           }
         },
@@ -233,10 +233,10 @@
           "match": "\\b(frame|term_sheet|cap_table|alpha_leak|accounts|account|event)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
-              "name": "keyword.declaration.struct.typeshi"
+              "name": "keyword.declaration.struct.tock"
             },
             "2": {
-              "name": "entity.name.type.typeshi"
+              "name": "entity.name.type.tock"
             }
           }
         },
@@ -244,10 +244,10 @@
           "match": "\\b(type_shi|deadass|ticker|unit|price)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
-              "name": "keyword.declaration.typeshi"
+              "name": "keyword.declaration.tock"
             },
             "2": {
-              "name": "entity.name.type.typeshi"
+              "name": "entity.name.type.tock"
             }
           }
         },
@@ -255,13 +255,13 @@
           "match": "\\b(lock_in|ape|few_understand|instruction|entry|internal)\\s+(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
-              "name": "storage.modifier.typeshi"
+              "name": "storage.modifier.tock"
             },
             "2": {
-              "name": "keyword.other.fn.typeshi"
+              "name": "keyword.other.fn.tock"
             },
             "3": {
-              "name": "entity.name.function.typeshi"
+              "name": "entity.name.function.tock"
             }
           }
         },
@@ -269,10 +269,10 @@
           "match": "\\b(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
-              "name": "keyword.other.fn.typeshi"
+              "name": "keyword.other.fn.tock"
             },
             "2": {
-              "name": "entity.name.function.typeshi"
+              "name": "entity.name.function.tock"
             }
           }
         },
@@ -280,15 +280,15 @@
           "match": "\\b(struct|enum|trait|type|mod|union)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
-              "name": "keyword.declaration.typeshi"
+              "name": "keyword.declaration.tock"
             },
             "2": {
-              "name": "entity.name.type.typeshi"
+              "name": "entity.name.type.tock"
             }
           }
         },
         {
-          "name": "keyword.declaration.typeshi",
+          "name": "keyword.declaration.tock",
           "match": "\\b(cope|errors)\\b(?=\\s*\\{)"
         }
       ]
@@ -296,39 +296,39 @@
     "keywords": {
       "patterns": [
         {
-          "name": "keyword.control.typeshi",
+          "name": "keyword.control.tock",
           "match": "\\b(bull|bear|if|else|match|for|while|loop|return|break|continue|in|await)\\b"
         },
         {
-          "name": "keyword.operator.word.typeshi",
+          "name": "keyword.operator.word.tock",
           "match": "\\b(mogs|as)\\b"
         },
         {
-          "name": "keyword.other.typeshi",
+          "name": "keyword.other.tock",
           "match": "\\bcuz\\b"
         },
         {
-          "name": "constant.language.boolean.typeshi",
+          "name": "constant.language.boolean.tock",
           "match": "\\b(diamond_hands|paper_hands|true|false)\\b"
         },
         {
-          "name": "support.type.result.typeshi",
+          "name": "support.type.result.tock",
           "match": "\\b(W|ebitda|Bps)\\b"
         },
         {
-          "name": "support.function.typeshi",
+          "name": "support.function.tock",
           "match": "\\b(L|wen_moon)(?=\\s*\\()"
         },
         {
-          "name": "variable.language.typeshi",
+          "name": "variable.language.tock",
           "match": "\\b(ctx|ser|exit_liquidity|cabal|anon|kol|self|Self|super|crate)\\b"
         },
         {
-          "name": "storage.modifier.typeshi",
+          "name": "storage.modifier.tock",
           "match": "\\b(pub|mut|const|static|unsafe|async|move|ref|dyn|extern|impl|where|let|use)\\b"
         },
         {
-          "name": "keyword.operator.typeshi",
+          "name": "keyword.operator.tock",
           "match": "=>|->|::|[-+*/%^!&|<>=]=?|&&|\\|\\|"
         }
       ]
@@ -336,24 +336,24 @@
     "numbers": {
       "patterns": [
         {
-          "name": "constant.numeric.hex.typeshi",
+          "name": "constant.numeric.hex.tock",
           "match": "\\b0x[0-9A-Fa-f_]+(?:[iu](?:8|16|32|64|128|size))?\\b"
         },
         {
-          "name": "constant.numeric.typeshi",
+          "name": "constant.numeric.tock",
           "match": "\\b\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?(?:[iu](?:8|16|32|64|128|size)|f32|f64)?\\b"
         }
       ]
     },
     "types": {
-      "name": "entity.name.type.typeshi",
+      "name": "entity.name.type.tock",
       "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
     },
     "functions": {
       "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
       "captures": {
         "1": {
-          "name": "entity.name.function.call.typeshi"
+          "name": "entity.name.function.call.tock"
         }
       }
     }

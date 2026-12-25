@@ -1,6 +1,6 @@
 //! Two dialects, one compiler.
 //!
-//! The slang is typeshi's voice. The plain dialect is the same language with plain English
+//! The slang is tock's voice. The plain dialect is the same language with plain English
 //! keywords and plain Rust where Rust already has a word: `program`, `account`,
 //! `instruction fn`, `transfer!`, `require!`, `if`, `>`, `Ok(())`. Both compile to the same
 //! Anchor Rust and are refused with the same checks, because the compiler reads the plain words

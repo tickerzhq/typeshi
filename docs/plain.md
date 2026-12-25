@@ -1,6 +1,6 @@
 # The plain dialect
 
-typeshi has two spellings. The slang (`stealth_launch`, `lock_in fn`, `send_it!`) is its voice.
+tock has two spellings. The slang (`stealth_launch`, `lock_in fn`, `send_it!`) is its voice.
 The plain dialect is the same language in plain English and plain Rust (`program`,
 `instruction fn`, `transfer!`). The compiler reads the plain words as their slang names
 before it does anything else, so a program in either dialect, or in a mix of both in one file,
@@ -8,7 +8,7 @@ compiles to the same Anchor 1.2 Rust and is refused by the same checks, with the
 the same lines.
 
 Use whichever your reviewers read faster. Nothing else changes: the checks, the generated Rust,
-`typeshi rule` and `typeshi allowance` all read both.
+`tock rule` and `tock allowance` all read both.
 
 ```rust
 declare_id!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
@@ -38,7 +38,7 @@ and its fix in both dialects, and `cargo test` compiles both.
 ## The words
 
 Each plain word, its slang name, and the position in which it is a keyword. The table is
-`typeshi::dialect::WORDS`; `cargo test` fails if the two disagree.
+`tock::dialect::WORDS`; `cargo test` fails if the two disagree.
 
 | plain | slang | what it is |
 |---|---|---|
@@ -46,8 +46,8 @@ Each plain word, its slang name, and the position in which it is a keyword. The 
 | `account Name { }` | `frame Name { }` | account data, `#[account] #[derive(InitSpace)] pub struct`. `term_sheet` is a second slang name for it |
 | `accounts Name { }` | `cap_table Name { }` | an instruction's accounts, `#[derive(Accounts)]`, lifetimes added for you |
 | `event Name { }` | `alpha_leak Name { }` | an event, `#[event]` |
-| `rule Name { }` | `no_cap Name { }` | a counting rule, compiled by `typeshi rule` ([rules.md](rules.md)). Words that disagree with the code fail with SHI009 |
-| `allowance Name { }` | `pocket_money Name { }` | an AI agent's allowance, compiled by `typeshi allowance` to wallet policies. A blank check fails with SHI008 |
+| `rule Name { }` | `no_cap Name { }` | a counting rule, compiled by `tock rule` ([rules.md](rules.md)). Words that disagree with the code fail with SHI009 |
+| `allowance Name { }` | `pocket_money Name { }` | an AI agent's allowance, compiled by `tock allowance` to wallet policies. A blank check fails with SHI008 |
 | `errors { }` | `cope { }` | your own error codes, in `enum Cope` |
 | `unit Name = ...;` | `ticker Name = ...;` | a money unit, `unit USDC = 6;`: `pub type USDC = u64;` and `USDC_DECIMALS`. Mixing two units fails with SHI002 |
 | `price Name = ...;` | `ticker Name = ...;` | a price, `price SOL_USDC = 8 USDC / SOL;`: a `u64`. A conversion in the wrong unit or decimals fails with SHI007 |
@@ -124,21 +124,21 @@ program names {
 ```
 
 The converse matters for review. In a keyword position the word belongs to the language: a
-call to `transfer!`, `mint!`, `require!`, `log!` or any other macro in the table is typeshi's
+call to `transfer!`, `mint!`, `require!`, `log!` or any other macro in the table is tock's
 macro, not one of your own with the same name. And `unit` and `price` are one word to the
 compiler (`ticker`). A price is a price because it is written `BASE / QUOTE`, not because of
 the word in front of it.
 
 ## Migrating
 
-`typeshi plain <file>` prints the file in the plain dialect. It changes only the words the
+`tock plain <file>` prints the file in the plain dialect. It changes only the words the
 language owns; names, comments, blank lines and layout stay as they are, and
 `// not financial advice` becomes `// moves money`.
 
 ```
-typeshi plain programs/vault/src/lib.shi > lib.plain.shi
+tock plain programs/vault/src/lib.shi > lib.plain.shi
 mv lib.plain.shi programs/vault/src/lib.shi
-typeshi build --emit-only
+tock build --emit-only
 git diff programs/vault/src/lib.rs
 ```
 
@@ -147,20 +147,20 @@ The last command should print nothing: the Rust is byte-identical. Run on this r
 
 There is no rewrite back to the slang, and none is needed: the compiler reads both, so a file
 can move one item at a time. Compiler messages and the prose of the check pages (and so
-`typeshi explain`) still use the slang names.
+`tock explain`) still use the slang names.
 
 ## The proof
 
 - [`tests/dialect.rs`](../tests/dialect.rs) rewrites every program the repository ships as a
   `.shi` file (the examples, the [exploit benchmark](exploits) with its fixed versions and
-  known gaps, the test fixtures) with `typeshi plain`, and requires byte-identical Rust, or the
+  known gaps, the test fixtures) with `tock plain`, and requires byte-identical Rust, or the
   same refusals with the same codes on the same lines. It also checks that plain words used as names stay names, and that
   every word in `WORDS` reaches a word the compiler knows.
 - [`tests/checks.rs`](../tests/checks.rs) holds each check page to its examples in both
   dialects: the plain refused example must raise the page's code, the plain fix must compile
-  without it, both must be exactly what `typeshi plain` writes, and every example on every page
+  without it, both must be exactly what `tock plain` writes, and every example on every page
   must get the same verdict in both dialects.
-- The word table above is tested against `typeshi::dialect::WORDS`.
+- The word table above is tested against `tock::dialect::WORDS`.
 
 The dialect changes spelling, not meaning. Each check's limits, in the "What it doesn't catch"
 section of its [page](checks), are the same in both.

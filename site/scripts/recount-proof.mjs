@@ -48,7 +48,7 @@ end ${name.toUpperCase()}
 }
 
 /**
- * The typeshi seal (src/seal.rs): six comment lines, then the replay. The sha256 covers every byte
+ * The tock seal (src/seal.rs): six comment lines, then the replay. The sha256 covers every byte
  * after them; tickerz.com adds the ML-DSA-65 signature over the same bytes, so the file here is unsigned.
  */
 export function seal(replay) {

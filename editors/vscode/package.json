@@ -1,7 +1,7 @@
 {
-  "name": "typeshi",
-  "displayName": "typeshi",
-  "description": "Syntax highlighting for typeshi (.shi) programs, counting rules and agent policies from Tickerz.",
+  "name": "tock",
+  "displayName": "tock",
+  "description": "Syntax highlighting for tock (.shi) programs, counting rules and agent policies from Tickerz.",
   "version": "0.1.0",
   "publisher": "tickerz",
   "license": "MIT",
@@ -10,10 +10,10 @@
     "color": "#090a0c",
     "theme": "dark"
   },
-  "homepage": "https://typeshi.tickerz.com",
+  "homepage": "https://tock.tickerz.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tickerzhq/typeshi",
+    "url": "https://github.com/tickerzhq/tock",
     "directory": "editors/vscode"
   },
   "engines": {
@@ -23,7 +23,7 @@
     "Programming Languages"
   ],
   "keywords": [
-    "typeshi",
+    "tock",
     "solana",
     "anchor",
     "rust"
@@ -31,9 +31,9 @@
   "contributes": {
     "languages": [
       {
-        "id": "typeshi",
+        "id": "tock",
         "aliases": [
-          "typeshi",
+          "tock",
           "shi"
         ],
         "extensions": [
@@ -44,16 +44,16 @@
     ],
     "grammars": [
       {
-        "language": "typeshi",
-        "scopeName": "source.typeshi",
-        "path": "./syntaxes/typeshi.tmLanguage.json"
+        "language": "tock",
+        "scopeName": "source.tock",
+        "path": "./syntaxes/tock.tmLanguage.json"
       }
     ],
     "problemMatchers": [
       {
-        "name": "typeshi",
-        "owner": "typeshi",
-        "source": "typeshi",
+        "name": "tock",
+        "owner": "tock",
+        "source": "tock",
         "fileLocation": [
           "relative",
           "${workspaceFolder}"

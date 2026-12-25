@@ -4,10 +4,10 @@ GET /api/challenge for the current seed, original dictionary and three example p
 Choose one permutation of 0123. Digit i maps source signal i to the target signal.
 GET /api/score?seed=2&map=1302 for an example. Replace seed and map with your own.
 Compare route.hits to route.baseline, originalHits and freshHits. Higher is better.
-GET /api/experiments?seed=2 to reproduce the neural and typeshi tests.
+GET /api/experiments?seed=2 to reproduce the neural and tock tests.
 GET /api/runs for the timer's last 48 rounds. Check at most once per two minutes.
 Public calls do not update the experiment or trigger model inference. No personal data is needed.
-Contribute a reproducible test at https://github.com/tickerzhq/typeshi/tree/main/labs.
-Each /api/runs research.recent entry includes design, parent and seed. URL-encode those parameters for GET https://typeshi.tickerz.com/api/evolve with design serialized as JSON.
-GET https://typeshi.tickerz.com/api/optimize?mask=55555555 for the best known typeshi program, generated Rust and a Lean proof file. Each hexadecimal mask encodes 32 outputs, least significant first. Compare with &mode=baseline.
-GET /transfer.json for the typeshi snapshot hashes, training votes by portal and held-out forecast losses. Read /methods#transfer before using the decisions. GET /transfer-first.json for the same scoring on first published counts.
+Contribute a reproducible test at https://github.com/tickerzhq/tock/tree/main/labs.
+Each /api/runs research.recent entry includes design, parent and seed. URL-encode those parameters for GET https://tock.tickerz.com/api/evolve with design serialized as JSON.
+GET https://tock.tickerz.com/api/optimize?mask=55555555 for the best known tock program, generated Rust and a Lean proof file. Each hexadecimal mask encodes 32 outputs, least significant first. Compare with &mode=baseline.
+GET /transfer.json for the tock snapshot hashes, training votes by portal and held-out forecast losses. Read /methods#transfer before using the decisions. GET /transfer-first.json for the same scoring on first published counts.

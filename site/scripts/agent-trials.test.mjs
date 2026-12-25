@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { initSync, transpile } from "../src/wasm/typeshi_wasm.js";
+import { initSync, transpile } from "../src/wasm/tock_wasm.js";
 import { signalSource } from "../src/lib/signal-proof.ts";
 import report from "../public/lab/agent-trials.json" with { type: "json" };
 import guide from "../public/lab/join.json" with { type: "json" };
@@ -18,7 +18,7 @@ test("replay the three independent codebooks and the receivers’ predictions", 
 });
 
 test("compile a channel exported by the lab, checking every table entry", () => {
-  initSync({ module: readFileSync(new URL("../public/typeshi.wasm", import.meta.url)) });
+  initSync({ module: readFileSync(new URL("../public/tock.wasm", import.meta.url)) });
   const inputs = Array.from({ length: 256 }, (_, i) => i);
   const tables = [inputs.map(i => i ^ 42), inputs.map(i => i ^ 71), inputs.map(i => i ^ 42 ^ 71)];
   const result = JSON.parse(transpile(signalSource(...tables), false));

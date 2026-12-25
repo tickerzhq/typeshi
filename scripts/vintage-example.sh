@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 cargo build --quiet --locked
-bin="${CARGO_TARGET_DIR:-target}/debug/typeshi"
+bin="${CARGO_TARGET_DIR:-target}/debug/tock"
 for rule in examples/vintage/*.shi; do
   dir="${rule%.shi}"
   mkdir -p "$dir"

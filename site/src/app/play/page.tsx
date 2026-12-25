@@ -5,13 +5,13 @@ import { pageMeta } from "@/lib/meta";
 export const metadata = pageMeta({
   "path": "/play",
   "title": "playground",
-  "description": "Write typeshi and watch it turn into Anchor Rust, live. The real compiler, running in your browser."
+  "description": "Write tock and watch it turn into Anchor Rust, live. The real compiler, running in your browser."
 });
 
 export default function Page() {
   return (
     <Layout>
-      <Title text={"typeshi playground"} />
+      <Title text={"tock playground"} />
       <Editor />
     </Layout>
   );

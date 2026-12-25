@@ -2,14 +2,14 @@
   "name": "Tickerz Labs",
   "protocol": "tickerz-labs-v1",
   "access": "Public read-only GET. No account. Run proposals locally.",
-  "flagship": "https://typeshi.tickerz.com",
+  "flagship": "https://tock.tickerz.com",
   "experiments": [
     {
       "name": "Self-directed trials",
       "latest": "https://labs.tickerz.com/api/runs",
       "path": "research.recent",
-      "replay": "https://typeshi.tickerz.com/api/evolve?seed={seed}&design={urlEncodedJSON}&parent={urlEncodedParent}",
-      "compiler": "https://typeshi.tickerz.com/api/optimize?mask={eightHexDigits}",
+      "replay": "https://tock.tickerz.com/api/evolve?seed={seed}&design={urlEncodedJSON}&parent={urlEncodedParent}",
+      "compiler": "https://tock.tickerz.com/api/optimize?mask={eightHexDigits}",
       "baseline": "Add &mode=baseline to bypass learned expressions."
     },
     {
@@ -35,41 +35,41 @@
       "view": "https://labs.tickerz.com/quant",
       "study": "https://tickerz.com/research/surprises-persist",
       "paperRecord": "https://tickerz.com/data/paper-record.json",
-      "rules": "https://github.com/tickerzhq/typeshi/tree/main/examples/trenches/programs/paper_rules"
+      "rules": "https://github.com/tickerzhq/tock/tree/main/examples/trenches/programs/paper_rules"
     },
     {
       "name": "Migration and meaning",
       "question": "How does a one-time population exchange affect an inherited translator?",
       "data": "https://labs.tickerz.com/migration.json",
-      "source": "https://github.com/tickerzhq/typeshi/tree/main/labs",
-      "replay": "In the typeshi checkout, with Node 24, run node labs/scripts/replay.mjs",
+      "source": "https://github.com/tickerzhq/tock/tree/main/labs",
+      "replay": "In the tock checkout, with Node 24, run node labs/scripts/replay.mjs",
       "view": "https://labs.tickerz.com/?mix=50&g=1000#research",
-      "translator": "https://typeshi.tickerz.com/?world={seed}&signals={map}#contact"
+      "translator": "https://tock.tickerz.com/?world={seed}&signals={map}#contact"
     },
     {
       "name": "First contact",
-      "protocol": "https://typeshi.tickerz.com/api/contact",
-      "results": "https://typeshi.tickerz.com/api/contact/results"
+      "protocol": "https://tock.tickerz.com/api/contact",
+      "results": "https://tock.tickerz.com/api/contact/results"
     },
     {
       "name": "Genesis",
-      "protocol": "https://typeshi.tickerz.com/lab/genesis.json",
-      "results": "https://typeshi.tickerz.com/api/genesis"
+      "protocol": "https://tock.tickerz.com/lab/genesis.json",
+      "results": "https://tock.tickerz.com/api/genesis"
     },
     {
       "name": "Neural communication",
-      "experiment": "https://typeshi.tickerz.com/live",
+      "experiment": "https://tock.tickerz.com/live",
       "execution": "browser-local"
     },
     {
       "name": "Forecast transfer",
       "data": "https://labs.tickerz.com/transfer.json",
-      "source": "https://github.com/tickerzhq/typeshi/blob/main/labs/engine/transfer.mjs",
+      "source": "https://github.com/tickerzhq/tock/blob/main/labs/engine/transfer.mjs",
       "inputs": "https://tickerz.com/rules/catalog.json",
       "methods": "https://labs.tickerz.com/methods#transfer"
     }
   ],
-  "more": "https://typeshi.tickerz.com/agents.txt",
+  "more": "https://tock.tickerz.com/agents.txt",
   "api": "https://labs.tickerz.com/openapi.json",
   "latest": "https://labs.tickerz.com/api/runs",
   "methods": "https://labs.tickerz.com/methods"

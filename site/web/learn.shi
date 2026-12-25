@@ -1,12 +1,12 @@
 deadass PLAY: Page = Page::new(
     "/play", 80, "playground",
-    "Write typeshi and watch it turn into Anchor Rust, live. The real compiler, running in your browser.",
-    &[Block::Title("typeshi playground"), Block::Editor],
+    "Write tock and watch it turn into Anchor Rust, live. The real compiler, running in your browser.",
+    &[Block::Title("tock playground"), Block::Editor],
 );
 
 deadass LEAN: Page = Page::new(
     "/play/lean", 80, "Lean replay",
-    "Pick a date column in your CSV. Generate a typeshi rule, daily totals, a receipt and a proof you can check in Lean. Your data stays in your browser.",
+    "Pick a date column in your CSV. Generate a tock rule, daily totals, a receipt and a proof you can check in Lean. Your data stays in your browser.",
     &[
         Block::Heading("Lean replay", "Count rows by day in your browser. Download a receipt and a proof you can check independently with Lean.", "Back to the playground", "/play"),
         Block::Proof,
@@ -15,9 +15,9 @@ deadass LEAN: Page = Page::new(
 
 deadass TOUR: Page = Page::new(
     "/tour", 90, "tour",
-    "Learn typeshi in {lessonCount} short lessons, each checked by the real compiler in your browser.",
+    "Learn tock in {lessonCount} short lessons, each checked by the real compiler in your browser.",
     &[
-        Block::Heading("learn typeshi by breaking it.", "{lessonCount} lessons, about half an hour. The compiler checks each one as you type."),
+        Block::Heading("learn tock by breaking it.", "{lessonCount} lessons, about half an hour. The compiler checks each one as you type."),
         Block::Lessons,
     ],
 );
@@ -34,7 +34,7 @@ deadass LAB: Page = Page::new(
             "Eight lights. No dictionary.",
             "Two networks, eight bits, no dictionary. They invent the meaning.",
             "Swap partners. Can four examples bridge them?",
-            Link::new("https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/signals.ts", "Training code"),
+            Link::new("https://github.com/tickerzhq/tock/blob/main/site/src/lib/signals.ts", "Training code"),
             Link::new("/scoreboard#signals", "Compare 380 pairings"),
         ),
         Block::Agents(
@@ -52,7 +52,7 @@ deadass LIVE: Page = Page::new(
         Block::Learning(
             "Watch two AIs communicate.",
             "One sees the lights. One gets the signal. A model learns what to ask.",
-            Link::new("https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/question-model.ts", "Model source"),
+            Link::new("https://github.com/tickerzhq/tock/blob/main/site/src/lib/question-model.ts", "Model source"),
         ),
     ],
 );
@@ -64,12 +64,12 @@ deadass WORLD: Page = Page::new(
         Block::World(
             "First contact",
             "Two populations evolve in isolation. Each invents a code for finding food. Can they understand each other?",
-            Link::new("https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/ecology.ts", "Evolution code"),
+            Link::new("https://github.com/tickerzhq/tock/blob/main/site/src/lib/ecology.ts", "Evolution code"),
         ),
         Block::Evidence(
             "Does contact help?",
             "We ran each world twice. In one version the populations stayed apart. In the other, half changed sides after 120 generations.",
-            Link::new("https://github.com/tickerzhq/typeshi/actions/workflows/signal-replay.yml", "Scheduled runs"),
+            Link::new("https://github.com/tickerzhq/tock/actions/workflows/signal-replay.yml", "Scheduled runs"),
         ),
     ],
 );

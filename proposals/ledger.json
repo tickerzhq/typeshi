@@ -1,6 +1,6 @@
 {
   "ledger": "typeshi-evolve/1",
-  "note": "Written by `typeshi evolve proposals --write`. A proposal is added only when every gate passes; a rejected one stays here with its reason. `too-slow` is a rejection on time alone, the one verdict that can differ by machine.",
+  "note": "Written by `tock evolve proposals --write`. A proposal is added only when every gate passes; a rejected one stays here with its reason. `too-slow` is a rejection on time alone, the one verdict that can differ by machine.",
   "verdicts": [
     "0001 accepted 481f3835adb3df8e56b039d71cf97ff321da25d66effb90414986085552ceba3",
     "0002 rejected b5a941109e5dd33f88480aa855ed4133bbe59222def5ced14b43515553acf46c"
@@ -16,8 +16,8 @@
       "reason": "passed proof, differential, benchmark",
       "gates": [
         {"gate": "proof", "passed": true, "detail": "Lean checks lean/WindowCount.lean with 10 theorems on the standard axioms"},
-        {"gate": "differential", "passed": true, "detail": "typeshi and proposals/0001-where-window/baseline.rs print the same 24 days on tests/fixtures/rules/asset-btc-2026-12-24.json"},
-        {"gate": "benchmark", "passed": true, "detail": "1000000 generated rows: typeshi 355 ms, baseline 174 ms (2.05x, allowed 3.00x), same output"}
+        {"gate": "differential", "passed": true, "detail": "tock and proposals/0001-where-window/baseline.rs print the same 24 days on tests/fixtures/rules/asset-btc-2026-12-24.json"},
+        {"gate": "benchmark", "passed": true, "detail": "1000000 generated rows: tock 355 ms, baseline 174 ms (2.04x, allowed 3.00x), same output"}
       ]
     },
     {

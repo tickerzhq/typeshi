@@ -161,7 +161,7 @@ export default function QuestionLab() {
         <button type="button" className={controls} onClick={() => {setPaused(true); setInspect(null); setRows([]); setFailed(false);}}>
           <Glyph name="reset" /> Reset
         </button>
-        {last && <a className={controls} download={`typeshi-model-${last.generation}.json`}
+        {last && <a className={controls} download={`tock-model-${last.generation}.json`}
           href={`data:application/json;charset=utf-8,${encodeURIComponent(exportData)}`}>
           Save weights
         </a>}

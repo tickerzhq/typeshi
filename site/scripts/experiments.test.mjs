@@ -14,7 +14,7 @@ for (const script of ["syntax/experiment", "syntax/feedback", "repair/experiment
   });
 }
 
-// The gate: a grammar ships only if the compiler agrees with it. A keyword typeshi does not know is
+// The gate: a grammar ships only if the compiler agrees with it. A keyword tock does not know is
 // refused, and the frozen pilot grammar still passes against today's compiler.
 test("the syntax pilot's gate refuses a grammar the compiler rejects", async () => {
   const assert = (await import("node:assert/strict")).default;
@@ -48,5 +48,5 @@ test("the pilot's copy matches its record", async () => {
   for (const v of [A, B, C]) assert.equal(v.correct, v.total);
   assert.ok(line.includes(`same ${A.total} new programs`));
   assert.ok(line.includes(`${((1 - B.tokens / A.tokens) * 100).toFixed(1)}% fewer tokens`));
-  assert.ok(line.includes(`${((1 - C.tokens / A.tokens) * 100).toFixed(0)}% fewer than typeshi`));
+  assert.ok(line.includes(`${((1 - C.tokens / A.tokens) * 100).toFixed(0)}% fewer than tock`));
 });

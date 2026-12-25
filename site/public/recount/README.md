@@ -1,6 +1,6 @@
 # Recount October 2026 in New Orleans
 
-The homepage runs the [public typeshi counters](https://github.com/tickerzhq/tickerz-open/tree/main/oracle/src/data/typeshi/factory) on saved City of New Orleans records. It compares each daily count with the corresponding historical value from Tickerz. Both indexes are display only. The city can revise its records, and these readings cannot settle a market.
+The homepage runs the [public tock counters](https://github.com/tickerzhq/tickerz-open/tree/main/oracle/src/data/typeshi/factory) on saved City of New Orleans records. It compares each daily count with the corresponding historical value from Tickerz. Both indexes are display only. The city can revise its records, and these readings cannot settle a market.
 
 | Index | City dataset and date field | Saved rows | Reported days | Tickerz API and its `as_of` timestamp (UTC) |
 | --- | --- | ---: | ---: | --- |
@@ -9,7 +9,7 @@ The homepage runs the [public typeshi counters](https://github.com/tickerzhq/tic
 
 The city publishes these records under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Each saved object contains only the original timestamp. Two rows with the same timestamp count twice.
 
-We reconstructed [perm.shi](perm.shi) and [strpa.shi](strpa.shi) from the canonical rule JSON and column bindings in the public counters, using the [PERM example](https://github.com/tickerzhq/typeshi/blob/main/site/fixtures/lean/perm.shi) and the [counting rule grammar](https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md). The offline test compiles both files with the browser compiler and checks the rule and code hashes against the counters. Matching hashes establish the same rule and counting inputs. The original source text may differ.
+We reconstructed [perm.shi](perm.shi) and [strpa.shi](strpa.shi) from the canonical rule JSON and column bindings in the public counters, using the [PERM example](https://github.com/tickerzhq/tock/blob/main/site/fixtures/lean/perm.shi) and the [counting rule grammar](https://github.com/tickerzhq/tock/blob/main/docs/rules.md). The offline test compiles both files with the browser compiler and checks the rule and code hashes against the counters. Matching hashes establish the same rule and counting inputs. The original source text may differ.
 
 ## Reproduce the comparison
 

@@ -122,7 +122,7 @@ test("navigation fits and the first exchange stays in place as the proof opens",
   const hero = page.locator("section[aria-labelledby=hero-h]");
   const button = page.getByRole("button", { name: "Translate signals" });
   const undo = page.getByRole("button", { name: "Undo translation" });
-  const mark = page.locator("header").getByText("typeshi", { exact: true });
+  const mark = page.locator("header").getByText("tock", { exact: true });
   const nav = page.getByRole("navigation", { name: "primary", includeHidden: true });
   const top = (selector: string) => page.locator(selector).evaluate(el => el.getBoundingClientRect().top + window.scrollY);
   await page.getByRole("button", { name: "Previous world" }).click();

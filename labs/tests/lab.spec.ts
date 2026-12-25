@@ -9,7 +9,7 @@ test("use the experiment at desktop and phone sizes",async({page})=>{
     await page.setViewportSize({width,height:860});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   }
-  for(const name of ["Memory","typeshi","Signals"]){
+  for(const name of ["Memory","tock","Signals"]){
     const tab=page.getByRole("tab",{name});
     await tab.click();await expect(tab).toHaveAttribute("aria-selected","true");
   }
@@ -77,7 +77,7 @@ test("Markdown twins by path and by Accept header",async({request})=>{
     expect(html.headers()["vary"]).toContain("Accept");
   }
   const llms=await (await request.get("/llms.txt")).text();
-  expect(llms).toContain("](https://typeshi.tickerz.com)");
+  expect(llms).toContain("](https://tock.tickerz.com)");
 });
 test("live rounds add up what the program inherited",async({page})=>{
   const round=(seed:number,learned:number,fresh:number,original:number)=>({at:"2026-12-15T00:00:00Z",seed,examples:[[0,1],[1,2],[2,3]],original:"0123",fresh:"0123",code:null,switched:false,conflicts:0,picked:"fresh",total:38400,hits:{original,fresh,direct:0,model:null,learned},neural:{chosen4:64,random4:8},rule:{passed:4}});

@@ -4,7 +4,7 @@ export function handoff(map: string) {
   if (!/^[0-3]{4}$/.test(map) || new Set(map).size !== 4) throw new RangeError("Expected a permutation");
   const forward = [...map].map(Number);
   const reverse = forward.map((_, i) => forward.indexOf(i));
-  const source = `// typeshi / Translate signals 0 through 3 in either direction.
+  const source = `// tock / Translate signals 0 through 3 in either direction.
 deadass FORWARD: [u8; 4] = [${forward.join(", ")}];
 deadass REVERSE: [u8; 4] = [${reverse.join(", ")}];
 
