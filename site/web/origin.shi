@@ -1,11 +1,11 @@
-// A language nobody gave them, on a wall of clay. Type into it, then read one an AI wrote (bench/wordless).
+// A language nobody gave them, on a wall of clay. Type into it, then read one an AI invented, its symbols swapped for random marks (bench/wordless).
 deadass ORIGIN: Page = Page::new(
     "/origin", 95, "Origin",
     "Type anything. Two AIs invent marks for it in your browser. One reads it back. A stranger hears nonsense.",
     &[
         Block::Say("Two AIs just invented this language. Type anything.", "Type anything", "Its partner hears", "A stranger hears", "Invent another language"),
         Block::Learn("Now read one yourself."),
-        Block::Taught("Other AIs learned it the way you just did.", "One AI wrote the marks. Four others saw only examples, then wrote 48 new programs. 46 worked. With the examples scrambled, none did. These are one AI’s twelve.", "Twelve programs one AI wrote. Eleven work.",
+        Block::Taught("Other AIs learned it the way you just did.", "Two AIs each invented a language. We swapped its symbols for random marks, so none could be guessed. Four other AIs saw only examples, then wrote 48 new programs. 46 worked. With the examples scrambled, none did. These are one AI’s twelve.", "Twelve programs one AI wrote. Eleven work.",
             Link::new("https://github.com/tickerzhq/tock/blob/main/bench/wordless/README.md", "Every answer, and the limits"), Link::new("https://labs.tickerz.com", "See a whole population talk")),
     ],
 );

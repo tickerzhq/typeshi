@@ -6,7 +6,7 @@ Every release of tock. The format follows [Keep a Changelog](https://keepachange
 
 ### Origin
 
-- [tock.tickerz.com/origin](https://tock.tickerz.com/origin): type anything, and two networks that invented a script when the page opened press it into clay. One reads it back, a stranger hears nonsense, and the visitor then reads two marks of a language an AI wrote (`bench/wordless`).
+- [tock.tickerz.com/origin](https://tock.tickerz.com/origin): type anything, and two networks that invented a script when the page opened press it into clay. One reads it back, a stranger hears nonsense, and the visitor then reads two marks of a language an AI invented, its symbols swapped for random marks (`bench/wordless`).
 - [labs.tickerz.com](https://labs.tickerz.com) opens on a population of agents with no shared language, talking to their neighbours in the visitor's browser. Touch the wall to teach them another.
 
 ### The name

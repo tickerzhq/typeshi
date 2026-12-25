@@ -17,7 +17,7 @@ test("the partner reads what a visitor types, a stranger does not, and a new lan
   await expect(page.locator("[data-hears=partner]")).toHaveText("good morning");
 });
 
-test("a visitor reads two marks an AI wrote", async ({ page }) => {
+test("a visitor reads two marks of a language an AI invented", async ({ page }) => {
   await page.goto("/origin?seed=3");
   await page.getByRole("button", { name: "1 3 4", exact: true }).click();
   await expect(page.getByText("only the first mark")).toBeVisible();

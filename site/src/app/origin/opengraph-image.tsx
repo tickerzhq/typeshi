@@ -12,7 +12,7 @@ export default function Image() {
       lines: [
         { text: "01    They invent the marks" },
         { text: "02    A stranger reads them" },
-        { text: "03    You read one an AI wrote", tone: "slang" },
+        { text: "03    You read one an AI invented", tone: "slang" },
       ],
     },
   });

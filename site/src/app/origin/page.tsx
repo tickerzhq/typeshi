@@ -13,7 +13,7 @@ export default function Page() {
     <Layout>
       <Say title={"Two AIs just invented this language. Type anything."} prompt={"Type anything"} partner={"Its partner hears"} stranger={"A stranger hears"} again={"Invent another language"} />
       <Learn title={"Now read one yourself."} />
-      <Taught title={"Other AIs learned it the way you just did."} description={"One AI wrote the marks. Four others saw only examples, then wrote 48 new programs. 46 worked. With the examples scrambled, none did. These are one AI’s twelve."} label={"Twelve programs one AI wrote. Eleven work."} source={{"href":"https://github.com/tickerzhq/tock/blob/main/bench/wordless/README.md","label":"Every answer, and the limits"}} next={{"href":"https://labs.tickerz.com","label":"See a whole population talk"}} />
+      <Taught title={"Other AIs learned it the way you just did."} description={"Two AIs each invented a language. We swapped its symbols for random marks, so none could be guessed. Four other AIs saw only examples, then wrote 48 new programs. 46 worked. With the examples scrambled, none did. These are one AI’s twelve."} label={"Twelve programs one AI wrote. Eleven work."} source={{"href":"https://github.com/tickerzhq/tock/blob/main/bench/wordless/README.md","label":"Every answer, and the limits"}} next={{"href":"https://labs.tickerz.com","label":"See a whole population talk"}} />
     </Layout>
   );
 }
