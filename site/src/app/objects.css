@@ -39,7 +39,7 @@
   .drawer { border-bottom: 1px solid var(--border-strong); }
   .drawer > summary { display: flex; align-items: center; gap: var(--space-s); min-height: 4.75rem; padding-block: var(--space-s); cursor: pointer; list-style: none; }
   .drawer > summary::-webkit-details-marker { display: none; }
-  .drawer > summary > :first-child { flex: 1; transition: translate var(--dur-state) var(--ease-out); }
+  .drawer > summary > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; transition: translate var(--dur-state) var(--ease-out); }
   .drawer > summary:hover > :first-child { translate: var(--space-2xs) 0; }
   .drawer-side { flex: none; font-size: var(--step-body); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
   .drawer-sign { position: relative; flex: none; width: 1.25rem; height: 1.25rem; }

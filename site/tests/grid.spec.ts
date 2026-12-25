@@ -92,6 +92,7 @@ for (const width of WIDTHS) {
 test("navigation fits and the first exchange stays in place as the proof opens", async ({ page }, info) => {
   test.setTimeout(60_000);
   test.skip(info.project.name !== "desktop", "sets its own viewport");
+  await page.emulateMedia({ reducedMotion: "reduce" }); // measured at rest
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const hero = page.locator("main");
