@@ -2,11 +2,11 @@
 // The languages agents already use, on the same fresh tasks (langs.json).
 //   node bench/loop/langs.mjs run <folder>     ask every learner, save the raw answers
 //   node bench/loop/langs.mjs grade <folder>   compile and run saved answers in the box, write results.json
-import { appendFileSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { availableParallelism } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { ROOT, SOLVE } from "../gpu/lib.mjs";
 import { read as fenced } from "../gpu/bedrock.mjs";
 import { FRESH, HERE, SETS, SYSTEM, asker, base, prompt, sha } from "./kit.mjs";
@@ -23,10 +23,13 @@ const rules = () => sha(JSON.stringify([G, SYSTEM, G.languages.map((l) => FRESH.
 export function runAll(jobs, side = Math.max(1, availableParallelism())) {
   const real = (p) => realpathSync(p), sh = (c, ...a) => execFileSync(c, a, { encoding: "utf8" }).trim(), ro = (a, b = a) => ["--ro-bind", a, b];
   const go = sh("go", "env", "GOROOT"), rust = sh("rustc", "--print", "sysroot"), py = sh("python3", "-c", "import sys;print(sys.base_prefix)"), rb = sh("ruby", "-e", "puts RbConfig::CONFIG['prefix']");
-  execFileSync("cargo", ["build", "--release", "-q", "--locked"], { cwd: join(HERE, "langs/rust"), stdio: "inherit" });
+  // Where cargo keeps what it builds differs by version, so it is asked, and the libraries are copied to one place.
+  const libs = join(HERE, "langs/rust/target/libs"), built = execFileSync("cargo", ["build", "--release", "--locked", "--message-format=json"], { cwd: join(HERE, "langs/rust"), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 26 });
+  rmSync(libs, { recursive: true, force: true }); mkdirSync(libs, { recursive: true });
+  for (const f of built.split("\n").filter(Boolean).flatMap((l) => JSON.parse(l).filenames ?? [])) if (/\.(rlib|rmeta)$/.test(f)) copyFileSync(f, join(libs, basename(f)));
   const c = spawn("bwrap", ["--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--setenv", "PATH", `${go}/bin:${rust}/bin:${py}/bin:${rb}/bin:/usr/bin:/bin`, "--setenv", "HOME", "/tmp", "--setenv", "GOCACHE", "/tmp/go", "--setenv", "GOFLAGS", "-mod=mod", "--setenv", "GO111MODULE", "off", "--setenv", "GOTOOLCHAIN", "local", "--setenv", "LANG", "C.UTF-8",
     ...["/usr", "/bin", "/lib", "/lib64"].flatMap((p) => ["--ro-bind-try", p, p]), "--ro-bind-try", "/etc/alternatives", "/etc/alternatives", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", ...[...new Set([go, rust, py, rb])].filter((p) => !p.startsWith("/usr")).flatMap((p) => ro(p)),
-    ...ro(real(process.execPath), "/node"), ...ro(join(HERE, "langs/rust/target/release/deps"), "/rs"), ...ro(SOLVE, "/w/bench/solve"), ...ro(real(join(ROOT, "site/node_modules/gpt-tokenizer")), "/w/site/node_modules/gpt-tokenizer"), ...["tasks.mjs", "langs"].flatMap((f) => ro(join(HERE, f), `/w/bench/loop/${f}`)),
+    ...ro(real(process.execPath), "/node"), ...ro(join(HERE, "langs/rust/target/libs"), "/rs"), ...ro(SOLVE, "/w/bench/solve"), ...ro(real(join(ROOT, "site/node_modules/gpt-tokenizer")), "/w/site/node_modules/gpt-tokenizer"), ...["tasks.mjs", "langs"].flatMap((f) => ro(join(HERE, f), `/w/bench/loop/${f}`)),
     "--chdir", "/tmp", "--", "/node", "--no-warnings", "/w/bench/loop/langs/worker.mjs"], { stdio: ["pipe", "pipe", "inherit"] });
   return new Promise((ok, no) => { let o = ""; c.stdout.on("data", (d) => (o += d)); c.on("error", no); c.on("close", (code) => (code === 0 ? ok(JSON.parse(o)) : no(new Error(`the box failed (${code})`)))); c.stdin.end(JSON.stringify({ jobs, side })); });
 }

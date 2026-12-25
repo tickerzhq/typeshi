@@ -13,5 +13,6 @@
   "against": "ts, v0 and g1b on the same tasks: from the thinking test at low effort for gpt-oss-20b, and from the loop's exam for qwen3-coder-30b, with the same number of learners and the same settings. They are other runs of the same day, not the same run.",
   "metric": "Right answers: programs right on 60 hidden inputs and the edge cases, one try. Words: tokens of the program (o200k_base) per right program, prompt not counted. Speed: microseconds an input for right programs, compiled or started before the clock starts, one at a time on one machine.",
   "reading": "Paired by task with the exact sign-flip test, one test for each language against each of ts, v0, g1b and best. Not corrected for their number.",
+  "amended": "2026-12-25: the first start stopped while it built Rust's library, before any model was asked. Only the place it looks for the library changed.",
   "cap_usd": 7
 }
