@@ -97,10 +97,7 @@ function bindings(paths, values) {
     HISTORY: { Intro: heading, Compiler: more, Cases: more, Checks: section, Tour: section },
     LAB: { Agents: { ...heading, joinLink: link }, Signals: { ...heading, prompt: text, source: link, results: link } },
     GENESIS: { Invention: { ...heading, contact: link }, Participate: heading },
-    ORIGIN: {
-      Opening: { ...heading, next: link }, Understood: { title: text, after: text, description: text }, Stranger: { ...heading, clock: text }, Listener: heading,
-      Taught: { ...heading, source: link }, Next: { ...heading, primary: link, secondary: link },
-    },
+    ORIGIN: { Say: { title: text, prompt: text, partner: text, stranger: text, again: text }, Learn: { title: text }, Taught: { ...heading, label: text, source: link, next: link } },
     WORLD: { World: { ...heading, source: link }, Evidence: { ...heading, runs: link } },
     LIVE: { Learning: { ...heading, source: link } },
     LEAN: { Heading: { ...heading, linkText: text, href }, Proof: {} },

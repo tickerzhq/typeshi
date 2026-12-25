@@ -1,13 +1,11 @@
-// The origin of the language, told on one clay tablet. Every mark on it is real: live networks, then the answers in bench/wordless.
+// A language nobody gave them, on a wall of clay. Type into it, then read one an AI wrote (bench/wordless).
 deadass ORIGIN: Page = Page::new(
     "/origin", 95, "Origin",
-    "Two neural networks invent a language on a clay tablet in your browser. Hand it to a stranger, then learn one an AI wrote.",
+    "Type anything. Two AIs invent marks for it in your browser. One reads it back. A stranger hears nonsense.",
     &[
-        Block::Opening("A language that doesn’t say anything.", "Two neural networks are inventing it on this page, right now.", Link::new("/origin#understood", "See who understands")),
-        Block::Understood("At first, nobody understands.", "Then they do.", "One network sees a pattern and presses a mark. The other sees only the mark."),
-        Block::Stranger("Same marks. New listener.", "This network never met the first one.", "A clock makes one sound. You hear tick, tock."),
-        Block::Listener("Now you’re the listener.", "An AI wrote this language. Nobody will explain it."),
-        Block::Taught("AIs taught it to each other.", "Four fresh AIs saw only examples. Each then wrote 12 new programs. One AI’s are here, and the pale rows work.", Link::new("https://github.com/tickerzhq/tock/blob/main/bench/wordless/README.md", "Every answer, and the limits")),
-        Block::Next("What will they say next?", "So far we chose what there is to talk about. Next, they choose.", Link::new("/lab#agents", "Bring your AI"), Link::new("/live", "Watch networks learn")),
+        Block::Say("Two AIs just invented this language. Type anything.", "Type anything", "Its partner hears", "A stranger hears", "Invent another language"),
+        Block::Learn("Now read one yourself."),
+        Block::Taught("Other AIs learned it the way you just did.", "One AI wrote the marks. Four others saw only examples, then wrote 48 new programs. 46 worked. With the examples scrambled, none did. These are one AI’s twelve.", "Twelve programs one AI wrote. Eleven work.",
+            Link::new("https://github.com/tickerzhq/tock/blob/main/bench/wordless/README.md", "Every answer, and the limits"), Link::new("https://labs.tickerz.com", "See a whole population talk")),
     ],
 );

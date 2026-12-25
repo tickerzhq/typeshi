@@ -14,7 +14,7 @@ test("use the experiment at desktop and phone sizes",async({page})=>{
     await tab.click();await expect(tab).toHaveAttribute("aria-selected","true");
   }
   await page.getByLabel("Minimise results").click();await page.getByLabel("Restore results").click();
-  await page.getByLabel("Play animation").click();await page.getByLabel("Pause animation").click();
+  await page.getByRole("button",{name:"Play",exact:true}).click();await page.getByRole("button",{name:"Pause",exact:true}).click();
   await page.getByLabel(/Members who switch/).press("Home");
   await expect(page.locator("#research .takeaway")).toContainText("still helps");
   await page.goto("/?mix=50&g=1000#research");
@@ -34,10 +34,10 @@ test("navigation and the Tickerz grid",async({page})=>{
   await page.goto("/");
   for(const width of [320,390,768,920,1024,1100,1440,1920]){
     await page.setViewportSize({width,height:900});
-    await expect(page.locator(".tk-hero-row")).toHaveCSS("display","grid");
-    const term=await page.locator(".tk-tm").boundingBox();
-    const field=await page.locator(".tk-hero-field").boundingBox();
-    expect(term!.y+term!.height).toBeLessThanOrEqual(field!.y);
+    // The words, the population and the controls never share a pixel.
+    const [head,field,foot]=await Promise.all([".pop-head",".pop-field",".pop-foot"].map(s=>page.locator(s).boundingBox()));
+    expect(head!.y+head!.height).toBeLessThanOrEqual(field!.y+1);
+    expect(field!.y+field!.height).toBeLessThanOrEqual(foot!.y+1);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   }
   await page.getByRole("button",{name:"Search Labs"}).click();
@@ -64,7 +64,7 @@ test("results ledger and its Markdown twin",async({page,request})=>{
   for(const value of await rows.locator("strong").allTextContents())expect(text).toContain("Result: "+value+" ");
 });
 test("Markdown twins by path and by Accept header",async({request})=>{
-  for(const [path,twin,words] of [["/","/md","Can one AI pick up where another left off?"],["/methods","/md/methods","## Can strangers understand each other?"],["/inheritance","/md/inheritance","## What the checks prove"],["/quant","/md/quant","## What runs now"]]){
+  for(const [path,twin,words] of [["/","/md","Nobody gave them a language."],["/methods","/md/methods","## Can strangers understand each other?"],["/inheritance","/md/inheritance","## What the checks prove"],["/quant","/md/quant","## What runs now"]]){
     const md=await request.get(twin);
     expect(md.headers()["content-type"]).toContain("text/markdown");
     const text=await md.text();
@@ -105,4 +105,13 @@ test("result figures draw to their value when they arrive, and start drawn with 
   await page.goto("/");
   await expect(page.locator("#result-migration .lab-fig")).not.toHaveAttribute("data-state","armed");
   expect(await scale()).toBeCloseTo(0.924,3);
+});
+test("a population loses languages, and a visitor can add one",async({page})=>{
+  await page.goto("/");
+  const left=page.locator(".pop-count strong");
+  await expect(left).toHaveText(/^\d+$/);
+  const first=Number(await left.textContent());
+  await expect.poll(async()=>Number(await left.textContent()),{timeout:20000}).toBeLessThan(first/2);
+  await page.locator(".pop-field").click();
+  await expect(page.locator(".pop-yours")).toContainText("speak yours");
 });

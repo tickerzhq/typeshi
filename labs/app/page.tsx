@@ -1,6 +1,6 @@
 import Glyph from "./Glyph";
 import Search from "./Search";
-import Field from "./Field";
+import Population from "./Population";
 import Study from "./Study";
 import Terminal from "./Terminal";
 import Rounds from "./Rounds";
@@ -50,19 +50,11 @@ export default function Home(){
       <a className="lab-to-tickerz hidden md:inline-flex tk-hit items-center whitespace-nowrap rounded-full border border-line-strong px-4 font-sans text-fs-small font-medium text-bone" href="https://tickerz.com">Tickerz</a>
     </div></div></header>
     <main id="main" tabIndex={-1} className="tk-home">
-      <section className="tk-hero" aria-labelledby="tk-hero-title">
-        <div className="tk-hero-row"><div className="tk-hero-copy">
-          <a href="#evolution" data-world="virgil" className="group mb-6 inline-flex min-h-11 items-center gap-3 rounded-control border border-line bg-(--tk-bg) py-2 pr-4 pl-3 text-fs-button text-(--tk-text) no-underline transition-colors duration-300 hover:border-(--tk-laurel-dim)"><span className="text-(--tk-laurel)">Tickerz Labs</span> Latest results <Glyph name="next"/></a>
-          <h1 id="tk-hero-title" className="tk-h1">{question}</h1>
-          <p className="tk-hero-line">{line}</p>
-          <div className="tk-actions"><a className="tk-btn tk-btn-fill" href="#results">See the results</a><a className="tk-btn" href="#agents">Connect your agent</a></div>
-        </div>
-        <Terminal data={data}/></div>
-        <Field scores={neural.rows.map(r=>r.random8/r.total)}/>
-      </section>
+      <Population title={question} line={line}/>
       <section id="results" className="tk-sec tk-rule lab-results" aria-labelledby="results-title">
         <h2 id="results-title" className="tk-h2">Results</h2>
         <p className="copy">Each experiment asks one question about how knowledge passes between AI systems. Every number below is computed from the data file beside it. <a href="/results.md">Read as Markdown</a>.</p>
+        <Terminal data={data}/>
         <ol className="lab-ledger">{results.map(r=><li key={r.id} id={"result-"+r.id}>
           <div className="lab-ledger-q"><span className="lab-ledger-name">{r.name}</span><h3><a href={r.page}>{r.question}</a></h3><p>{r.method}</p></div>
           <div className="lab-ledger-r"><strong>{r.value}</strong><span>{r.unit}</span>{r.figure.kind==="ticks"&&<p>{r.compare}</p>}<LedgerFigure figure={r.figure}/><a href={r.data}>{r.data.slice(1)}</a></div>

@@ -5,7 +5,7 @@ import "./style.css";
 
 const sans = localFont({src:"../public/fonts/Geist-Latin.woff2",weight:"100 900",variable:"--sans",display:"swap"});
 const mono = localFont({src:"../public/fonts/GeistMono-Latin.woff2",weight:"100 900",variable:"--mono",display:"swap",adjustFontFallback:false});
-const title = "Tickerz Labs · Can one AI pick up where another left off?";
+const title = "Tickerz Labs · Nobody gave them a language.";
 const description = "An open experiment in collective intelligence. Explore 4,096 neural network swaps, simulated worlds and real tock programs.";
 export const metadata: Metadata = {
   metadataBase:new URL("https://labs.tickerz.com"),

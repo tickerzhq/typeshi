@@ -471,19 +471,22 @@ Rust it becomes, the banned moves, the fixed error codes, a whole program and th
 
 ## Origin
 
-`/origin` is one object: a clay tablet, drawn in three.js, that carries the whole page. The founder's brief was cut marks,
-clay, bone and texture, ancient or alien, and "a language that doesn't say anything". Writing began as counting tokens
-pressed into clay ([Schmandt-Besserat](https://sites.utexas.edu/dsb/tokens/the-evolution-of-writing/)), which is also where Tickerz begins.
+`/origin` is a wall of clay the size of the window, and the page is the experiment itself. The founder's brief was cut marks,
+clay, bone and texture, ancient or alien, and "a language that doesn't say anything". Writing began as tokens pressed into
+clay to keep count ([Schmandt-Besserat](https://sites.utexas.edu/dsb/tokens/the-evolution-of-writing/)).
 
-- **A mark is its message.** Eight bits, eight strokes, each always in the same place (`src/lib/marks.ts`). The live networks
-  send eight bits; the programs in `bench/wordless` are braille cells of eight dots. One script writes both.
-- **Pale means understood.** Pigment fills a mark when the listener got its pattern exactly right. Nothing else is pale.
-- **Every mark is real.** The first three scenes come from networks trained in the visitor's browser, new weights on each
-  visit (`?seed=` repeats one). The puzzle and the twelve rows are answers on file, checked by `scripts/marks.test.mjs`.
-- **The light is the interaction.** It is low and follows the pointer, the way worn tablets are read.
-- **The page is always dark**, in both themes, and the clay is the one warm thing on Petrol. Its colors live in the shader.
-- One canvas, plain WebGL (smaller than the WebGPU build and quicker to a first frame), fewer pixels when a machine is slow,
-  nothing drawn off screen. Reduced motion shows each scene finished. Without WebGL the same marks are drawn flat.
+- **Understood by using it.** Type anything. Two networks invent a mark for each letter when the page opens (`src/lib/tongue.ts`).
+  The partner reads the words back and a network that never met them reads nonsense. Nothing has to be explained first.
+- **The page lays out the marks.** Each is an element with `data-bits`, and the clay (`src/components/clay.ts`) draws it where the
+  layout put it. `tests/origin.spec.ts` checks that no mark touches a word at seven window sizes.
+- **A mark is its message.** Eight bits, eight strokes, each always in the same place (`src/lib/marks.ts`). The programs in
+  `bench/wordless` are braille cells of eight dots, so the same script writes them.
+- **Filled means it works.** A mark is filled once its pair has finished learning, or once its program works. Until then it is bare.
+- **One low light from the side** follows the pointer, the way worn tablets are read. The clay is even and nearly black, so words
+  stay readable on it. The page is dark in both themes and the clay's colors live in the shader.
+- Plain WebGL through three.js, fewer pixels when a machine is slow, nothing drawn off screen, everything finished at once with
+  reduced motion, and the same marks drawn flat without WebGL.
+- Labs opens on the same clay in pale plaster, with a population of agents on it. `labs/tests` keeps the two copies alike.
 
 ## First contact
 
