@@ -82,7 +82,7 @@
       ],
       "learners": 50,
       "chunk": 5,
-      "at_once": 30,
+      "at_once": 16,
       "cap": {
         "gpt-oss-20b": 4,
         "qwen3-coder-30b": 12,
@@ -90,12 +90,13 @@
       }
     }
   },
+  "amended": "2026-12-25, after a first start that AWS throttled within four minutes: the runner now finds the pace it is allowed and goes on with the learners it lacks. Learner 1 of each model is kept. Finished answers of learners 2 to 5 were lost with the unfinished chunk and are asked again. That start cost 0.88 USD. Nobody had seen a score. Prompts, tasks, sampling, learners, grading and rules are as first frozen.",
   "frozen": {
-    "rules": "ed2f5258f4eca0991095d360afaaeda6771811e8d2c9d942a1e2965820634b07",
+    "rules": "27255c02e7ded73a4b5771679381bdfcbc49d3c4089ba9beb2fe413c11b6c6a1",
     "prompts": "e5ec61dc62239d6ee8743fd7a3bf38573a0968b1935b1130a94f9fe36889c64e",
     "files": {
-      "bedrock.py": "71e0dfd990881ebc1877e573e967229efabe401a4e1e283e766b401f4b7a3b6d",
-      "bedrock.mjs": "bb5a64c0710937d0db5f9eff3a2204418a008d4884a695f9b86dc00738fbefa9",
+      "bedrock.py": "33e2bb7ee94dcdf0fd85f8bfe77b8fe9d5db0c932f042d0b1b7244a21b1d335f",
+      "bedrock.mjs": "e935fe6b72820bc05e2148d8a6bd2f7631f3af14612a45f5fe03a523db5edc40",
       "lib.mjs": "cad36bd1a53c898f1bf4d14d7dbcb91be3a31dffeb254f5865b916ab93a214ab",
       "worker.mjs": "d44d908d0db848bf26e25751bbb3ca8a299b76c8704620970c6ac438f7329d2f",
       "protocol.json": "261e01e467cd2929b289a791aa206c6c0ac5900f273e70a5615278f8a50b7d41"

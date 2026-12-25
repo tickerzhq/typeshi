@@ -53,7 +53,8 @@ async function main() {
   if (cmd === "job") {
     if (B.stage === "full" && drifted().length) throw new Error(`changed after the freeze: ${drifted().join(", ")}`);
     const plan = planOf(B.stage), model = B.models.find((m) => m.name === a); if (!model) throw new Error(`no model ${a}`);
-    writeFileSync(b, JSON.stringify({ ...job(plan, model, seedsOf(plan)), chunk: plan.chunk, at_once: plan.at_once, cap: plan.cap[a] ?? plan.cap }));
+    const have = saved(join(HERE, "runs", plan.name), model, job(plan, model, []).sha).learners; // a run cut short goes on with the learners it lacks
+    writeFileSync(b, JSON.stringify({ ...job(plan, model, seedsOf(plan).filter((s) => !have.has(s))), seconds: 9600, chunk: plan.chunk, at_once: plan.at_once, cap: plan.cap[a] ?? plan.cap }));
   } else if (cmd === "grade") {
     const plan = planOf(a), at = readable(b), o = { ...(await results(plan, at)), protocol: B.protocol, reread: reread(plan, b) };
     rmSync(at, { recursive: true, force: true }); writeFileSync(join(b, "results.json"), JSON.stringify(o, null, 1) + "\n");
