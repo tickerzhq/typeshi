@@ -20,7 +20,7 @@ Every language in [bench/nested](../nested/README.md) marks a part by opening an
 
 - **The controls mostly ran out of time.** Both jumbled learners and one of the two scrambled ones were stopped at fifteen minutes with no answer. They score nothing under the rules below, but a stopped learner is weaker evidence than a wrong one. Every veiled learner finished within two minutes. The one scrambled learner that did answer got 0 of 16.
 - **One model family,** as inventor and as learner. Two inventors and eight veiled learners.
-- **The learner may know this grammar too.** Polish notation is in books and in code. The marks were hidden, the habit was not.
+- **The learner may know this grammar too.** Polish notation is in books and in code. The marks were hidden, the habit was not. With both known grammars banned, learners did much worse on questions that combine forms, in [bench/unknown](../unknown/README.md).
 - **Two extra inventor calls were started by a test of the script and stopped within a minute.** Nothing they wrote was saved or read.
 
 The rules below were fixed, committed and pushed before the first model call. They are unchanged.
@@ -33,7 +33,7 @@ Can a mind invent grammar that does not open and close, and can another learn it
 
 The inventor gets the first inventors' instructions word for word, with one more: no brackets in any disguise, no mark that has to be matched by a later one, no mark that says where a part ends, no mark that fences a part on both sides.
 
-`fences` in `run.mjs` checks it. It refuses a notation where one mark is matched, one for one and in order, by an earlier or a later mark out of some set, in every program. It refuses a mark that always comes in twos. It reads the 26 programs shown and the inventor's own 16. A mark counts where three programs or more use it. It finds the brackets in all four earlier languages, from the shown programs alone, and lets through two bracket-free languages written by hand (`bench/test/unfenced.test.mjs`).
+`fences` in `run.mjs` checks it. It refuses a notation where one mark is matched, one for one and in order, by an earlier or a later mark out of some set, in every program. It refuses a mark that always comes in twos. It reads the 26 programs shown. A mark counts where three programs or more use it. It finds the brackets in all four earlier languages, from the shown programs alone, and lets through two bracket-free languages written by hand (`bench/test/unfenced.test.mjs`).
 
 It has a limit. A bracket that also does a second job somewhere else would slip past it. So each language that passes is also read by hand, and what is found is written here.
 
