@@ -82,7 +82,7 @@ def ask(prompt, seed):
 
 
 if not os.environ.get("AWS_LEARNER_ROLE"):
-    raise SystemExit("the secret AWS_LEARNER_ROLE is not set in this repository")
+    raise SystemExit("AWS_LEARNER_ROLE is not set")
 try:
     client()  # a sign-in that fails ends the job here, before anything is counted as spent
 except (BotoCoreError, ClientError, OSError) as e:
