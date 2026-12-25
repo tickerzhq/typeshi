@@ -25,12 +25,17 @@ export function models() {
   const gpu = join(HERE, "../gpu/runs/bedrock-full"); for (const f of readdirSync(gpu).filter((f) => f.endsWith(".gz")).sort()) for (const r of read(join(gpu, f)).slice(1)) { const [arm, task] = r.prompt.split("/"); if (arm === "g1b") add({ ...r, task }); }
   return [...all.values()];
 }
+/**
+ * JSON in ASCII alone. The frozen jail of bench/solve joins its input chunk by chunk as text, so a character of several bytes that falls on the border of two
+ * chunks is lost. It happened once in CI, and looked like a difference.
+ */
+const ascii = (x) => JSON.stringify(x).replace(/[\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 /** Compiles many programs into one, runs each on its inputs, and holds the results against the interpreter's. */
 export function check(list) {
   const dir = mkdtempSync(join(tmpdir(), "check-")), jobs = [], out = { programs: list.length, same: 0, stops: 0, different: [] };
   try {
     // The interpreter gives up on a program after three slow inputs, so it gets two at a time.
-    for (const [, p, xs] of list) for (let i = 0; i < xs.length; i += 2) jobs.push({ source: INTERPRETER, call: "run(__p,JSON.parse(__i))", program: p, inputs: xs.slice(i, i + 2) });
+    for (const [, p, xs] of list) for (let i = 0; i < xs.length; i += 2) jobs.push({ source: INTERPRETER, call: "run(JSON.parse(__p),JSON.parse(JSON.parse(__i)))", program: ascii(p), inputs: xs.slice(i, i + 2).map(ascii) });
     const want = []; for (let i = 0; i < jobs.length; i += 500) want.push(...execute(jobs.slice(i, i + 500)).flat());
     list.forEach(([, p, xs], i) => { writeFileSync(join(dir, `p${i}.rs`), compile(p).replace("crate::rt", "rt")); writeFileSync(join(dir, `i${i}.json`), JSON.stringify(xs)); });
     const split = readFileSync(join(HERE, "main.rs"), "utf8").match(/fn split[\s\S]*?\n}\n/)[0];

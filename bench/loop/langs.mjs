@@ -30,7 +30,7 @@ export function runAll(jobs, side = Math.max(1, availableParallelism()), worker 
     ...["/usr", "/bin", "/lib", "/lib64"].flatMap((p) => ["--ro-bind-try", p, p]), "--ro-bind-try", "/etc/alternatives", "/etc/alternatives", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", ...[...new Set([go, rust, py, rb])].filter((p) => !p.startsWith("/usr")).flatMap((p) => ro(p)),
     ...ro(real(process.execPath), "/node"), ...ro(join(HERE, "langs/rust/target/libs"), "/rs"), ...ro(SOLVE, "/w/bench/solve"), ...ro(real(join(ROOT, "site/node_modules/gpt-tokenizer")), "/w/site/node_modules/gpt-tokenizer"), ...["tasks.mjs", "langs"].flatMap((f) => ro(join(HERE, f), `/w/bench/loop/${f}`)), ...ro(join(HERE, "../compiler"), "/w/bench/compiler"),
     "--chdir", "/tmp", "--", "/node", "--no-warnings", `/w/bench/${worker}`], { stdio: ["pipe", "pipe", "inherit"] });
-  return new Promise((ok, no) => { let o = ""; c.stdout.on("data", (d) => (o += d)); c.on("error", no); c.on("close", (code) => (code === 0 ? ok(JSON.parse(o)) : no(new Error(`the box failed (${code})`)))); c.stdin.end(JSON.stringify({ jobs, side, ...more })); });
+  return new Promise((ok, no) => { let o = ""; c.stdout.setEncoding("utf8").on("data", (d) => (o += d)); c.on("error", no); c.on("close", (code) => (code === 0 ? ok(JSON.parse(o)) : no(new Error(`the box failed (${code})`)))); c.stdin.end(JSON.stringify({ jobs, side, ...more })); });
 }
 export const program = (r) => (r.finish === "length" ? undefined : blocks(fenced(r.task, r.text))[r.task]);
 

@@ -61,7 +61,7 @@ function boxed(jobs) {
   return new Promise((ok, no) => {
     let o = "", e = "", late = false; const timer = setTimeout(() => { late = true; c.kill("SIGKILL"); }, 900_000);
     c.on("error", (x) => { clearTimeout(timer); no(new Error(`the box did not start: ${x.message}`)); }); c.stdin.on("error", () => {});
-    c.stdout.on("data", (d) => (o += d)); c.stderr.on("data", (d) => (e += d));
+    c.stdout.setEncoding("utf8").on("data", (d) => (o += d)); c.stderr.on("data", (d) => (e += d));
     c.on("close", (code) => { clearTimeout(timer); if (late) no(new Error("the box ran out of time")); else if (code) no(new Error(`the box failed: ${e.trim().slice(-400)}`)); else ok(JSON.parse(o)); });
     c.stdin.end(JSON.stringify(jobs));
   });
