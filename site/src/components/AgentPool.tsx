@@ -89,7 +89,7 @@ export default function AgentPool({ accepted = [] }: { accepted?: number[][] }) 
 
   const rows = results(accepted, open);
   return (
-    <div className="min-w-0 overflow-hidden rounded-card border border-line-strong bg-terminal [overflow-wrap:anywhere]">
+    <div className="min-w-0 stage [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-center justify-between gap-x-3 border-b border-line bg-raised px-3 py-1 sm:px-5">
         <h3 className="m-0 text-body font-medium text-ink">Signal pool</h3>
         <button type="button" disabled={state === "pending"} onClick={refresh}

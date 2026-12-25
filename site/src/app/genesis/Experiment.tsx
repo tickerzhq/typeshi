@@ -8,6 +8,7 @@ import { synthesize } from "@/lib/genesis-code";
 import { compact } from "@/lib/genesis-symbols";
 import { compiler } from "@/lib/compiler";
 import type { CompileResult } from "@/lib/types";
+import { Drawer } from "@/components/Plate";
 import Glyph from "@/components/ui/Glyph";
 
 const primary = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border-0 bg-brand px-5 py-2 text-small font-medium text-on-brand hover:bg-brand-hover";
@@ -100,8 +101,7 @@ function Predictions({ era }: { era: Era }) {
   const { send, read } = era.culture;
   const prediction = (x: number) => read[send[x >> 2] * 8 + (x & 7)];
   return (
-    <details className="mt-2 text-small text-ink-2">
-      <summary className="min-h-11 cursor-pointer py-3 text-ink">Inspect all 32 predictions</summary>
+    <Drawer title="Inspect all 32 predictions" wide>
       <div className="grid grid-cols-4 gap-1 sm:grid-cols-8 lg:grid-cols-16">
         {Array.from({length: 32}, (_, x) => <button key={x} type="button" onClick={() => set(x)} aria-pressed={input === x}
           className={"min-h-11 min-w-0 cursor-pointer rounded-control border border-line bg-sunk px-1 py-1 font-mono text-label aria-pressed:border-ink " + (prediction(x) === target(era.genome, x) ? "text-brand-text" : "text-error")}>
@@ -109,7 +109,7 @@ function Predictions({ era }: { era: Era }) {
         </button>)}
       </div>
       <p className="font-mono text-code">{era.heldOut.includes(input) ? "Unseen" : "Training"} · Left {digits(input >> 2, 3)} sends {send[input >> 2]} · Right {digits(input & 7, 3)} predicts {prediction(input)} · Target {target(era.genome, input)}</p>
-    </details>
+    </Drawer>
   );
 }
 
@@ -147,7 +147,7 @@ export default function Experiment() {
   const field = "mt-1 block min-h-11 w-full min-w-0 rounded-control border border-line-strong bg-raised px-2 text-body text-ink";
   return (
     <>
-      <div className="mt-7 grid min-w-0 overflow-hidden rounded-card border border-line-strong bg-terminal md:grid-cols-8 lg:grid-cols-12">
+      <div className="grid min-w-0 stage md:grid-cols-8 lg:grid-cols-12">
         <div className="flex min-w-0 flex-col border-b border-line md:col-span-4 md:border-r md:border-b-0 lg:col-span-6">
           <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-line bg-raised px-3 py-2 font-mono text-code text-ink-2 sm:px-5">
             <span>Rule {law} · Goal {goal}</span><span>{symbols} {symbols === 1 ? "symbol" : "symbols"}</span>
@@ -171,19 +171,18 @@ export default function Experiment() {
         </div>
       </div>
       {invalid && <p role="alert" className="text-error">Invalid world. Showing the reference run.</p>}
-      <div className="mt-6 grid grid-cols-2 gap-4 border-y border-line py-5 sm:grid-cols-4">
+      <div className="mt-10 mb-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
         {[
           ["Training", era.training * 24 + "/24"], ["Unseen", era.unseen * 8 + "/8"], ["No signal", era.silent * 32 + "/32"], ["Signal size", channel.originalBits + " → " + bitCount(channel.bits)],
-        ].map(([label, value]) => <div className="min-w-0" key={label}><div className="text-small text-ink-2">{label}</div>
-          <div className="mt-1 text-section leading-tight tracking-tight tabular-nums">{value}</div></div>)}
+        ].map(([label, value]) => <div className="min-w-0" key={label}><div className="mb-2 text-small text-ink-2">{label}</div>
+          <div className="font-display text-title leading-none tabular-nums">{value}</div></div>)}
       </div>
       {era.final === 1 && channel.bits === 1 && law === 150 && goal === 150 && <p className="mb-2 mt-5 max-w-[68ch] text-body text-ink-2">
         The program found a shortcut. Only the first, middle and last cells matter.
         One bit from the left is enough for the right side to predict the answer.
       </p>}
       <Predictions era={era} />
-      <details className="text-small text-ink-2">
-        <summary className="min-h-11 cursor-pointer py-3 text-ink">How the rules, goals and code evolve</summary>
+      <Drawer title="How the rules, goals and code evolve" wide>
         <div className="grid gap-x-10 sm:grid-cols-2">
           <div>
             <p>Each cell takes its next value from itself and its neighbors. The rule assigns a bit to each of eight possible triples. The goal assigns a yes or no to the three future cells. The picture starts with one lit cell. Testing covers all 32 five-cell windows.</p>
@@ -194,9 +193,8 @@ export default function Experiment() {
             <p>The compiler receives the shortest matching program we found. Lean can check all 32 outputs and the raw score. The signal proof checks a smaller alphabet that preserves the answers, including errors. Byte counts compare source files. <a href="https://github.com/tickerzhq/tock/tree/main/site/src/lib">Inspect the algorithms</a></p>
           </div>
         </div>
-      </details>
-      <details className="text-small text-ink-2">
-        <summary className="min-h-11 cursor-pointer py-3 text-ink">Design a new world</summary>
+      </Drawer>
+      <Drawer title="Design a new world" wide>
         <form className="grid grid-cols-2 items-end gap-3 py-3 sm:grid-cols-4 md:grid-cols-5" key={replay(input)} onSubmit={e => {
           e.preventDefault();
           const params = new URLSearchParams();
@@ -213,7 +211,7 @@ export default function Experiment() {
           <button className={button} type="submit">Run world</button>
         </form>
         <p>Rule and goal are eight-bit truth tables (0–255). Choose one symbol to remove communication. A seed from 1 to 65,535 sets the training split and mutations.</p>
-      </details>
+      </Drawer>
     </>
   );
 }

@@ -1,90 +1,76 @@
-.box {
-  display: grid;
-  gap: var(--space-xs);
-}
-.label {
-  font: var(--weight-medium) var(--step-small) / 1 var(--font-sans);
-  color: var(--text-secondary);
-}
+/* Every word tock knows, as large as it can be said; the Rust it becomes sits under it on a phone, beside it on a desk. */
 .input {
-  font: var(--weight-regular) var(--step-input) / 1 var(--font-mono);
-  color: var(--text-primary);
-  background: var(--surface-sunk);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-control);
-  height: var(--size-target);
-  padding: 0 var(--space-xs);
-  max-width: 420px;
   width: 100%;
+  height: calc(2 * var(--size-target));
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--text-primary);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: var(--weight-regular) var(--step-title) / 1 var(--font-display);
+}
+.input:focus-visible {
+  outline: 0;
+  border-color: var(--stone-clay);
 }
 .input::placeholder {
   color: var(--text-tertiary);
 }
-.scroll {
-  overflow-x: auto;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+.count {
+  margin: var(--space-xs) 0 var(--space-l);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--step-small);
-  min-width: 620px;
+.table,
+.table tbody {
+  display: block;
 }
-.table th {
-  text-align: left;
-  font: var(--weight-medium) var(--step-small) / 1 var(--font-sans);
-  color: var(--text-tertiary);
-  padding: var(--space-xs) var(--space-s);
+.table tr {
+  display: grid;
+  gap: var(--space-2xs) var(--space-l);
+  padding: var(--space-m) 0;
   border-bottom: 1px solid var(--border-default);
-  background: var(--surface-raised);
 }
 .table td {
-  padding: var(--space-2xs) var(--space-s);
-  border-bottom: 1px solid var(--border-default);
-  vertical-align: top;
+  min-width: 0;
+  padding: 0;
   color: var(--text-secondary);
-  line-height: 1.55;
-}
-.table tr:last-child td {
-  border-bottom: 0;
-}
-.table td:first-child {
-  width: 50%;
+  overflow-wrap: anywhere;
 }
 .table td:first-child code {
-  color: var(--accent-text);
+  color: var(--text-primary);
+  font-size: var(--step-lede);
 }
 .table code {
-  font-size: var(--step-code);
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-.none {
-  padding: var(--space-s);
-  margin: 0;
-  color: var(--text-tertiary);
-}
-.count {
-  margin: 0;
-  font: var(--weight-regular) var(--step-small) / 1 var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
+  font-size: var(--step-small);
 }
 .lesson {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-target);
   margin-left: var(--space-xs);
-  font: var(--weight-medium) var(--step-label) / 1 var(--font-sans);
-  color: var(--text-tertiary);
-  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: var(--step-small);
 }
-.lesson:hover {
-  color: var(--accent-text);
+.none {
+  color: var(--text-secondary);
 }
-@media (pointer: coarse) {
-  .lesson {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--size-target);
-    padding-inline: var(--space-2xs);
+@media (min-width: 900px) {
+  .table tr {
+    grid-template-columns: 1fr 1fr;
+    align-items: baseline;
   }
+}
+.more {
+  min-height: var(--size-cta);
+  margin-top: var(--space-m);
+  padding-inline: var(--space-m);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-primary);
+  font: var(--weight-medium) var(--step-body) / 1 var(--font-sans);
+  cursor: pointer;
 }

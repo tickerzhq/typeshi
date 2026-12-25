@@ -158,9 +158,9 @@ test("every banned move's try-it link opens a program the compiler refuses", asy
 
 test("the home checks an edited index rule and shows the compiler’s real outputs", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What if AI could redesign its own programming language?");
-  const hero = page.locator("section[aria-labelledby=hero-h]");
-  await expect(hero).toContainText("A language AIs build, check and pass on");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("A language that doesn’t say anything.");
+  await page.getByRole("heading", { name: "One program, three languages" }).click();
+  await page.getByRole("heading", { name: "What it does for Tickerz" }).click();
   await expect(page.locator("#language").getByRole("link", { name: "Run the experiment" })).toHaveAttribute("href", "/lab");
   await expect(page.locator("#language").getByRole("link", { name: "Syntax pilot results" })).toHaveAttribute("href", "/scoreboard#evolution");
   const tabs = page.getByRole("tablist", { name: "what the compiler does" });
@@ -201,16 +201,17 @@ test("the home checks an edited index rule and shows the compiler’s real outpu
   await expect(panel("Agents")).toContainText(content.allowance.cap);
   await expect(panel("Agents")).toContainText(content.allowance.error);
   await page.getByRole("link", { name: "Try a proof" }).click();
-  await expect(page.getByRole("heading", { name: "Lean replay" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Proof, not trust." })).toBeVisible();
 });
 
 test("the exploit and opinion pages show the compiler’s own output", async ({ page }) => {
   const top = content.exploits[0];
-  await page.goto("/exploits");
+  await page.goto(`/exploits#${top.id}`);
   await expect(page.locator(`#${top.id} pre`)).toContainText(top.rendered.split("\n")[0]);
-  await page.goto("/opinions");
-  const escalation = page.getByRole("region", { name: "fail again and it escalates" });
+  await page.goto("/opinions#escalate-h");
+  const escalation = page.locator("#escalate-h");
   for (const line of content.escalation) await expect(escalation).toContainText(line);
+  await page.getByRole("heading", { name: "rug!" }).click();
   await page.getByRole("link", { name: /try it\s*:\s*rug!/i }).click();
   await expect(term(page)).toContainText("ngmi", { timeout: 15_000 });
   const build = page.getByRole("button", { name: /^build/ });
@@ -223,22 +224,21 @@ test("the exploit and opinion pages show the compiler’s own output", async ({ 
 test("the home stays short: the docs live on their own pages", async ({ page }) => {
   await page.goto("/");
   const tall = await page.evaluate(() => document.documentElement.scrollHeight);
-  // 5,879 px at 1440 and 8,412 px on a phone before Nov 22 2026; about 4,200 and 6,000 on tickerz.com's
-  // section system (Nov 24), where the docs are cards and rows that lead to their pages
-  // Phone 6,400 to 6,480 on Dec 14 2026: the October proof's seal line holds one 44 px control (Check signature);
-  // the phone home measured 6,442 px locally and 6,459 px on the Actions runner, whose fonts set taller.
-  expect(tall).toBeLessThanOrEqual(isPhone(page) ? 6480 : 5000);
-  // every section heading on the home leads to its page, as tickerz.com's do
-  await page.getByRole("heading", { level: 2, name: "History" }).getByRole("link").click();
+  // Objects first, everything else closed (Dec 25 2026): under five windows.
+  expect(tall).toBeLessThanOrEqual(5.2 * page.viewportSize()!.height);
+  await page.goto("about:blank");
+  await page.goto("/#history");
+  await page.getByRole("link", { name: "Open history" }).click();
   await expect(page).toHaveURL(/\/history$/);
-  // the archive keeps the Solana blocks, each heading leading to its page
-  for (const [name, path] of [["Playground", "/play"], ["Exploits", "/exploits"], ["Tour", "/tour"]] as const) {
-    await page.goto("/history");
-    await page.getByRole("heading", { level: 2, name }).getByRole("link").click();
+  // the archive keeps the Solana blocks, each leading to its page
+  for (const [id, name, path] of [["exploits", "Open exploits", "/exploits"], ["tour", "Open tour", "/tour"]] as const) {
+    await page.goto(`/history#${id}`);
+    await page.getByRole("link", { name }).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
   }
   await page.goto("/history");
   await page.getByRole("link", { name: "See the keywords" }).click();
   await expect(page).toHaveURL(/\/keywords$/);
+  await page.getByRole("button", { name: `All ${content.keywords.length}` }).click();
   await expect(page.getByRole("row")).toHaveCount(content.keywords.length + 1);
 });

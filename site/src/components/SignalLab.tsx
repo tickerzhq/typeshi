@@ -5,9 +5,9 @@ import { encode, decode, train, TEST, TRAIN, ROUNDS } from "@/lib/signals";
 import { learnTranslation, selectMessages, shuffledTraining } from "@/lib/translate";
 import { signalProof, signalSource } from "@/lib/signal-proof";
 import Glyph from "./ui/Glyph";
+import Tablet from "./Tablet";
 
 const bytes = Array.from({ length: 256 }, (_, i) => i);
-const bits = bytes.slice(0, 8);
 const labels = ["Start", "Train", "Swap", "Translate"];
 const next = ["Train both pairs", "Swap receiver", "Learn translation", "New pairs"];
 const hints = [
@@ -45,33 +45,13 @@ function run(seed: number, stage: number, method: number, budget: number) {
   return { send, translate, receive, hits, proof, examples, source };
 }
 
-// Eight radial marks display the actual channel bits. The networks never see this drawing.
-export function Pattern({ value, name, message = false }: { value: number; name: string; message?: boolean }) {
+// What a network is shown is eight lights; what it sends is one mark. The networks never see the drawing.
+export function Pattern({ value, name, message = false, other = false }: { value: number; name: string; message?: boolean; other?: boolean }) {
   return (
-    <div className="flex min-w-0 flex-col items-center gap-1">
+    <div className="flex min-w-0 flex-col gap-2 text-left">
+      <Tablet bits={value} lights={!message} kind={message ? "clay" : other ? "basalt" : "bone"} className="w-full" />
       <span className="text-small text-ink-2">{name}</span>
-      <svg viewBox="0 0 108 108" className="w-full max-w-32" aria-hidden="true">
-        {message ? (
-          <g fill="none" stroke="currentColor" className="text-brand-text">
-            <circle cx="54" cy="54" r="43" strokeDasharray="1 4" />
-            <circle cx="54" cy="54" r="8" strokeWidth="3" />
-            {bits.map(i => (
-              <g key={i} transform={`rotate(${45 * i} 54 54)`} strokeWidth="3" strokeLinecap="round">
-                {(value >> (7 - i)) & 1
-                  ? <path d="M54 46V15 M48 21L54 15L60 21" />
-                  : <path d="M54 35V31" />}
-              </g>
-            ))}
-          </g>
-        ) : bits.map(i => {
-          const on = (value >> (7 - i)) & 1;
-          const pos = i < 4 ? i : i + 1;
-          return <circle key={i} cx={24 + pos % 3 * 30} cy={24 + Math.floor(pos / 3) * 30}
-            r={on ? 10 : 7} strokeWidth="2" stroke="currentColor" fill={on ? "currentColor" : "none"}
-            className={on ? "text-brand-text" : "text-ink-3"} />;
-        })}
-      </svg>
-      <code className="font-mono text-label text-ink-2">{digits(value)}</code>
+      <span className="sr-only">{digits(value)}</span>
     </div>
   );
 }
@@ -126,7 +106,7 @@ export default function SignalLab() {
     } else setStage(stage + 1);
   }
   return (
-    <div className="@container [overflow-wrap:anywhere] overflow-hidden rounded-card border border-line-strong bg-terminal">
+    <div className="@container [overflow-wrap:anywhere] stage">
       <div className="grid grid-cols-4 border-b border-line bg-raised" role="group" aria-label="Experiment stage">
         {labels.map((name, i) => (
           <button key={name} type="button" aria-pressed={stage === i} onClick={() => setStage(i)}
@@ -134,12 +114,10 @@ export default function SignalLab() {
         ))}
       </div>
       <div className="px-3 py-4 sm:px-5">
-        <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1 text-center text-ink-3">
+        <div className="grid grid-cols-3 gap-2 md:gap-4">
           <Pattern value={input} name="Sender" />
-          <Glyph name="to" />
           <Pattern value={delivered} name={stage === 3 ? "Translated" : "Signal"} message />
-          <Glyph name="to" />
-          <Pattern value={output} name={stage < 2 ? "Partner" : "Stranger"} />
+          <Pattern value={output} name={stage < 2 ? "Partner" : "Stranger"} other={stage >= 2} />
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2">
           <button className={button} type="button" onClick={() => setIndex((index + 1) % TEST.length)}>

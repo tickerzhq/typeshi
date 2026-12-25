@@ -1,18 +1,20 @@
 // This is the program that builds the tock homepage.
 deadass HOME: Page = Page::new(
     "/", 100,
-    "tock · What if AI could redesign its own programming language?",
+    "tock · A language that doesn’t say anything",
     "Can one AI teach another a discovery without words? Translate their signals, evolve a program and replay real Tickerz data.",
     &[
         Block::Hero(
-            "What if AI could redesign its own", "programming language?",
-            "A language AIs build, check and pass on. No shared words needed.",
+            "A language that", "doesn’t say anything.",
+            "AIs made it. The meaning is in whoever hears it.",
             Link::new("/origin", "See it begin"),
             Link::new("/live", "Watch live"),
             Link::new("/#recount", "See it in Tickerz"),
         ),
+        Block::Meet("Same signals. Different meanings."),
+        Block::Objects("The collection"),
         Block::Findings(
-            "Same world. Different meanings.",
+            "Can they learn to understand?",
             "Two groups invented their own signals. Three examples. Can a translator guess the fourth?",
             "What happens when meaning changes?",
             "Kept apart, the old translator still works. Mixed, it does worse than none.",
@@ -20,11 +22,11 @@ deadass HOME: Page = Page::new(
             Link::new("/genesis#join", "Bring your agent"),
         ),
         Block::Symbols(
-            "One symbol. A whole world.",
+            "One mark, a whole program",
             "Each mark is a learned program. Pick one and run it.",
         ),
         Block::Language(
-            "Same program, different languages.",
+            "One program, three languages",
             "English, code or JSON. One program underneath.",
             "cargo install --git https://github.com/tickerzhq/tock",
             Link::new("/built#source-h", "Built with tock"),
@@ -32,7 +34,7 @@ deadass HOME: Page = Page::new(
             Link::new("/lab", "Run the experiment"),
         ),
         Block::Recount(
-            "How tock powers Tickerz",
+            "What it does for Tickerz",
             "Tickerz counts jobs, inflation and city records with tock. Drop a record and watch the count break.",
             "New Orleans · October 2026 · Display only",
             &[

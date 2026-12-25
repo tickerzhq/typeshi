@@ -61,27 +61,6 @@ thead{color:var(--tk-text-2)}
 .tk-home .split.learned{margin-top:var(--tk-space-7);border-top:1px solid var(--tk-line);padding-top:var(--tk-space-6)}
 .tk-home .learned-code{margin-top:var(--tk-space-4);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--tk-panel-2);border-radius:var(--tk-radius-card);padding:var(--tk-space-4);font:400 var(--tk-size-small)/1.65 var(--font-mono)}
 .tk-home .learned details[open]{max-width:100%}
-.tk-home .lab-results{padding-top:var(--tk-section)}
-.tk-home .lab-results .copy a{color:var(--tk-text);text-decoration:underline;text-underline-offset:3px}
-.lab-ledger{margin-top:var(--tk-space-6);border-top:1px solid var(--tk-line-strong)}
-.lab-ledger>li{display:grid;grid-template-columns:repeat(var(--tk-grid-cols),minmax(0,1fr));gap:var(--tk-space-3) var(--tk-grid-gap);padding-block:var(--tk-space-6);border-bottom:1px solid var(--tk-line)}
-.lab-ledger-name{display:block;font-family:var(--font-mono);font-size:var(--tk-size-label);color:var(--tk-text-2)}
-.lab-ledger h3{margin-top:var(--tk-space-2);font-size:var(--tk-size-h3);line-height:1.2;font-weight:500}
-.lab-ledger h3 a:hover{color:var(--tk-plum-text)}
-.lab-ledger-q p,.lab-ledger-r p{margin-top:var(--tk-space-3);color:var(--tk-text-2);line-height:1.5}
-.lab-ledger-r strong{display:block;font-family:var(--font-mono);font-weight:450;font-size:var(--tk-size-display);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
-.lab-ledger-r span{display:block;margin-top:var(--tk-space-2)}
-.lab-ledger-r a{display:inline-flex;align-items:center;min-height:44px;font-family:var(--font-mono);font-size:var(--tk-size-small);color:var(--tk-plum-text)}
-@media(max-width:900px){.tk-home .lab-results{padding-top:var(--tk-section)}.lab-ledger>li{grid-template-columns:1fr}.lab-ledger-q,.lab-ledger-r{grid-column:1/-1}}
-/* One grid with the rest of the page: the question takes the left half and the number starts where every other
-section's right column starts. From 1280px the meaning sits beside the number; below that, under it. */
-.lab-ledger-q{grid-column:1/span 6;grid-row:span 2;min-width:0}
-.lab-ledger-r,.lab-ledger-m{grid-column:7/span 6;min-width:0}
-.lab-ledger-m{color:var(--tk-text);line-height:1.5}
-@media(min-width:1280px){.lab-ledger-q{grid-row:auto}.lab-ledger-r{grid-column:7/span 3}.lab-ledger-m{grid-column:10/span 3}}
-.lab-ledger>li:last-child{border-bottom:0}
-@media(min-width:901px) and (max-width:1099px){.lab-ledger-q{grid-column:1/span 4;grid-row:span 2}.lab-ledger-r,.lab-ledger-m{grid-column:5/span 4}}
-@media(max-width:900px){.lab-ledger-q,.lab-ledger-r,.lab-ledger-m{grid-column:1/-1;grid-row:auto}}
 /* Section links stack with a fixed step instead of running into each other on one line. */
 .tk-home .split .tk-sec-more{display:flex;width:fit-content}
 .tk-home .split .tk-sec-more+.tk-sec-more{margin-top:var(--tk-space-2)}
@@ -103,7 +82,6 @@ section's right column starts. From 1280px the meaning sits beside the number; b
 .lab-fig[data-state=armed] span{opacity:0;transform:translateY(4px)}
 .lab-fig[data-state=drawn] i::after{transition:transform 1.2s cubic-bezier(.22,1,.36,1) calc(var(--i) * 90ms)}
 .lab-fig[data-state=drawn] span{transition:opacity .4s ease-out calc(var(--i) * 35ms),transform .4s cubic-bezier(.22,1,.36,1) calc(var(--i) * 35ms)}
-.lab-ledger-r .lab-fig span{margin-top:0}
 /* Icons through Glyph.tsx, as on tickerz.com: inline after a link's words they sit on the text, not the baseline. */
 .tk-glyph{vertical-align:-.2em}
 .lab-back{display:inline-flex;align-items:center;gap:var(--tk-space-1);min-height:44px}
@@ -144,28 +122,3 @@ section's right column starts. From 1280px the meaning sits beside the number; b
 .proven p a{display:inline;margin:0;padding-block:var(--tk-space-1);text-decoration:underline;text-underline-offset:3px}
 .proven p a svg{display:inline;margin-inline-start:var(--tk-space-1);vertical-align:-0.15em}
 @media(max-width:900px){.proven-tool{grid-template-columns:1fr}.proven-tool section{padding:var(--tk-space-4)}.proven-tool section+section{border-left:0;border-top:1px solid var(--tk-line)}.proven-answer{min-height:0}}
-/* The opening: a plaster wall the size of the window, with a population on it. The page lays out every mark, the clay draws it. */
-.pop{position:relative;display:flex;flex-direction:column;height:calc(100svh - 56px);min-height:34rem;isolation:isolate;background:var(--tk-bg);color:var(--tk-text);overflow:hidden}
-.pop-wall{position:absolute;inset:0;z-index:-1;width:100%;height:100%;opacity:0;transition:opacity .7s}
-.pop-wall[data-ready]{opacity:1}
-.pop-head,.pop-foot{width:100%;max-width:var(--tk-grid-max);margin-inline:auto;padding-inline:var(--v2-gutter,var(--tk-grid-gutter-lg))}
-.pop-head{padding-block:var(--tk-space-7) var(--tk-space-4)}
-.pop h1{margin:0;font:400 var(--tk-size-display)/1.02 var(--font-sans);letter-spacing:-.03em;text-wrap:balance}
-.pop .pop-head p{margin:var(--tk-space-3) 0 0;max-width:60ch;font-size:var(--tk-size-lede,1.125rem);line-height:1.5}
-.pop-field{flex:1;min-height:0;display:grid;align-content:center;cursor:crosshair;touch-action:pan-y;user-select:none}
-.pop-field>span{display:block;aspect-ratio:1}
-.pop-field svg{display:none;width:100%;height:100%;fill:var(--tk-text-2)}
-.pop[data-flat] .pop-field svg{display:block}
-.pop[data-flat] [data-pale=true] svg{fill:var(--tk-text)}
-.pop[data-flat] [data-pale=mine] svg{fill:var(--tk-brand)}
-.pop-foot{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:var(--tk-space-3) var(--tk-space-6);padding-block:var(--tk-space-4) var(--tk-space-5)}
-.pop .pop-foot p{display:flex;align-items:baseline;gap:var(--tk-space-2);margin:0;font-size:1rem;line-height:1.4}
-.pop .pop-foot strong{font-weight:300;font-size:var(--tk-size-display);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.pop .pop-yours strong{color:var(--tk-brand)}
-.pop-do{display:flex;gap:var(--tk-space-2)}
-.pop .pop-do button{white-space:nowrap;min-height:44px;padding-inline:var(--tk-space-5);border:1px solid var(--tk-line-strong);border-radius:999px;background:var(--tk-bg);color:var(--tk-text);font:500 1rem/1 var(--font-sans);cursor:pointer}
-.pop .pop-do .pop-main{border-color:var(--tk-brand);background:var(--tk-brand);color:var(--tk-on-brand)}
-@media (min-width:600px){.pop{height:calc(100svh - 64px)}}
-@media (max-width:599px){.pop .pop-count{display:block}.pop .pop-count strong{display:block}}
-@media (max-width:899px){.pop-foot{grid-template-columns:1fr auto}.pop-yours{grid-column:1/-1;grid-row:2;min-height:2.8em}.pop-head{padding-block:var(--tk-space-6) var(--tk-space-4)}}
-@media (prefers-reduced-motion:reduce){.pop-wall{transition:none}}

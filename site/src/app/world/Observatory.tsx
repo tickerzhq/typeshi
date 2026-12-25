@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Drawer } from "@/components/Plate";
 import Glyph from "@/components/ui/Glyph";
 import { relayProof, relaySource } from "@/lib/ecology-export";
 import { END, historyFor, original, readRun, runPath, type Setup } from "@/lib/world-run";
@@ -23,9 +24,8 @@ function Pair({ world, stop }: { world: World; stop: () => void }) {
   const a = world.a[index], b = world.b[index];
   const [sender, receiver] = reverse ? [b, a] : [a, b];
   return (
-    <div className="col-span-full min-w-0 md:col-span-4 lg:col-span-6">
-      <h2 className="m-0 text-subhead font-normal tracking-tight">Read an exchange</h2>
-      <p className="mt-2 mb-4 max-w-[46ch] text-small text-ink-2">One agent sees the food. The other gets a two-bit signal. These four shapes show the bits.</p>
+    <Drawer title="Read one exchange">
+      <p className="mt-0 mb-4 max-w-[46ch] text-small text-ink-2">One agent sees the food. The other gets a two-bit signal. These four shapes show the bits.</p>
       <div className="flex flex-wrap items-center justify-between gap-x-4 border-y border-line">
         <button type="button" className={plain + " pl-0"} onClick={() => { stop(); flip(!reverse); }}>
           {reverse ? "B → A" : "A → B"} <Glyph name="swap" />
@@ -52,7 +52,7 @@ function Pair({ world, stop }: { world: World; stop: () => void }) {
         <a className={plain + " px-0"} href={file(relayProof(a, b))} download="relay.lean" onClick={stop}><Glyph name="proof" /> Lean proof</a>
       </div>
       <p className="m-0 text-small text-ink-2">Lean can check this pair’s eight deliveries, four in each direction.</p>
-    </div>
+    </Drawer>
   );
 }
 
@@ -60,9 +60,8 @@ function Guest({ world, active, change, pause }: { world: World; active: string;
   const [draft, edit] = useState(active || "0123");
   const adoption = (ring: World["a"]) => ring.filter(a => a.send.join("") === active && a.send.every((s, i) => a.read[s] === i)).length;
   return (
-    <div className="col-span-full min-w-0 md:col-span-4 lg:col-span-5 lg:col-start-8">
-      <h2 className="m-0 text-subhead font-normal tracking-tight">Give them your own code</h2>
-      <p className="mt-2 mb-4 max-w-[46ch] text-small text-ink-2">Tap a shape to change its meaning. Eight founders on each side will start with your code. Will their descendants keep it?</p>
+    <>
+      <p className="mt-0 mb-4 max-w-[46ch] text-small text-ink-2">Tap a shape to change its meaning. Eight founders on each side will start with your code. Will their descendants keep it?</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {directions.map((label, i) =>
           <button key={i} className="flex min-h-16 min-w-0 cursor-pointer flex-col items-center gap-1 rounded-card border border-line-strong bg-sunk px-2 py-3 hover:bg-hover"
@@ -85,12 +84,12 @@ function Guest({ world, active, change, pause }: { world: World; active: string;
         the full code <span className="text-ink">{[...active].map(d => signals[Number(d)]).join(" ")}</span>. Matching tables can also evolve independently.
       </p>}
       <p className="mt-6 mb-0 text-small text-ink-2">People and agents can <a href="/lab/world.json">share a founding code</a> through a link. Anyone can replay it in their browser.</p>
-    </div>
+    </>
   );
 }
 
-export default function Observatory({ title, description, source }: {
-  title: string; description: string; source: { href: string; label: string };
+export default function Observatory({ source }: {
+  source: { href: string; label: string };
 }) {
   const [setup, configure] = useState<Setup>(original);
   const { seed, contact, code } = setup;
@@ -152,11 +151,7 @@ export default function Observatory({ title, description, source }: {
   }
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div>
-          <h1 id="world-title" className="m-0 text-heading font-[300] leading-[1.04] tracking-[-0.045em]">{title}</h1>
-          <p className="mt-3 mb-0 max-w-[51ch] text-lede leading-snug text-ink-2">{description}</p>
-        </div>
+      <div className="flex flex-wrap items-end gap-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <button className={primary} type="button" onClick={contact === null ? meet : () => { run(false); configure({ ...setup, contact: null }); }}>
             <Glyph name="swap" /> {contact === null ? (time === END ? "Meet at 120" : "Make contact") : "Undo contact"}
@@ -166,7 +161,7 @@ export default function Observatory({ title, description, source }: {
           </button>
         </div>
       </div>
-      <div className="mt-6 overflow-hidden rounded-card border border-line-strong bg-terminal sm:mt-8" data-generation={time}>
+      <div className="mt-6 stage sm:mt-8" data-generation={time}>
         <div className="flex flex-wrap items-center justify-between gap-x-3 px-3 pt-3 font-mono text-label text-ink-2 sm:px-6 sm:pt-4 sm:text-code">
           <span className="inline-flex items-center gap-2"><span className={"size-1.5 rounded-full " + (paused ? "bg-ink-2" : "bg-brand")} />
             {time === END ? "Complete" : paused ? "Paused" : "Running locally"} · World {seed}</span>
@@ -205,9 +200,13 @@ export default function Observatory({ title, description, source }: {
           "Each circle traces 80 family lines. The scores show how often a signal leads another agent to food."}</p>
         <a href="#world-results" className="inline-flex min-h-11 items-center gap-2 text-ink-2 no-underline hover:underline">Compare 128 worlds <Glyph name="next" /></a>
       </div>
-      <details className="mt-1 text-small text-ink-2">
-        <summary className="min-h-11 cursor-pointer py-3 text-ink">How does this world work?</summary>
-        <div className="grid max-w-[72rem] gap-x-10 sm:grid-cols-2">
+      <div className="mt-10 border-t border-line-strong md:mt-20">
+        <Pair world={world} stop={() => run(false)} />
+        <Drawer title="Give them your own signals">
+        <Guest key={code} world={world} active={code} pause={() => run(false)} change={code => reset({ seed, contact: null, code })} />
+        </Drawer>
+        <Drawer title="How does this world work?" wide>
+        <div className="grid text-body text-ink-2 gap-x-10 sm:grid-cols-2">
           <div>
             <p>Each agent has two inherited tables. One picks a signal for each food direction. The other decides where to go for each signal. The founders start with random tables unless you add your own code.</p>
             <p>Each agent plays 12 neighbors in both roles. Children copy the most successful of four local candidates. Each child has a 12% chance of changing one table entry. Contact swaps four blocks of ten positions per group in place of one reproductive step.</p>
@@ -217,10 +216,7 @@ export default function Observatory({ title, description, source }: {
             <p>Every score tests every distinct pair in both roles across all four directions. Shuffling messages across directions gives {per(score.chance)} on average. The 240 generations are computed in your browser and replayed locally. <a href={source.href}>{source.label}</a></p>
           </div>
         </div>
-      </details>
-      <div className="mt-7 grid-page gap-y-10 border-t border-line pt-7 sm:mt-12 sm:pt-8">
-        <Pair world={world} stop={() => run(false)} />
-        <Guest key={code} world={world} active={code} pause={() => run(false)} change={code => reset({ seed, contact: null, code })} />
+        </Drawer>
       </div>
     </>
   );

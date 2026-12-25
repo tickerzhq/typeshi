@@ -11,7 +11,7 @@ export const metadata = pageMeta({
 export default function Page() {
   return (
     <Layout>
-      <Heading title={"Lean replay"} description={"Count rows by day in your browser. Download a receipt and a proof you can check independently with Lean."} linkText={"Back to the playground"} href={"/play"} />
+      <Heading title={"Proof, not trust."} description={"Count a file in your browser and leave with a proof anyone can check."} linkText={"Playground"} href={"/play"} />
       <Proof />
     </Layout>
   );

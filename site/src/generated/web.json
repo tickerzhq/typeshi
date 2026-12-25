@@ -1,7 +1,7 @@
 {
-  "sourceHash": "7a42f00d0bfa0492fb550a05253428a615af982aeb09ebfb2e177aa6d30bb818",
+  "sourceHash": "163f699471cce3cbd2f6dc1428f67cc529961edc9bfff1db78b8c9d5bf4c48a4",
   "home": {
-    "title": "tock · What if AI could redesign its own programming language?",
+    "title": "tock · A language that doesn’t say anything",
     "description": "Can one AI teach another a discovery without words? Translate their signals, evolve a program and replay real Tickerz data."
   },
   "pages": [
@@ -14,7 +14,7 @@
     {
       "path": "/",
       "priority": 1,
-      "title": "tock · What if AI could redesign its own programming language?",
+      "title": "tock · A language that doesn’t say anything",
       "description": "Can one AI teach another a discovery without words? Translate their signals, evolve a program and replay real Tickerz data."
     },
     {

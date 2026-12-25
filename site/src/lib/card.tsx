@@ -56,7 +56,7 @@ function Mark() {
           width: 50,
           height: 50,
           borderRadius: 8,
-          background: c["accent-fill"],
+          background: c["mark-fill"],
           color: c["text-on-accent"],
           fontFamily: MONO,
           fontWeight: 700,

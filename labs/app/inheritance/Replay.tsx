@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import observations from "../../public/inheritance.json";
-import { title, question, proof, sources } from "../content/inheritance";
+import { proof, sources } from "../content/inheritance";
+import { Drawer } from "../Plate";
 
 type Row = {
   domain: string;
@@ -72,27 +73,6 @@ export default function Replay() {
         color: "var(--tk-text)",
       }}
     >
-      <a
-        href="https://labs.tickerz.com/methods#transfer"
-        style={{ ...link, ...mono }}
-      >
-        Tickerz Labs / Transfer experiments
-      </a>
-      <h1
-        style={{
-          fontSize: "clamp(36px,6vw,68px)",
-          lineHeight: 1.04,
-          letterSpacing: "-.045em",
-          margin: "24px 0",
-        }}
-      >
-        {title.split(" last ")[0]}
-        <br />
-        last {title.split(" last ")[1]}
-      </h1>
-      <p style={{ fontSize: 20, maxWidth: "56ch", marginBottom: 28 }}>
-        {question}
-      </p>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {labels.map((label, i) => (
           <button
@@ -142,7 +122,7 @@ export default function Replay() {
           ].map(([value, label]) => (
             <div key={label}>
               <strong
-                style={{ display: "block", fontSize: 34, lineHeight: 1.2 }}
+                style={{ display: "block", font: "400 var(--mid)/1 var(--display)" }}
               >
                 {value}
               </strong>
@@ -288,8 +268,7 @@ export default function Replay() {
           </p>
         </div>
       </section>
-      <h2 style={{ fontSize: 25, margin: "28px 0 10px" }}>{(proof[0] as { h2: string }).h2}</h2>
-      {proof.slice(1).map((b, i) => (
+      <div className="drawers"><Drawer title={(proof[0] as { h2: string }).h2}>      {proof.slice(1).map((b, i) => (
         <p key={i} style={i === 1 ? { marginBlock: 16 } : undefined}>{(b as { p: string }).p}</p>
       ))}
       <nav
@@ -301,6 +280,7 @@ export default function Replay() {
           </a>
         ))}
       </nav>
+      </Drawer></div>
     </article>
   );
 }

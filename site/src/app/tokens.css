@@ -81,8 +81,19 @@
   --paper-brand: oklch(48.18% 0.082 197);
   --paper-down: oklch(53.19% 0.1805 33.7);
 
+  /* palette.stone */
+  --stone-bone: oklch(90% 0.035 82);
+  --stone-bone-hover: oklch(96% 0.02 82);
+  --stone-clay: oklch(74% 0.105 50);
+  --stone-clay-deep: oklch(45% 0.095 45);
+  --stone-copper: oklch(72% 0.07 175);
+  --stone-cut: oklch(27% 0.045 60);
+  --stone-glint: oklch(100% 0 0 / 0.55);
+  --stone-shade: oklch(0% 0 0 / 0.5);
+
   /* font.family */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-marcellus), Marcellus, Palatino, Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   /* font.step */
@@ -93,10 +104,11 @@
   --step-input: 1rem;
   --step-lede: clamp(1.0625rem, 1.019rem + 0.2174vw, 1.1875rem);
   --step-subhead: clamp(1.25rem, 1.163rem + 0.4348vw, 1.5rem);
-  --step-section: clamp(1.5rem, 1.3261rem + 0.8696vw, 2rem);
-  --step-title: min(clamp(1.875rem, 1.5272rem + 1.7391vw, 2.875rem), 11vw);
-  --step-heading: min(clamp(2.375rem, 1.8098rem + 2.8261vw, 4rem), 13vw);
-  --step-display: min(clamp(3.75rem, 2.1848rem + 7.8261vw, 8.25rem), 19vw);
+  --step-section: clamp(1.625rem, 1.4511rem + 0.8696vw, 2.125rem);
+  --step-title: min(clamp(2rem, 1.3913rem + 3.0435vw, 3.75rem), 11vw);
+  --step-heading: min(clamp(2.875rem, 1.4402rem + 7.1739vw, 7rem), 15.5vw);
+  --step-display: min(clamp(5.25rem, 1.8587rem + 16.9565vw, 15rem), 30vw);
+  --step-amount: min(clamp(2.75rem, 1.2717rem + 7.3913vw, 7rem), 14vw);
 
   /* font.leading */
   --leading-display: 0.92;
@@ -143,6 +155,8 @@
   --dur-hover: 150ms;
   --dur-state: 200ms;
   --dur-page: 400ms;
+  --dur-arrive: 1100ms;
+  --dur-wait: 120ms;
 
   /* easing */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -157,18 +171,18 @@
   --text-secondary: var(--petrol-text-2);
   --text-tertiary: var(--petrol-mute);
   --text-on-accent: var(--petrol-ground);
-  --text-on-accent-soft: var(--petrol-brand-deep);
+  --text-on-accent-soft: var(--petrol-line);
   --text-on-state: var(--surface-page);
   --border-default: var(--petrol-line);
   --border-strong: var(--petrol-line-strong);
-  --accent-text: var(--petrol-brand);
-  --accent-fill: var(--petrol-brand);
-  --accent-fill-hover: var(--petrol-brand-hover);
+  --accent-text: var(--stone-bone);
+  --accent-fill: var(--stone-bone);
+  --accent-fill-hover: var(--stone-bone-hover);
   --accent-selection: oklch(79.06% 0.1205 191.63 / 0.25);
   --state-error: var(--petrol-down);
   --state-warning: var(--amber-150);
   --syntax-keyword: var(--text-primary);
-  --syntax-string: var(--sand-160);
+  --syntax-string: var(--stone-clay);
   --syntax-number: var(--orange-200);
   --syntax-type: var(--sky-150);
   --syntax-function: var(--teal-120);
@@ -182,6 +196,8 @@
   --contrast-text: var(--petrol-text);
   --contrast-border: var(--petrol-mute);
   --contrast-error: var(--red-200);
+  --mark-fill: var(--petrol-brand);
+  --mark-edge: var(--petrol-brand);
 }
 
 :root[data-theme="light"] {
@@ -197,13 +213,17 @@
     --text-primary: light-dark(var(--paper-text), var(--petrol-text));
     --text-secondary: light-dark(var(--paper-text-2), var(--petrol-text-2));
     --text-tertiary: light-dark(var(--paper-mute), var(--petrol-mute));
+    --text-on-accent: light-dark(var(--paper-ground), var(--petrol-ground));
+    --text-on-accent-soft: light-dark(var(--paper-ground), var(--petrol-line));
     --border-default: light-dark(var(--paper-line), var(--petrol-line));
     --border-strong: light-dark(var(--paper-line-strong), var(--petrol-line-strong));
-    --accent-text: light-dark(var(--paper-brand), var(--petrol-brand));
+    --accent-text: light-dark(var(--stone-clay-deep), var(--stone-bone));
+    --accent-fill: light-dark(var(--paper-text), var(--stone-bone));
+    --accent-fill-hover: light-dark(var(--paper-text-2), var(--stone-bone-hover));
     --accent-selection: light-dark(oklch(48.18% 0.082 197 / 0.2), oklch(79.06% 0.1205 191.63 / 0.25));
     --state-error: light-dark(var(--paper-down), var(--petrol-down));
     --state-warning: light-dark(var(--amber-470), var(--amber-150));
-    --syntax-string: light-dark(var(--sand-500), var(--sand-160));
+    --syntax-string: light-dark(var(--sand-500), var(--stone-clay));
     --syntax-number: light-dark(var(--orange-470), var(--orange-200));
     --syntax-type: light-dark(var(--sky-500), var(--sky-150));
     --syntax-function: light-dark(var(--teal-500), var(--teal-120));
@@ -215,6 +235,7 @@
     --contrast-text: light-dark(var(--paper-text), var(--petrol-text));
     --contrast-border: light-dark(var(--paper-mute), var(--petrol-mute));
     --contrast-error: light-dark(var(--paper-down), var(--red-200));
+    --mark-edge: light-dark(var(--paper-brand), var(--petrol-brand));
   }
 }
 

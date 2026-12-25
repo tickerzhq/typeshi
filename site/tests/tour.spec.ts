@@ -32,7 +32,7 @@ test("typing the fix by hand passes lesson 1, and the tour remembers", async ({ 
   await expect(status).toContainText("done. wagmi.");
   await page.goto("/tour");
   await expect(page.getByText(`1 of ${lessons.length} done`)).toBeVisible();
-  await expect(page.getByRole("link", { name: /keep going/ })).toHaveAttribute("href", `/tour/${lessons[1].slug}`);
+  await expect(page.getByRole("link", { name: /keep going/i })).toHaveAttribute("href", `/tour/${lessons[1].slug}`);
 });
 
 test("a lesson page has no accessibility violations", async ({ page }) => {

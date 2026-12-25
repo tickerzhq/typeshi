@@ -1,6 +1,6 @@
 const ts = "https://tock.tickerz.com";
 export const question = "Nobody gave them a language.";
-export const line = "Each agent made up its own mark for the same thing, and talks only to its neighbours. Watch what survives.";
+export const line = "So they made one. Each starts with its own mark and talks only to its neighbours.";
 // One sentence for every machine surface (llms.txt, /md), in the words tickerz.com and tock use.
 export const summary = "Tickerz Labs tests how what one AI learns passes to the next. Each experiment states a question, a method and a number computed from a public data file. The results feed tock, a language any AI can learn, change and teach to another AI, and the counts come from Tickerz, measurement infrastructure for people, agents and markets.";
 export const projects: [title: string, copy: string, cta: string, url: string][] = [

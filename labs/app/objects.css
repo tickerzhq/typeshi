@@ -1,0 +1,100 @@
+/* The carved objects and the page around each one, as on tock (site/src/app/objects.css), on pale ground. Phone first. */
+:root{--stone-bone:oklch(90% .035 82);--stone-clay:oklch(74% .105 50);--stone-clay-deep:oklch(45% .095 45);--stone-cut:oklch(27% .045 60);
+  --gut:max(16px,env(safe-area-inset-left));--big:min(clamp(2.875rem,1.44rem + 7.17vw,7rem),15.5vw);--mid:min(clamp(2rem,1.39rem + 3.04vw,3.75rem),11vw);--row:clamp(1.625rem,1.45rem + .87vw,2.125rem);--glide:cubic-bezier(.23,1,.32,1);
+  --tk-plum-text:var(--stone-clay-deep);--tk-brand:var(--tk-text)}
+@media(min-width:900px){:root{--gut:max(48px,calc(50vw - 672px))}}
+html body{background:var(--tk-bg)}
+body :is(h1,h2,h3){font-family:var(--display),Palatino,Georgia,serif;font-weight:400;letter-spacing:-.02em;text-wrap:balance}
+
+.lab-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;height:56px;padding-inline:var(--gut);background:var(--tk-bg)}
+.lab-bar>a svg{width:auto;height:22px;margin-right:10px}
+.lab-bar>a{display:inline-flex;align-items:center;min-height:44px;font:400 1.5rem/1 var(--display),serif}
+.lab-bar nav{display:flex;align-items:center;gap:28px}
+.lab-bar nav a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem}
+.lab-bar nav a:hover{text-decoration:underline;text-underline-offset:8px}
+.lab-bar .lab-search{display:grid;place-items:center;width:44px;height:44px;margin-right:-12px;cursor:pointer}
+.lab-bar .lab-search :is(span,kbd){display:none}
+@media(max-width:599px){.lab-bar .wide{display:none}}
+
+.plate{position:relative;isolation:isolate;overflow:clip;display:flex;flex-direction:column;justify-content:flex-end;min-height:calc(100svh - 56px);padding-top:min(74vw,42svh);background:var(--tk-bg);color:var(--tk-text)}
+.plate-art{position:absolute;inset:0;z-index:-1}
+.plate-art img{position:absolute;top:0;left:50%;width:min(124vw,76svh);height:auto;max-width:none;translate:-50% 0;animation:arrive 1.1s var(--glide) both}
+.plate::after{content:"";position:absolute;inset:auto 0 0;height:60%;z-index:-1;background:linear-gradient(to top,var(--tk-bg) 48%,transparent)}
+.plate-copy{padding:0 var(--gut) max(32px,env(safe-area-inset-bottom))}
+.plate-copy>*{animation:rise 1.1s var(--glide) .12s both}
+.plate h1{margin:0;max-width:11ch;font-size:var(--big);line-height:.96;letter-spacing:-.035em}
+.plate .plate-copy>p{margin:16px 0 0;max-width:34ch;color:var(--tk-text-2);font-size:clamp(1.0625rem,1rem + .4vw,1.5rem);line-height:1.5}
+.plate .plate-go,.pop .pop-do button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding-inline:24px;border:1px solid var(--tk-text);border-radius:999px;background:var(--tk-text);color:var(--tk-bg);font:500 1rem/1 var(--font-sans);cursor:pointer}
+.plate .plate-go{margin-top:24px}
+.plate-go:hover,.pop button:hover{opacity:.85}
+@media(min-width:900px){
+  .plate{padding-top:64px}
+  .plate-art img{top:50%;left:auto;right:max(-5vw,calc(50% - 50rem));width:min(58vw,108svh);translate:0 -50%}
+  .plate::after{inset:0 auto 0 0;width:58%;height:auto;background:linear-gradient(to right,var(--tk-bg) 60%,transparent)}
+  .plate h1{max-width:5.4em}
+  .plate-copy{padding-bottom:64px}
+}
+@supports(animation-timeline:scroll()){@media(prefers-reduced-motion:no-preference){.plate-art{animation:nearer linear both;animation-timeline:scroll();animation-range:0 100svh}}}
+
+.drawers{margin:clamp(56px,9vw,112px) var(--gut) 0;border-top:1px solid var(--tk-line-strong)}
+.drawers .drawers{margin:0;border:0}
+.drawer{border-bottom:1px solid var(--tk-line-strong);scroll-margin-top:56px}
+.drawer>summary{display:flex;align-items:center;gap:16px;min-height:76px;padding-block:16px;cursor:pointer;list-style:none}
+.drawer>summary::-webkit-details-marker{display:none}
+.drawer>summary h2{flex:1;min-width:0;margin:0;font-size:var(--row);line-height:1.05;transition:translate .2s var(--glide)}
+.drawer>summary:hover h2{translate:8px 0}
+.drawer-sign{position:relative;flex:none;width:20px;height:20px}
+.drawer-sign::before,.drawer-sign::after{content:"";position:absolute;inset:50% 0 auto;border-top:1.5px solid;transition:rotate .2s var(--glide)}
+.drawer-sign::after{rotate:90deg}
+.drawer[open]>summary .drawer-sign::after{rotate:0deg}
+.drawer-in{padding-bottom:48px;font-size:1rem;line-height:1.5}
+.drawer-in>:is(p,ul,table,.copy):first-child{margin-top:0}
+.drawer-in>:is(p,.command){max-width:65ch}
+.drawer-in h3{margin:32px 0 8px;font-size:1.5rem;line-height:1.15}
+.drawer-in>h3:first-child{margin-top:0}
+.drawers.methods{max-width:none;padding:0}
+@media(min-width:900px){.drawer>summary{min-height:112px}.drawer>summary h2{font-size:var(--mid)}}
+
+/* A result is its number, as large as the phone allows; the question it answers is inside. */
+.lab-ledger summary strong{display:block;font-weight:400;font-size:var(--big);line-height:.95;letter-spacing:-.035em;font-variant-numeric:lining-nums}
+.lab-ledger summary span:not([class]){display:block;margin-top:8px;font:400 clamp(1.0625rem,1rem + .3vw,1.1875rem)/1.35 var(--font-sans);letter-spacing:0;color:var(--tk-text-2)}
+.lab-ledger .drawer-in h3{font-size:var(--row)}
+.lab-ledger .drawer-in p{margin-top:12px;color:var(--tk-text-2)}
+.lab-ledger .drawer-in .lab-means{color:var(--tk-text);font-size:1.1875rem}
+.lab-ledger .lab-fig{max-width:40rem;margin-block:24px}
+.lab-ledger .drawer-in>a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+
+.tablet{position:relative;display:block;aspect-ratio:1;background:url("/objects/tablet-bone.avif") center/104%}
+.tablet[data-kind=clay]{background-image:url("/objects/tablet-clay.avif")}
+.tablet[data-kind=basalt]{background-image:url("/objects/tablet-basalt.avif")}
+.tablet svg{display:block;width:100%;fill:var(--stone-cut)}
+.tablet[data-kind=basalt] svg{fill:var(--stone-bone)}
+.pop{display:flex;flex-direction:column;height:calc(100svh - 56px);min-height:36rem;margin-top:clamp(24px,5vw,64px);color:var(--tk-text);scroll-margin-top:56px}
+.pop-head{display:grid;gap:12px;padding:24px var(--gut) 20px}
+.pop h2{margin:0;max-width:14ch;font-size:var(--mid);line-height:1}
+.pop p{margin:0;font-size:1.0625rem;line-height:1.2}
+.pop p strong{font:400 var(--mid)/1 var(--display),serif;font-variant-numeric:lining-nums tabular-nums}
+.pop-field{flex:1;min-height:0;display:grid;align-content:start;cursor:pointer;touch-action:pan-y;user-select:none;overflow:hidden}
+.pop-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px var(--gut) 24px}
+.pop-do{display:flex;gap:8px}
+.pop .pop-do button:not(.pop-main){background:transparent;color:var(--tk-text)}
+@media(min-width:900px){.pop-head{grid-template-columns:1fr auto;align-items:end}}
+
+.onward{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:88svh;margin-top:96px;overflow:clip;color:var(--tk-text)}
+.onward img{position:absolute;z-index:-1;top:0;left:50%;width:max(118vw,60svh);height:auto;max-width:none;translate:-50% 0;transition:scale 1.1s var(--glide)}
+.onward span{padding:0 var(--gut) 32px;font:400 min(clamp(5.25rem,1.86rem + 16.9vw,15rem),calc(170vw/var(--n)))/.9 var(--display),serif;letter-spacing:-.04em}
+.onward:hover img{scale:1.04}
+@media(min-width:900px){.onward img{top:50%;width:min(78vw,120svh);translate:-30% -50%}}
+footer.drawers{margin-top:0;padding-bottom:32px;border:0}
+.lab-all{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:32px 16px}
+.lab-all div{display:flex;flex-direction:column;align-items:flex-start}
+.lab-all span{color:var(--tk-text-2);font-size:.9375rem}
+.lab-all a{display:flex;align-items:center;min-height:44px}
+.lab-foot{margin-top:24px;color:var(--tk-text-2)}
+.lab-foot a{color:var(--tk-text);text-decoration:underline;text-underline-offset:3px}
+#replay article{padding-block:clamp(56px,9vw,112px) 0}
+#try{padding-inline:var(--gut);max-width:none}
+@keyframes arrive{from{opacity:0;scale:1.08}}
+@keyframes rise{from{opacity:0;translate:0 24px}}
+@keyframes nearer{to{scale:1.16;opacity:.25}}
+@media(prefers-reduced-motion:reduce){.plate-art img,.plate-copy>*{animation:none}.onward img{transition:none}}

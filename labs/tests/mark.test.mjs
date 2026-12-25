@@ -17,7 +17,7 @@ test("the tab icon is the Tickerz squircle", () => {
 });
 
 test("the nav and /mark.svg draw the tape-3 mark", () => {
-  const page = read("app/page.tsx");
+  const page = read("app/Plate.tsx");
   assert.match(page, /clipPath="url\(#labs-mark\)" fill="currentColor"><rect x="100" y="328\.333"/);
   assert.ok(!/fill="currentColor"><path d="M160 320H580/.test(page), "the solid mark is retired");
   const mark = read("public/mark.svg");

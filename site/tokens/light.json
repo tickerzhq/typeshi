@@ -25,6 +25,12 @@
       },
       "tertiary": {
         "$value": "{palette.paper.mute}"
+      },
+      "on-accent": {
+        "$value": "{palette.paper.ground}"
+      },
+      "on-accent-soft": {
+        "$value": "{palette.paper.ground}"
       }
     },
     "border": {
@@ -37,7 +43,7 @@
     },
     "accent": {
       "text": {
-        "$value": "{palette.paper.brand}"
+        "$value": "{palette.stone.clay-deep}"
       },
       "selection": {
         "$value": {
@@ -49,6 +55,12 @@
           ],
           "alpha": 0.2
         }
+      },
+      "fill": {
+        "$value": "{palette.paper.text}"
+      },
+      "fill-hover": {
+        "$value": "{palette.paper.text-2}"
       }
     },
     "state": {
@@ -134,6 +146,11 @@
       },
       "error": {
         "$value": "{palette.paper.down}"
+      }
+    },
+    "mark": {
+      "edge": {
+        "$value": "{palette.paper.brand}"
       }
     }
   }

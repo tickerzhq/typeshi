@@ -2,7 +2,7 @@
 import Glyph from "./Glyph";
 import {useRef,useState,useEffect} from "react";
 
-const links=[["Check old answers on currencies and time zones","/inheritance"],["Virgil forecast replay and revisions","/virgil-replay.html"],["Quant layer and the paper record","/quant"],["AI experiments and tock shortcuts","#evolution"],["Teaching a new partner","#neural"],["Latest rounds with Llama","#rounds"],["Memory and changing signals","#research"],["Checking tock programs","#tock"],["Forecast transfer with Virgil","#transfer"],["Projects","#projects"],["Connect your agent","#agents"],["Methods and datasets","/methods"],["OpenAPI","/openapi.json"],["Tickerz","https://tickerz.com"]];
+const links=[["Check old answers on currencies and time zones","/inheritance"],["Virgil forecast replay and revisions","/virgil-replay.html"],["Quant layer and the paper record","/quant"],["AI experiments and tock shortcuts","/#evolution"],["Teaching a new partner","/#neural"],["Latest rounds with Llama","/#rounds"],["Memory and changing signals","/#research"],["Checking tock programs","/#tock"],["Forecast transfer with Virgil","/#transfer"],["Projects","/#projects"],["Connect your agent","/#agents"],["Methods and datasets","/methods"],["OpenAPI","/openapi.json"],["Tickerz","https://tickerz.com"]];
 export default function Search(){
  const ref=useRef<HTMLDialogElement>(null);
  const [q,setQ]=useState("");

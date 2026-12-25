@@ -7,10 +7,11 @@ test("a live round records real messages, pauses, exports weights and resumes", 
   await expect(page).toHaveURL(/\/live$/);
   const round = page.locator("[data-round]");
   await expect(round).toHaveAttribute("data-round", /^[1-9]/, { timeout: 15000 });
+  await page.getByRole("heading", { name: "How it is learning" }).click();
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   const frozen = await round.getAttribute("data-round");
   await page.getByRole("button", { name: "Internal activations" }).click();
-  await expect(page.getByText("8 values", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Eight values", { exact: true }).first()).toBeVisible();
   const [file] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("link", { name: "Save weights" }).click(),
@@ -35,7 +36,7 @@ test("only data from valid public agent submissions reaches the lab", async ({ p
     { state:"open", number:445, body:"untrusted caption\ntypeshi-signal-v1=" + encoding },
     { state:"open", number:446, body:"typeshi-signal-v1=" + "00".repeat(256) },
   ] }));
-  await page.goto("/lab");
+  await page.goto("/lab#agents");
   await expect(page.getByRole("link", { name:"PR #445" })).toHaveAttribute("href", "https://github.com/tickerzhq/tock/pull/445");
   await expect(page.getByText("untrusted caption")).toHaveCount(0);
   await expect(page.getByText("PR #446")).toHaveCount(0);

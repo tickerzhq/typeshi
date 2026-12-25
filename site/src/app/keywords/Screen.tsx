@@ -1,38 +1,27 @@
-import Footer from "@/components/Footer";
-import ReadingFrame from "@/components/ReadingFrame";
+import { Drawer, Drawers, PageEnd, Plate, Scene } from "@/components/Plate";
 import Keywords from "@/components/Keywords";
-import PageHead from "@/components/PageHead";
 import content from "@/generated/content.json";
 import s from "./keywords.module.css";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <ReadingFrame here="/keywords" toc={[["words", "Every word"], ["how-h", "How it works"]]}>
-        <PageHead title="keywords.">
-          Every word, and the Rust or Anchor it becomes.
-        </PageHead>
-        {children}
-      </ReadingFrame>
-      <Footer />
+      <Plate page="/keywords" title="Every word it knows." field action={{ href: "#words", label: "Find one" }}>
+        {content.keywords.length} words, and the Rust each one becomes.
+      </Plate>
+      {children}
+      <PageEnd from="/keywords" />
     </>
   );
 }
 
 export function Words() {
-  return (
-    <div id="words">
-      <Keywords rows={content.keywords} />
-    </div>
-  );
+  return <Scene id="words" label="Every keyword"><Keywords rows={content.keywords} /></Scene>;
 }
 
 export function How() {
   return (
-    <section className={s.how} aria-labelledby="how-h">
-      <h2 id="how-h" className={s.h2}>
-        how it works
-      </h2>
+    <Drawers><Drawer id="how-h" title="How it works">
       <ol className={s.steps}>
         <li>
           <b>tokens, not regex.</b>
@@ -61,6 +50,6 @@ export function How() {
         can see. Read the generated Rust before you deploy anything. The confession macros really do what they
         say.
       </p>
-    </section>
+    </Drawer></Drawers>
   );
 }

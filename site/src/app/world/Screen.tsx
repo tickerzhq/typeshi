@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Footer from "@/components/Footer";
+import { Drawer, Drawers, PageEnd, Plate, Scene } from "@/components/Plate";
 import Glyph from "@/components/ui/Glyph";
 import Observatory from "./Observatory";
 import batch from "../../../public/lab/worlds.json";
@@ -7,14 +7,15 @@ import batch from "../../../public/lab/worlds.json";
 type Action = { href: string; label: string };
 type Section = { title: string; description: string };
 export function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}<Footer /></>;
+  return <>{children}<PageEnd from="/world" /></>;
 }
 
 export function World({ title, description, source }: Section & { source: Action }) {
   return (
-    <section className="frame pt-7 [overflow-wrap:anywhere] md:pt-12" aria-labelledby="world-title">
-      <Observatory title={title} description={description} source={source} />
-    </section>
+    <>
+      <Plate page="/world" id="world-title" title={title} field action={{ href: "#contact", label: "Let them meet" }}>{description}</Plate>
+      <Scene id="contact" label="The two populations"><Observatory source={source} /></Scene>
+    </>
   );
 }
 
@@ -22,11 +23,11 @@ const pct = (rate: number) => (100 * rate).toFixed(1) + "%";
 export function Evidence({ title, description, runs }: Section & { runs: Action }) {
   const n = batch.rows.length;
   return (
-    <section className="frame pt-12 [overflow-wrap:anywhere] md:pt-20" aria-labelledby="world-results">
-      <div className="grid-page items-start gap-y-6 border-t border-line pt-6 md:pt-8">
+    <Drawers>
+      <Drawer id="world-results" title={title} side={`${batch.wins} of ${n}`} wide>
+      <div className="grid-page items-start gap-y-8 [overflow-wrap:anywhere]">
         <div className="col-span-full min-w-0 md:col-span-4 lg:col-span-5">
-          <h2 id="world-results" className="m-0 text-section font-normal leading-tight tracking-tight">{title}</h2>
-          <p className="mt-3 mb-0 max-w-[42ch] text-body text-ink-2">{description}</p>
+          <p className="m-0 max-w-[42ch] text-body text-ink-2">{description}</p>
           <p className="max-w-[42ch] text-body">
             By generation {batch.finishAt}, contact improved communication between groups in {batch.wins} of {n} worlds.
             It hurt in {batch.losses}. On average, communication within each group got worse.
@@ -67,19 +68,20 @@ export function Evidence({ title, description, runs }: Section & { runs: Action 
           </div>
         </div>
       </div>
-      <details className="mt-10 border-y border-line py-1 text-body text-ink-2">
-        <summary className="min-h-11 cursor-pointer py-3 text-ink">What could come after words?</summary>
-        <div className="grid gap-x-10 pb-4 sm:grid-cols-2">
+      </Drawer>
+      <Drawer title="What could come after words?" wide>
+        <div className="grid gap-x-10 text-body text-ink-2 sm:grid-cols-2">
           <p className="max-w-[56ch]">What if a discovery could outlive its inventors and reach a mind that thinks nothing like them? We want people and machines to invent ways of thinking together, then let the next generation change the rules.</p>
           <p className="max-w-[56ch]">Here we chose the task, four signals and the rules of inheritance. The populations evolve the meanings. Related experiments include <a href="https://arxiv.org/abs/2505.12872">cooperative foraging</a>, <a href="https://arxiv.org/abs/2409.00853">JaxLife</a> and <a href="https://github.com/cognizant-ai-lab/terralingua">TerraLingua</a>.</p>
         </div>
-      </details>
+
       <div className="mt-5 flex flex-wrap gap-x-6 text-small text-ink-2">
         <Link href="/genesis" className="inline-flex min-h-11 items-center gap-2">Evolve a program <Glyph name="next" /></Link>
         <a href="/api/contact" className="inline-flex min-h-11 items-center gap-2">Translation task for agents <Glyph name="code" /></a>
         <Link href="/live" className="inline-flex min-h-11 items-center gap-2">Watch neural networks <Glyph name="next" /></Link>
         <Link href="/roadmap" className="inline-flex min-h-11 items-center gap-2">Where this is going <Glyph name="next" /></Link>
       </div>
-    </section>
+      </Drawer>
+    </Drawers>
   );
 }

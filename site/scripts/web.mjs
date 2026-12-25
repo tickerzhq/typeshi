@@ -87,6 +87,8 @@ function bindings(paths, values) {
   const signatures = {
     HOME: {
       Hero: { title: text, accent: text, description: text, world: link, primary: link, secondary: link },
+      Meet: { title: text },
+      Objects: { label: text },
       Symbols: heading,
       Findings: { ...heading, later: text, takeaway: text, explore: link, guest: link },
       Language: { ...heading, install: text, source: link, trial: link, lab: link },
@@ -106,7 +108,7 @@ function bindings(paths, values) {
     LESSON: { Lesson: {} },
     SHARED: { Shared: {} },
     BUILT: { Source: {}, Flow: {}, Stack: {}, Design: {}, Checks: {}, Open: {} },
-    EXPLOITS: { Ledger: {}, Cases: {}, Limits: {} },
+    EXPLOITS: { Ledger: {}, Limits: {} },
     OPINIONS: { Banned: {}, Says: {}, Diagnostics: {}, Confessions: {} },
     KEYWORDS: { Words: {}, How: {} },
     ROADMAP: { Vision: {}, Horizons: {} },

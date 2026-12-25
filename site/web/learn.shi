@@ -8,7 +8,7 @@ deadass LEAN: Page = Page::new(
     "/play/lean", 80, "Lean replay",
     "Pick a date column in your CSV. Generate a tock rule, daily totals, a receipt and a proof you can check in Lean. Your data stays in your browser.",
     &[
-        Block::Heading("Lean replay", "Count rows by day in your browser. Download a receipt and a proof you can check independently with Lean.", "Back to the playground", "/play"),
+        Block::Heading("Proof, not trust.", "Count a file in your browser and leave with a proof anyone can check.", "Playground", "/play"),
         Block::Proof,
     ],
 );
@@ -17,7 +17,7 @@ deadass TOUR: Page = Page::new(
     "/tour", 90, "tour",
     "Learn tock in {lessonCount} short lessons, each checked by the real compiler in your browser.",
     &[
-        Block::Heading("learn tock by breaking it.", "{lessonCount} lessons, about half an hour. The compiler checks each one as you type."),
+        Block::Heading("Learn by breaking it.", "{lessonCount} small lessons. The compiler checks as you type."),
         Block::Lessons,
     ],
 );
@@ -32,8 +32,8 @@ deadass LAB: Page = Page::new(
     &[
         Block::Signals(
             "Eight lights. No dictionary.",
-            "Two networks, eight bits, no dictionary. They invent the meaning.",
-            "Swap partners. Can four examples bridge them?",
+            "Two small networks agree on what the lights mean. Nobody tells them.",
+            "Swap partners. Do they still understand?",
             Link::new("https://github.com/tickerzhq/tock/blob/main/site/src/lib/signals.ts", "Training code"),
             Link::new("/scoreboard#signals", "Compare 380 pairings"),
         ),
@@ -50,8 +50,8 @@ deadass LIVE: Page = Page::new(
     "Watch neural networks exchange signals, compare two ways to communicate and see a model learn which questions to ask.",
     &[
         Block::Learning(
-            "Watch two AIs communicate.",
-            "One sees the lights. One gets the signal. A model learns what to ask.",
+            "Watch two AIs talk.",
+            "Like two halves of one split bone, only the right pair fits.",
             Link::new("https://github.com/tickerzhq/tock/blob/main/site/src/lib/question-model.ts", "Model source"),
         ),
     ],
@@ -63,7 +63,7 @@ deadass WORLD: Page = Page::new(
     &[
         Block::World(
             "First contact",
-            "Two populations evolve in isolation. Each invents a code for finding food. Can they understand each other?",
+            "Two peoples who never met. Each has its own signals for food.",
             Link::new("https://github.com/tickerzhq/tock/blob/main/site/src/lib/ecology.ts", "Evolution code"),
         ),
         Block::Evidence(
@@ -80,7 +80,7 @@ deadass GENESIS: Page = Page::new(
     &[
         Block::Invention(
             "What comes after code?",
-            "Two agents invent a signal, predict the world and leave a program behind.",
+            "Two agents find a rule, name it with one signal and leave a program behind.",
             Link::new("/world", "First contact"),
         ),
         Block::Participate("One experiment, many minds", "Two Codex agents designed their own starting worlds. Open either one or give another agent the protocol."),

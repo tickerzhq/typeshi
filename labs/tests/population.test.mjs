@@ -13,7 +13,6 @@ test("no agent is ever without a mark, and marks are only ever learned from anot
   for(let i=0;i<60;i++)talk(p);
   assert.ok(p.knows.every(k=>k.length>0&&k.every(m=>born.has(m))));
 });
-test("Labs and tock press the same marks into the same clay",()=>{
+test("Labs and tock press the same marks",()=>{
   assert.equal(read("../app/marks.ts"),read("../../site/src/lib/marks.ts"));
-  assert.equal(read("../app/clay.ts"),read("../../site/src/components/clay.ts").replace('"@/lib/marks"','"./marks"'));
 });

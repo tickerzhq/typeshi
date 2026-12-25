@@ -86,13 +86,13 @@ function page({ theme, w, h, tile, name, title, code, pad, gap, card }) {
   /* rustc prints -->, not an arrow: no ligatures */
   * { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
   body { box-sizing: border-box; padding: ${pad}px; display: flex; flex-direction: column; justify-content: center; gap: ${gap}px; }
-  body.card { background: radial-gradient(ellipse 760px 280px at 50% 80%, color-mix(in oklch, ${t["accent-fill"]} 14%, transparent), transparent), ${bg}; }
+  body.card { background: radial-gradient(ellipse 760px 280px at 50% 80%, color-mix(in oklch, ${t["mark-fill"]} 14%, transparent), transparent), ${bg}; }
   header { display: flex; align-items: center; gap: ${tile * 0.36}px; }
   header img { width: ${tile}px; height: ${tile}px; }
   header span { font: 700 ${name}px/1 M; letter-spacing: -0.02em; }
   header small { font: 400 ${name * 0.5}px/1 M; color: ${t["text-tertiary"]}; margin-left: -${tile * 0.14}px; align-self: flex-end; padding-bottom: ${name * 0.12}px; }
   h1 { margin: 0; font: 700 ${title}px/0.95 S; letter-spacing: -0.045em; }
-  h1 code { font: 700 0.92em/1 M; letter-spacing: -0.06em; color: ${t["accent-text"]}; }
+  h1 code { font: 700 0.92em/1 M; letter-spacing: -0.06em; color: ${t["mark-fill"]}; }
   p { margin: -${gap * 0.4}px 0 0; font: 400 ${name * 0.66}px/1.3 S; color: ${t["text-secondary"]}; }
   pre { margin: 0; font: 400 ${code}px/1.42 M; white-space: pre; }
   .term { border: 1px solid ${t["border-strong"]}; border-radius: 18px; background: ${t["surface-terminal"]}; overflow: hidden; }

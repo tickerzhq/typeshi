@@ -5,7 +5,7 @@ test("first contact can be translated, exported, reversed and replayed", async (
   const response=await request.get("/api/contact/results");
   expect(response.headers()["access-control-allow-origin"]).toBe("*");
   const report=await response.json();
-  await page.goto("/");
+  await page.goto("/#findings");
   const demo=page.locator("#contact");
   await expect(demo).toContainText("West, then east");
   await expect(demo).toContainText("0.6%");
@@ -45,7 +45,7 @@ test("each symbol runs the selected world and links to its source",async ({page,
 test("a visitor can build, compile, share and stress-test their translator", async ({ page }) => {
   const panel = page.locator("#contact");
   const button = (name: string) => panel.getByRole("button", { name, exact: true });
-  await page.goto("/");
+  await page.goto("/#findings");
   await button("Hint").click();
   await expect(panel.locator("#signal-hint")).toContainText("North");
   await button("Signal 1 sends 1").press("Space");

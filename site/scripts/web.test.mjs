@@ -21,7 +21,7 @@ test("all Next page modules come from the checked-in .shi sources", () => {
 test("an edit in .shi changes the page composition, content and navigation", () => {
   const changed = compileSite({
     ...files,
-    "home.shi": files["home.shi"].replaceAll("What if AI could redesign its own", "Example title"),
+    "home.shi": files["home.shi"].replaceAll("A language that\"", "Example title\""),
     "built.shi": files["built.shi"].replace("Block::Source, Block::Flow", "Block::Flow, Block::Source"),
     "navigation.shi": files["navigation.shi"].replace('"Genesis"', '"Goals"'),
   });

@@ -9,17 +9,13 @@ test("use the experiment at desktop and phone sizes",async({page})=>{
     await page.setViewportSize({width,height:860});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   }
-  for(const name of ["Memory","tock","Signals"]){
-    const tab=page.getByRole("tab",{name});
-    await tab.click();await expect(tab).toHaveAttribute("aria-selected","true");
-  }
-  await page.getByLabel("Minimise results").click();await page.getByLabel("Restore results").click();
   await page.getByRole("button",{name:"Play",exact:true}).click();await page.getByRole("button",{name:"Pause",exact:true}).click();
+  await page.locator("#research > summary").click();
   await page.getByLabel(/Members who switch/).press("Home");
   await expect(page.locator("#research .takeaway")).toContainText("still helps");
   await page.goto("/?mix=50&g=1000#research");
   await expect(page.locator(".row strong")).toHaveText(["49","33","92"]);
-  await page.locator("#research summary").click();
+  await page.locator("#research .details summary").click();
   expect(errors).toEqual([]);
   const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
   expect(axe.violations.map(v=>[v.id,v.nodes.map(n=>n.target).slice(0,4)])).toEqual([]);
@@ -51,17 +47,17 @@ test("navigation and the Tickerz grid",async({page})=>{
 });
 test("results ledger and its Markdown twin",async({page,request})=>{
   await page.goto("/");
-  const rows=page.locator(".lab-ledger>li");
+  const rows=page.locator(".lab-ledger>.drawer");
   await expect(rows).toHaveCount(7);
   for(const width of [390,1440]){
     await page.setViewportSize({width,height:900});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   }
-  await expect(rows.first().locator("strong")).toHaveText("3.05");
+  await expect(rows.first().locator("summary strong")).toHaveText("3.05");
   const md=await request.get("/results.md");
   expect(md.headers()["content-type"]).toContain("text/markdown");
   const text=await md.text();
-  for(const value of await rows.locator("strong").allTextContents())expect(text).toContain("Result: "+value+" ");
+  for(const value of await rows.locator("summary strong").allTextContents())expect(text).toContain("Result: "+value+" ");
 });
 test("Markdown twins by path and by Accept header",async({request})=>{
   for(const [path,twin,words] of [["/","/md","Nobody gave them a language."],["/methods","/md/methods","## Can strangers understand each other?"],["/inheritance","/md/inheritance","## What the checks prove"],["/quant","/md/quant","## What runs now"]]){
@@ -91,18 +87,19 @@ test("live rounds add up what the program inherited",async({page})=>{
   await expect(block).toContainText("would have found 65.1%");
   await expect(block).toContainText("matched that rule in 1 of 2");
 });
-test("result figures draw to their value when they arrive, and start drawn with reduced motion",async({page})=>{
+test("result figures draw to their value when their number is opened, and start drawn with reduced motion",async({page})=>{
   const bar='#result-migration .lab-bars .hit i';
   const scale=()=>page.evaluate(s=>{const m=getComputedStyle(document.querySelector(s)!,"::after").transform;return m==="none"?1:+m.split("(")[1].split(",")[0]},bar);
   await page.setViewportSize({width:1440,height:900});
   await page.goto("/");
   await expect(page.locator("#result-migration .lab-fig")).toHaveAttribute("data-state","armed");
   expect(await scale()).toBe(0);
-  await page.locator("#result-migration").scrollIntoViewIfNeeded();
+  await page.locator("#result-migration > summary").click();
   await expect.poll(scale,{timeout:4000}).toBeCloseTo(0.924,3);
   await expect(page.locator("#result-transfer .lab-ticks .hit")).toHaveCount(11);
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto("/");
+  await page.locator("#result-migration > summary").click();
   await expect(page.locator("#result-migration .lab-fig")).not.toHaveAttribute("data-state","armed");
   expect(await scale()).toBeCloseTo(0.924,3);
 });
@@ -110,6 +107,7 @@ test("a population loses languages, and a visitor can add one",async({page})=>{
   await page.goto("/");
   const left=page.locator(".pop-count strong");
   await expect(left).toHaveText(/^\d+$/);
+  await page.locator("#population").scrollIntoViewIfNeeded(); // they only talk while someone can see them
   const first=Number(await left.textContent());
   await expect.poll(async()=>Number(await left.textContent()),{timeout:20000}).toBeLessThan(first/2);
   await page.locator(".pop-field").click();

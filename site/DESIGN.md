@@ -5,63 +5,52 @@ For the brand (the `fn` mark, the compiler's own output, the voice) see [`brand/
 
 ## The idea
 
-The homepage opens with a failed exchange between agents. The page uses Tickerz’s live
-system: Petrol (the teal-black ground, its text tones and lines, one teal accent, its down red), Geist
-for words and Geist Mono for what you would type or what the compiler prints, headlines light (weight
-300 to 400 at -0.03em and tighter), pill controls, 12 px cards and 8 px inner corners, the same spacing steps (4, 8, 12, 16, 24, 32, 48, 64, 96 px) and type steps (12, 13, 14, 16 px and up) as tickerz.com (Dec 15 2026), a solid bar with a hairline, and no glows, gradients or
-blur. The values are read from tickerz.com's own tokens (`palette.petrol` and `palette.paper` in
-`tokens/tokens.json` say which variable each came from), not redrawn. What stays tock's is the
-register: the slang, the `fn` mark, and the compiler's colors, each with a job: teal means it worked
-(wagmi) and is the one action, red means it didn't (ngmi), amber is a warning. Every number, error and
-code sample on the site comes from the real compiler or the repo (`scripts/sync.mjs`), never typed.
+A clock makes one sound and people hear tick, tock: the meaning is in the listener. tock is a language that doesn't say
+anything, so the site shows objects before it says anything about them.
 
-## The home
+**One carved object per page.** Each is a thing whose shape is the page's point, cut with the language's own marks
+(`src/lib/marks.ts`), and rendered with Blender from code (`brand/objects`). Nothing is a stock picture and no mark is
+decoration: the programs on the ball are the twelve in `bench/wordless`.
 
-The first screen leads with the question behind the language. Its primary action opens the signal experiment.
-On /lab, the first section pairs a short introduction with three diagrams on the same grid.
-The sender and receiver show each light as a filled or hollow circle. The middle diagram reads
-eight bits clockwise from the top. Every mark below the diagrams represents a held-out pattern. The second section shows a
-small model learning which four examples to ask for, with a chart and numeric comparisons.
-The live page runs locally. Visitors can pause it, inspect past exchanges and save the weights. The home links directly to both experiments.
+| page | object | why |
+|---|---|---|
+| home | a sealed ball covered in marks | writing began as [clay balls with the count sealed inside](https://sites.utexas.edu/dsb/tokens/the-evolution-of-writing/) |
+| /origin | tablets, pressed as you type | the page is the experiment |
+| /genesis | a cylinder rolling out clay | the pattern is Wolfram's rule 30: a small rule, a large world |
+| /world | dark and pale stones meeting | two populations |
+| /live | one bone split in two | a tally stick: only the right halves agree |
+| /lab | four pointed tools | what presses a mark |
+| /scoreboard | four pillars | their heights are the page's four numbers (0.35% is drawn as the thinnest slab that shows) |
+| /roadmap | standing stones going into the dark | five, ten, twenty, forty years |
+| /play/lean | two pieces cut to fit | a proof holds by its shape |
+| /built | an arch | it stands on its own middle stone |
+| /history | an old coin | it started with money |
+| /tour | a tablet a lesson | |
+| /exploits | a tablet broken in two | |
+| /opinions | a heavy stamp | the compiler says no |
+| /keywords | a tray of small tablets | |
 
-1. **First contact.** The question and the experiment split the grid evenly from 900px.
-   The headline is one tone at weight 300 and scales with the space left after the column padding.
-   The controls and the question share the first grid row. Opening the proof adds a second
-   row under the controls so the question stays in place. Small panels use shorter labels.
-   Four signal keys pair a source number with an output number and waveform. Pick two
-   keys to swap their outputs. The hint reveals three examples and leaves west hidden.
-   Each change updates the route, scores 38,400 attempts and compiles the translator
-   locally. A shared link carries just the world and permutation. On request a worker
-   runs the same two histories as the published study with this map held fixed.
-   Two point clouds, drawn with three.js, stand for the populations. The right cloud lines up with the
-   mirror of the left one by the share of routes completed, so the links between them run parallel only
-   when the translation works. The arrows trace the first pair's actual two-step routes.
-   Amber shows disagreement, teal agreement. Translate applies the selected world's permutation to
-   the signal. The percentage covers every pair in that world. The chart below pools all 128 worlds.
-   The follow-up compares fresh and inherited translators over nine snapshots. The underlying tables, program and proof are available at /api/contact/results.
-2. **Symbols.** Each small mark is the 32 answers of an evolved predictor, read across then down.
-   Pick one of eight functions to run it on the same 97 cells. Each row is one step and the last
-   row is amber. Readers control playback. /api/symbols supplies the same programs to machines.
-3. **The language prototype.** The next split holds an editor with three views. The benchmark's
-   own parsers and renderers convert structured English, code and JSON to and from one program tree.
-   A short SHA-256 prefix identifies its serialized structure. Changing views preserves the tree.
-   Invalid drafts remain in the editor alongside the last valid translation. Change syntax replays a
-   selected grammar from the agent pilot followed by candidates from three dry generations. Each
-   switch checks the edited tree. The scoreboard links the prompts, replies, scoring code and limits.
-   The draft and the translation are sized in lines (`lh`), with their padding outside the scrolling
-   box, so each ends on a whole line on every screen instead of a half line.
-   The prototype runs locally without calling a model.
-4. **Tickerz.** Another split puts the working examples on the right. The first tab pairs an interactive
-   bar chart with the code that Tickerz runs. A line at the baseline means a missing record. The reader
-   can recount the October snapshot, drop one row locally and restore it. A failed comparison names the
-   date and both values. The other tabs check an edit to the weekly claims rule, explain the archived
-   permit proof, show Solana output and display an agent's transfer limit.
-5. **Vision.** One open question leads to a roadmap and three expandable project ideas.
-   The roadmap explains which pieces exist today, which are targets and which are long-term projections.
-6. **History.** One row leads to `/history`, where tock's first life as a Solana language is archived:
-   the playground, the exploits, the checks and the tour, the same blocks the homepage used to end on. The
-   home no longer leads with crypto; the archive is labelled as history, not hidden.
-   The homepage leaves 48px before each section rule on desktop and 32px on phones. Cases, checks, tour chapters and footer groups expand in place to keep the experiment within the existing page budget. A phone stacks each interactive example below its introduction.
+## How a page is laid out
+
+Built for a phone first; a wide screen puts the object beside the words instead of above them. `src/components/Plate.tsx`
+and `src/app/objects.css` are the whole system.
+
+1. **Plate.** The object fills the window. One line at `--step-heading`, one sentence, one button. Words stand on the ground,
+   never on the stone. `field` is for objects with no edge (stones, a tray, a horizon).
+2. **Scene.** The part of the page that works, the width of the phone, with no box round it.
+3. **Drawers.** Everything else the page knows, closed, one large line each. A link to anything inside opens it (`Reveal`).
+   Nothing was deleted to get here: the Markdown twins and the HTML still hold every word.
+4. **Onward.** The way out is the next page's object and its name.
+
+The menu is the collection itself. The home's ball turns when dragged: sixty photographs a degree and a half apart, fetched
+after the page has settled, skipped with data saver, still with reduced motion.
+
+Signals in the demos are `Tablet`s: the eight lights a network sees are eight pits, what it sends is one mark. Bone is the
+first of two peoples and what works; clay is the second and what is sent; black stone is a stranger or a failure. Teal stays
+in the `fn` tile, which is Tickerz's. Red is still an error and a loss.
+
+The ground, text tones, spacing and radii are Tickerz's Petrol, read from tickerz.com's tokens. Both themes work: the objects
+have no background of their own, except the horizon, which is always night.
 
 ## Structure
 
@@ -257,15 +246,16 @@ Geist and Geist Mono (SIL OFL 1.1), self-hosted, variable, cut to Latin (`src/fo
 Sans has next/font's metric-matched Arial fallback; the mono fallbacks share Geist Mono's 0.6 em advance,
 so lines keep their length while the font loads.
 
-Two roles. **Geist Sans** is the reading and display face: headings at 700 (`--weight-heavy`) with tight
-tracking (-0.02 to -0.06 em, tighter as they grow), body, navigation, buttons and labels. **Geist Mono** is
+Three roles. **Marcellus** (SIL OFL 1.1, one weight, 14 KB) sets every headline and any number set as large as one: its
+letters come from Roman inscriptions, cut with the same flare as the marks. **Geist Sans** is the reading face: body,
+navigation, buttons and labels. **Geist Mono** is
 for code: code samples, the terminal, the editor, the `tock` wordmark, `--gigamaxx`, file names. Before
 Nov 22 2026 mono did every job and the site read as a terminal printout; Vercel's Geist, Bun, Deno and
 Biome all keep mono for what you type.
 
 A fluid scale in the manner of [Utopia](https://utopia.fyi/blog/designing-with-fluid-type-scales/): each
 step has a size at 320 px and at 1240 px, and `clamp()` moves between them. The three biggest also have
-a `fit`, the most of the screen's width they may take (title 11vw, heading 13vw, display 19vw), so with
+a `fit`, the most of the screen's width they may take (title 11vw, heading 15.5vw, display 30vw), so with
 large system text a word still fits on a phone. It never binds at the default text size. Ten steps, named
 for their job:
 
@@ -278,9 +268,10 @@ for their job:
 | `--step-input` | 16 | every field you type in or pick from on a touch screen, and the keyword search everywhere |
 | `--step-lede` | 17 to 19 | the lede, the name in the header |
 | `--step-subhead` | 20 to 24 | sections on a page |
-| `--step-title` | 30 to 46 | section headings, the statement, lesson titles |
-| `--step-heading` | 38 to 64 | page headings |
-| `--step-display` | 60 to 132 | lock in fn., one line from 320 px up |
+| `--step-title` | 32 to 60 | section headings, the statement, lesson titles |
+| `--step-heading` | 46 to 112 | the one line that opens a page |
+| `--step-display` | 84 to 240 | the next page's name, over its object |
+| `--step-amount` | 44 to 112 | a sum lost, on /exploits |
 
 Headings use `text-wrap: balance`; paragraphs and list items use `text-wrap: pretty` (Firefox falls back
 to normal wrapping). Numbers that change use `tabular-nums`, and number columns in tables align right. Body copy is held to 56 to 72 characters.
@@ -323,7 +314,7 @@ check misses.
 
 ## Copy
 
-Every line earns its place. No all caps anywhere; headings are lowercase, prose is sentence case. Cut any
+Every line earns its place. No all caps anywhere; headings and prose are sentence case. Cut any
 sentence that repeats a heading, a label, a count already on screen, or another line on the page, and any
 reassurance that only describes the site. Counts, real compiler output, links and the install command
 stay. `tests/share.spec.ts` fails if a page renders all-caps text outside code.
@@ -381,7 +372,8 @@ Durations (`--dur-press` 120 ms, `--dur-hover` 150 ms, `--dur-state` 200 ms, `--
 easings (`--ease-out`, `--ease-in-out`) are tokens. Back and next in the tour are cross-document
 navigations with `@view-transition { navigation: auto }`: the lesson text slides left going forward and
 right going back, 56 to 72 px, and the header stays put. Other page loads skip the transition.
-`prefers-reduced-motion` turns every transition and animation off.
+An object arrives in 1.1 s (`--dur-arrive`), the words follow, and it comes closer as you scroll past it (a scroll timeline,
+where the browser has one). `prefers-reduced-motion` turns every transition and animation off.
 
 ## Agents
 
@@ -406,6 +398,9 @@ Rust it becomes, the banned moves, the fixed error codes, a whole program and th
   the picker keep their sizes.
 
 ## Changes
+
+- **Dec 25 2026, one object a page**: every page rebuilt round a carved object, phone first, with the long text closed. Headlines
+  are Marcellus, the demos are bone and clay instead of teal, the clay shader is gone, and the menu is the collection.
 
 - **Dec 14 2026, plain words**: the compiler reads a plain dialect (`program`, `instruction fn`,
   `transfer!`) as well as the slang, to the same Rust. The playground and the tour gained one slang/plain
@@ -471,22 +466,11 @@ Rust it becomes, the banned moves, the fixed error codes, a whole program and th
 
 ## Origin
 
-`/origin` is a wall of clay the size of the window, and the page is the experiment itself. The founder's brief was cut marks,
-clay, bone and texture, ancient or alien, and "a language that doesn't say anything". Writing began as tokens pressed into
-clay to keep count ([Schmandt-Besserat](https://sites.utexas.edu/dsb/tokens/the-evolution-of-writing/)).
-
-- **Understood by using it.** Type anything. Two networks invent a mark for each letter when the page opens (`src/lib/tongue.ts`).
-  The partner reads the words back and a network that never met them reads nonsense. Nothing has to be explained first.
-- **The page lays out the marks.** Each is an element with `data-bits`, and the clay (`src/components/clay.ts`) draws it where the
-  layout put it. `tests/origin.spec.ts` checks that no mark touches a word at seven window sizes.
-- **A mark is its message.** Eight bits, eight strokes, each always in the same place (`src/lib/marks.ts`). The programs in
-  `bench/wordless` are braille cells of eight dots, so the same script writes them.
-- **Filled means it works.** A mark is filled once its pair has finished learning, or once its program works. Until then it is bare.
-- **One low light from the side** follows the pointer, the way worn tablets are read. The clay is even and nearly black, so words
-  stay readable on it. The page is dark in both themes and the clay's colors live in the shader.
-- Plain WebGL through three.js, fewer pixels when a machine is slow, nothing drawn off screen, everything finished at once with
-  reduced motion, and the same marks drawn flat without WebGL.
-- Labs opens on the same clay in pale plaster, with a population of agents on it. `labs/tests` keeps the two copies alike.
+`/origin` is the experiment itself. Type anything. Two networks invent a mark for each letter when the page opens
+(`src/lib/tongue.ts`) and the word is pressed into tablets as large as the window allows. The partner reads it back; a network
+that never met them reads nonsense. Then the visitor reads two marks of a language an AI invented, and sees twelve programs
+another AI wrote in it. A tablet is black stone while a pair is still learning, or when its program does not work.
+A mark is its message: eight bits, eight strokes, each always in the same place (`src/lib/marks.ts`).
 
 ## First contact
 

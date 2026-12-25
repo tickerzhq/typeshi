@@ -1,8 +1,6 @@
-import Glyph from "@/components/ui/Glyph";
-import Footer from "@/components/Footer";
-import ReadingFrame from "@/components/ReadingFrame";
+import { Drawer, PageEnd, Plate } from "@/components/Plate";
+import Reveal from "@/components/Reveal";
 import Inline from "@/components/Inline";
-import PageHead from "@/components/PageHead";
 import content from "@/generated/content.json";
 import type { Example } from "@/lib/types";
 import s from "./opinions.module.css";
@@ -14,44 +12,38 @@ const showcase = ["no_disclaimer", "edit_a_print", "warnings"].map((id) => examp
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <ReadingFrame here="/opinions" toc={[["banned-h", "Banned moves"], ["says-h", "What it says"], ["escalate-h", "Fail again"], ["codes-h", "Codes 0x1 to 0x6"], ["confess-h", "Confessions"]]}>
-        <PageHead title="the compiler has opinions.">
-          Banned moves don&apos;t compile. Each one is a real error at a real line.
-        </PageHead>
-        {children}
-      </ReadingFrame>
-      <Footer />
+      <Reveal />
+      <Plate page="/opinions" title="It says no." action={{ href: "#banned-h", label: "What it won’t compile" }}>
+        {content.banned.length} moves the compiler refuses, with a reason each time.
+      </Plate>
+      {children}
+      <PageEnd from="/opinions" />
     </>
   );
 }
 
 export function Banned() {
   return (
-    <section aria-labelledby="banned-h">
-      <h2 id="banned-h" className={s.h2}>
-        banned moves <span className={s.count}>{content.banned.length}</span>
-      </h2>
-      <ul className={s.banned}>
+    <section id="banned-h" aria-label="Banned moves" className="frame scroll-mt-16 pt-14 md:pt-28">
+      <div className="border-t border-line-strong">
         {content.banned.map(([name, why]) => (
-          <li key={name}>
-            <code className={s.move}>{wbr(name)}!</code>
-            <span className={s.why}>{why}</span>
-            <a className={s.try} href={`/play#code=${content.bannedTry[name as keyof typeof content.bannedTry]}`}>
-              try it<span className="visually-hidden">: {name}!</span> <Glyph name="next" />
-            </a>
-          </li>
+          <Drawer key={name} title={<span className="text-error">{wbr(name)}!</span>}>
+            <p className="m-0 text-subhead">{why}</p>
+            <a className="mt-3 inline-flex min-h-11 items-center" href={`/play#code=${content.bannedTry[name as keyof typeof content.bannedTry]}`}>Try it<span className="visually-hidden">: {name}!</span></a>
+          </Drawer>
         ))}
-      </ul>
+      </div>
     </section>
   );
 }
 
+function Fold({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return <div className="frame"><Drawer id={id} title={title}>{children}</Drawer></div>;
+}
+
 export function Says() {
   return (
-    <section className={s.section} aria-labelledby="says-h">
-      <h2 id="says-h" className={s.h2}>
-        what it says
-      </h2>
+    <Fold id="says-h" title="What it prints">
       <p className={s.sub}>Three programs from the repo, and what the compiler prints for each.</p>
       <div className={`stack ${s.terms}`}>
         {showcase.map((ex) => (
@@ -71,31 +63,25 @@ export function Says() {
           </figure>
         ))}
       </div>
-    </section>
+    </Fold>
   );
 }
 
 export function Escalation() {
   return (
-    <section aria-labelledby="escalate-h">
-      <h2 id="escalate-h" className={s.h2}>
-        fail again and it escalates
-      </h2>
+    <Fold id="escalate-h" title="Fail again, it gets worse">
       <ol className={s.escalate}>
         {content.escalation.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ol>
-    </section>
+    </Fold>
   );
 }
 
 export function Codes() {
   return (
-    <section aria-labelledby="codes-h">
-      <h2 id="codes-h" className={s.h2}>
-        codes 0x1 to 0x6, forever
-      </h2>
+    <Fold id="codes-h" title="Six errors, forever">
       <p className={s.sub}>
         Every program gets <code>enum Cope</code>, and these six are the same in all of them.
       </p>
@@ -115,28 +101,25 @@ export function Codes() {
           ))}
         </tbody>
       </table>
-    </section>
+    </Fold>
   );
 }
 
 export function Diagnostics() {
   return (
-    <div className={`auto-grid ${s.section} ${s.split}`}>
+    <>
       <Escalation />
       <Codes />
-    </div>
+    </>
   );
 }
 
 export function Confessions() {
   return (
-    <section className={s.section} aria-labelledby="confess-h">
-      <h2 id="confess-h" className={s.h2}>
-        confessions
-      </h2>
+    <Fold id="confess-h" title="Confessions">
       <p className={s.prose}>
         <Inline text={content.confessions} />
       </p>
-    </section>
+    </Fold>
   );
 }

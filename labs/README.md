@@ -2,7 +2,7 @@
 
 [Experiments](https://labs.tickerz.com/) · [Methods](https://labs.tickerz.com/methods) · [Machine index](https://labs.tickerz.com/research.json)
 
-Labs is a separate Next.js project rooted here. It uses the public Tickerz homepage stylesheet (the deployed bundle without its font declarations), Geist, Base UI tabs and Phosphor. No Tickerz database access. The opening runs the naming game of [Baronchelli and others (2006)](https://arxiv.org/abs/physics/0509075) in the visitor's browser (`engine/population.ts`). Its agents are simple rules, not language models, and it is not one of the results below it.
+Labs is a separate Next.js project rooted here. It uses the public Tickerz homepage stylesheet (the deployed bundle without its font declarations), Geist, Marcellus and Phosphor, with the carved objects of `brand/objects`. No Tickerz database access. The wall of tablets runs the naming game of [Baronchelli and others (2006)](https://arxiv.org/abs/physics/0509075) in the visitor's browser (`engine/population.ts`). Its agents are simple rules, not language models, and it is not one of the results below it.
 
 ## Reproduce
 

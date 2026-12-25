@@ -90,7 +90,7 @@ export function RuleDemo({ rule, report }: { rule: SiteContent["rule"]; report: 
 
 export default function HeroProof({ examples }: { examples: { tab: string; body: ReactNode }[] }) {
   return (
-    <Tabs.Root defaultValue={0} className="min-w-0 overflow-hidden rounded-card border border-line-strong bg-terminal">
+    <Tabs.Root defaultValue={0} className="min-w-0 stage">
       <Tabs.List
         aria-label="what the compiler does"
         activateOnFocus

@@ -1,7 +1,5 @@
 import Glyph from "@/components/ui/Glyph";
-import Footer from "@/components/Footer";
-import ReadingFrame from "@/components/ReadingFrame";
-import PageHead from "@/components/PageHead";
+import { Drawer, Drawers, PageEnd, Plate } from "@/components/Plate";
 import content from "@/generated/content.json";
 import web from "@/generated/web.json";
 import { builtSource, fontKB, npm, PAGES, tokenCount, wasmGzipKB, wasmKB } from "@/lib/built";
@@ -61,7 +59,9 @@ const STACK: { title: string; rows: Row[] }[] = [
       { name: "Tailwind CSS", v: npm("tailwindcss"), what: "lays out the pages using the site’s design tokens.", href: "https://tailwindcss.com" },
       { name: "Base UI", v: npm("@base-ui/react"), what: "provides accessible tabs and dialogs.", href: "https://base-ui.com" },
       { name: "TypeScript", v: npm("typescript"), what: "strict, everywhere in the site.", href: "https://www.typescriptlang.org" },
-      { name: "Geist, Geist Mono", what: `two self-hosted variable fonts totaling ${fontKB} KB.`, href: "https://vercel.com/font" },
+      { name: "Geist, Geist Mono", what: `the reading and code faces, self-hosted, ${fontKB} KB with the headlines.`, href: "https://vercel.com/font" },
+      { name: "Marcellus", what: "every headline, from letters cut in Roman stone.", href: "https://fonts.google.com/specimen/Marcellus" },
+      { name: "Blender", v: "5.3", what: "the carved objects, drawn by code with the language’s own marks.", href: "https://www.blender.org" },
       { name: "next/og", what: "draws the share cards for page links.", href: "https://nextjs.org/docs/app/api-reference/functions/image-response" },
     ],
   },
@@ -106,33 +106,18 @@ const OPEN = [
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <ReadingFrame
-        here="/built"
-        toc={[
-          ["source-h", "This page in tock"],
-          ["flow-h", "The Solana compiler"],
-          ["stack-h", "The stack"],
-          ["system-h", "The design system"],
-          ["checks-h", "Checks"],
-          ["open-h", "Open files"],
-        ]}
-      >
-        <div className={s.page}>
-          <PageHead title="how it's built.">
-            This site uses tock to define its pages. The same Rust compiler runs at build time and in the playground.
-          </PageHead>
-          {children}
-        </div>
-      </ReadingFrame>
-      <Footer />
+      <Plate page="/built" title="Built with itself." action={{ href: "#source-h", label: "Read this page’s source" }}>
+        tock writes the pages of this site. The same compiler runs in your browser.
+      </Plate>
+      <Drawers><div className={s.page}>{children}</div></Drawers>
+      <PageEnd from="/built" />
     </>
   );
 }
 
 export function Source() {
   return (
-    <section aria-labelledby="source-h">
-      <h2 id="source-h" className={s.h2}>This page in tock</h2>
+    <Drawer id="source-h" title="This page, in tock">
       <p className={s.sub}>
         In <a href="https://github.com/tickerzhq/tock/tree/main/site/web">site/web</a>, <code>deadass</code> declares
         a constant. This one sets the URL, sitemap priority, title, description and section order for the page you’re reading.
@@ -157,16 +142,13 @@ export function Source() {
       <p className="m-0 text-small text-ink-2">
         <span>{PAGES.length} pages</span> · Web sources · SHA-256 <code title={web.sourceHash}>{web.sourceHash.slice(0, 12)}…</code>
       </p>
-    </section>
+    </Drawer>
   );
 }
 
 export function Flow() {
   return (
-    <section className={s.section} aria-labelledby="flow-h">
-      <h2 id="flow-h" className={s.h2}>
-        The Solana compiler
-      </h2>
+    <Drawer id="flow-h" title="The compiler">
       <ol className={s.steps}>
         {STEPS.map((st, i) => (
           <li key={st.name}>
@@ -179,16 +161,13 @@ export function Flow() {
           </li>
         ))}
       </ol>
-    </section>
+    </Drawer>
   );
 }
 
 export function Stack() {
   return (
-    <section className={s.section} aria-labelledby="stack-h">
-      <h2 id="stack-h" className={s.h2}>
-        The stack
-      </h2>
+    <Drawer id="stack-h" title="What it stands on">
       <div className={s.groups}>
         {STACK.map((g) => (
           <div key={g.title} className={s.group}>
@@ -207,16 +186,13 @@ export function Stack() {
           </div>
         ))}
       </div>
-    </section>
+    </Drawer>
   );
 }
 
 export function Design() {
   return (
-    <section className={s.section} aria-labelledby="system-h">
-      <h2 id="system-h" className={s.h2}>
-        The design system
-      </h2>
+    <Drawer id="system-h" title="The design system">
       <p className={s.sub}>
         The site turns W3C design tokens into {tokenCount} CSS variables. Both themes support higher contrast
         when your system requests it.
@@ -237,7 +213,7 @@ export function Design() {
               Aa
             </span>
             <figcaption>
-              <b>Geist</b> reading and headings.
+              <b>Geist</b> reading. Headlines are Marcellus, from letters cut in stone.
             </figcaption>
           </figure>
           <figure className={s.spec}>
@@ -259,16 +235,13 @@ export function Design() {
           </figure>
         </div>
       </div>
-    </section>
+    </Drawer>
   );
 }
 
 export function Checks() {
   return (
-    <section className={s.section} aria-labelledby="checks-h">
-      <h2 id="checks-h" className={s.h2}>
-        Checks on every pull request
-      </h2>
+    <Drawer id="checks-h" title="Checked on every change">
       <ol className={s.checks}>
         {CHECKS.map((c, i) => (
           <li key={i}>
@@ -277,16 +250,13 @@ export function Checks() {
           </li>
         ))}
       </ol>
-    </section>
+    </Drawer>
   );
 }
 
 export function Open() {
   return (
-    <section className={s.section} aria-labelledby="open-h">
-      <h2 id="open-h" className={s.h2}>
-        Open files
-      </h2>
+    <Drawer id="open-h" title="Open files">
       <ul className={s.open}>
         {OPEN.map((o) => (
           <li key={o.href}>
@@ -299,6 +269,6 @@ export function Open() {
           </li>
         ))}
       </ul>
-    </section>
+    </Drawer>
   );
 }

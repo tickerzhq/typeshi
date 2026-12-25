@@ -11,6 +11,7 @@ import { type Dialect, type Memo, rewrite, storedDialect, storeDialect } from "@
 import { SLIDE_KEY } from "@/lib/head";
 import type { CompileResult, EditorWords } from "@/lib/types";
 import type { Lesson } from "@/lib/types-tour";
+import { tile } from "@/lib/tile";
 import { wbr } from "@/lib/wbr";
 import BootCode from "./BootCode";
 import DialectSwitch from "./DialectSwitch";
@@ -224,6 +225,7 @@ export default function TourLesson({
   return (
     <div className={s.layout}>
       <article className={s.text} aria-labelledby="lesson-title">
+        <i aria-hidden="true" className="tile" style={{ backgroundPosition: tile(lesson.n) }} />
         <p className={s.count}>
           <Link href="/tour">tour</Link> · {lesson.chapter} · lesson {lesson.n} of {total}
         </p>

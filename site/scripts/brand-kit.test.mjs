@@ -23,8 +23,8 @@ test("every kit file and every icon it makes match the sources (run npm run bran
 });
 
 test("the kit's colors are the site's tokens", () => {
-  assert.equal(hex("accent-fill"), colors.dark["accent-fill"]);
-  assert.equal(hex("accent-fill"), colors.light["accent-fill"]);
+  assert.equal(hex("accent-fill"), colors.dark["mark-fill"]);
+  assert.equal(hex("accent-fill"), colors.light["mark-fill"]);
   assert.equal(hex("text-on-accent"), colors.dark["text-on-accent"]);
 });
 

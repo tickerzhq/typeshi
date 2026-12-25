@@ -8,7 +8,7 @@ import Glyph from "./ui/Glyph";
 
 const link = "inline-flex min-h-11 items-center gap-1 text-small text-ink-2 no-underline hover:text-brand-text";
 
-export default function Dictionary({ title, description, data }: { title:string; description:string; data:Data }) {
+export default function Dictionary({ description, data }: { description:string; data:Data }) {
   const [index, setIndex] = useState(0);
   const [running, setRunning] = useState(false);
   const word = data.words[index];
@@ -24,11 +24,10 @@ export default function Dictionary({ title, description, data }: { title:string;
     return () => clearTimeout(t);
   }, [running, step, last]);
   return (
-    <section id="symbols" aria-labelledby="symbols-h" data-sec="" className="frame pt-8 [overflow-wrap:anywhere] md:pt-12">
-      <div className="home-row">
+    <div className="[overflow-wrap:anywhere]">
+      <div className="grid-page items-start gap-y-6">
         <div className="home-copy">
-          <h2 className="m-0 text-section font-normal leading-tight tracking-tight" id="symbols-h">{title}</h2>
-          <p className="mt-3 mb-5 max-w-[44ch] text-lede text-ink-2">{description}</p>
+          <p className="mt-0 mb-5 max-w-[44ch] text-lede text-ink-2">{description}</p>
           <div className="grid max-w-[34rem] grid-cols-4 gap-2" role="group" aria-label="Choose a program">
             {data.words.map((w,i) => <button key={w.code} aria-pressed={i===index} aria-label={"Program "+w.code}
               onClick={() => {setIndex(i);setRunning(false);setStep(last);}}
@@ -47,7 +46,7 @@ export default function Dictionary({ title, description, data }: { title:string;
           </details>
         </div>
         <div className="home-half">
-          <div className="overflow-hidden rounded-card border border-line-strong bg-terminal">
+          <div className="stage">
             <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 border-b border-line px-4 font-mono text-code text-ink-2">
               <span>Program {word.code}</span><span>Step {step} / {last}</span>
             </div>
@@ -72,6 +71,6 @@ export default function Dictionary({ title, description, data }: { title:string;
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

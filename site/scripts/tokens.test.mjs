@@ -146,7 +146,7 @@ test("every variable a stylesheet reads exists, and every semantic color is used
     for (const m of text.matchAll(/\bv\("([a-z0-9-]+)"\)/g)) used.add(m[1]);
   }
   for (const m of built.css.matchAll(/var\(--([a-z0-9-]+)/g)) used.add(m[1]);
-  const nextFont = new Set(["font-geist-sans", "font-geist-mono"]);
+  const nextFont = new Set(["font-geist-sans", "font-geist-mono", "font-marcellus"]);
   const missing = [...used].filter((n) => !defined.has(n) && !local.has(n) && !nextFont.has(n));
   assert.deepEqual(missing, [], "read but never defined");
   const unused = built.semantic.map((n) => n.replace(/^color\./, "").replaceAll(".", "-")).filter((n) => !used.has(n));

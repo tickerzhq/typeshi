@@ -1,18 +1,17 @@
 import Link from "next/link";
-import Footer from "@/components/Footer";
-import { ClayWall } from "@/components/ClayWall";
+import { Drawer, go, PageEnd } from "@/components/Plate";
 import { Answers, Read, Speak } from "@/components/Origin";
 
 type To = { href: string; label: string };
-const ACT = "frame wrap-anywhere flex min-h-[calc(100svh_-_56px)] flex-col justify-center py-8 sm:min-h-[calc(100svh_-_64px)] md:py-12";
-const H = "m-0 max-w-[20ch] text-balance text-heading font-light leading-none tracking-tight";
+const ACT = "frame wrap-anywhere pt-24 md:pt-44";
+const H = "m-0 mb-8 max-w-[12ch] text-balance text-heading leading-[0.96] tracking-[-0.035em] md:mb-14";
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  return <><ClayWall>{children}</ClayWall><Footer /></>;
+  return <>{children}<PageEnd from="/origin" /></>;
 }
 
 export function Say({ title, ...labels }: { title: string; prompt: string; partner: string; stranger: string; again: string }) {
-  return <section className={ACT}><h1 className="m-0 text-subhead font-normal text-ink-2">{title}</h1><Speak {...labels} /></section>;
+  return <section className="frame wrap-anywhere flex min-h-[calc(100svh_-_56px)] flex-col items-stretch pt-5 pb-8"><h1 className="m-0 mb-4 max-w-[24ch] text-subhead text-ink-2">{title}</h1><Speak {...labels} /></section>;
 }
 
 export function Learn({ title }: { title: string }) {
@@ -23,12 +22,11 @@ export function Taught({ title, description, label, source, next }: { title: str
   return (
     <section className={ACT}>
       <h2 className={H}>{title}</h2>
-      <p className="mt-6 mb-0 max-w-[46ch] text-subhead font-light">{description}</p>
       <Answers label={label} />
-      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Link href={next.href} className="inline-flex min-h-11 items-center rounded-control bg-brand px-5 text-body font-medium text-on-brand no-underline hover:bg-brand-hover">{next.label}</Link>
-        <a href={source.href} className="inline-flex min-h-11 items-center text-body text-ink">{source.label}</a>
+      <div className="mt-8 border-t border-line-strong md:mt-16">
+        <Drawer title="How they learned it"><p className="mt-0 text-lede">{description}</p><a href={source.href} className="inline-flex min-h-11 items-center text-body text-ink">{source.label}</a></Drawer>
       </div>
+      <Link href={next.href} className={`${go} mt-8`}>{next.label}</Link>
     </section>
   );
 }

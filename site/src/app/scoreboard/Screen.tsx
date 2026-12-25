@@ -1,6 +1,4 @@
-import Footer from "@/components/Footer";
-import ReadingFrame from "@/components/ReadingFrame";
-import PageHead from "@/components/PageHead";
+import { Drawer, Drawers, PageEnd, Plate } from "@/components/Plate";
 import { signalResults } from "@/lib/signal-results";
 import pilot from "./pilot.json";
 import followup from "./feedback.json";
@@ -47,30 +45,23 @@ const fx = S.fixrate;
 const vf = S.verify;
 const ev = S.evolve;
 
+const SHOWN = [["Partners", 0], ["Strangers", 1], ["Any 4", 2], ["The right 4", 3]] as const;
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  const { rows } = signalResults();
+  const pct = (i: number) => `${Number((100 * rows[i].exact / rows[i].total).toFixed(1))}%`;
   return (
     <>
-      <ReadingFrame
-        here="/scoreboard"
-        toc={[
-          ["evolution", "Agent pilot"],
-          ["signals", "Signal translation"],
-          ["repair-h", "Rule repair"],
-          ["exploits-h", "Exploits refused"],
-          ["views-h", "Lossless views"],
-          ["speed-h", "Check time and size"],
-          ["targets-h", "Targets from one source"],
-          ["tools-h", "Who was measured"],
-          ["model-h", "Model runs"],
-        ]}
-      >
-        <PageHead title="The scoreboard">
-          Try the <a href="/#views">language prototype</a>. Inspect the <a href={EVIDENCE}>experiments</a> and{" "}
-          <a href={`${REPO}/tree/main/bench`}>compiler benchmarks</a> behind the numbers.
-        </PageHead>
-        {children}
-      </ReadingFrame>
-      <Footer />
+      <Plate page="/scoreboard" title="Four examples and strangers understand." action={{ href: "#signals", label: "See the test" }}
+        lead={
+          <dl aria-label="Messages understood" className="pillars">
+            {SHOWN.map(([label, i]) => (
+              <div key={label}><dd className={i === 1 ? "text-error" : ""}>{pct(i)}</dd><dt>{label}</dt></div>
+            ))}
+          </dl>
+        } />
+      <Drawers>{children}</Drawers>
+      <PageEnd from="/scoreboard" />
     </>
   );
 }
@@ -96,8 +87,7 @@ export function Pilot() {
   const { A, B, C } = pilot.outputs;
   const g = B.gate;
   return (
-    <section aria-labelledby="evolution" className={s.section}>
-      <h2 id="evolution" className={s.h2}>Can a language improve itself?</h2>
+    <Drawer id="evolution" title="Can a language improve itself?">
       <p className={s.stamp}>Agent pilot · Dec 14, 2026 · <a href={`${EVIDENCE}/syntax`}>Prompts, replies and grader</a></p>
       <p>The search made 128 random draws from the keywords and layout the compiler accepts, and all 128 passed the gate. To pass, six money programs had to read back to the same tree, and <code>tock check</code> had to pass the {g.sound} sound ones and refuse all {g.broken} broken ones with the code for what each breaks. The cheapest draw changed one thing: a record&apos;s fields go on one line. Then three fresh agent sessions each wrote the same {B.total} new programs: A in original tock, B in that cheapest layout, C in English.</p>
       <Scores rows={[["A · Original tock", A], [<>B · <code>{B.view}</code></>, B], ["C · English", C]]} />
@@ -109,15 +99,14 @@ export function Pilot() {
           <p>The follow-up turns the compiler&apos;s and parser&apos;s messages on B&apos;s misses into one instruction for a fresh batch. <code>{B.view}</code> missed {followup.misses.length} programs.</p>
         </>}
       <p className={s.note}>One batch per session, the first reply saved. Exact means the entire parsed program matched and, for tock, the compiler passed it. Per 1k tokens is exact programs per thousand tokens. Tokens count the visible task and reply using <code>o200k_base</code>. This small grammar test measures neither billed usage nor general coding ability.</p>
-    </section>
+    </Drawer>
   );
 }
 
 export function Signals() {
   const result = signalResults();
   return (
-    <section aria-labelledby="signals" className={s.section}>
-      <h2 id="signals" className={s.h2}>Can strangers learn each other’s signals?</h2>
+    <Drawer id="signals" title="Can strangers learn each other’s signals?">
       <p className={s.stamp}>
         <a href="/lab">Try the experiment</a> ·{" "}
         <a href={`${REPO}/blob/main/site/scripts/translate.test.mjs`}>Replay the test</a>
@@ -139,14 +128,13 @@ export function Signals() {
       <p>The selector sees all {result.train} training messages from one sender. It picks four that help tell the bits apart and asks the other sender for its signals on those same four patterns. One fixed shuffle per sender sets the random sample and breaks ties in selection.</p>
       <p>The translator assumes each output bit can copy or flip one input bit.</p>
       <p className={s.note}>The <a href={`${REPO}/blob/main/site/src/lib/signal-proof.ts`}>Lean proof</a> checks one frozen set of sender, translator and receiver tables across all {result.patterns} inputs. Training and the aggregate scores are outside that proof.</p>
-    </section>
+    </Drawer>
   );
 }
 
 export function Repair() {
   return (
-    <section aria-labelledby="repair-h" className={s.section}>
-      <h2 id="repair-h" className={s.h2}>Can compiler feedback repair a rule?</h2>
+    <Drawer id="repair-h" title="Can compiler feedback repair a rule?">
       <p className={s.stamp}>Synthetic test · Dec 13, 2026 · <a href={`${EVIDENCE}/repair`}>Replay the search</a></p>
       <p>We changed the week ending, seasonal adjustment or both in {repair.cases} copies of the <code>$LAYOFFS</code> rule. Each search tried up to {repair.maxAttempts} edits.</p>
       <div className={s.scroll}>
@@ -159,14 +147,13 @@ export function Repair() {
         </table>
       </div>
       <p className={s.note}>The restart strategy can fix only one field. The other {repair.twoFields} cases require two edits. Both searches use the real compiler on one rule template. Neither uses a model.</p>
-    </section>
+    </Drawer>
   );
 }
 
 export function Refusals() {
   return (
-    <section aria-labelledby="exploits-h" className={s.section}>
-      <h2 id="exploits-h" className={s.h2}>exploits refused</h2>
+    <Drawer id="exploits-h" title="Exploits refused">
       {ex ? (
         <>
           <Stamp run={ex} />
@@ -189,14 +176,13 @@ export function Refusals() {
           </p>
         </>
       ) : <NotRun what="The exploit run" needs="a clean run of node bench/run.mjs exploits" />}
-    </section>
+    </Drawer>
   );
 }
 
 export function Views() {
   return (
-    <section aria-labelledby="views-h" className={s.section}>
-      <h2 id="views-h" className={s.h2}>lossless views</h2>
+    <Drawer id="views-h" title="One program, three views">
       {rt ? (
         <>
           <Stamp run={rt} />
@@ -225,14 +211,13 @@ export function Views() {
           )}
         </>
       ) : <NotRun what="The round-trip run" needs="a clean run of node bench/run.mjs roundtrip" />}
-    </section>
+    </Drawer>
   );
 }
 
 export function Speed() {
   return (
-    <section aria-labelledby="speed-h" className={s.section}>
-      <h2 id="speed-h" className={s.h2}>check time and size</h2>
+    <Drawer id="speed-h" title="Speed and size">
       {sp ? (
         <>
           <Stamp run={sp} />
@@ -252,14 +237,13 @@ export function Speed() {
           <ul className={s.note}>{sp.unmeasured.map((u) => <li key={u.metric}>Not measured: {u.metric}. {u.reason}.</li>)}</ul>
         </>
       ) : <NotRun what="The timing run" needs="a clean run of node bench/run.mjs speed" />}
-    </section>
+    </Drawer>
   );
 }
 
 export function Targets() {
   return (
-    <section aria-labelledby="targets-h" className={s.section}>
-      <h2 id="targets-h" className={s.h2}>targets from one source</h2>
+    <Drawer id="targets-h" title="One source, many outputs">
       {tg ? (
         <>
           <Stamp run={tg} />
@@ -270,14 +254,13 @@ export function Targets() {
           ))}
         </>
       ) : <NotRun what="The targets run" needs="a clean run of node bench/run.mjs targets" />}
-    </section>
+    </Drawer>
   );
 }
 
 export function Tools() {
   return (
-    <section aria-labelledby="tools-h" className={s.section}>
-      <h2 id="tools-h" className={s.h2}>who was measured</h2>
+    <Drawer id="tools-h" title="Who was measured">
       {tl ? (
         <>
           <Stamp run={tl} />
@@ -290,14 +273,13 @@ export function Tools() {
           </div>
         </>
       ) : <NotRun what="The tools probe" needs="a clean run of node bench/run.mjs tools" />}
-    </section>
+    </Drawer>
   );
 }
 
 export function Models() {
   return (
-    <section aria-labelledby="model-h" className={s.section}>
-      <h2 id="model-h" className={s.h2}>model runs</h2>
+    <Drawer id="model-h" title="Model runs">
       <h3 className={s.h3}>fixed in one try from the error alone</h3>
       {fx ? (<><Stamp run={fx} /><p>{JSON.stringify(fx.summary)}</p></>) : <NotRun what="14 tasks are ready: 6 fixtures and the 8 exploits, with a grader checked against reference fixes." needs="AI_GATEWAY_API_KEY or ANTHROPIC_API_KEY" />}
       <h3 className={s.h3}>AlgoVeri and VerifyThisBench</h3>
@@ -317,6 +299,6 @@ export function Models() {
           without a model. The separate <a href="#evolution">agent pilot</a> uses saved batches and a public tokenizer.
         </p>
       )}
-    </section>
+    </Drawer>
   );
 }

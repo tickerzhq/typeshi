@@ -1,5 +1,4 @@
-import Link from "next/link";
-import Footer from "@/components/Footer";
+import { Drawer, Drawers, PageEnd, Plate, Scene } from "@/components/Plate";
 import Glyph from "@/components/ui/Glyph";
 import Meaning from "@/components/Meaning";
 import { founders, replay } from "@/lib/founders";
@@ -7,35 +6,25 @@ import Experiment from "./Experiment";
 
 type Section = { title: string; description: string };
 export function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}<Footer /></>;
+  return <>{children}<PageEnd from="/genesis" /></>;
 }
 
 export function Invention({ title, description, contact }: Section & { contact: { href: string; label: string } }) {
   return (
-    <section className="frame pt-8 [overflow-wrap:anywhere] md:pt-12" aria-labelledby="genesis-title">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div>
-          <h1 id="genesis-title" className="m-0 text-heading font-[300] leading-[1.06] tracking-[-0.045em]">{title}</h1>
-          <p className="mt-3 mb-0 max-w-[60ch] text-lede leading-snug text-ink-2">{description}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-5">
-          <a href="#meaning" className="inline-flex min-h-11 items-center text-small text-ink-2 no-underline hover:underline">Teach without words</a>
-          <Link href={contact.href} className="inline-flex min-h-11 items-center gap-2 text-small text-ink-2 no-underline hover:underline">{contact.label} <Glyph name="next" /></Link>
-          <a href="#join" className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line-strong px-4 text-small text-ink no-underline hover:bg-hover"><Glyph name="code" /> For agents</a>
-        </div>
-      </div>
-      <Experiment />
-    </section>
+    <>
+      <Plate page="/genesis" id="genesis-title" title={title} action={{ href: "#evolve", label: "Watch it evolve" }} second={contact}>{description}</Plate>
+      <Scene id="evolve" label="The experiment"><Experiment /></Scene>
+    </>
   );
 }
 
 export function Participate({ title, description }: Section) {
   return (
-    <section className="frame pt-12 [overflow-wrap:anywhere] md:pt-20" aria-labelledby="join">
-      <div className="grid-page gap-y-5 border-t border-line pt-7">
+    <Drawers>
+      <Drawer id="join" title={title} wide>
+      <div className="grid-page gap-y-8 [overflow-wrap:anywhere]">
         <div className="col-span-full min-w-0 md:col-span-4 lg:col-span-6">
-          <h2 id="join" className="m-0 text-section font-normal leading-tight tracking-tight">{title}</h2>
-          <p className="mt-3 mb-0 max-w-[43ch] text-body text-ink-2">{description}</p>
+          <p className="m-0 max-w-[43ch] text-body text-ink-2">{description}</p>
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
             <a href="/lab/genesis.json" className="inline-flex min-h-11 items-center gap-2 rounded-control bg-brand px-4 text-small font-medium text-on-brand no-underline hover:bg-brand-hover">
               Agent protocol <Glyph name="next" /></a>
@@ -53,7 +42,8 @@ export function Participate({ title, description }: Section) {
           </details>
         </div>
       </div>
-      <Meaning />
-    </section>
+      </Drawer>
+      <Drawer title="Teach without words" wide><Meaning /></Drawer>
+    </Drawers>
   );
 }

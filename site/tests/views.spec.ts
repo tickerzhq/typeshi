@@ -3,7 +3,7 @@ import content from "../src/generated/content.json" with { type: "json" };
 
 test("English, code and JSON edits survive switching views in both directions", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/");
+  await page.goto("/#views");
   const views = page.getByRole("region", { name: "Program views" });
   const input = views.getByRole("textbox");
   const preview = views.getByRole("region", { name: "Translated program" });
@@ -48,7 +48,7 @@ test("English, code and JSON edits survive switching views in both directions", 
 });
 
 test("recorded syntax mutations preserve an edited tree and remain editable", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#views");
   const views = page.getByRole("region", { name: "Program views" });
   const input = views.getByRole("textbox");
   const hash = views.locator("[data-tree-id]");
@@ -79,7 +79,7 @@ test("recorded syntax mutations preserve an edited tree and remain editable", as
 
 test("bad edits keep the draft and last valid program at phone width", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto("/");
+  await page.goto("/#views");
   const views = page.getByRole("region", { name: "Program views" });
   const input = views.getByRole("textbox");
   const json = views.getByRole("tab", { name: "JSON" });
@@ -110,7 +110,7 @@ test("bad edits keep the draft and last valid program at phone width", async ({ 
 
 test("a link opens the edited program in the same syntax and view", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/");
+  await page.goto("/#views");
   const views = page.getByRole("region", { name: "Program views" });
   const input = views.getByRole("textbox");
   const share = views.getByRole("button", { name: "Copy program link" });

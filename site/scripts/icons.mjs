@@ -27,9 +27,9 @@ const shape = font(join(site, "src/fonts/static/GeistMono-700.woff"));
 
 /** The mark's two colors and its edge on a light tab bar, from the tokens. */
 export const INK = {
-  tile: colors.dark["accent-fill"],
+  tile: colors.dark["mark-fill"],
   fn: colors.dark["text-on-accent"],
-  edge: colors.light["accent-text"],
+  edge: colors.light["mark-edge"],
 };
 
 const VIEW = 512;

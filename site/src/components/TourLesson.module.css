@@ -24,8 +24,8 @@
 }
 .title {
   margin: var(--space-xs) 0 var(--space-s);
-  font: var(--weight-heavy) var(--step-title) / var(--leading-heading) var(--font-sans);
-  letter-spacing: -0.04em;
+  font: var(--weight-regular) var(--step-heading) / 1 var(--font-display);
+  letter-spacing: -0.035em;
 }
 .prose {
   color: var(--text-secondary);
