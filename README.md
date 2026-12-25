@@ -32,6 +32,7 @@ Give two populations four signals with no assigned meanings. Evolve them apart. 
 - **Beyond code** · In [20 runs](site/scripts/translate.test.mjs), partners reproduced 1,258 of 1,280 unseen light patterns. Strangers matched 84 of 24,320 across 380 pairings. Four selected translations brought that to 23,902. Four randomly sampled translations scored 4,978 on the fixed shuffle. This tests one fixed eight-bit task.
 - **In the lab** · [Three agent sessions](https://typeshi.tickerz.com/scoreboard#evolution) each wrote the same 12 new programs, all exactly. A layout found by search, with a record’s fields on one line, used 1.2% fewer tokens than the original typeshi. Structured English used 41% fewer than typeshi, but `typeshi check` does not read it.
 - **Taught to a cold model** · Models redesigned the language of counting rules three times. Fresh models with no tools learned each version from a primer another model wrote, and all 48 programs passed first try. Every version solved every task, so [only size improved](bench/teach/README.md).
+- **Better, or only shorter?** · On 24 harder tasks, learners of a redesigned language solved 32 of 72 programs, against 22 in the starting one and 28 in TypeScript. That is [not enough to rule out noise](bench/solve/README.md) (p = 0.051).
 - **On the web** · [Five `.shi` files](site/web/) define the site’s routes, navigation and page composition. Next.js and React render them.
 
 ## Give it to your agent

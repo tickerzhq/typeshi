@@ -1,0 +1,10 @@
+{
+ "agent": "language-proposer",
+ "model": "model A",
+ "date": "2026-12-24T23:05:50.880Z",
+ "turns": 1,
+ "prompt_sha256": "79e3f5e4f7aafebf2bcc76783212c4572b78c2fc645eb4e4a2a7c515f0522a49",
+ "output_tokens": 28988,
+ "thinking_tokens": 10581,
+ "seconds": 307
+}

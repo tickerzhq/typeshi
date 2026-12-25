@@ -1,0 +1,48 @@
+{
+  "protocol": "typeshi-solve/1",
+  "frozen_on": "2026-12-24",
+  "tokenizer": "o200k_base, gpt-tokenizer 4.1.2",
+  "question": "Does a language that models redesign let a model that learns it solve more problems, not just write shorter ones?",
+  "heldTasks": 24,
+  "learners": 3,
+  "learnersThink": false,
+  "generations": 2,
+  "attemptsPerGeneration": 2,
+  "primerTokenCap": 2500,
+  "failuresShown": 3,
+  "callCap": 32,
+  "arms": {
+    "ts": "TypeScript, with a note on the interface and the same three worked programs in TypeScript",
+    "v0": "the starting core (core.js), with a primer",
+    "g1, g2": "each evolved generation, with a primer written from the same prompt",
+    "scrambled": "the last generation's primer and worked programs, with every piece of code scrambled: the same words, in the wrong places. Answers are run on the last generation's interpreter"
+  },
+  "metric": {
+    "primary": "programs solved. A program is solved when it gives the right answer on all of 60 hidden inputs drawn by seed and the edge cases beside the task. One try, one reply for all 24 programs, no tools, no thinking. A program that is missing, does not parse, stops with an error or runs out of time is not solved.",
+    "secondary": "tokens of program text, per program and per solved program"
+  },
+  "accept": "Redesign is said to have raised the number of problems solved only if the last generation solves more held-out programs than v0 and an exact two-sided sign-flip test, paired by task, gives p < 0.05. Every other comparison is printed and called secondary. A smaller difference is reported as not told apart from noise.",
+  "control": "If the scrambled arm solves as many programs as the last generation, the learners did not use what the primer teaches, and no gain may be put down to the language.",
+  "lineage": "A generation is a whole new interpreter by a proposer that sees the parent's interpreter, primer and pilot results, never a held-out task. It passes the gate if it loads, refuses text that is not a program and runs its own three lessons right on every hidden input. Its Lean file, if any, is checked and reported and decides nothing. A generation's parent is the latest one that passed and was taught, whatever its pilot score. Two refusals end a generation. A primer over the cap throws the version out.",
+  "rerun": "A call that gives no complete answer at all, or in which a learner thought, is recorded and may be asked again. An answer that was given is never asked for again.",
+  "power": "node bench/solve/stats.mjs, at 24 tasks and 3 learners, base rate 50%: a true gain of 20 points (about 14 more programs of 72) is found about 68% of the time, 25 points (18 programs) about 88%, 10 points about 18%. So a gain under about 20 points can easily be missed, and a null result here does not rule one out.",
+  "pilot": "Before this was frozen: a small model that thinks solved 12 of 12 hard tasks twice (tasks/hard.mjs), one that cannot think solved 1 of 12, and the second solved 8 of 16 easier ones (tasks/pilot.mjs). The held-out tasks were then written at that level. No learner has seen one.",
+  "frozen": {
+    "core.js": "94d48f9b2151595d5caf313bd152f033b7eac28cf903cb702eae70e1a096b5cc",
+    "lib.mjs": "da38e2dd052abeb873d258f4c5bdcc9bafc1ea5c664362a748b6384f432545d7",
+    "stats.mjs": "9cec199c2f53577a18b1c81c829dc05e16eab4d5eacdc7e9c18d911cc77170fa",
+    "run.mjs": "5111739f137b10fbc56c950fbe21c9b814781a575bce89fcb0c5d1707fc8f25b",
+    "typescript.md": "050eb45d7f39f8613422cf02d40cac5ef35724ad8e08257c83e3e9b6226b3812",
+    "lessons.core.md": "508ff6ba23047cf555a0d1453222a8706e893d7c9133ca91cfbdc757844e687a",
+    "lessons.ts.md": "abff6ed744ea522a75e479ff242c33341be1e319a0df21f6b401410e06ab74fa",
+    "tasks/kit.mjs": "b2b6c49b58b403378aff6a7306d1b96159d76992c5bda9c523c5dcd1e0886026",
+    "tasks/lessons.mjs": "0c15046d294ef54c85deae5dc68b3d8baef3a054919165caae9e5cd03f4139ff",
+    "tasks/pilot.mjs": "6c622c75bc9a0d536b6a3e557c9f3a4ed5d8b5002d75548634aa72b7a25eb28a",
+    "tasks/hard.mjs": "e80b27e4559c99bc14264bcb941ad0fa2932b2b06591a30a52dd90a9be3ee199",
+    "tasks/held.mjs": "f6d4c76077998ee24d77596a2f87db16ca6e1a7dd84e541bdbecc7cb79c263c6",
+    "runs/v0/primer.raw.md": "1666a1719cdcc0d6e6c064c9879f2769a0f1880373976206f59243c5a9ab634e",
+    "../../.claude/agents/cold-learner.md": "1b6fa4d1d206bdaaac56963448388fcb5329d6799f581c9eda64970b9167721d",
+    "../../.claude/agents/primer-teacher.md": "89519b554853f3f162259aac3d8c3ba03b815e83171afcce88dcc86349a1d727",
+    "../../.claude/agents/language-proposer.md": "96b8843d05a003ab7d7e6901c7a91d75f10727283305790178e31c7857fead2c"
+  }
+}

@@ -1,0 +1,1 @@
+Programs are TypeScript. Each one defines `function solve(input: any): any`, which gets the input and returns the answer as plain JSON values. It can define other functions and use everything in standard JavaScript. No imports, no exports, no printing. Types are stripped, not checked.

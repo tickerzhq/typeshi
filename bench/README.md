@@ -76,6 +76,10 @@ Every generation is logged to `bench/generations/gen-NNN.json`, dry or live, wit
 
 [`teach/`](teach/README.md) runs the loop with models: one proposes any change to the counting rules' language, another writes a primer, and a fresh one with no tools learns it from the primer alone. It uses Claude Code agents, so it needs no API key. Three generations ran on 2026-12-24. All 48 programs written in the evolved versions passed first try, at 123.0 tokens each in the last one against 268.7 for typeshi as it is and 561.9 for TypeScript. Its limits, and what failed, are in its README.
 
+## A harder test
+
+[`solve/`](solve/README.md) asks whether a redesigned language lets a model solve more problems, not only write shorter programs. On 24 general tasks that learners often fail, learners of the redesigned language solved 32 of 72 programs, against 22 of 72 in the starting core and 28 of 72 in TypeScript. By the rule fixed beforehand that is not told apart from noise (p = 0.051, two sided). typeshi itself cannot express such programs, so the run uses a small core of its own.
+
 ## Contrapuntal pairs
 
 `evolve/pair.mjs` scores contrapuntal pairs ([arXiv 2610.30059](https://arxiv.org/abs/2610.30059)). The model writes the same intent independently in two views, and the intent is accepted only when both parse to the same tree. The report gives the precision of accepted answers and the phi correlation of the two views' errors. Low correlation is the point.

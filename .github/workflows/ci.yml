@@ -43,6 +43,11 @@ jobs:
         with:
           node-version: 26
       - run: node --test bench/test/wordless.test.mjs
+      # The harder test of the language loop: every committed raw answer graded again gives the committed results. No model is asked.
+      - run: |
+          npm ci --prefix site --ignore-scripts
+          node bench/solve/run.mjs regrade
+          node --test bench/test/solve.test.mjs
 
   lean-replay:
     name: lean row replay
