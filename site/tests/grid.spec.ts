@@ -108,7 +108,7 @@ test("navigation fits and the first exchange stays in place as the proof opens",
     await page.setViewportSize({ width, height: 1000 });
     const grid = await lines(page);
     expect(await mark.evaluate(e => e.scrollWidth <= e.clientWidth), `wordmark fits at ${width}`).toBe(true);
-    expect(await nav.isVisible()).toBe(width >= 896);
+    expect(await nav.isVisible()).toBe(width >= 1024);
     const headline = (await hero.locator("#hero-h").boundingBox())!;
     expect(Math.abs(headline.x - grid.left)).toBeLessThan(1);
     const start = (await hero.getByRole("link", { name: "See it begin" }).boundingBox())!;

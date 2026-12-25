@@ -37,7 +37,7 @@ export default function SiteHeader() {
       <div className="frame flex h-(--size-header) items-center justify-between gap-1 @min-[16rem]:gap-3">
         <Link href="/" className="-m-2 flex min-h-11 min-w-0 shrink items-center p-2 text-ink no-underline"><Mark /></Link>
         <div className="-mr-3 flex shrink-0 items-center gap-1">
-          <nav aria-label="primary" className="mr-3 hidden h-full items-center gap-7 @min-[56rem]:flex">
+          <nav aria-label="primary" className="mr-3 hidden h-full items-center gap-7 @min-[64rem]:flex">
             {PAGES.map((p) => (
               <Link key={p.href} href={p.href} aria-current={here(p.href) ? "page" : undefined}
                 className="flex min-h-11 items-center whitespace-nowrap text-body text-ink no-underline decoration-ink underline-offset-8 hover:underline aria-[current=page]:underline">{p.label}</Link>
