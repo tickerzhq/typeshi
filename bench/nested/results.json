@@ -1,0 +1,272 @@
+[
+  {
+    "run": "free-eve",
+    "arm": "source",
+    "learner": 1,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "free-eve",
+    "arm": "source",
+    "learner": 2,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "free-eve",
+    "arm": "veiled",
+    "learner": 1,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "free-eve",
+    "arm": "veiled",
+    "learner": 2,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "free-eve",
+    "arm": "veiled",
+    "learner": 3,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "free-eve",
+    "arm": "veiled",
+    "learner": 4,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "free-fay",
+    "arm": "source",
+    "learner": 1,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "free-fay",
+    "arm": "source",
+    "learner": 2,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "free-fay",
+    "arm": "veiled",
+    "learner": 1,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "free-fay",
+    "arm": "veiled",
+    "learner": 2,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "free-fay",
+    "arm": "veiled",
+    "learner": 3,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "free-fay",
+    "arm": "veiled",
+    "learner": 4,
+    "solved": 15,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111110111111111"
+  },
+  {
+    "run": "given-cor",
+    "arm": "jumbled",
+    "learner": 1,
+    "solved": 1,
+    "of": 16,
+    "answered": 16,
+    "ok": "0010000000000000"
+  },
+  {
+    "run": "given-cor",
+    "arm": "scrambled",
+    "learner": 1,
+    "solved": 0,
+    "of": 16,
+    "answered": 16,
+    "ok": "0000000000000000"
+  },
+  {
+    "run": "given-cor",
+    "arm": "scrambled",
+    "learner": 2,
+    "solved": 0,
+    "of": 16,
+    "answered": 16,
+    "ok": "0000000000000000"
+  },
+  {
+    "run": "given-cor",
+    "arm": "source",
+    "learner": 1,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-cor",
+    "arm": "source",
+    "learner": 2,
+    "solved": 15,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111101111"
+  },
+  {
+    "run": "given-cor",
+    "arm": "veiled",
+    "learner": 1,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-cor",
+    "arm": "veiled",
+    "learner": 2,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-cor",
+    "arm": "veiled",
+    "learner": 3,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-cor",
+    "arm": "veiled",
+    "learner": 4,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-dot",
+    "arm": "jumbled",
+    "learner": 1,
+    "solved": 1,
+    "of": 16,
+    "answered": 16,
+    "ok": "0010000000000000"
+  },
+  {
+    "run": "given-dot",
+    "arm": "scrambled",
+    "learner": 1,
+    "solved": 0,
+    "of": 16,
+    "answered": 16,
+    "ok": "0000000000000000"
+  },
+  {
+    "run": "given-dot",
+    "arm": "scrambled",
+    "learner": 2,
+    "solved": 0,
+    "of": 16,
+    "answered": 16,
+    "ok": "0000000000000000"
+  },
+  {
+    "run": "given-dot",
+    "arm": "source",
+    "learner": 1,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-dot",
+    "arm": "source",
+    "learner": 2,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-dot",
+    "arm": "veiled",
+    "learner": 1,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-dot",
+    "arm": "veiled",
+    "learner": 2,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-dot",
+    "arm": "veiled",
+    "learner": 3,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-dot",
+    "arm": "veiled",
+    "learner": 4,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "ok": "1111111111111111"
+  }
+]

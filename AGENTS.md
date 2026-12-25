@@ -1,5 +1,7 @@
 # AGENTS.md
 
+Read [docs/DIRECTION.md](docs/DIRECTION.md) first. tock is a language AI invents, changes and teaches to other AI. The compiler below is its working ground, and money and counting are its first uses.
+
 tock compiles .shi sources into Anchor Rust, counters and agent policies. The Rust CLI exports Lean proofs of daily row counts. The site uses the compiler as WebAssembly and builds its routes from site/web/*.shi.
 
 ## Commands
@@ -61,7 +63,7 @@ Every cargo step uses `--locked`, so commit `Cargo.lock` (and `site/wasm/Cargo.l
 - `rules/hours70/Intent.lean` and `rules/hours70/receipt.json`: written by `tock intent rules/hours70.intent --write` (needs Lean); `proposals/ledger.json` by `tock evolve proposals --write`. `tests/intent.rs` fails when one is stale, and CI's lean job reruns the first and last with `--locked` (docs/intent.md).
 - `bench/teach/ledger.json`: written by `node bench/teach/loop.mjs regrade --write` from the raw answers in `bench/teach/runs/`, which are records of model runs and never edited. The files hashed in `bench/teach/protocol.json` are frozen: a new task set or rule is a new protocol, not an edit. CI's lean job regrades.
 - `bench/solve/results.json`: written by `node bench/solve/run.mjs regrade --write` from the raw answers in `bench/solve/runs/`, which are records of model runs and never edited. The files hashed in `bench/solve/protocol.json` change only with an entry in `amendments.json`. CI regrades it.
-- `bench/gpu/runs/`: raw answers of open models, never edited; `results.json` beside them by `node bench/gpu/run.mjs grade cpu --write`. The files hashed in `bench/gpu/protocol.json` are frozen before the first GPU run (bench/gpu/README.md).
+- `bench/gpu/runs/`: raw answers of open models, never edited; `results.json` beside them by `node bench/gpu/run.mjs grade cpu --write`. The files hashed in `bench/gpu/protocol.json` are frozen before the first GPU run (bench/gpu/README.md). The Bedrock run beside them (`bedrock-pilot/`, `bedrock-full/`) is frozen by `bench/gpu/bedrock.json`; its `results.json` by `node bench/gpu/bedrock.mjs grade full bench/gpu/runs/bedrock-full` (bench/gpu/BEDROCK.md).
 - `site/public/tock.wasm` and `site/src/wasm/`: written by `npm run wasm`. When the compiler changes, rebuild and commit them with `site/src/generated/`, or the site keeps running the old compiler.
 - `site/src/generated/content.json`: written by `scripts/sync.mjs` before every dev and build. The build fails if the committed wasm no longer produces the committed example `.rs`, or if the editor grammar and the compiler disagree on the banned moves.
 - `site/src/app/tokens.css` and `site/src/lib/tokens.ts`: from `site/tokens/*.json` via `npm run tokens`. `npm test` fails on a color, size or space set by hand in a stylesheet.

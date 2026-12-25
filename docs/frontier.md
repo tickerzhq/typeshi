@@ -4,14 +4,14 @@ Read 2026-12-24. Every claim about another project is from its own docs, repo, r
 with the URL and the day it was read, in the two source sections at the end ("Sources: proofs and agent
 languages", "Sources: general languages"). "Not checked live" marks anything that could not be read that day.
 Wikipedia was not used. GitHub star counts mostly could not be read through this session's proxy and are marked so.
-What typeshi itself does is measured in this repo on 2026-12-24 by the commands named, and labeled **measured**.
+What tock itself does is measured in this repo on 2026-12-24 by the commands named, and labeled **measured**.
 
-## What typeshi has that we did not find in any of them
+## What tock has that we did not find in any of them
 
 **One loop from intent to receipt, and additions gated by proof.** An agent writes a program (`rules/hours70.shi`)
-and, apart from it, what the program is meant to do (`rules/hours70.intent`). `typeshi intent` states each claim as a
+and, apart from it, what the program is meant to do (`rules/hours70.intent`). `tock intent` states each claim as a
 Lean theorem about what the compiler read, tries a short fixed list of proofs, and searches for a counterexample when
-none checks. The receipt binds the sha256 of the program, the intent and the Lean file to each verdict. `typeshi evolve`
+none checks. The receipt binds the sha256 of the program, the intent and the Lean file to each verdict. `tock evolve`
 gates an addition on Lean, a differential test and a benchmark against a plain baseline, and keeps rejected proposals
 with their reason. Measured: all five $HOURS70 claims proved; three wrong claims refuted with cases Lean checked.
 Details in [intent.md](intent.md).
@@ -23,12 +23,12 @@ Who is closest, from the sources below:
 
 - **Zerolang** (v0.17.0, 2026-12-23) is the closest. An artifact is hex bytes plus an intent file, every accepted
   revision has an HMAC receipt, and its experimental prover emits its own proof receipts from SMT. It covers far more
-  programs than typeshi does. The differences are the judge (an SMT solver against Lean's kernel, with a proof file
+  programs than tock does. The differences are the judge (an SMT solver against Lean's kernel, with a proof file
   anyone can recheck) and the language: Zerolang's catalog grows by release, and we found no proposal loop in it.
 - **Rattle** (anthropics/rattle, research preview, 2026-12-17) proves contracts down to x86-64 bytes in AnTT. It is the
   strongest proof story of the set, but x86-64 Linux only, unmaintained by design, no receipts, no web or chain target,
   and no growth loop found.
-- **Lean 4** (latest v4.37.1; typeshi pins v4.36.0) is the kernel typeshi uses. Provers built on it (AlphaProof, DeepSeek-Prover-V2, Goedel-Prover-V2,
+- **Lean 4** (latest v4.37.1; tock pins v4.36.0) is the kernel tock uses. Provers built on it (AlphaProof, DeepSeek-Prover-V2, Goedel-Prover-V2,
   Seed-Prover 1.5, Aristotle) prove theorems people state; we found none that reads a program's meaning from its compiler
   and ships a receipt.
 - **Verus, Dafny, F\*** prove programs against specs (Verus with an LLM-agent page in its guide; Dafny with no release
@@ -36,14 +36,14 @@ Who is closest, from the sources below:
 - **Self-improving work** (LEGO-Prover's growing lemma library, Meta's ProofEvolve, AlphaEvolve) is the nearest idea.
   LEGO-Prover and ProofEvolve grow proof libraries, not a language; AlphaEvolve grades by evaluator scores, not proofs.
 - **Blood** (v0.0.22, 2026-12-24) has refinement types, property tests, a bounded model checker (`pkg/verify`), JSON
-  diagnostics and an MCP package. It has no kernel-checked proofs and no chain target. `typeshi rule --emit blood`
+  diagnostics and an MCP package. It has no kernel-checked proofs and no chain target. `tock rule --emit blood`
   writes a counter in Blood, tested against Blood 0.0.22 (#125).
 
 ## Compared, by what matters here
 
 | | proofs | Solana / Anchor | WASM and the web | native | agent loop | grows itself |
 |---|---|---|---|---|---|---|
-| **typeshi** | Lean kernel: intent theorems, row replays, window model (measured) | Anchor 1.2 programs, checked in CI | the compiler runs in the browser as wasm; site routes are .shi | via Rust; Blood counters for rules (#125) | coded errors (`SHI001`..), `--json`, receipts | `typeshi evolve`, proof + benchmark gated (measured) |
+| **tock** | Lean kernel: intent theorems, row replays, window model (measured) | Anchor 1.2 programs, checked in CI | the compiler runs in the browser as wasm; site routes are .shi | via Rust; Blood counters for rules (#125) | coded errors (`SHI001`..), `--json`, receipts | `tock evolve`, proof + benchmark gated (measured) |
 | Zerolang | experimental SMT with proof receipts; static checks | none | wasm32/64 targets | ELF64 x86-64, AArch64 | JSON reports, LSP, MCP, HMAC receipts | catalog grows by hand |
 | Rattle | AnTT down to x86 bytes | none | none | x86-64 Linux | two Agent Skills | no |
 | Lean 4 | its own kernel | none | wasm32 builds fixed in 4.37 | C | provers, MCP via Aristotle | mathlib grows by review |
@@ -58,34 +58,36 @@ Who is closest, from the sources below:
 
 A cell that says "none" or "no" means none was found in the sources below.
 
-Speed: Blood publishes 2.37x faster than ripgrep; Mojo publishes 1.07x to 1.84x over Unsloth's CUDA kernels. typeshi's
+Speed: Blood publishes 2.37x faster than ripgrep; Mojo publishes 1.07x to 1.84x over Unsloth's CUDA kernels. tock's
 own counter, measured today on 1,000,000 generated hourly rows: about 355 ms against 172 ms for hand-written Rust, so
-2x slower than Rust. It was 6.5x slower before this change. We have not measured typeshi against Blood.
+2x slower than Rust. It was 6.5x slower before this change. We have not measured tock against Blood.
 
 ## The ranked plan, per use case
 
 Each line names the leader to beat and the test that says we beat it. Nothing here is claimed until its test runs.
 
 1. **Agents.** Leader to beat: Zerolang. Test: one benchmark of 50 programs, each with a stated
-   intent, written by the same model three ways (typeshi with `typeshi intent`, Zerolang with its verifier, raw Rust
-   with tests). Score intent violations that ship, measured by held-out counterexamples. We beat it when typeshi ships
-   fewer violations with every receipt rechecking under `lean`. First step shipped: `typeshi intent`, `typeshi evolve`.
+   intent, written by the same model three ways (tock with `tock intent`, Zerolang with its verifier, raw Rust
+   with tests). Score intent violations that ship, measured by held-out counterexamples. We beat it when tock ships
+   fewer violations with every receipt rechecking under `lean`. First step shipped: `tock intent`, `tock evolve`.
 2. **Rust interop.** Leader: Verus. Test: the vericoding benchmark's Verus tasks (44% with off-the-shelf models)
-   restated as typeshi intents over generated Rust; we beat it when typeshi's pass rate is higher on the same model
-   and the same tasks. Next step: intent claims over `typeshi expand` output, not only counting rules.
+   restated as tock intents over generated Rust; we beat it when tock's pass rate is higher on the same model
+   and the same tasks. Next step: intent claims over `tock expand` output, not only counting rules.
 3. **Math.** Leader: Lean 4 with mathlib. We do not try to beat Lean; we stand on it. Test: a rule cites a mathlib
-   theorem by name and `typeshi intent` uses it in a proof, checked by `lake env lean` on CI.
+   theorem by name and `tock intent` uses it in a proof, checked by `lake env lean` on CI.
 4. **Web.** Leader: TypeScript 7 with React and Next.js. Test: one `.shi` rule file generates the API route, the
    TypeScript client and the on-chain program, and a Playwright test plus a Lean receipt pass together on the site;
    compared on lines written and bugs found by the same e2e suite against a hand-written TypeScript version.
 5. **Neural nets.** Leader: PyTorch 2.16 (and JAX, Mojo for kernels). We will not beat them at training. Test: the
-   signal lab's eight-bit translations, already exported as typeshi and checked across all 256 inputs in Lean, become
+   signal lab's eight-bit translations, already exported as tock and checked across all 256 inputs in Lean, become
    intents with receipts; we lead when a trained network's exported table carries a receipt no framework issues.
 6. **Native speed.** Leader: hand-written Rust, and Blood. Test: proposal 0001's benchmark gate, rerun by
-   `typeshi evolve proposals --locked` in CI. It passes now, at about 2x. We beat Rust
-   only if typeshi's generated Blood beats it, measured on the same rows.
+   `tock evolve proposals --locked` in CI. It passes now, at about 2x. We beat Rust
+   only if tock's generated Blood beats it, measured on the same rows.
 
 ## The name
+
+**Superseded on 2026-12-25: the language is now called tock.** The study below is kept as it was written.
 
 Checked live on crates.io, npm, PyPI and GitHub on 2026-12-24 (raw evidence: section "Sources: names" below):
 shi, meant, avow, vow, writ, tenet, oath, troth, sooth, kept, and typeshi itself.

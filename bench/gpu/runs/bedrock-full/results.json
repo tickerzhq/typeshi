@@ -1,0 +1,825 @@
+{
+ "run": "bedrock-full",
+ "protocol": "typeshi-bedrock/1",
+ "set": "held",
+ "arms": [
+  "ts",
+  "v0",
+  "notes",
+  "g1b",
+  "scrambled"
+ ],
+ "models": {
+  "gpt-oss-20b": {
+   "model": "openai.gpt-oss-20b-1:0",
+   "revision": "bedrock us-east-1",
+   "learners": 50,
+   "engine": "bedrock converse",
+   "device": "bedrock",
+   "dtype": "not told",
+   "arms": {
+    "ts": {
+     "solved": 687,
+     "of": 1200,
+     "perTask": {
+      "vending": 50,
+      "library": 47,
+      "limiter": 50,
+      "robot": 42,
+      "rooms": 40,
+      "monthly": 3,
+      "template": 7,
+      "sheet": 33,
+      "runoff": 40,
+      "cursor": 34,
+      "tennis": 23,
+      "dice": 12,
+      "lift": 34,
+      "versions": 20,
+      "stack": 40,
+      "tax": 42,
+      "regions": 49,
+      "words": 15,
+      "install": 27,
+      "poker": 15,
+      "csv": 0,
+      "packer": 48,
+      "recipe": 6,
+      "shifts": 10
+     },
+     "failures": {
+      "wrong value": 454,
+      "stopped": 55,
+      "no answer": 3,
+      "cut off": 1
+     },
+     "tokensOut": 779763
+    },
+    "v0": {
+     "solved": 204,
+     "of": 1200,
+     "perTask": {
+      "vending": 42,
+      "library": 5,
+      "limiter": 37,
+      "robot": 10,
+      "rooms": 12,
+      "monthly": 6,
+      "template": 0,
+      "sheet": 6,
+      "runoff": 12,
+      "cursor": 15,
+      "tennis": 2,
+      "dice": 0,
+      "lift": 7,
+      "versions": 1,
+      "stack": 16,
+      "tax": 10,
+      "regions": 5,
+      "words": 6,
+      "install": 4,
+      "poker": 0,
+      "csv": 0,
+      "packer": 5,
+      "recipe": 2,
+      "shifts": 1
+     },
+     "failures": {
+      "wrong value": 141,
+      "stopped": 842,
+      "no answer": 12,
+      "cut off": 1
+     },
+     "tokensOut": 1151286
+    },
+    "notes": {
+     "solved": 181,
+     "of": 1200,
+     "perTask": {
+      "vending": 39,
+      "library": 5,
+      "limiter": 33,
+      "robot": 15,
+      "rooms": 7,
+      "monthly": 1,
+      "template": 0,
+      "sheet": 4,
+      "runoff": 11,
+      "cursor": 15,
+      "tennis": 4,
+      "dice": 1,
+      "lift": 5,
+      "versions": 0,
+      "stack": 17,
+      "tax": 3,
+      "regions": 4,
+      "words": 7,
+      "install": 3,
+      "poker": 1,
+      "csv": 0,
+      "packer": 2,
+      "recipe": 1,
+      "shifts": 3
+     },
+     "failures": {
+      "stopped": 835,
+      "wrong value": 152,
+      "no answer": 27,
+      "cut off": 5
+     },
+     "tokensOut": 1388849
+    },
+    "g1b": {
+     "solved": 444,
+     "of": 1200,
+     "perTask": {
+      "vending": 50,
+      "library": 21,
+      "limiter": 20,
+      "robot": 24,
+      "rooms": 26,
+      "monthly": 15,
+      "template": 3,
+      "sheet": 16,
+      "runoff": 19,
+      "cursor": 27,
+      "tennis": 5,
+      "dice": 5,
+      "lift": 26,
+      "versions": 3,
+      "stack": 34,
+      "tax": 26,
+      "regions": 30,
+      "words": 22,
+      "install": 13,
+      "poker": 2,
+      "csv": 0,
+      "packer": 42,
+      "recipe": 7,
+      "shifts": 8
+     },
+     "failures": {
+      "stopped": 345,
+      "wrong value": 359,
+      "no answer": 50,
+      "cut off": 2
+     },
+     "tokensOut": 1179559
+    },
+    "scrambled": {
+     "solved": 0,
+     "of": 1200,
+     "perTask": {
+      "vending": 0,
+      "library": 0,
+      "limiter": 0,
+      "robot": 0,
+      "rooms": 0,
+      "monthly": 0,
+      "template": 0,
+      "sheet": 0,
+      "runoff": 0,
+      "cursor": 0,
+      "tennis": 0,
+      "dice": 0,
+      "lift": 0,
+      "versions": 0,
+      "stack": 0,
+      "tax": 0,
+      "regions": 0,
+      "words": 0,
+      "install": 0,
+      "poker": 0,
+      "csv": 0,
+      "packer": 0,
+      "recipe": 0,
+      "shifts": 0
+     },
+     "failures": {
+      "no answer": 1168,
+      "stopped": 32
+     },
+     "tokensOut": 74998
+    }
+   },
+   "comparisons": [
+    {
+     "what": "g1b against v0",
+     "difference": 240,
+     "of": 1200,
+     "tasksBetter": 22,
+     "tasksWorse": 1,
+     "p": 0.0001,
+     "points": 20,
+     "verdict": "better"
+    },
+    {
+     "what": "g1b against notes",
+     "difference": 263,
+     "of": 1200,
+     "tasksBetter": 22,
+     "tasksWorse": 1,
+     "p": 0,
+     "points": 21.9,
+     "verdict": "better"
+    },
+    {
+     "what": "g1b against scrambled",
+     "difference": 444,
+     "of": 1200,
+     "tasksBetter": 23,
+     "tasksWorse": 0,
+     "p": 0,
+     "points": 37,
+     "verdict": "better"
+    },
+    {
+     "what": "g1b against ts",
+     "difference": -243,
+     "of": 1200,
+     "tasksBetter": 3,
+     "tasksWorse": 19,
+     "p": 0.0001,
+     "points": -20.3,
+     "verdict": "worse"
+    },
+    {
+     "what": "v0 against ts",
+     "difference": -483,
+     "of": 1200,
+     "tasksBetter": 1,
+     "tasksWorse": 22,
+     "p": 0,
+     "points": -40.3,
+     "verdict": "worse"
+    },
+    {
+     "what": "notes against v0",
+     "difference": -23,
+     "of": 1200,
+     "tasksBetter": 7,
+     "tasksWorse": 13,
+     "p": 0.1051,
+     "points": -1.9,
+     "verdict": "not told apart"
+    }
+   ]
+  },
+  "qwen3-coder-30b": {
+   "model": "qwen.qwen3-coder-30b-a3b-v1:0",
+   "revision": "bedrock us-east-1",
+   "learners": 50,
+   "engine": "bedrock converse",
+   "device": "bedrock",
+   "dtype": "not told",
+   "arms": {
+    "ts": {
+     "solved": 291,
+     "of": 1200,
+     "perTask": {
+      "vending": 50,
+      "library": 39,
+      "limiter": 39,
+      "robot": 38,
+      "rooms": 1,
+      "monthly": 0,
+      "template": 0,
+      "sheet": 4,
+      "runoff": 2,
+      "cursor": 10,
+      "tennis": 4,
+      "dice": 5,
+      "lift": 2,
+      "versions": 0,
+      "stack": 24,
+      "tax": 1,
+      "regions": 15,
+      "words": 0,
+      "install": 0,
+      "poker": 31,
+      "csv": 0,
+      "packer": 23,
+      "recipe": 3,
+      "shifts": 0
+     },
+     "failures": {
+      "wrong value": 856,
+      "stopped": 52,
+      "does not parse": 1
+     },
+     "tokensOut": 597510
+    },
+    "v0": {
+     "solved": 191,
+     "of": 1200,
+     "perTask": {
+      "vending": 50,
+      "library": 15,
+      "limiter": 44,
+      "robot": 24,
+      "rooms": 0,
+      "monthly": 0,
+      "template": 0,
+      "sheet": 0,
+      "runoff": 1,
+      "cursor": 0,
+      "tennis": 7,
+      "dice": 2,
+      "lift": 1,
+      "versions": 0,
+      "stack": 43,
+      "tax": 0,
+      "regions": 1,
+      "words": 1,
+      "install": 0,
+      "poker": 2,
+      "csv": 0,
+      "packer": 0,
+      "recipe": 0,
+      "shifts": 0
+     },
+     "failures": {
+      "wrong value": 327,
+      "stopped": 679,
+      "cut off": 2,
+      "no answer": 1
+     },
+     "tokensOut": 769116
+    },
+    "notes": {
+     "solved": 132,
+     "of": 1200,
+     "perTask": {
+      "vending": 49,
+      "library": 7,
+      "limiter": 8,
+      "robot": 11,
+      "rooms": 0,
+      "monthly": 0,
+      "template": 0,
+      "sheet": 4,
+      "runoff": 0,
+      "cursor": 0,
+      "tennis": 3,
+      "dice": 9,
+      "lift": 1,
+      "versions": 0,
+      "stack": 26,
+      "tax": 11,
+      "regions": 0,
+      "words": 3,
+      "install": 0,
+      "poker": 0,
+      "csv": 0,
+      "packer": 0,
+      "recipe": 0,
+      "shifts": 0
+     },
+     "failures": {
+      "wrong value": 370,
+      "stopped": 622,
+      "cut off": 75,
+      "no answer": 1
+     },
+     "tokensOut": 1585977
+    },
+    "g1b": {
+     "solved": 193,
+     "of": 1200,
+     "perTask": {
+      "vending": 29,
+      "library": 3,
+      "limiter": 38,
+      "robot": 25,
+      "rooms": 1,
+      "monthly": 0,
+      "template": 0,
+      "sheet": 0,
+      "runoff": 1,
+      "cursor": 16,
+      "tennis": 5,
+      "dice": 5,
+      "lift": 3,
+      "versions": 0,
+      "stack": 2,
+      "tax": 18,
+      "regions": 9,
+      "words": 8,
+      "install": 1,
+      "poker": 11,
+      "csv": 0,
+      "packer": 15,
+      "recipe": 1,
+      "shifts": 2
+     },
+     "failures": {
+      "wrong value": 674,
+      "stopped": 166,
+      "cut off": 167
+     },
+     "tokensOut": 2389788
+    },
+    "scrambled": {
+     "solved": 0,
+     "of": 1200,
+     "perTask": {
+      "vending": 0,
+      "library": 0,
+      "limiter": 0,
+      "robot": 0,
+      "rooms": 0,
+      "monthly": 0,
+      "template": 0,
+      "sheet": 0,
+      "runoff": 0,
+      "cursor": 0,
+      "tennis": 0,
+      "dice": 0,
+      "lift": 0,
+      "versions": 0,
+      "stack": 0,
+      "tax": 0,
+      "regions": 0,
+      "words": 0,
+      "install": 0,
+      "poker": 0,
+      "csv": 0,
+      "packer": 0,
+      "recipe": 0,
+      "shifts": 0
+     },
+     "failures": {
+      "stopped": 739,
+      "cut off": 461
+     },
+     "tokensOut": 2415877
+    }
+   },
+   "comparisons": [
+    {
+     "what": "g1b against v0",
+     "difference": 2,
+     "of": 1200,
+     "tasksBetter": 13,
+     "tasksWorse": 5,
+     "p": 0.9879,
+     "points": 0.2,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "g1b against notes",
+     "difference": 61,
+     "of": 1200,
+     "tasksBetter": 15,
+     "tasksWorse": 5,
+     "p": 0.2789,
+     "points": 5.1,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "g1b against scrambled",
+     "difference": 193,
+     "of": 1200,
+     "tasksBetter": 19,
+     "tasksWorse": 0,
+     "p": 0,
+     "points": 16.1,
+     "verdict": "better"
+    },
+    {
+     "what": "g1b against ts",
+     "difference": -98,
+     "of": 1200,
+     "tasksBetter": 7,
+     "tasksWorse": 11,
+     "p": 0.0913,
+     "points": -8.2,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "v0 against ts",
+     "difference": -100,
+     "of": 1200,
+     "tasksBetter": 4,
+     "tasksWorse": 13,
+     "p": 0.0628,
+     "points": -8.3,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "notes against v0",
+     "difference": -59,
+     "of": 1200,
+     "tasksBetter": 4,
+     "tasksWorse": 9,
+     "p": 0.2207,
+     "points": -4.9,
+     "verdict": "not told apart"
+    }
+   ]
+  },
+  "ministral-3-8b": {
+   "model": "mistral.ministral-3-8b-instruct",
+   "revision": "bedrock us-east-1",
+   "learners": 50,
+   "engine": "bedrock converse",
+   "device": "bedrock",
+   "dtype": "not told",
+   "arms": {
+    "ts": {
+     "solved": 84,
+     "of": 1200,
+     "perTask": {
+      "vending": 24,
+      "library": 8,
+      "limiter": 5,
+      "robot": 2,
+      "rooms": 0,
+      "monthly": 0,
+      "template": 0,
+      "sheet": 2,
+      "runoff": 2,
+      "cursor": 12,
+      "tennis": 1,
+      "dice": 0,
+      "lift": 2,
+      "versions": 3,
+      "stack": 3,
+      "tax": 0,
+      "regions": 8,
+      "words": 0,
+      "install": 8,
+      "poker": 0,
+      "csv": 0,
+      "packer": 4,
+      "recipe": 0,
+      "shifts": 0
+     },
+     "failures": {
+      "stopped": 145,
+      "does not parse": 384,
+      "wrong value": 587
+     },
+     "tokensOut": 599132
+    },
+    "v0": {
+     "solved": 45,
+     "of": 1200,
+     "perTask": {
+      "vending": 44,
+      "library": 0,
+      "limiter": 1,
+      "robot": 0,
+      "rooms": 0,
+      "monthly": 0,
+      "template": 0,
+      "sheet": 0,
+      "runoff": 0,
+      "cursor": 0,
+      "tennis": 0,
+      "dice": 0,
+      "lift": 0,
+      "versions": 0,
+      "stack": 0,
+      "tax": 0,
+      "regions": 0,
+      "words": 0,
+      "install": 0,
+      "poker": 0,
+      "csv": 0,
+      "packer": 0,
+      "recipe": 0,
+      "shifts": 0
+     },
+     "failures": {
+      "stopped": 1057,
+      "wrong value": 81,
+      "no answer": 4,
+      "cut off": 13
+     },
+     "tokensOut": 824540
+    },
+    "notes": {
+     "solved": 45,
+     "of": 1200,
+     "perTask": {
+      "vending": 39,
+      "library": 0,
+      "limiter": 2,
+      "robot": 3,
+      "rooms": 1,
+      "monthly": 0,
+      "template": 0,
+      "sheet": 0,
+      "runoff": 0,
+      "cursor": 0,
+      "tennis": 0,
+      "dice": 0,
+      "lift": 0,
+      "versions": 0,
+      "stack": 0,
+      "tax": 0,
+      "regions": 0,
+      "words": 0,
+      "install": 0,
+      "poker": 0,
+      "csv": 0,
+      "packer": 0,
+      "recipe": 0,
+      "shifts": 0
+     },
+     "failures": {
+      "wrong value": 102,
+      "stopped": 844,
+      "no answer": 171,
+      "cut off": 38
+     },
+     "tokensOut": 1280713
+    },
+    "g1b": {
+     "solved": 51,
+     "of": 1200,
+     "perTask": {
+      "vending": 33,
+      "library": 0,
+      "limiter": 0,
+      "robot": 0,
+      "rooms": 0,
+      "monthly": 0,
+      "template": 0,
+      "sheet": 0,
+      "runoff": 0,
+      "cursor": 14,
+      "tennis": 0,
+      "dice": 0,
+      "lift": 0,
+      "versions": 0,
+      "stack": 0,
+      "tax": 0,
+      "regions": 0,
+      "words": 0,
+      "install": 1,
+      "poker": 0,
+      "csv": 0,
+      "packer": 3,
+      "recipe": 0,
+      "shifts": 0
+     },
+     "failures": {
+      "wrong value": 468,
+      "stopped": 674,
+      "no answer": 7
+     },
+     "tokensOut": 799371
+    },
+    "scrambled": {
+     "solved": 0,
+     "of": 1200,
+     "perTask": {
+      "vending": 0,
+      "library": 0,
+      "limiter": 0,
+      "robot": 0,
+      "rooms": 0,
+      "monthly": 0,
+      "template": 0,
+      "sheet": 0,
+      "runoff": 0,
+      "cursor": 0,
+      "tennis": 0,
+      "dice": 0,
+      "lift": 0,
+      "versions": 0,
+      "stack": 0,
+      "tax": 0,
+      "regions": 0,
+      "words": 0,
+      "install": 0,
+      "poker": 0,
+      "csv": 0,
+      "packer": 0,
+      "recipe": 0,
+      "shifts": 0
+     },
+     "failures": {
+      "stopped": 742,
+      "no answer": 107,
+      "cut off": 351
+     },
+     "tokensOut": 2115622
+    }
+   },
+   "comparisons": [
+    {
+     "what": "g1b against v0",
+     "difference": 6,
+     "of": 1200,
+     "tasksBetter": 3,
+     "tasksWorse": 2,
+     "p": 0.6875,
+     "points": 0.5,
+     "verdict": "at the floor"
+    },
+    {
+     "what": "g1b against notes",
+     "difference": 6,
+     "of": 1200,
+     "tasksBetter": 3,
+     "tasksWorse": 4,
+     "p": 0.8594,
+     "points": 0.5,
+     "verdict": "at the floor"
+    },
+    {
+     "what": "g1b against scrambled",
+     "difference": 51,
+     "of": 1200,
+     "tasksBetter": 4,
+     "tasksWorse": 0,
+     "p": 0.125,
+     "points": 4.3,
+     "verdict": "at the floor"
+    },
+    {
+     "what": "g1b against ts",
+     "difference": -33,
+     "of": 1200,
+     "tasksBetter": 2,
+     "tasksWorse": 12,
+     "p": 0.0736,
+     "points": -2.8,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "v0 against ts",
+     "difference": -39,
+     "of": 1200,
+     "tasksBetter": 1,
+     "tasksWorse": 13,
+     "p": 0.1965,
+     "points": -3.3,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "notes against v0",
+     "difference": 0,
+     "of": 1200,
+     "tasksBetter": 3,
+     "tasksWorse": 1,
+     "p": 1,
+     "points": 0,
+     "verdict": "at the floor"
+    }
+   ]
+  }
+ },
+ "claims": [
+  {
+   "what": "g1b against v0",
+   "verdict": "not shown"
+  },
+  {
+   "what": "g1b against notes",
+   "verdict": "not shown"
+  },
+  {
+   "what": "g1b against scrambled",
+   "verdict": "better"
+  },
+  {
+   "what": "g1b against ts",
+   "verdict": "not shown"
+  },
+  {
+   "what": "v0 against ts",
+   "verdict": "not shown"
+  },
+  {
+   "what": "notes against v0",
+   "verdict": "not shown"
+  }
+ ],
+ "reread": {
+  "gpt-oss-20b": {
+   "ts": 0,
+   "v0": 0,
+   "notes": 112,
+   "g1b": 0,
+   "scrambled": 0
+  },
+  "qwen3-coder-30b": {
+   "ts": 311,
+   "v0": 595,
+   "notes": 177,
+   "g1b": 1098,
+   "scrambled": 0
+  },
+  "ministral-3-8b": {
+   "ts": 374,
+   "v0": 149,
+   "notes": 30,
+   "g1b": 208,
+   "scrambled": 510
+  }
+ }
+}

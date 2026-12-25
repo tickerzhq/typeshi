@@ -10,6 +10,10 @@ Every release of tock. The format follows [Keep a Changelog](https://keepachange
 - [tock.tickerz.com/origin](https://tock.tickerz.com/origin): type anything, and two networks that invented a script when the page opened press it into tablets. One reads it back, a stranger hears nonsense, and the visitor then reads two marks of a language an AI invented, its symbols swapped for random marks (`bench/wordless`).
 - Labs opens on a wall of agents with no shared language, talking to their neighbours in the visitor's browser. Touch the wall to teach them another.
 
+### Open models
+
+- `bench/gpu/BEDROCK.md`: 50 learners of each of three open models wrote 18,000 programs. The redesigned language beat the starting one on gpt-oss-20b (37.0% against 17.0%) and changed nothing on the other two, so it is not shown to help. TypeScript scored highest on all three.
+
 ### The name
 
 - typeshi is now **tock**: the command, the crate, the site at [tock.tickerz.com](https://tock.tickerz.com), the repository, the editor grammar and the environment variables (`TOCK_LEAN`, `TOCK_BLOOD`, `TOCK_PROVEN`, `TOCK_BIN`). Reinstall to get the `tock` command. Programs keep the `.shi` ending and need no change.

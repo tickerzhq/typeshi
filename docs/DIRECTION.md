@@ -1,4 +1,60 @@
-# Where tock is going
+# What tock is, and where it is going
+
+Read this first. It was written on 2026-12-25, the day typeshi was renamed tock.
+
+## The idea
+
+**tock is a language that AI invents, changes and teaches to other AI.** It does not have to look like
+anything a person would write, and it does not have to contain words. Programs are the first test, because
+a program either runs correctly or it does not, so nobody has to take a model's word for what it meant.
+
+The name comes from the clock. A clock can make the same sound over and over, and people hear "tick, tock".
+[Listeners given identical sounds perceive some of them as different](https://pubmed.ncbi.nlm.nih.gov/12807411/).
+The meaning is in whoever is listening. That is the question here: what do two minds need to share before a
+signal means something?
+
+## The loop
+
+1. One model invents or changes the language.
+2. Another model, which has never seen it, learns it from examples or a short primer.
+3. The learner writes programs it was never shown. They are run on data it never saw.
+4. A change is kept only when it beats the version before it. Failed changes are kept on file with the reason.
+
+## What is proved so far, and what is not
+
+| Question | Answer on 2026-12-25 | Where |
+|---|---|---|
+| Can a model learn a language with no words, from examples alone? | Yes, a small one: 46 of 48 new programs, and 0 of 48 when the examples were scrambled | [bench/wordless](../bench/wordless/README.md) |
+| Can it learn a wordless language with grammar: choices, loops, programs inside programs? | Yes: 128 of 128, and 127 of 128 where the inventor also chose what to say. 0 of 64 when the results were scrambled. One model family | [bench/nested](../bench/nested/README.md) |
+| Can models redesign tock and teach each version on? | Yes, three times. All 48 programs passed. Only size improved | [bench/teach](../bench/teach/README.md) |
+| Does a redesigned language make a model better at hard tasks? | Not shown: 32 of 72 against 22, p = 0.051. Plain TypeScript got 28 | [bench/solve](../bench/solve/README.md) |
+| Does it hold for other model families? | Not shown. The redesigned language beat the starting one on one open model of three, 444 of 1,200 programs against 204, and changed nothing on the other two. TypeScript solved 687 on that same model | [bench/gpu](../bench/gpu/BEDROCK.md) |
+
+## The parts
+
+- **The language lab** is the frontier: the wordless programs, the teaching loop, and the experiments at
+  [tock.tickerz.com](https://tock.tickerz.com).
+- **The compiler** is the working ground. It reads `.shi` files and writes Rust, TypeScript, Solana programs and
+  counters in Blood. Its first uses are money and counting, described below. Tickerz uses its counting rules in production.
+- **The proof** is how anyone checks the result: Lean checks a count or a stated intent, and a receipt ties the
+  program to what was proved.
+
+Counting public numbers is a use of tock, not the point of it. New language work starts from the loop above.
+
+## What comes next
+
+1. The wordless language with grammar in front of other model families, and one whose grammar is not brackets.
+   The first run is done ([bench/nested](../bench/nested/README.md)).
+2. The harder tasks with enough learners to settle the 32 against 22, on several model families.
+3. Then the gain itself: a language that lets a model solve what it could not solve before.
+
+## Names
+
+The repository is `tickerzhq/tock`, the command is `tock` and the site is tock.tickerz.com. Source files still
+end in `.shi`. Old addresses forward. Some signed names, hashes and program addresses still contain `typeshi`,
+because changing them would break every proof made under them. Leave those alone.
+
+# The first use: a type system for money
 
 Decided 2026-11-23. Sources are linked inline; anything not checked says so.
 

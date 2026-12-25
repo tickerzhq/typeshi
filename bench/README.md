@@ -19,7 +19,7 @@ node --test bench/test/*.test.mjs   # the harness's own tests
 
 Each run is written to `bench/results/<suite>-<date>.json` with the commit and whether the tree was dirty. `publish.mjs` takes only measured runs (`mode: "real"`) and live model runs (`mode: "live"`) from a clean tree. To put a new number on the site: commit the code, run the suite, commit the result, run `publish.mjs`, commit `runs.json`.
 
-Open models on free GPUs, as learners of the languages in bench/solve: [gpu/](gpu/README.md).
+Open models on free GPUs, as learners of the languages in bench/solve: [gpu/](gpu/README.md). Three open models have run on Amazon Bedrock instead: [the result](gpu/BEDROCK.md).
 
 ## Model calls
 
