@@ -28,7 +28,7 @@ signal means something?
 | Can it learn a wordless language with grammar: choices, loops, programs inside programs? | Yes: 128 of 128, and 127 of 128 where the inventor also chose what to say. 0 of 64 when the results were scrambled. One model family | [bench/nested](../bench/nested/README.md) |
 | Can models redesign tock and teach each version on? | Yes, three times. All 48 programs passed. Only size improved | [bench/teach](../bench/teach/README.md) |
 | Does a redesigned language make a model better at hard tasks? | Not shown: 32 of 72 against 22, p = 0.051. Plain TypeScript got 28 | [bench/solve](../bench/solve/README.md) |
-| Does it hold for other model families? | Not known. The runs above used one family. The test on open models is built | [bench/gpu](../bench/gpu/README.md) |
+| Does it hold for other model families? | Not shown. The redesigned language beat the starting one on one open model of three, 444 of 1,200 programs against 204, and changed nothing on the other two. TypeScript solved 687 on that same model | [bench/gpu](../bench/gpu/BEDROCK.md) |
 
 ## The parts
 
