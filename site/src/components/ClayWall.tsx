@@ -30,9 +30,9 @@ export function ClayWall({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <div ref={root} data-clay data-flat={flat || undefined} className="relative bg-page text-ink [color-scheme:dark]">
-      <div aria-hidden="true" className="pointer-events-none sticky top-14 z-0 -mb-[calc(100svh_-_56px)] h-[calc(100svh_-_56px)] sm:top-16 sm:-mb-[calc(100svh_-_64px)] sm:h-[calc(100svh_-_64px)]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0"><div className="sticky top-14 h-[calc(100svh_-_56px)] sm:top-16 sm:h-[calc(100svh_-_64px)]">
         {flat ? null : <canvas ref={canvas} className="block size-full opacity-0 transition-opacity duration-700 data-ready:opacity-100" />}
-      </div>
+      </div></div>
       <div className="relative z-10">{children}</div>
     </div>
   );

@@ -39,6 +39,14 @@ test("no mark touches a word, at any window size", async ({ page }) => {
   }
 });
 
+test("the clay stops where the page's own end begins", async ({ page }) => {
+  await page.goto("/origin?seed=3");
+  await expect(page.locator("canvas[data-ready]")).toBeAttached({ timeout: 20000 });
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  const [clay, foot] = await Promise.all([page.locator("[data-clay] canvas").boundingBox(), page.locator("footer").last().boundingBox()]);
+  expect(clay!.y + clay!.height).toBeLessThanOrEqual(foot!.y + 1);
+});
+
 test("without WebGL the same marks are drawn flat", async ({ page }) => {
   await page.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { agreed, clean, invent, LETTERS, read } from "../src/lib/tongue.ts";
+import { agreed, clean, hand, invent, LETTERS, mark, read } from "../src/lib/tongue.ts";
 
 const last = (seed) => invent(seed).at(-1);
 
@@ -24,4 +24,11 @@ test("text is cut to what the pair can say, and spaces are not messages", () => 
   assert.equal(clean("  Héllo,  WORLD! It\u2019s"), "hllo, world it's");
   const t = last(3);
   assert.equal(read(t, t, "hello stranger"), "hello stranger");
+});
+
+test("no letter leaves a blank mark once a pair has learned", () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const t = last(seed), flip = hand(t);
+    for (const c of LETTERS) assert.notEqual(mark(t, c) ^ flip, 0, `seed ${seed}, ${c}`);
+  }
 });

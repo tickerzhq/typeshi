@@ -63,3 +63,14 @@ export function hears(t: Tongue, bits: number) {
 export const clean = (text: string) => [...text.toLowerCase().replace(/[\u2018\u2019]/g, "'")].filter(c => c === " " || LETTERS.includes(c)).join("").replace(/ +/g, " ").trimStart();
 export const read = (speaker: Tongue, listener: Tongue, text: string) => [...text].map(c => (c === " " ? " " : hears(listener, mark(speaker, c)))).join("");
 export const agreed = (speaker: Tongue, listener: Tongue) => [...LETTERS].filter(c => hears(listener, mark(speaker, c)) === c).length;
+
+/** Which answers to press. A yes is a stroke only by convention, so take the one whose plainest letter leaves the most, a dot counting as a third. */
+export function hand(t: Tongue) {
+  const strokes = (n: number) => { let c = 0; for (let b = 0; b < BITS; b++) if ((n >> b) & 1) c += b < 6 ? 3 : 1; return c; };
+  let best = 0, most = -1;
+  for (let flip = 0; flip < 256; flip++) {
+    const least = Math.min(...[...LETTERS].map(c => strokes(mark(t, c) ^ flip)));
+    if (least > most) { most = least; best = flip; }
+  }
+  return best;
+}
