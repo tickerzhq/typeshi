@@ -1,0 +1,17 @@
+{
+  "protocol": "tock-languages/1",
+  "frozen_on": "2026-12-25",
+  "question": "How do the languages agents already use do on the 24 fresh tasks, asked the same way as tock and TypeScript?",
+  "why": "TypeScript was the only yardstick so far. To say tock is best at anything it must be held against the others too.",
+  "languages": ["python", "go", "rust", "ruby"],
+  "models": [
+    { "name": "gpt-oss-20b", "id": "openai.gpt-oss-20b-1:0", "usd_per_million": [0.07, 0.3], "extra": { "reasoning_effort": "low" }, "max_tokens": 16000 },
+    { "name": "qwen3-coder-30b", "id": "qwen.qwen3-coder-30b-a3b-v1:0", "usd_per_million": [0.15, 0.6], "max_tokens": 4096 }
+  ],
+  "learners": 16,
+  "sampling": { "temperature": 0.7, "top_p": 0.95 },
+  "against": "ts, v0 and g1b on the same tasks: from the thinking test at low effort for gpt-oss-20b, and from the loop's exam for qwen3-coder-30b, with the same number of learners and the same settings. They are other runs of the same day, not the same run.",
+  "metric": "Right answers: programs right on 60 hidden inputs and the edge cases, one try. Words: tokens of the program (o200k_base) per right program, prompt not counted. Speed: microseconds an input for right programs, compiled or started before the clock starts, one at a time on one machine.",
+  "reading": "Paired by task with the exact sign-flip test, one test for each language against each of ts, v0, g1b and best. Not corrected for their number.",
+  "cap_usd": 7
+}

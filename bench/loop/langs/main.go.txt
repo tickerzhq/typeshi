@@ -1,0 +1,49 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"strconv"
+	"time"
+)
+
+func harnessOne(raw json.RawMessage) (line []byte) {
+	defer func() {
+		if e := recover(); e != nil {
+			line, _ = json.Marshal(map[string]string{"err": fmt.Sprint(e)})
+		}
+	}()
+	var x any
+	json.Unmarshal(raw, &x)
+	b, err := json.Marshal(map[string]any{"ok": solve(x)})
+	if err != nil {
+		panic(err)
+	}
+	return b
+}
+
+func main() {
+	text, _ := os.ReadFile(os.Args[1])
+	reps, _ := strconv.Atoi(os.Args[2])
+	var raw []json.RawMessage
+	json.Unmarshal(text, &raw)
+	rows := []json.RawMessage{}
+	for _, r := range raw {
+		rows = append(rows, harnessOne(r))
+	}
+	var ns int64
+	for k := 0; k < reps; k++ {
+		xs := make([]any, len(raw))
+		for i, r := range raw {
+			json.Unmarshal(r, &xs[i])
+		}
+		t := time.Now()
+		for _, x := range xs {
+			solve(x)
+		}
+		ns += time.Since(t).Nanoseconds()
+	}
+	b, _ := json.Marshal(map[string]any{"ns": ns, "rows": rows})
+	os.WriteFile("out.json", b, 0o644)
+}

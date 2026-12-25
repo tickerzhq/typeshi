@@ -1,11 +1,12 @@
-# The thinking test (bench/loop/think.json) and the loop that improves the language by itself (bench/loop/loop.json).
+# The thinking test (bench/loop/think.json) and the loop that improves the language by itself (bench/loop/loop.json),
+# and the languages agents already use, on the same tasks (bench/loop/langs.json).
 # Each starts when its file changes on this branch. GitHub's token opens a role that can only call three open models. No keys.
 name: tock loop
 
 on:
   push:
     branches: [claude/tock-loop]
-    paths: [bench/loop/think.json, bench/loop/loop.json]
+    paths: [bench/loop/think.json, bench/loop/loop.json, bench/loop/langs.json]
 
 permissions:
   contents: read
@@ -18,6 +19,7 @@ jobs:
     outputs:
       think: ${{ steps.c.outputs.think }}
       loop: ${{ steps.c.outputs.loop }}
+      langs: ${{ steps.c.outputs.langs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,13 +30,13 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           git cat-file -e "$BEFORE^{commit}" 2>/dev/null || BEFORE="$(git merge-base HEAD origin/main)"
-          for x in think loop; do git diff --quiet "$BEFORE" HEAD -- "bench/loop/$x.json" && echo "$x=no" >> "$GITHUB_OUTPUT" || echo "$x=yes" >> "$GITHUB_OUTPUT"; done
+          for x in think loop langs; do git diff --quiet "$BEFORE" HEAD -- "bench/loop/$x.json" && echo "$x=no" >> "$GITHUB_OUTPUT" || echo "$x=yes" >> "$GITHUB_OUTPUT"; done
   run:
     needs: changed
     strategy:
       fail-fast: false
       matrix:
-        what: [think, loop]
+        what: [think, loop, langs]
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     concurrency:

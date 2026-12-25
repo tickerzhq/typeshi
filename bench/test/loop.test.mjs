@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { prompt as first } from "../gpu/lib.mjs";
 import { FRESH, SETS, base, examples, prompt } from "../loop/kit.mjs";
+import { G, ask } from "../loop/langs.mjs";
 import { edit } from "../loop/loop.mjs";
 
 test("a learner gets the very prompt bench/gpu's learners got", () => { for (const arm of ["ts", "v0", "g1b"]) for (const id of ["podium", "tennis", "lots"]) assert.equal(prompt(base(arm), id), first(arm, id)); });
@@ -19,4 +20,8 @@ test("an edit is applied once and exactly, or refused with the reason", () => {
   assert.throws(() => edit(v, e("interpreter", "b", "z\n").replace("b=", "b\n=")), /2 times/);
   assert.throws(() => edit(v, e("primer", "none\n", "z\n")), /not in the primer/);
   assert.throws(() => edit(v, "hello"), /no edit/);
+});
+test("the other languages get TypeScript's prompt with their own name, rules and lessons", () => {
+  const tail = (p) => p.slice(p.indexOf("# Your task"));
+  for (const l of G.languages) for (const t of FRESH) { const p = ask(l, t.id); assert.ok(!p.includes("TypeScript")); assert.equal(tail(p).replace(/in \w+, as described/, "in TypeScript, as described"), tail(prompt(base("ts"), t.id))); }
 });
