@@ -1,0 +1,13 @@
+[package]
+name = "deps"
+version = "0.0.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+serde_json = { version = "=1.0.145", features = ["preserve_order"] }
+
+[profile.release]
+panic = "unwind"
