@@ -1,0 +1,22 @@
+// The thinking test and the loop (bench/loop): no model is asked here.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { prompt as first } from "../gpu/lib.mjs";
+import { FRESH, SETS, base, examples, prompt } from "../loop/kit.mjs";
+import { edit } from "../loop/loop.mjs";
+
+test("a learner gets the very prompt bench/gpu's learners got", () => { for (const arm of ["ts", "v0", "g1b"]) for (const id of ["podium", "tennis", "lots"]) assert.equal(prompt(base(arm), id), first(arm, id)); });
+test("the 24 fresh tasks are new and their examples follow from their answers", () => {
+  const old = Object.values(SETS).flat(); assert.equal(new Set(FRESH.map((t) => t.id)).size, 24);
+  for (const t of FRESH) { assert.ok(!old.some((o) => o.id === t.id || o.text === t.text), t.id); for (const [i, o] of examples(t)) assert.deepEqual(t.solve(structuredClone(i)), o); }
+});
+test("an edit is applied once and exactly, or refused with the reason", () => {
+  const v = { source: "a\n  b\nc\nb2", primer: "one\ntwo", lessons: { podium: "p", gate: "g", unpack: "u" } }, e = (w, a, b) => `NAME: x\n=== ${w}\n<<<<<<< SEARCH\n${a}=======\n${b}>>>>>>> REPLACE\n`;
+  assert.equal(edit(v, e("interpreter", "a\n  b\n", "z $& \n")).source, "z $& \nc\nb2");
+  assert.equal(edit(v, e("interpreter", "a\nb\n", "z\n")).source, "z\nc\nb2");
+  assert.equal(edit(v, e("primer", "", "three\n")).primer, "one\ntwo\nthree");
+  assert.equal(edit(v, "=== program gate\n```\nnew\n```\n").lessons.gate, "new");
+  assert.throws(() => edit(v, e("interpreter", "b", "z\n").replace("b=", "b\n=")), /2 times/);
+  assert.throws(() => edit(v, e("primer", "none\n", "z\n")), /not in the primer/);
+  assert.throws(() => edit(v, "hello"), /no edit/);
+});

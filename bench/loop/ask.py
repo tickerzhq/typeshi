@@ -73,7 +73,9 @@ def ask(q):
                 print(code, file=sys.stderr, flush=True)
                 if code not in ("ServiceUnavailableException", "ModelNotReadyException"):
                     spent, cost = spent + most, cost + most
-                    if code in ("AccessDeniedException", "ValidationException", "ResourceNotFoundException"):
+                    if code == "ValidationException":  # this one request is wrong: asking again cannot help, and the others go on
+                        return {"id": q["id"], "error": f"{code}: {clean(e)}", "usd": cost}
+                    if code in ("AccessDeniedException", "ResourceNotFoundException"):
                         dead = f"{code}: {clean(e)}"
         except (BotoCoreError, OSError) as e:
             failed += 1

@@ -76,3 +76,5 @@ export async function grade(v, answers) {
   }));
   return rows.flat().map((r, i) => (answers[i].finish === "length" ? { solved: false, tokens: 0, why: "cut off" } : r));
 }
+/** Where a program first goes wrong: { input, right, gave }, or null. */
+export const explain = (v, a) => inBox([{ source: v.source, explain: [a.task, fenced(a.task, a.text)] }]).then((r) => r[0], () => null);
