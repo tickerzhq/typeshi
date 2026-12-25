@@ -28,7 +28,7 @@ cargo run -- build examples/trenches --emit-only
 ## Add a banned move
 
 1. Add `("name", "the joke")` to `BANNED` in `src/transpile.rs`. The joke is the error message, so make it good.
-2. Add the name to the banned-move pattern in `editors/vscode/syntaxes/typeshi.tmLanguage.json`.
+2. Add the name to the banned-move pattern in `editors/vscode/syntaxes/tock.tmLanguage.json`.
 3. Add it to the banned moves line in the README.
 4. `cargo test`. `banned_moves_refuse_to_compile` tries every entry in `BANNED`, and `grammar_knows_every_banned_move` checks the grammar.
 

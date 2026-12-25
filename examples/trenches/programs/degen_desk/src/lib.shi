@@ -1,4 +1,4 @@
-// degen_desk.shi: every typeshi keyword in one program, so the compiler checks all of them.
+// degen_desk.shi: every tock keyword in one program, so the compiler checks all of them.
 // it is a toy. do not run a desk on it. obviously.
 
 gm!("7nTB3oS3PmJn5JkDppPbnESpm59zdbBCDPmi53djce6P");

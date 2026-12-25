@@ -1,4 +1,4 @@
-//! `typeshi prove`: a day of a counting rule becomes one sentence, and the compiler in `lean/proven`
+//! `tock prove`: a day of a counting rule becomes one sentence, and the compiler in `lean/proven`
 //! turns the sentence into a Linux program with a theorem about every file it can be given.
 //!
 //! The step from the rule to the sentence is plain code, tested against `count` and not proved.

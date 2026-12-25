@@ -1,6 +1,6 @@
 import Footer from "@/components/Footer";
 
-// The archive of typeshi's first life: the Solana language, its exploits, checks and tour. The blocks are
+// The archive of tock's first life: the Solana language, its exploits, checks and tour. The blocks are
 // the same components the homepage used to show, so the archive stays tested and keeps compiling.
 export { Compiler, Cases, Checks, Tour } from "../Screen";
 

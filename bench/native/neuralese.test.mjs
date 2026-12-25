@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { neuralese, transpile } from "../../site/src/wasm/typeshi_wasm.js";
+import { neuralese, transpile } from "../../site/src/wasm/tock_wasm.js";
 import { Judge, OPT_IN, corpus, evaluate, search, tableJson } from "./neuralese.mjs";
 
 const result = search();

@@ -1,4 +1,4 @@
-// typeshi's site-local web target. Only the typed constructors below can become React
+// tock's site-local web target. Only the typed constructors below can become React
 // elements. Read the Rust emitted by the real compiler, never evaluate source strings.
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -15,7 +15,7 @@ export const sources = () => Object.fromEntries(
 );
 
 function check(condition, message) {
-  if (!condition) throw new Error("typeshi web: " + message);
+  if (!condition) throw new Error("tock web: " + message);
 }
 
 function ctor(node, name, arity) {
@@ -43,7 +43,7 @@ function bindings(paths, values) {
   function href(value) {
     const url = text(value);
     const path = url.split("#")[0];
-    check(!/[\s\\]/.test(url) && (paths.has(path) || ["/llms.txt", "/tokens/typeshi.resolver.json", "/lab/join.json"].includes(path)
+    check(!/[\s\\]/.test(url) && (paths.has(path) || ["/llms.txt", "/tokens/tock.resolver.json", "/lab/join.json"].includes(path)
       || /^https:\/\/(github\.com|tickerz\.com|labs\.tickerz\.com)(\/|$)/.test(url)), "unknown link " + url);
     return url;
   }

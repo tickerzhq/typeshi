@@ -26,9 +26,9 @@ const config: NextConfig = {
         source, headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
       })),
       {
-        // The site loads the compiler as /typeshi.wasm?v=<content hash> (src/generated/wasm.ts, written by
+        // The site loads the compiler as /tock.wasm?v=<content hash> (src/generated/wasm.ts, written by
         // scripts/sync.mjs). A new build is a new URL, so that one is cached for good.
-        source: "/typeshi.wasm",
+        source: "/tock.wasm",
         has: [{ type: "query", key: "v" }],
         headers: [
           { key: "Content-Type", value: "application/wasm" },
@@ -37,7 +37,7 @@ const config: NextConfig = {
       },
       {
         // Without the hash, always check: an old copy kept for an hour ran the previous compiler after a deploy.
-        source: "/typeshi.wasm",
+        source: "/tock.wasm",
         missing: [{ type: "query", key: "v" }],
         headers: [
           { key: "Content-Type", value: "application/wasm" },

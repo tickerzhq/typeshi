@@ -55,7 +55,7 @@ export default function Rounds(){
             <td>{row.hits[k]==null?"No answer":(100*row.hits[k]/row.total).toFixed(1)+"%"}</td></tr>)}
           </tbody></table>
           <p className="takeaway">Before seeing the score, our program picked <b>{labels[row.picked].toLowerCase()}</b> based on past rounds. It starts with the fresh dictionary.</p>
-          <p className="takeaway">Same round · Neural test {row.neural.chosen4}/64 chosen, {row.neural.random4}/64 random · typeshi {row.rule.passed}/4 checks passed</p>
+          <p className="takeaway">Same round · Neural test {row.neural.chosen4}/64 chosen, {row.neural.random4}/64 random · tock {row.rule.passed}/4 checks passed</p>
         </>:!failed&&<p className="copy">{feed?"Waiting for the first result.":"Checking the latest round…"}</p>}
         {failed&&<p className="copy">We couldn’t refresh the results. We’ll try again in a minute.</p>}
       </div>

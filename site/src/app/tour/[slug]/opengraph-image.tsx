@@ -16,10 +16,10 @@ export function generateStaticParams() {
 /** What the compiler says when you pass the lesson, as the card's terminal shows it. */
 function terminal(p: Proof): Terminal {
   if (p.kind === "ok") return { caption: "lib.rs", verdict: "wagmi", lines: [{ gutter: `${p.line}  `, text: p.text }] };
-  return { caption: "$ typeshi check", verdict: p.kind === "error" ? "ngmi" : "wagmi", lines: [{ text: p.text, tone: p.kind }] };
+  return { caption: "$ tock check", verdict: p.kind === "error" ? "ngmi" : "wagmi", lines: [{ text: p.text, tone: p.kind }] };
 }
 
-export const alt = "A lesson of the typeshi tour: its title and chapter, and the line of real compiler output you get when you pass it.";
+export const alt = "A lesson of the tock tour: its title and chapter, and the line of real compiler output you get when you pass it.";
 export const size = CARD;
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {

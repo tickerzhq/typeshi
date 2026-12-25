@@ -292,7 +292,7 @@ async function experiment(ai, seed, research) {
   const prior = Object.values(research.rules);
   const parent = prior.length ? prior[seed % prior.length].code : "";
   const params = new URLSearchParams({ seed: String(seed), design: JSON.stringify(design), parent });
-  const response = await fetch("https://typeshi.tickerz.com/api/evolve?" + params, {
+  const response = await fetch("https://tock.tickerz.com/api/evolve?" + params, {
     headers: { "User-Agent": "tickerz-agent/labs (+https://labs.tickerz.com/methods)" },
     signal: AbortSignal.timeout(12000),
   });

@@ -36,7 +36,7 @@ test("every token the homepage bundle reads without a fallback is defined",()=>{
   for(const [,name] of bundle.matchAll(/var\((--tk-[a-z0-9-]+)\)/g)) assert.ok(defined.has(name),name);
 });
 
-// Where a tickerz checkout sits beside typeshi (or TICKERZ_DIR names one), Labs must match its tokens.json exactly.
+// Where a tickerz checkout sits beside tock (or TICKERZ_DIR names one), Labs must match its tokens.json exactly.
 const tickerz=process.env.TICKERZ_DIR??"../../tickerz";
 test("Labs matches the tickerz checkout",{skip:!existsSync(tickerz+"/packages/tokens/tokens.json")&&"no tickerz checkout"},()=>{
   execFileSync(process.execPath,["scripts/tokens.mjs",tickerz,"--check"],{stdio:"pipe"});

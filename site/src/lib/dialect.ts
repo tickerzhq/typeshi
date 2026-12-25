@@ -1,4 +1,4 @@
-// The two dialects of one language. The slang is typeshi's voice; the plain dialect says the same
+// The two dialects of one language. The slang is tock's voice; the plain dialect says the same
 // program in plain words (`program`, `instruction fn`, `transfer!`). Both compile to the same Rust,
 // so switching is a rewrite of the words, never of the program (src/dialect.rs, tests/dialect.rs).
 import { compiler } from "./compiler";
@@ -8,7 +8,7 @@ export const DIALECTS = ["slang", "plain"] as const;
 export type Dialect = (typeof DIALECTS)[number];
 
 /** localStorage key: "plain" when the reader picked the plain dialect. The slang is the default. */
-export const DIALECT_KEY = "typeshi:dialect";
+export const DIALECT_KEY = "tock:dialect";
 
 export function storedDialect(): Dialect {
   try {

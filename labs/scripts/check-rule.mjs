@@ -1,4 +1,4 @@
-// Compare only counters emitted by the local typeshi executable, never arbitrary JS.
+// Compare only counters emitted by the local tock executable, never arbitrary JS.
 import {execFileSync} from "node:child_process";
 import {mkdtempSync,readFileSync,writeFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
@@ -8,10 +8,10 @@ const root=fileURLToPath(new URL("../../",import.meta.url));
 const read=p=>readFileSync(join(root,p),"utf8");
 const data=read("tests/fixtures/rules/ar539-from-2026-08-01.csv");
 const expected=read("tests/fixtures/rules/layoffs-prints-from-2026-08-01.csv").trim().split("\n").slice(1).map(line=>line.split(","));
-const tmp=mkdtempSync(join(tmpdir(),"typeshi-replay-"));
+const tmp=mkdtempSync(join(tmpdir(),"tock-replay-"));
 async function check(path) {
   const dest=join(tmp,"counter"+(++index)+".ts");
-  const emitted=execFileSync(process.env.TYPESHI??join(root,"target/debug/typeshi"),["rule",path,"--emit","ts"],{encoding:"utf8",cwd:root});
+  const emitted=execFileSync(process.env.TOCK??join(root,"target/debug/tock"),["rule",path,"--emit","ts"],{encoding:"utf8",cwd:root});
   writeFileSync(dest,emitted);
   const {count,CODE_HASH,BINDINGS_JSON}=await import(pathToFileURL(dest));
   const values=count(data,{since:"2026-08-01",today:"2026-12-07"});

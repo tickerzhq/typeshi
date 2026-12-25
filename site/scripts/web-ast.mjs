@@ -1,15 +1,15 @@
-// Read declarative site data from the Rust that typeshi emits. Nothing in a .shi file is executed.
+// Read declarative site data from the Rust that tock emits. Nothing in a .shi file is executed.
 import { readFileSync } from "node:fs";
 import { rustLanguage } from "@codemirror/lang-rust";
-import { initSync, transpile } from "../src/wasm/typeshi_wasm.js";
+import { initSync, transpile } from "../src/wasm/tock_wasm.js";
 
-initSync({ module: readFileSync(new URL("../public/typeshi.wasm", import.meta.url)) });
+initSync({ module: readFileSync(new URL("../public/tock.wasm", import.meta.url)) });
 
 function compile(source, filename) {
   const result = JSON.parse(transpile(source, false));
   if (!result.ok || result.diags.length) {
     const diagnostic = result.diags.map((d) => d.rendered.replace("lib.shi:", () => `${filename}:`)).join("\n");
-    throw new Error(`${filename}: typeshi rejected the web source\n${diagnostic}`);
+    throw new Error(`${filename}: tock rejected the web source\n${diagnostic}`);
   }
   return result.rust;
 }

@@ -13,9 +13,9 @@ Say what you found, which version or commit, and how to reproduce it. A `.shi` f
 
 ## Not in scope
 
-- Bugs in your own program. typeshi compiles what you write.
+- Bugs in your own program. tock compiles what you write.
 - The confession macros doing what they confess. `vc_unlock!` minting 40% to the VC is the feature.
-- Anchor, Solana, rustc or other dependencies. Report those upstream. If typeshi makes one worse, that is in scope.
+- Anchor, Solana, rustc or other dependencies. Report those upstream. If tock makes one worse, that is in scope.
 
 ## What happens next
 

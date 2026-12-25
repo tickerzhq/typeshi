@@ -35,13 +35,13 @@ fn lean_words() -> Vec<[u64; 4]> {
 /// Compile the Rust that protocol.shi expands to and ask its `decode` about every code
 /// that fits in the budget. It must give back exactly the Lean dictionary.
 #[test]
-fn typeshi_translation_decodes_every_code_like_the_lean_dictionary() {
+fn tock_translation_decodes_every_code_like_the_lean_dictionary() {
     let words = lean_words();
     let results: serde_json::Value = serde_json::from_str(&read("compression/results.json")).unwrap();
     let bits = results["translation"]["bits"].as_u64().unwrap();
     assert_eq!(words.len() as u64, results["translation"]["words"].as_u64().unwrap());
 
-    let out = typeshi::transpile(&read("compression/protocol.shi"), &typeshi::Options::default())
+    let out = tock::transpile(&read("compression/protocol.shi"), &tock::Options::default())
         .unwrap_or_else(|d| panic!("{d:?}"));
     assert!(out.diags.is_empty(), "{:?}", out.diags);
     // Only the decoder is under test; it uses nothing from Anchor. Drop the Anchor import
@@ -127,11 +127,11 @@ fn lean_list(lean: &str, name: &str) -> Vec<u64> {
 /// converge.shi, compiled, sends and reads with exactly the tables Converge.lean checks, and its
 /// own encode and decode get the proved number of domain readings through.
 #[test]
-fn converged_typeshi_protocol_matches_the_lean_tables() {
+fn converged_tock_protocol_matches_the_lean_tables() {
     let lean = read("compression/Converge.lean");
     let results: serde_json::Value = serde_json::from_str(&read("compression/converge.json")).unwrap();
     let proved = results["proved"]["domain_hits"].as_u64().unwrap();
-    let out = typeshi::transpile(&read("compression/converge.shi"), &typeshi::Options::default())
+    let out = tock::transpile(&read("compression/converge.shi"), &tock::Options::default())
         .unwrap_or_else(|d| panic!("{d:?}"));
     assert!(out.diags.is_empty(), "{:?}", out.diags);
     let rust = out.rust.replace("use anchor_lang::prelude::*;", "");

@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-  "$description": "typeshi's mark for the brand kit. The colors are the site tokens' (site/tokens, resolved by site/scripts/tokens.mjs); scripts/brand-kit.test.mjs fails if they drift.",
+  "$description": "tock's mark for the brand kit. The colors are the site tokens' (site/tokens, resolved by site/scripts/tokens.mjs); scripts/brand-kit.test.mjs fails if they drift.",
   "color": {
     "$type": "color",
     "accent-fill": {
@@ -30,8 +30,8 @@
   },
   "$extensions": {
     "com.skirberg.brand-kit": {
-      "name": "typeshi",
-      "slug": "typeshi",
+      "name": "tock",
+      "slug": "tock",
       "mark": "../brand/mark.svg",
       "icon": {
         "markSize": 0.56,

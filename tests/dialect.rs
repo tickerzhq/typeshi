@@ -3,8 +3,8 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use typeshi::dialect::{canonical, to_plain, to_slang, Place, WORDS};
-use typeshi::{transpile, Options};
+use tock::dialect::{canonical, to_plain, to_slang, Place, WORDS};
+use tock::{transpile, Options};
 
 fn shi_files(dir: &Path, out: &mut Vec<PathBuf>) {
     for entry in fs::read_dir(dir).unwrap() {
@@ -309,7 +309,7 @@ fn to_slang_undoes_to_plain_for_every_shipped_program() {
         }
         if src.contains("no_cap") {
             let json = |s: &str| -> Vec<String> {
-                typeshi::rule::from_source(s)
+                tock::rule::from_source(s)
                     .unwrap_or_else(|d| panic!("{}: {d:?}", f.display()))
                     .iter()
                     .map(|r| r.json())
@@ -378,7 +378,7 @@ program vault {
 // ---------------------------------------------------------------------------------------------
 // Neuralese: a dialect as data, found by bench/native/neuralese.mjs, read behind an opt-in.
 
-use typeshi::dialect::{canonical_with, neuralese, read, to_dialect, Table};
+use tock::dialect::{canonical_with, neuralese, read, to_dialect, Table};
 
 fn table(json: &str) -> Table {
     Table::parse(json).unwrap_or_else(|e| panic!("{e}: {json}"))
@@ -456,7 +456,7 @@ fn every_shipped_program_reads_back_from_neuralese_token_for_token() {
         }
         if slang.contains("no_cap") {
             let json = |s: &str| -> Vec<String> {
-                typeshi::rule::from_source(s)
+                tock::rule::from_source(s)
                     .unwrap_or_else(|d| panic!("{}: {d:?}", f.display()))
                     .iter()
                     .map(|r| r.json())
@@ -497,7 +497,7 @@ fn a_table_is_tried_without_committing_it() {
         written.contains("mark_to_market!(feed.n = fetch!(feed.n) + n);"),
         "{written}"
     );
-    let with = typeshi::transpile_with(&written, &Options::default(), &t.word_refs()).unwrap();
+    let with = tock::transpile_with(&written, &Options::default(), &t.word_refs()).unwrap();
     assert_eq!(with.rust, rust_of(&slang));
     // the default compiler does not know the word: `fetch!` stays the user's own macro
     assert_ne!(

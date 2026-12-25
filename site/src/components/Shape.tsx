@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 /**
- * The structure, as one diagram: what typeshi is made of and where tickerz sits. Each part says where it stands today,
+ * The structure, as one diagram: what tock is made of and where tickerz sits. Each part says where it stands today,
  * in three words only: live (running now), building (some of it exists, the rest is the work), planned (nothing yet).
  * Nothing here is drawn as done that isn't, and the labels are the same ones /roadmap uses.
  */
@@ -22,28 +22,28 @@ const PLATFORM: Part = {
   href: "https://tickerz.com",
 };
 const FRAMEWORK: Part = {
-  name: "the typeshi framework",
+  name: "the tock framework",
   line: "One rule file generates the counter, the recount and the on-chain program. The api, the mcp tool and the front end come next.",
   stand: "building",
-  href: "https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md",
+  href: "https://github.com/tickerzhq/tock/blob/main/docs/rules.md",
 };
 const TOOLS: Part[] = [
-  { name: "typeshi check", line: "Proof review for code you already have, in typescript, rust and solidity.", stand: "planned" },
+  { name: "tock check", line: "Proof review for code you already have, in typescript, rust and solidity.", stand: "planned" },
   {
-    name: "typeshi guard",
+    name: "tock guard",
     line: "Proven limits on what an agent may spend, call or touch. The allowance compiler exists for three wallets.",
     stand: "building",
   },
   { name: "sami", line: "The proof agent inside check and guard: it writes each rule in english and proves the code meets it.", stand: "planned" },
 ];
 const STD: Part = {
-  name: "typeshi std",
+  name: "tock std",
   line: "The proven standard library: money, units, ownership, access and counts. The checks behind it run today.",
   stand: "building",
-  href: "https://github.com/tickerzhq/typeshi/tree/main/docs/checks",
+  href: "https://github.com/tickerzhq/tock/tree/main/docs/checks",
 };
 const CORE: Part = {
-  name: "typeshi",
+  name: "tock",
   line: "The language and compiler. Plain Anchor for solana today, in one rust crate that also runs in your browser.",
   stand: "live",
   href: "/play",
@@ -74,7 +74,7 @@ function Box({ p, className = "" }: { p: Part; className?: string }) {
 
 export default function Shape() {
   return (
-    <figure className="m-0 grid gap-3 md:gap-4" aria-label="how typeshi is made, from the language up to the platform">
+    <figure className="m-0 grid gap-3 md:gap-4" aria-label="how tock is made, from the language up to the platform">
       <div className="grid gap-3 md:grid-cols-2 md:gap-4">
         <Box p={PLATFORM} />
         <Box p={FRAMEWORK} />

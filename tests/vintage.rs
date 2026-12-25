@@ -5,7 +5,7 @@ mod common;
 
 use common::root;
 use std::collections::BTreeMap;
-use typeshi::rule::{self, Copy, Reading, Rule};
+use tock::rule::{self, Copy, Reading, Rule};
 
 /// Every rule written before `vintage` existed: its hash, and the sha256 of all it compiled to at 51b2667
 /// (words, JSON, bindings, counter, program and manifest, in that order).
@@ -52,7 +52,7 @@ fn copy(recorded: &str, text: &str) -> Copy {
     }
 }
 
-/// The dated copies in a folder, as `typeshi count` reads them.
+/// The dated copies in a folder, as `tock count` reads them.
 fn copies(dir: &str) -> Vec<Copy> {
     let mut out = vec![];
     for entry in std::fs::read_dir(root().join(dir)).unwrap() {
@@ -79,7 +79,7 @@ fn counted(r: &Rule, copies: &[Copy], since: &str, today: &str) -> Vec<Row> {
 fn ts(r: &Rule, runs: &[(Vec<Copy>, &str, &str)]) -> Vec<Result<Vec<Row>, String>> {
     static RUN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let n = RUN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-    let dir = std::env::temp_dir().join(format!("typeshi-vintage-{}-{n}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("tock-vintage-{}-{n}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("count.ts"), rule::typescript(r, "rules/test.shi")).unwrap();
     let runs: Vec<serde_json::Value> = runs
@@ -151,6 +151,8 @@ fn a_rule_with_no_vintage_compiles_to_the_bytes_it_always_did() {
             CORRECTED,
             "the hash the Solana feed holds and every signed report names. */",
         );
+        // The compiler was named typeshi until Dec 25 2026. With the old name back, every byte is the one pinned.
+        let compiled = compiled.replace("tock", "typeshi");
         assert_eq!(rule::hex(&rule::sha256(compiled.as_bytes())), all, "{name} changed");
     }
 }
@@ -370,7 +372,7 @@ fn an_older_copy_never_stands_in_for_the_day_named() {
         ts(&r, &[(archive.clone(), "0000-01-01", "2026-12-23")]),
         [none.map(rows)]
     );
-    assert!(typeshi::proof::vintage(&r, &archive, "2026-07-01", "2026-12-23").is_err());
+    assert!(tock::proof::vintage(&r, &archive, "2026-07-01", "2026-12-23").is_err());
 }
 
 #[test]
@@ -441,7 +443,7 @@ fn a_newest_month_that_cannot_be_counted_makes_no_revision_first() {
         &[("2025-12-01", 80_000, "2026-01-09")],
     );
     // The Lean replay makes the same choice.
-    let lean = typeshi::proof::vintage(&r, &[first, filled, december], "2025-08-01", "2026-12-23").unwrap();
+    let lean = tock::proof::vintage(&r, &[first, filled, december], "2025-08-01", "2026-12-23").unwrap();
     assert!(
         lean.contains(":= [(24310, 50000, 20444), (24311, 80000, 20462)]"),
         "{lean}"
@@ -627,7 +629,7 @@ fn an_archive_without_honest_days_is_refused_by_both() {
 
 #[test]
 fn shi010_refuses_a_market_on_a_number_that_can_change() {
-    let refused = |src: &str| -> Vec<typeshi::Diag> {
+    let refused = |src: &str| -> Vec<tock::Diag> {
         match rule::from_source(src) {
             Err(d) => d,
             Ok(_) => vec![],
@@ -771,7 +773,7 @@ fn the_vintage_examples_are_fresh() {
 #[test]
 fn the_cli_counts_a_folder_and_says_where_each_number_came_from() {
     let run = |args: &[&str]| {
-        let out = std::process::Command::new(env!("CARGO_BIN_EXE_typeshi"))
+        let out = std::process::Command::new(env!("CARGO_BIN_EXE_tock"))
             .current_dir(root())
             .args(args)
             .output()
@@ -789,7 +791,7 @@ fn the_cli_counts_a_folder_and_says_where_each_number_came_from() {
     let (ok, _, why) = run(&["count", rule, "examples/vintage/releases/2026-12-13.json"]);
     assert!(!ok && why.contains("a folder of copies named by the day"), "{why}");
     // Files that arrive after the day can't stop a settled count, whatever they are.
-    let dir = std::env::temp_dir().join(format!("typeshi-late-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("tock-late-{}", std::process::id()));
     std::fs::create_dir_all(dir.join("2026-12-20.json")).unwrap();
     for late in ["2026-12-21-a.json", "2026-12-21-b.json", "notes.txt"] {
         std::fs::write(dir.join(late), "not a document").unwrap();

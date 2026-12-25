@@ -67,7 +67,7 @@ export function localReplay(dates: string[]): LeanReplayRequest {
         terms "Source rights unknown.";
     }
     rights blocked {
-        terms_page "https://typeshi.tickerz.com/play/lean#local-terms";
+        terms_page "https://tock.tickerz.com/play/lean#local-terms";
         clause "${LOCAL_TERMS}";
         read_on "${new Date().toISOString().slice(0, 10)}";
     }

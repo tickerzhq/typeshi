@@ -1,4 +1,4 @@
-//! The Tickerz paper record's rules in typeshi (examples/trenches/programs/paper_rules) against the
+//! The Tickerz paper record's rules in tock (examples/trenches/programs/paper_rules) against the
 //! record tickerz keeps: the constants and rules in the .shi are the ones in engine/paper-rules.json
 //! as read at the commit in tests/fixtures/paper/source.json, and lean/PaperTables.lean checks the
 //! same rows as the golden tables. The .shi itself runs on those tables in the program's own
@@ -7,7 +7,7 @@
 mod common;
 
 use common::{fixture, root};
-use typeshi::rule;
+use tock::rule;
 
 const SHI: &str = "examples/trenches/programs/paper_rules/src/lib.shi";
 

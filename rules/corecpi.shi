@@ -1,5 +1,5 @@
 // corecpi.shi. The US Bureau of Labor Statistics, CUSR0000SA0L1E.
-// Compile with typeshi rule rules/corecpi.shi --emit json
+// Compile with tock rule rules/corecpi.shi --emit json
 no_cap CORECPI {
     version 1 from "2026-10-07";
     rulebook "Rulebook v0.2, 2026-10-04";

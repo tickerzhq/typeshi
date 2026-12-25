@@ -1,5 +1,5 @@
 // jobs.shi. The US Bureau of Labor Statistics, CES0000000001.
-// Compile with typeshi rule rules/jobs.shi --emit json
+// Compile with tock rule rules/jobs.shi --emit json
 no_cap JOBS {
     version 1 from "2026-10-07";
     rulebook "Rulebook v0.2, 2026-10-04";

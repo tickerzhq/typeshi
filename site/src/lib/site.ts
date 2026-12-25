@@ -1,5 +1,5 @@
 /** Every public link uses the same origin, including builds served on Vercel's deploy aliases. */
-export const SITE = "https://typeshi.tickerz.com";
+export const SITE = "https://tock.tickerz.com";
 export const siteUrl = () => SITE;
 
 export const TEXT_GUIDES = [

@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import * as perm from "../src/generated/recount/perm.count.ts";
 import * as strpa from "../src/generated/recount/strpa.count.ts";
-import { initSync, rule } from "../src/wasm/typeshi_wasm.js";
+import { initSync, rule } from "../src/wasm/tock_wasm.js";
 import { octoberProof } from "./recount-proof.mjs";
 
-initSync({ module: readFileSync(new URL("../public/typeshi.wasm", import.meta.url)) });
+initSync({ module: readFileSync(new URL("../public/tock.wasm", import.meta.url)) });
 const read = (file) => readFileSync(new URL(`../public/recount/${file}`, import.meta.url), "utf8");
 const october = { since: "2026-10-01", today: "2026-11-01" };
 

@@ -100,7 +100,7 @@ export function Codes() {
         Every program gets <code>enum Cope</code>, and these six are the same in all of them.
       </p>
       <table className={s.codes}>
-        <caption className="visually-hidden">the six fixed error codes in every typeshi program</caption>
+        <caption className="visually-hidden">the six fixed error codes in every tock program</caption>
         <tbody>
           {content.fixedErrors.map(([name, msg], i) => (
             <tr key={name}>

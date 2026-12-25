@@ -51,9 +51,9 @@ jobs:
           TARGET: ${{ matrix.target }}
           TAG: ${{ github.ref_name }}
         run: |
-          name="typeshi-$TAG-$TARGET"
-          bin=typeshi
-          case "$TARGET" in *windows*) bin=typeshi.exe ;; esac
+          name="tock-$TAG-$TARGET"
+          bin=tock
+          case "$TARGET" in *windows*) bin=tock.exe ;; esac
           mkdir -p "dist/$name"
           cp "target/$TARGET/release/$bin" README.md LICENSE "dist/$name/"
           cd dist
@@ -92,6 +92,6 @@ jobs:
         run: |
           gh release create "$TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "typeshi $TAG" \
+            --title "tock $TAG" \
             --generate-notes \
             --verify-tag

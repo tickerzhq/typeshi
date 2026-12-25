@@ -14,13 +14,13 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: homeMeta.title, template: "%s · typeshi" },
+  title: { default: homeMeta.title, template: "%s · tock" },
   description: homeMeta.description,
-  applicationName: "typeshi",
+  applicationName: "tock",
   alternates: { canonical: "/", types: homeMeta.alternates },
-  openGraph: { title: homeMeta.title, description: homeMeta.social, url: "/", siteName: "typeshi", type: "website" },
+  openGraph: { title: homeMeta.title, description: homeMeta.social, url: "/", siteName: "tock", type: "website" },
   twitter: { card: "summary_large_image", title: homeMeta.title, description: homeMeta.social },
-  appleWebApp: { title: "typeshi" },
+  appleWebApp: { title: "tock" },
 };
 
 export const viewport: Viewport = { themeColor: colors.dark["surface-page"], colorScheme: "dark light" };

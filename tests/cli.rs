@@ -1,4 +1,4 @@
-//! The `typeshi` binary: new, check, and build with errors mapped to the `.shi`.
+//! The `tock` binary: new, check, and build with errors mapped to the `.shi`.
 
 mod common;
 
@@ -6,27 +6,27 @@ use common::{find, fixture, resync, scratch};
 use std::path::Path;
 use std::process::{Command, Output};
 
-fn typeshi(cwd: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_typeshi"))
+fn tock(cwd: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_tock"))
         .args(args)
         .current_dir(cwd)
         .env("NO_COLOR", "1")
         .output()
-        .expect("run typeshi")
+        .expect("run tock")
 }
 
 fn text(b: &[u8]) -> String {
     String::from_utf8_lossy(b).into_owned()
 }
 
-fn transpile(src: &str) -> typeshi::Output {
-    typeshi::transpile(src, &typeshi::Options::default()).unwrap_or_else(|d| panic!("{d:?}"))
+fn transpile(src: &str) -> tock::Output {
+    tock::transpile(src, &tock::Options::default()).unwrap_or_else(|d| panic!("{d:?}"))
 }
 
 #[test]
 fn demo_recounts_embedded_records_without_touching_the_working_directory() {
     let dir = scratch("demo");
-    let demo = typeshi(&dir, &["demo"]);
+    let demo = tock(&dir, &["demo"]);
     assert!(demo.status.success(), "{}", text(&demo.stderr));
     assert!(demo.stderr.is_empty());
     let output = text(&demo.stdout);
@@ -36,13 +36,13 @@ fn demo_recounts_embedded_records_without_touching_the_working_directory() {
         "2026-12-05    9 filings",
         "2026-12-07   23 filings",
         "2026-12-07   23 -> 22 filings",
-        "typeshi demo --emit lean > Replay.lean",
+        "tock demo --emit lean > Replay.lean",
         "lean Replay.lean",
-        "https://typeshi.tickerz.com/play/lean",
+        "https://tock.tickerz.com/play/lean",
     ] {
         assert!(output.contains(line), "missing {line} in {output}");
     }
-    let rule = typeshi(
+    let rule = tock(
         common::root(),
         &["rule", "site/fixtures/lean/perm.shi", "--emit", "hash"],
     );
@@ -54,10 +54,10 @@ fn demo_recounts_embedded_records_without_touching_the_working_directory() {
 #[test]
 fn demo_exports_only_the_original_count_proof() {
     let dir = scratch("demo-proof");
-    let proof = typeshi(&dir, &["demo", "--emit", "lean"]);
+    let proof = tock(&dir, &["demo", "--emit", "lean"]);
     assert!(proof.status.success(), "{}", text(&proof.stderr));
     assert!(proof.stderr.is_empty());
-    let count = typeshi(
+    let count = tock(
         common::root(),
         &[
             "count",
@@ -90,7 +90,7 @@ fn demo_rejects_unrelated_flags_and_extra_inputs() {
         &["demo", "--fud"],
         &["rule", "rule.shi", "--emit", "lean"],
     ] {
-        let out = typeshi(&dir, args);
+        let out = tock(&dir, args);
         assert_eq!(out.status.code(), Some(1), "{args:?}");
         assert!(out.stdout.is_empty(), "{args:?}");
         assert!(text(&out.stderr).contains("error:"), "{args:?}");
@@ -116,7 +116,7 @@ fn a_candidate_rule_is_countable_but_cannot_settle() {
     let tmp = scratch("candidate-rule");
     let candidate = include_str!("../rules/layoffs.shi").replace("grade reference;", "grade candidate;");
     std::fs::write(tmp.join("rule.shi"), &candidate).unwrap();
-    let o = typeshi(&tmp, &["rule", "rule.shi", "--emit", "json"]);
+    let o = tock(&tmp, &["rule", "rule.shi", "--emit", "json"]);
     assert!(!o.status.success());
     assert!(text(&o.stderr).contains("error[SHI009]"), "{}", text(&o.stderr));
 
@@ -126,17 +126,17 @@ fn a_candidate_rule_is_countable_but_cannot_settle() {
         .collect::<Vec<_>>()
         .join("\n");
     std::fs::write(tmp.join("rule.shi"), count_only).unwrap();
-    let o = typeshi(&tmp, &["rule", "rule.shi", "--emit", "json"]);
+    let o = tock(&tmp, &["rule", "rule.shi", "--emit", "json"]);
     assert!(o.status.success(), "{}", text(&o.stderr));
     let json: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
     assert_eq!(json["grade"], "candidate");
     assert_eq!(json["settleable"], false);
     std::fs::write(tmp.join("claims.csv"), fixture("rules/ar539-from-2026-08-01.csv")).unwrap();
-    let o = typeshi(&tmp, &["count", "rule.shi", "claims.csv", "--today", "2026-12-07"]);
+    let o = tock(&tmp, &["count", "rule.shi", "claims.csv", "--today", "2026-12-07"]);
     assert!(o.status.success(), "{}", text(&o.stderr));
     assert!(text(&o.stdout).lines().any(|line| line == "2026-08-01 172053"));
     for emit in ["anchor", "manifest"] {
-        let o = typeshi(&tmp, &["rule", "rule.shi", "--emit", emit]);
+        let o = tock(&tmp, &["rule", "rule.shi", "--emit", emit]);
         assert!(!o.status.success());
         assert!(o.stdout.is_empty());
         assert!(text(&o.stderr).contains("`grade reference`"), "{}", text(&o.stderr));
@@ -146,7 +146,7 @@ fn a_candidate_rule_is_countable_but_cannot_settle() {
 #[test]
 fn new_scaffolds_a_project_that_checks_out() {
     let tmp = scratch("new");
-    let o = typeshi(&tmp, &["new", "gm-app"]);
+    let o = tock(&tmp, &["new", "gm-app"]);
     assert!(o.status.success(), "{}{}", text(&o.stdout), text(&o.stderr));
     assert!(text(&o.stdout).contains("stealth launched gm-app/"));
 
@@ -176,14 +176,14 @@ fn new_scaffolds_a_project_that_checks_out() {
     let test = std::fs::read_to_string(p.join("programs/gm_app/tests/gm_app.rs")).unwrap();
     assert!(test.contains("gm_app::instruction::Gm"), "{test}");
 
-    let c = typeshi(&p, &["check", "--locked"]);
+    let c = tock(&p, &["check", "--locked"]);
     assert!(c.status.success(), "{}{}", text(&c.stdout), text(&c.stderr));
     assert!(text(&c.stdout).contains("checked 1 file. 0 errors, 0 warnings."));
 
     // no rugging an existing project, no names Rust can't use
-    assert!(!typeshi(&tmp, &["new", "gm-app"]).status.success());
+    assert!(!tock(&tmp, &["new", "gm-app"]).status.success());
     for bad in ["GmApp", "fn", "9lives"] {
-        let o = typeshi(&tmp, &["new", bad]);
+        let o = tock(&tmp, &["new", bad]);
         assert!(!o.status.success(), "{bad}");
         assert!(text(&o.stderr).contains("error:"), "{bad}");
     }
@@ -193,7 +193,7 @@ fn new_scaffolds_a_project_that_checks_out() {
 fn check_fails_on_a_banned_move() {
     let tmp = scratch("check-rug");
     std::fs::write(tmp.join("lib.shi"), fixture("rug.shi")).unwrap();
-    let o = typeshi(&tmp, &["check"]);
+    let o = tock(&tmp, &["check"]);
     assert_eq!(o.status.code(), Some(1));
     let err = text(&o.stderr);
     assert!(err.contains("error: not on our watch, anon"), "{err}");
@@ -208,8 +208,8 @@ fn check_fails_on_a_banned_move() {
 fn check_takes_a_single_file() {
     let tmp = scratch("check-one");
     std::fs::write(tmp.join("rug.shi"), fixture("rug.shi")).unwrap();
-    std::fs::write(tmp.join("other.shi"), "this is not typeshi").unwrap();
-    let o = typeshi(&tmp, &["check", "rug.shi"]);
+    std::fs::write(tmp.join("other.shi"), "this is not tock").unwrap();
+    let o = tock(&tmp, &["check", "rug.shi"]);
     assert_eq!(o.status.code(), Some(1));
     let err = text(&o.stderr);
     assert!(err.contains(" --> rug.shi:13:9"), "{err}");
@@ -226,7 +226,7 @@ fn check_json_is_one_object_per_line() {
     let tmp = scratch("check-json");
     std::fs::write(tmp.join("lib.shi"), fixture("rug.shi")).unwrap();
     std::fs::write(tmp.join("warnings.shi"), fixture("warnings.shi")).unwrap();
-    let o = typeshi(&tmp, &["check", "--json"]);
+    let o = tock(&tmp, &["check", "--json"]);
     assert_eq!(o.status.code(), Some(1));
     assert_eq!(text(&o.stderr), "", "--json keeps stderr quiet");
     let rows: Vec<serde_json::Value> = text(&o.stdout)
@@ -250,29 +250,26 @@ fn check_json_is_one_object_per_line() {
 #[test]
 fn check_locked_catches_a_stale_rs() {
     let tmp = scratch("check-locked");
-    assert!(typeshi(&tmp, &["new", "desk"]).status.success());
+    assert!(tock(&tmp, &["new", "desk"]).status.success());
     let p = tmp.join("desk");
     let rs = p.join("programs/desk/src/lib.rs");
     let good = std::fs::read_to_string(&rs).unwrap();
     std::fs::write(&rs, good.replace("Ok(())", "Ok(()) // gm")).unwrap();
 
-    let o = typeshi(&p, &["check", "--locked"]);
+    let o = tock(&p, &["check", "--locked"]);
     assert_eq!(o.status.code(), Some(1));
     let err = text(&o.stderr);
     assert!(err.contains("`programs/desk/src/lib.rs` is stale."), "{err}");
     assert!(err.contains("nobody can edit it."), "{err}");
-    assert!(
-        typeshi(&p, &["check"]).status.success(),
-        "without --locked, stale is fine"
-    );
+    assert!(tock(&p, &["check"]).status.success(), "without --locked, stale is fine");
 
     std::fs::remove_file(&rs).unwrap();
-    let o = typeshi(&p, &["check", "--locked"]);
+    let o = tock(&p, &["check", "--locked"]);
     assert!(text(&o.stderr).contains("is missing"), "{}", text(&o.stderr));
 }
 
 /// `anchor build` fails with real rustc output (captured from a `cargo check` of
-/// tests/fixtures/rustc/gm_counter.shi). typeshi passes it through and points
+/// tests/fixtures/rustc/gm_counter.shi). tock passes it through and points
 /// each error at the .shi. A stand-in `anchor` on PATH replays that output.
 #[cfg(unix)]
 #[test]
@@ -280,7 +277,7 @@ fn build_points_rustc_errors_at_the_shi() {
     use std::os::unix::fs::PermissionsExt;
 
     let tmp = scratch("build-maps");
-    assert!(typeshi(&tmp, &["new", "gm_counter"]).status.success());
+    assert!(tock(&tmp, &["new", "gm_counter"]).status.success());
     let p = tmp.join("gm_counter");
     let src = fixture("rustc/gm_counter.shi");
     std::fs::write(p.join("programs/gm_counter/src/lib.shi"), &src).unwrap();
@@ -298,7 +295,7 @@ fn build_points_rustc_errors_at_the_shi() {
     std::fs::set_permissions(&anchor, std::fs::Permissions::from_mode(0o755)).unwrap();
     let path = format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default());
 
-    let o = Command::new(env!("CARGO_BIN_EXE_typeshi"))
+    let o = Command::new(env!("CARGO_BIN_EXE_tock"))
         .args(["build"])
         .current_dir(&p)
         .env("NO_COLOR", "1")
@@ -334,11 +331,11 @@ fn allowance_prints_a_wallet_policy_and_refuses_a_blank_check() {
         pay USDC => [\"7h44au9S2DwyKgAbsepUv459K59cEHBqE9EjSCtC15bi\"];
     }";
     std::fs::write(tmp.join("bot.shi"), good).unwrap();
-    let o = typeshi(&tmp, &["allowance", "bot.shi", "--to", "turnkey"]);
+    let o = tock(&tmp, &["allowance", "bot.shi", "--to", "turnkey"]);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     let v: serde_json::Value = serde_json::from_str(&text(&o.stdout)).expect("JSON on stdout");
     assert_eq!(v["effect"], "EFFECT_ALLOW");
-    let all = typeshi(&tmp, &["allowance", "bot.shi"]);
+    let all = tock(&tmp, &["allowance", "bot.shi"]);
     let v: serde_json::Value = serde_json::from_str(&text(&all.stdout)).expect("JSON on stdout");
     assert!(
         v["cdp"].is_object() && v["turnkey"].is_object() && v["privy"].is_object(),
@@ -351,7 +348,7 @@ fn allowance_prints_a_wallet_policy_and_refuses_a_blank_check() {
     );
 
     std::fs::write(tmp.join("bad.shi"), good.replace("cap USDC = 250;", "")).unwrap();
-    let o = typeshi(&tmp, &["allowance", "bad.shi"]);
+    let o = tock(&tmp, &["allowance", "bad.shi"]);
     assert_eq!(o.status.code(), Some(1));
     assert!(
         text(&o.stderr).contains("error[SHI008]: `USDC` has no cap: that is a blank check."),
@@ -370,18 +367,18 @@ fn plain_and_slang_rewrite_a_file_both_ways() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let lib = "examples/trenches/programs/degen_desk/src/lib.shi";
     let slang = std::fs::read_to_string(root.join(lib)).unwrap();
-    let plain = typeshi(root, &["plain", lib]);
+    let plain = tock(root, &["plain", lib]);
     assert!(plain.status.success(), "{}", text(&plain.stderr));
     let plain = text(&plain.stdout);
     assert!(plain.contains("program degen_desk"), "{plain}");
     let dir = scratch("dialects");
     std::fs::write(dir.join("plain.shi"), &plain).unwrap();
-    let back = typeshi(&dir, &["slang", "plain.shi"]);
+    let back = tock(&dir, &["slang", "plain.shi"]);
     assert!(back.status.success(), "{}", text(&back.stderr));
     let back = text(&back.stdout);
     assert!(back.contains("stealth_launch degen_desk"), "{back}");
     assert_eq!(transpile(&back).rust, transpile(&slang).rust);
-    let none = typeshi(&dir, &["slang"]);
+    let none = tock(&dir, &["slang"]);
     assert!(!none.status.success());
-    assert!(text(&none.stderr).contains("typeshi slang lib.shi"));
+    assert!(text(&none.stderr).contains("tock slang lib.shi"));
 }

@@ -22,10 +22,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { encode } from "../../site/node_modules/gpt-tokenizer/esm/encoding/o200k_base.js";
-import { initSync, plain, rewrite_with, table_check, transpile, transpile_with } from "../../site/src/wasm/typeshi_wasm.js";
+import { initSync, plain, rewrite_with, table_check, transpile, transpile_with } from "../../site/src/wasm/tock_wasm.js";
 import { CORPUS, NEGATIVES, codeView, renderCode } from "./tree.mjs";
 
-initSync({ module: readFileSync(new URL("../../site/public/typeshi.wasm", import.meta.url)) });
+initSync({ module: readFileSync(new URL("../../site/public/tock.wasm", import.meta.url)) });
 const ROOT = new URL("../../", import.meta.url);
 
 export const SEED = 20261214;

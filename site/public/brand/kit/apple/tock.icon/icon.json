@@ -9,7 +9,7 @@
   ],
   "groups": [
     {
-      "name": "typeshi",
+      "name": "tock",
       "lighting": "combined",
       "specular": true,
       "shadow-specializations": [

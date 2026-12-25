@@ -26,7 +26,7 @@ import { WarningIcon } from "@phosphor-icons/react/dist/ssr/Warning";
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 
 // The same glyph as tickerz.com for every name both sites use (back, next, out, expand, link, done, play, pause, close,
-// menu: tickerz src/components/ui/Glyph.tsx), so an icon means one thing across Tickerz, Labs and typeshi.
+// menu: tickerz src/components/ui/Glyph.tsx), so an icon means one thing across Tickerz, Labs and tock.
 const glyphs = {
   menu: ListIcon,
   close: XIcon,

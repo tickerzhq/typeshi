@@ -3,7 +3,7 @@ import { CARD, card } from "@/lib/card";
 
 const { english, code } = content.views;
 
-export const alt = "The typeshi roadmap. A deposit in structured English and typeshi from the language prototype.";
+export const alt = "The tock roadmap. A deposit in structured English and tock from the language prototype.";
 export const size = CARD;
 export const contentType = "image/png";
 

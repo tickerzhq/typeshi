@@ -9,7 +9,7 @@ import Glyph from "@/components/ui/Glyph";
 import SignalLab from "@/components/SignalLab";
 
 type Action = { href: string; label: string };
-const REPO = "https://github.com/tickerzhq/typeshi/blob/main";
+const REPO = "https://github.com/tickerzhq/tock/blob/main";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return <>{children}<Footer /></>;
@@ -23,7 +23,7 @@ export function Signals({ title, description, prompt, source, results }: {
       <div className="grid-page items-start gap-y-6">
         <div className="col-span-full min-w-0 md:col-span-4 md:pr-4 lg:col-span-6">
           <div className="mb-3 flex flex-wrap items-center gap-x-4 font-mono text-code">
-            <span className="text-brand-text">typeshi / Signal lab</span>
+            <span className="text-brand-text">tock / Signal lab</span>
             <a className="inline-flex min-h-11 items-center gap-1 text-ink-2" href="#agents">For agents <Glyph name="next" /></a>
           </div>
           <h1 id="signals-h" className="m-0 max-w-[13ch] text-heading [overflow-wrap:anywhere] font-[300] leading-[1.05] tracking-tight">{title}</h1>

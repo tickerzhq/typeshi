@@ -1,7 +1,7 @@
-//! `typeshi new <name>`: a project that builds, with a test, in one command.
+//! `tock new <name>`: a project that builds, with a test, in one command.
 //!
 //! The layout is the same as `examples/trenches`: an Anchor 1.2 workspace with
-//! one program, written in typeshi, and a LiteSVM test that runs the compiled
+//! one program, written in tock, and a LiteSVM test that runs the compiled
 //! program.
 
 use std::path::PathBuf;
@@ -146,7 +146,7 @@ test-ledger
 const PROGRAM_TOML: &str = r#"[package]
 name = "__NAME__"
 version = "0.1.0"
-description = "Written in typeshi. lock in fn."
+description = "Written in tock. lock in fn."
 edition.workspace = true
 rust-version.workspace = true
 publish = false
@@ -179,8 +179,8 @@ solana-keypair = "3.0.1"
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
 "#;
 
-const LIB_SHI: &str = r#"// __NAME__: your first typeshi program. lock in fn.
-// `typeshi build` turns this into lib.rs, right next to it. don't edit lib.rs. nobody can edit it.
+const LIB_SHI: &str = r#"// __NAME__: your first tock program. lock in fn.
+// `tock build` turns this into lib.rs, right next to it. don't edit lib.rs. nobody can edit it.
 
 gm!("__ID__");
 
@@ -199,7 +199,7 @@ stealth_launch __NAME__ {
         system_program,
     }
 
-    /// anyone can say gm, so the counter is `public`: typeshi refuses a write that no signer
+    /// anyone can say gm, so the counter is `public`: tock refuses a write that no signer
     /// owns unless you say it's on purpose (SHI001).
     cap_table Gm {
         #[account(mut, public, seeds = [b"counter"], bump)]
@@ -224,8 +224,8 @@ stealth_launch __NAME__ {
 "#;
 
 const TEST_RS: &str = r#"//! Runs the compiled __NAME__ program in LiteSVM: launch, gm twice, check the count.
-//! Needs target/deploy/__NAME__.so: `typeshi test --arch v1` builds it, then runs this.
-//! Prints `cortisol: <n> CU` so `typeshi build` can rate your compute.
+//! Needs target/deploy/__NAME__.so: `tock test --arch v1` builds it, then runs this.
+//! Prints `cortisol: <n> CU` so `tock build` can rate your compute.
 
 use {
     anchor_lang::{

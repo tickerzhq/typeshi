@@ -12,12 +12,12 @@ const types = (path: string) => ({ ...LLMS, "text/markdown": twinPath(path) });
  * all of them. The preview image itself is the route's own opengraph-image (src/lib/card.tsx).
  */
 export function pageMeta({ path, title, description }: { path: string; title: string; description: string }): Metadata {
-  const full = `${title} · typeshi`;
+  const full = `${title} · tock`;
   return {
     title,
     description,
     alternates: { canonical: path, types: types(path) },
-    openGraph: { title: full, description, url: path, siteName: "typeshi", type: "website" },
+    openGraph: { title: full, description, url: path, siteName: "tock", type: "website" },
     twitter: { card: "summary_large_image", title: full, description },
   };
 }

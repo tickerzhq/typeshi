@@ -6,7 +6,7 @@ import {neural} from "../engine/neural.ts";
 import {audit} from "../engine/audit.ts";
 import {choose,record,propose} from "../worker/research.mjs";
 const json=name=>JSON.parse(read("public/"+name+".json"));
-test("shared engine and real counter match the typeshi sources",()=>{
+test("shared engine and real counter match the tock sources",()=>{
   for(const source of ["ecology","contact","world-run","translation","translate","signals"])
     assert.deepEqual(read("engine/"+source+".ts"),read("../site/src/lib/"+source+".ts"));
   assert.deepEqual(read("engine/claims.ts"),read("../rules/layoffs/count.ts"));

@@ -11,7 +11,7 @@ import { homeMeta, pageMeta } from "../src/lib/meta";
 import { SITE, TEXT_GUIDES } from "../src/lib/site";
 
 test("the canonical site map covers every public page and lesson", () => {
-  expect(SITE).toBe("https://typeshi.tickerz.com");
+  expect(SITE).toBe("https://tock.tickerz.com");
   expect(robots().sitemap).toBe(SITE + "/sitemap.xml");
   const paths = readdirSync(new URL("../src/app", import.meta.url), { recursive: true, encoding: "utf8" })
     .map(f => f.replaceAll("\\", "/"))
@@ -54,7 +54,7 @@ test("agents can reach the original rules, counters and Tickerz evidence without
     expect(reference).toContain(r.hash);
     if (r.series) expect(reference).toContain(r.series);
     expect(guide).toContain(r.file);
-    expect(urls.has("https://github.com/tickerzhq/typeshi/blob/main/" + r.file)).toBe(true);
+    expect(urls.has("https://github.com/tickerzhq/tock/blob/main/" + r.file)).toBe(true);
     // An index has a build page on Tickerz; a measure of the Terminal ($HOURS70) does not.
     expect(urls.has("https://tickerz.com/api/indices/" + r.ticker.toLowerCase() + "/build")).toBe(r.index);
   }

@@ -5,13 +5,13 @@ import { pageMeta } from "@/lib/meta";
 export const metadata = pageMeta({
   "path": "/tour",
   "title": "tour",
-  "description": "Learn typeshi in 25 short lessons, each checked by the real compiler in your browser."
+  "description": "Learn tock in 25 short lessons, each checked by the real compiler in your browser."
 });
 
 export default function Page() {
   return (
     <Layout>
-      <Heading title={"learn typeshi by breaking it."} description={"25 lessons, about half an hour. The compiler checks each one as you type."} />
+      <Heading title={"learn tock by breaking it."} description={"25 lessons, about half an hour. The compiler checks each one as you type."} />
       <Lessons />
     </Layout>
   );

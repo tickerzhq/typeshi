@@ -1,5 +1,5 @@
 // Turns the design tokens in tokens/ (DTCG 2025.10: tokens.json, light.json,
-// contrast-more.json, read in the order typeshi.resolver.json gives) into:
+// contrast-more.json, read in the order tock.resolver.json gives) into:
 //   src/app/tokens.css  the CSS variables every stylesheet uses
 //   src/lib/tokens.ts   their names as a TS type, and sRGB hex for places CSS can't reach (the share cards, the icons)
 // `node scripts/tokens.mjs` writes them. scripts/tokens.test.mjs fails if they drift. The icons are
@@ -12,7 +12,7 @@ import { hex, inP3, inSrgb } from "./color.mjs";
 
 export const site = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = join(site, "tokens");
-const EXT = "com.tickerz.typeshi";
+const EXT = "com.tickerz.tock";
 const read = (f) => JSON.parse(readFileSync(join(dir, f), "utf8"));
 
 export const OUT = {
@@ -34,7 +34,7 @@ function merge(a, b) {
 
 /** The resolver's sets and modifier contexts, merged in its resolution order. */
 export function load() {
-  const resolver = read("typeshi.resolver.json");
+  const resolver = read("tock.resolver.json");
   const files = { base: resolver.sets.base.sources.map((s) => read(s.$ref)) };
   const pick = (mod, ctx) => resolver.modifiers[mod].contexts[ctx].map((s) => read(s.$ref));
   const tree = (theme, contrast) =>

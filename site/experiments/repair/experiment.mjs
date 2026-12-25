@@ -1,11 +1,11 @@
 // Bounded synthetic repair using the same compiler and $LAYOFFS source as the site.
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
-import { initSync, rule } from "../../src/wasm/typeshi_wasm.js";
+import { initSync, rule } from "../../src/wasm/tock_wasm.js";
 
 const file = path => new URL(path, import.meta.url);
 const { rule: fixture } = JSON.parse(readFileSync(file("../../src/generated/content.json"), "utf8"));
-initSync({ module: readFileSync(file("../../public/typeshi.wasm")) });
+initSync({ module: readFileSync(file("../../public/tock.wasm")) });
 const compile = src => JSON.parse(rule(src, fixture.file));
 const original = compile(fixture.src);
 assert.ok(original.ok && original.hash === fixture.hash && original.code_hash === fixture.codeHash);

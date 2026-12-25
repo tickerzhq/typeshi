@@ -69,7 +69,7 @@ test("train, swap and translate in the browser, then verify the exported tables"
   const convert = learnTranslation(chosen.map(x => [encode(a.sender, x), encode(b.sender, x)]));
   const expected = signalProof(entries.map(x => encode(a.sender, x)), entries.map(convert), entries.map(x => decode(b.receiver, x)));
   const [file] = await Promise.all([page.waitForEvent("download"), proof.click()]);
-  expect(file.suggestedFilename()).toBe("typeshi-signals-1-0-4.lean");
+  expect(file.suggestedFilename()).toBe("tock-signals-1-0-4.lean");
   expect(await readFile(await file.path(), "utf8")).toBe(expected);
   await press("New pairs");
   await press("Translate");

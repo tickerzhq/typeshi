@@ -1,4 +1,4 @@
-// print_feed.shi: a tiny Tickerz print feed, written in typeshi.
+// print_feed.shi: a tiny Tickerz print feed, written in tock.
 // everything gets a ticker.
 
 gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");

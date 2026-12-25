@@ -73,9 +73,9 @@ test("reject invalid or incomplete tables before emitting Lean", () => {
   }
 });
 
-const lean = process.env.TYPESHI_LEAN;
+const lean = process.env.TOCK_LEAN;
 test("Lean accepts all four alphabet sizes and rejects a changed prediction", {
-  skip: lean ? false : "Set TYPESHI_LEAN to the Lean 4.36.0 executable",
+  skip: lean ? false : "Set TOCK_LEAN to the Lean 4.36.0 executable",
 }, () => {
   const check = input => spawnSync(lean, ["--stdin"], { input, encoding: "utf8", timeout: 30000 });
   for (const n of [1, 2, 3, 4]) {

@@ -1,13 +1,13 @@
 # A count that carries its own proof
 
-`typeshi prove` turns one day of a counting rule into a small Linux program and a theorem about it. Lean's kernel checks the theorem. This page says what the theorem covers and what you still have to trust. It is a research demo and no Tickerz number depends on it.
+`tock prove` turns one day of a counting rule into a small Linux program and a theorem about it. Lean's kernel checks the theorem. This page says what the theorem covers and what you still have to trust. It is a research demo and no Tickerz number depends on it.
 
 ```sh
 sh lean/proven/build.sh      # once: fetches the model, builds the compiler and its proof
 cargo run -- prove site/fixtures/lean/perm.shi site/fixtures/lean/perm.csv --day 2026-12-07
 ```
 
-`--at-least 20` asks whether the count reaches 20, which is how a yes or no question about a day settles. To check the recorded counts without typeshi, run `sh lean/proven/check.sh`.
+`--at-least 20` asks whether the count reaches 20, which is how a yes or no question about a day settles. To check the recorded counts without tock, run `sh lean/proven/check.sh`.
 
 ## What is proven
 
@@ -27,14 +27,14 @@ The theorem rests on Lean's three usual axioms and on nothing added.
 
 It comes from one theorem for every rule, `rule_correct` in `lean/proven/Proven/RuleCorrect.lean`. A certificate adds only one fact: that the compiler, run by Lean's kernel, gives these bytes for this rule.
 
-The rules covered count the rows of a CSV file where tests hold. A test is that a cell begins with some text, or that it is a plain decimal number of at least some value. Tests join with `and` and `or`. A rule may refuse a file with too many rows. `typeshi prove` reaches the part that `.shi` files can say today: the rows of a day. The rest is in the sentences of `lean/proven`.
+The rules covered count the rows of a CSV file where tests hold. A test is that a cell begins with some text, or that it is a plain decimal number of at least some value. Tests join with `and` and `or`. A rule may refuse a file with too many rows. `tock prove` reaches the part that `.shi` files can say today: the rows of a day. The rest is in the sentences of `lean/proven`.
 
 ## What you still trust
 
 - **The rows.** The theorem says the count follows from the file. It says nothing about whether the file is true or complete.
 - **The meaning.** `Rule.answer` in `lean/proven/Proven/Rule.lean`, about 130 lines, is what Lean takes a rule to mean. Read it.
 - **Writing the answer.** The theorem assumes that each write to standard output takes its byte, and that nobody stops the program with a signal. If a write fails, the program's code exits with one, but the theorem does not cover that.
-- **From typeshi to Lean.** Plain Rust in `src/prove.rs` turns the rule into a sentence, and `Main.lean` reads the sentence. Neither is proved. `lean/proven/differential.py` writes its own sentences and compares the programs on made-up files: with `typeshi count` where a `.shi` file can ask the same thing, and with a short reader in the same script for `at least`, `and`, `or` and numbers. `differential.json` has how many of each. The step from a rule to its sentence has a smaller test, on one rule with and without a row limit, in `tests/prove.rs`.
+- **From tock to Lean.** Plain Rust in `src/prove.rs` turns the rule into a sentence, and `Main.lean` reads the sentence. Neither is proved. `lean/proven/differential.py` writes its own sentences and compares the programs on made-up files: with `tock count` where a `.shi` file can ask the same thing, and with a short reader in the same script for `at least`, `and`, `or` and numbers. `differential.json` has how many of each. The step from a rule to its sentence has a smaller test, on one rule with and without a row limit, in `tests/prove.rs`.
 - **The model.** Rattle's model of an x86-64 processor and of Linux, at the pinned commit in `lean/proven/upstream.sh`. Its authors test its match with real machines and do not prove it. They call Rattle a research preview and ask people not to use it in production.
 - **Lean's kernel**, version 4.33.1, and the machine it runs on.
 
@@ -42,11 +42,11 @@ The rules covered count the rows of a CSV file where tests hold. A test is that 
 
 AnTT, a proof checker with none of Lean's code, checks a separate and narrower proof in `lean/proven/antt`: one pass over any file counts the lines that begin with some bytes. It then accepts the 31 October counts and refuses a wrong one. It knows nothing of columns, quotes or the Linux program. The October file has one column and no quotes, so there the two meanings give the same numbers.
 
-## Where it differs from `typeshi count`
+## Where it differs from `tock count`
 
-The theorem is about the rows of a file. It does not know what day it is or which days are still filling in. So `typeshi prove` checks those first, in plain Rust: it refuses a day that is not over, and one of the newest days that the rule leaves out as `still_filling`. `--today` sets the day, as it does for `count`. For a day with no rows the program prints 0, where `count` prints no line. It also refuses a rule with a `vintage`: that rule picks one of several dated copies of the source, and the theorem is about one file.
+The theorem is about the rows of a file. It does not know what day it is or which days are still filling in. So `tock prove` checks those first, in plain Rust: it refuses a day that is not over, and one of the newest days that the rule leaves out as `still_filling`. `--today` sets the day, as it does for `count`. For a day with no rows the program prints 0, where `count` prints no line. It also refuses a rule with a `vintage`: that rule picks one of several dated copies of the source, and the theorem is about one file.
 
-The rest come from reading both, and the made-up files stay clear of them. The program looks at bytes and typeshi at Unicode text, so it does not trim the wider set of Unicode spaces from a cell. It does not skip a byte order mark, so a file that starts with one gives minus 1. It matches a column name in any case for ASCII letters only. A file whose last line is a lone carriage return can count as one more row toward the limit.
+The rest come from reading both, and the made-up files stay clear of them. The program looks at bytes and tock at Unicode text, so it does not trim the wider set of Unicode spaces from a cell. It does not skip a byte order mark, so a file that starts with one gives minus 1. It matches a column name in any case for ASCII letters only. A file whose last line is a lone carriage return can count as one more row toward the limit.
 
 ## Who else does this
 

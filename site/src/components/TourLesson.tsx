@@ -28,8 +28,8 @@ const slide = (dir: "nav-forward" | "nav-back") => () => {
   } catch {}
 };
 
-const DONE_KEY = "typeshi:tour:done";
-const codeKey = (slug: string) => `typeshi:tour:code:${slug}`;
+const DONE_KEY = "tock:tour:done";
+const codeKey = (slug: string) => `tock:tour:code:${slug}`;
 
 const store = {
   get(k: string) {
@@ -309,7 +309,7 @@ export default function TourLesson({
             ) : (
               <>
                 {notice && <pre className={s.warn}>{notice}</pre>}
-                <pre className={s.dim}>$ typeshi check</pre>
+                <pre className={s.dim}>$ tock check</pre>
                 {result.diags.map((d, i) => (
                   <pre key={i} className={d.severity === "error" ? s.err : s.warn}>
                     {d.rendered.trimEnd()}

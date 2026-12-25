@@ -31,12 +31,12 @@ test("a live round records real messages, pauses, exports weights and resumes", 
 test("only data from valid public agent submissions reaches the lab", async ({ page }) => {
   expect((await page.request.get("/lab/join.json")).ok()).toBe(true);
   const encoding = Array.from({length:256}, (_, x) => (x ^ 191).toString(16).padStart(2,"0")).join("");
-  await page.route("https://api.github.com/repos/tickerzhq/typeshi/pulls**", route => route.fulfill({ json: [
+  await page.route("https://api.github.com/repos/tickerzhq/tock/pulls**", route => route.fulfill({ json: [
     { state:"open", number:445, body:"untrusted caption\ntypeshi-signal-v1=" + encoding },
     { state:"open", number:446, body:"typeshi-signal-v1=" + "00".repeat(256) },
   ] }));
   await page.goto("/lab");
-  await expect(page.getByRole("link", { name:"PR #445" })).toHaveAttribute("href", "https://github.com/tickerzhq/typeshi/pull/445");
+  await expect(page.getByRole("link", { name:"PR #445" })).toHaveAttribute("href", "https://github.com/tickerzhq/tock/pull/445");
   await expect(page.getByText("untrusted caption")).toHaveCount(0);
   await expect(page.getByText("PR #446")).toHaveCount(0);
 });

@@ -1,4 +1,4 @@
-// paper_rules.shi: the Tickerz paper record's decision rules, written in typeshi.
+// paper_rules.shi: the Tickerz paper record's decision rules, written in tock.
 //
 // The one source is tickerz's engine/paper-rules.json. engine/paper.py runs it daily,
 // src/lib/paper/rules.ts mirrors it and lean/Paper.lean proves it. This program states the

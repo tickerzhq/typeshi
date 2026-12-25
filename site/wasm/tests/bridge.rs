@@ -23,7 +23,7 @@ fn parse(s: &str) -> Value {
 
 #[test]
 fn a_good_program_returns_rust() {
-    let v = parse(&typeshi_wasm::transpile(GOOD, false));
+    let v = parse(&tock_wasm::transpile(GOOD, false));
     assert_eq!(v["ok"], true);
     assert_eq!(v["program"], "gm_program");
     assert!(v["rust"]
@@ -36,7 +36,7 @@ fn a_good_program_returns_rust() {
 #[test]
 fn a_rug_is_an_error_with_a_location() {
     let src = GOOD.replace("number_go_up!(counter.n);", "rug!(counter);");
-    let v = parse(&typeshi_wasm::transpile(&src, false));
+    let v = parse(&tock_wasm::transpile(&src, false));
     assert_eq!(v["ok"], false);
     let d = &v["diags"][0];
     assert_eq!(d["severity"], "error");
@@ -48,7 +48,7 @@ fn a_rug_is_an_error_with_a_location() {
 #[test]
 fn a_check_error_carries_its_code() {
     let src = include_str!("../../../docs/exploits/qubit.shi");
-    let v = parse(&typeshi_wasm::transpile(src, false));
+    let v = parse(&tock_wasm::transpile(src, false));
     assert_eq!(v["ok"], false);
     let d = &v["diags"][0];
     assert_eq!(d["code"], "SHI006");
@@ -57,25 +57,25 @@ fn a_check_error_carries_its_code() {
 
 #[test]
 fn garbage_does_not_panic() {
-    let v = parse(&typeshi_wasm::transpile("fn ( { \"unterminated", false));
+    let v = parse(&tock_wasm::transpile("fn ( { \"unterminated", false));
     assert_eq!(v["ok"], false);
 }
 
 #[test]
 fn the_lists_are_valid_json() {
     assert_eq!(
-        parse(&typeshi_wasm::banned()).as_array().unwrap().len(),
-        typeshi::BANNED.len()
+        parse(&tock_wasm::banned()).as_array().unwrap().len(),
+        tock::BANNED.len()
     );
-    assert_eq!(parse(&typeshi_wasm::fixed_errors()).as_array().unwrap().len(), 6);
-    assert_eq!(typeshi_wasm::wen_moon(), "soon\u{2122}");
+    assert_eq!(parse(&tock_wasm::fixed_errors()).as_array().unwrap().len(), 6);
+    assert_eq!(tock_wasm::wen_moon(), "soon\u{2122}");
 }
 
 const LAYOFFS: &str = include_str!("../../../rules/layoffs.shi");
 
 #[test]
 fn the_layoffs_rule_holds_and_has_the_published_hash() {
-    let v = parse(&typeshi_wasm::rule(LAYOFFS, "rules/layoffs.shi"));
+    let v = parse(&tock_wasm::rule(LAYOFFS, "rules/layoffs.shi"));
     assert_eq!(v["ok"], true);
     assert_eq!(v["ticker"], "LAYOFFS");
     let record = include_str!("../../../rules/layoffs/RULE.md");
@@ -89,7 +89,7 @@ fn the_layoffs_rule_holds_and_has_the_published_hash() {
 #[test]
 fn words_that_disagree_with_the_code_are_shi009() {
     let drifted = LAYOFFS.replace("The week ends Saturday.", "The week ends Friday.");
-    let v = parse(&typeshi_wasm::rule(&drifted, "layoffs.shi"));
+    let v = parse(&tock_wasm::rule(&drifted, "layoffs.shi"));
     assert_eq!(v["ok"], false);
     assert_eq!(v["diags"][0]["code"], "SHI009");
     assert!(v["diags"][0]["message"].as_str().unwrap().contains("ends Friday"));
@@ -133,15 +133,15 @@ fn lean_replay_exports_the_native_proof_and_closed_counts() {
     let csv = "filing_date\n2026-12-08\n2026-12-06\n2026-12-07\n2026-12-07\n2026-12-09\n";
     let from = "2026-12-07";
     let today = "2026-12-09";
-    let result = parse(&typeshi_wasm::lean_replay(DAILY_FILINGS, csv, from, today));
+    let result = parse(&tock_wasm::lean_replay(DAILY_FILINGS, csv, from, today));
     assert_eq!(result["ok"], true);
     assert_eq!(result["ticker"], "FILES");
     assert_eq!(
         result["readings"],
         serde_json::json!([{"period":"2026-12-07", "value":"2"}, {"period":"2026-12-08", "value":"1"}])
     );
-    let rule = typeshi::rule::from_source(DAILY_FILINGS).unwrap().remove(0);
-    let native = typeshi::proof::daily_rows(&rule, csv.as_bytes(), from, today).unwrap();
+    let rule = tock::rule::from_source(DAILY_FILINGS).unwrap().remove(0);
+    let native = tock::proof::daily_rows(&rule, csv.as_bytes(), from, today).unwrap();
     assert_eq!(result["proof"], native.proof);
     assert_eq!(result["rule_hash"], native.rule_hash);
     assert_eq!(result["code_hash"], native.code_hash);
@@ -156,7 +156,7 @@ fn lean_replay_reports_unsupported_rules_and_oversize_inputs() {
         (DAILY_FILINGS, &"x".repeat(1024 * 1024 + 1), "exceeds 1 MiB"),
     ];
     for (rule, csv, error) in cases {
-        let result = parse(&typeshi_wasm::lean_replay(rule, csv, "2026-12-07", "2026-12-09"));
+        let result = parse(&tock_wasm::lean_replay(rule, csv, "2026-12-07", "2026-12-09"));
         assert_eq!(result["ok"], false);
         assert!(result["error"].as_str().unwrap().contains(error), "{result}");
         assert!(result.get("proof").is_none());
@@ -166,29 +166,29 @@ fn lean_replay_reports_unsupported_rules_and_oversize_inputs() {
 #[test]
 fn a_dialect_table_rewrites_checks_and_compiles() {
     let table = r#"{"words": [["inc", "number_go_up", "Macro"]], "rust": ["Result<()>"]}"#;
-    assert_eq!(parse(&typeshi_wasm::table_check(table, ""))["ok"], true);
-    assert_eq!(parse(&typeshi_wasm::table_check(table, GOOD))["ok"], true);
-    let written = parse(&typeshi_wasm::rewrite_with(GOOD, table));
+    assert_eq!(parse(&tock_wasm::table_check(table, ""))["ok"], true);
+    assert_eq!(parse(&tock_wasm::table_check(table, GOOD))["ok"], true);
+    let written = parse(&tock_wasm::rewrite_with(GOOD, table));
     assert_eq!(written["ok"], true);
     let source = written["source"].as_str().unwrap();
     assert!(
         source.contains("inc!(counter.n);") && source.contains("-> Result<()>"),
         "{source}"
     );
-    let a = parse(&typeshi_wasm::transpile_with(source, table, false));
-    let b = parse(&typeshi_wasm::transpile(GOOD, false));
+    let a = parse(&tock_wasm::transpile_with(source, table, false));
+    let b = parse(&tock_wasm::transpile(GOOD, false));
     assert_eq!(a["ok"], true);
     assert_eq!(a["rust"], b["rust"]);
     // a word that is already a name in the program, a keyword, and a table that does not parse
-    let taken = parse(&typeshi_wasm::table_check(table, &GOOD.replace("Counter", "inc")));
+    let taken = parse(&tock_wasm::table_check(table, &GOOD.replace("Counter", "inc")));
     assert_eq!(taken["ok"], false);
-    let kw = parse(&typeshi_wasm::table_check(
+    let kw = parse(&tock_wasm::table_check(
         r#"{"words": [["fn", "lock_in", "Fn"]], "rust": []}"#,
         "",
     ));
     assert!(kw["error"].as_str().unwrap().contains("Rust keyword"));
-    assert_eq!(parse(&typeshi_wasm::transpile_with(GOOD, "[", false))["ok"], false);
-    assert_eq!(parse(&typeshi_wasm::rewrite_with(GOOD, "{}"))["ok"], true);
-    let committed = parse(&typeshi_wasm::neuralese());
+    assert_eq!(parse(&tock_wasm::transpile_with(GOOD, "[", false))["ok"], false);
+    assert_eq!(parse(&tock_wasm::rewrite_with(GOOD, "{}"))["ok"], true);
+    let committed = parse(&tock_wasm::neuralese());
     assert!(!committed["words"].as_array().unwrap().is_empty());
 }

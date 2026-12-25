@@ -1,4 +1,4 @@
-// vault.shi: a USDC vault with a fee, written in typeshi.
+// vault.shi: a USDC vault with a fee, written in tock.
 // every amount has a unit, and every instruction's money adds up (SHI006).
 
 gm!("BeT1qRvekfsCJfhv4Hg6dftzqm95UabkdhnDXvpbVx7m");

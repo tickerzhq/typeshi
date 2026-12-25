@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
-// The real typeshi compiler, off the main thread so typing never waits on it.
-import init, { transpile, escalation, lean_replay, plain, rule } from "../wasm/typeshi_wasm.js";
+// The real tock compiler, off the main thread so typing never waits on it.
+import init, { transpile, escalation, lean_replay, plain, rule } from "../wasm/tock_wasm.js";
 import { WASM_URL } from "../generated/wasm";
 import type { LeanReplayRequest } from "./types";
 

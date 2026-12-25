@@ -21,7 +21,7 @@ test("the study data is the tickerz file from the pinned commit", () => {
   assert.equal(study.holdout, null);
 });
 
-// Where a tickerz checkout sits beside typeshi (or TICKERZ_DIR names one) and holds the pinned commit, the bytes are
+// Where a tickerz checkout sits beside tock (or TICKERZ_DIR names one) and holds the pinned commit, the bytes are
 // that commit's file, so the commit above cannot go stale while the sha256 moves on.
 const tickerz = process.env.TICKERZ_DIR ?? "../../tickerz";
 const has = (() => { try { execFileSync("git", ["-C", tickerz, "cat-file", "-e", TICKERZ_COMMIT], {stdio: "pipe"}); return true; } catch { return false; } })();

@@ -15,12 +15,12 @@ export function sh(cmd, args = [], opts = {}) {
   return { ok: r.status === 0, code: r.status, out: r.stdout ?? "", err: r.stderr ?? "", ms, missing: r.error?.code === "ENOENT" };
 }
 
-/** The typeshi binary: $TYPESHI_BIN, then target/release, then target/debug. */
+/** The tock binary: $TOCK_BIN, then target/release, then target/debug. */
 export function typeshiBin() {
-  for (const p of [process.env.TYPESHI_BIN, join(ROOT, "target/release/typeshi"), join(ROOT, "target/debug/typeshi")]) {
+  for (const p of [process.env.TOCK_BIN, join(ROOT, "target/release/tock"), join(ROOT, "target/debug/tock")]) {
     if (p && existsSync(p)) return p;
   }
-  throw new Error("no typeshi binary: run `cargo build --release` first");
+  throw new Error("no tock binary: run `cargo build --release` first");
 }
 
 /** Where and when a number was made. `dirty` runs are never published. */

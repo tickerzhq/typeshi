@@ -261,7 +261,7 @@ export function transpile(src, strip_logs) {
 
 /**
  * Transpile with a dialect table read first, the way `#![dialect(neuralese)]` reads the
- * neuralese one. `table` is the JSON of `typeshi::dialect::Table`. The same JSON as
+ * neuralese one. `table` is the JSON of `tock::dialect::Table`. The same JSON as
  * [`transpile`], or `{"ok":false,"error":"..."}` when the table does not parse.
  * @param {string} src
  * @param {string} table
@@ -322,7 +322,7 @@ function __wbg_get_imports() {
     };
     return {
         __proto__: null,
-        "./typeshi_wasm_bg.js": import0,
+        "./tock_wasm_bg.js": import0,
     };
 }
 
@@ -495,7 +495,7 @@ async function __wbg_init_once(module_or_path) {
     }
 
     if (module_or_path === undefined) {
-        module_or_path = '/typeshi.wasm';
+        module_or_path = '/tock.wasm';
     }
     const imports = __wbg_get_imports();
 

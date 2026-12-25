@@ -1,8 +1,8 @@
-use typeshi::{banter, transpile, Diag, Level, Options};
+use tock::{banter, transpile, Diag, Level, Options};
 
 const ID: &str = "gm!(\"7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj\");";
 
-fn ok(src: &str) -> typeshi::Output {
+fn ok(src: &str) -> tock::Output {
     match transpile(src, &Options::default()) {
         Ok(o) => o,
         Err(d) => panic!("expected wagmi, got ngmi:\n{}", render(&d, src)),
@@ -291,7 +291,7 @@ fn money_moves_need_a_disclaimer() {
 
 #[test]
 fn banned_moves_refuse_to_compile() {
-    for (name, joke) in typeshi::BANNED {
+    for (name, joke) in tock::BANNED {
         let d = ngmi(&program(&format!("{name}!(thing);")));
         assert_eq!(errors(&d), vec![joke.to_string()], "{name}");
     }
@@ -414,9 +414,9 @@ fn helpers_are_emitted_on_use() {
     ));
     let r = squash(&o.rust);
     for h in [
-        "fn __typeshi_bps",
-        "fn __typeshi_bonding_curve",
-        "fn __typeshi_looksmaxx",
+        "fn __tock_bps",
+        "fn __tock_bonding_curve",
+        "fn __tock_looksmaxx",
         "pub fn wen_moon",
     ] {
         assert!(has(&r, h), "{h}: {r}");
@@ -462,7 +462,7 @@ fn banter() {
         (700..1300).contains(&hits),
         "100x should liquidate about 1% of the time, got {hits}"
     );
-    assert_eq!(typeshi::wen_moon(), "soon\u{2122}");
+    assert_eq!(tock::wen_moon(), "soon\u{2122}");
 }
 
 #[test]
@@ -480,7 +480,7 @@ fn examples_are_in_sync() {
         assert_eq!(
             o.rust,
             committed,
-            "{} is stale. run `typeshi build examples/trenches --emit-only`",
+            "{} is stale. run `tock build examples/trenches --emit-only`",
             shi.display()
         );
     }
@@ -698,13 +698,13 @@ fn printer_go_brrr_on_a_fn_mints_on_purpose() {
     let o = ok(&src);
     assert!(
         !o.rust.contains("printer_go_brrr"),
-        "the attribute is typeshi's, not Rust's"
+        "the attribute is tock's, not Rust's"
     );
 }
 
 #[test]
 fn a_constraint_keeps_its_double_equals() {
-    // prettyplease prints attribute tokens with a space after every `=`; typeshi joins them back
+    // prettyplease prints attribute tokens with a space after every `=`; tock joins them back
     let o = ok(&program("").replace(
         "#[account(mut)]\n                thing: Account<Thing>,",
         "#[account(mut, constraint = thing.key == ser.key() && thing.n != 0, \
@@ -859,11 +859,7 @@ fn iou_marks_money_owed_so_a_loan_adds_up() {
         )
     };
     let o = ok(&lend("number_go_up!(loan.debt, amount);"));
-    assert!(
-        !o.rust.contains("iou"),
-        "#[iou] is typeshi's word, not Rust's: {}",
-        o.rust
-    );
+    assert!(!o.rust.contains("iou"), "#[iou] is tock's word, not Rust's: {}", o.rust);
     let d = ngmi(&lend(""));
     assert!(shi006(&d)[0].msg.contains("pays out `amount` USDC"), "{d:?}");
 }

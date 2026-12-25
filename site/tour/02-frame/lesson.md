@@ -3,7 +3,7 @@ title: frame
 check: ok
 rust: pub aura: u64
 ---
-A program keeps its state in accounts. A `frame` describes what one holds. typeshi turns it into an Anchor `#[account]` struct and works out its size for you.
+A program keeps its state in accounts. A `frame` describes what one holds. tock turns it into an Anchor `#[account]` struct and works out its size for you.
 
 Every field is public. You never write `pub`.
 

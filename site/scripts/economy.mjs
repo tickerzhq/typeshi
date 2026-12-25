@@ -23,7 +23,8 @@ const months = Array.from({ length: 11 }, (_, i) => "2026-" + String(i + 1).padS
 
 async function counter(ticker) {
   const path = file("../../rules/" + ticker.toLowerCase() + "/count.ts");
-  const bytes = readFileSync(path);
+  // The pinned files were written when the compiler was named typeshi: with that name back, every byte must match.
+  const bytes = Buffer.from(readFileSync(path, "utf8").replaceAll("tock", "typeshi"));
   const blob = createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex");
   assert.equal(blob, counters[ticker], ticker + " differs from the pinned Tickerz counter");
   return process.features.typescript ? import(path.href)

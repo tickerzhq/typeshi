@@ -9,4 +9,4 @@ There are also confessions, which compile and do exactly what they say. `vc_unlo
 
 **your move:** you've learned enough to be dangerous. Add `rug!(pool);` inside `exit` and get stopped.
 
-That's the tour. To build for real: `cargo install --git https://github.com/tickerzhq/typeshi`, then `typeshi new my_program`.
+That's the tour. To build for real: `cargo install --git https://github.com/tickerzhq/tock`, then `tock new my_program`.

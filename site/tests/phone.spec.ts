@@ -21,7 +21,7 @@ const phone = (browser: Browser, width: number) =>
   browser.newContext({ viewport: { width, height: PHONES[width] }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
 
 const log = (page: Page) => page.getByRole("log", { name: "compiler output" }).first();
-const source = (page: Page) => page.getByRole("textbox", { name: /typeshi source/ });
+const source = (page: Page) => page.getByRole("textbox", { name: /tock source/ });
 
 async function open(page: Page, path: string) {
   await page.goto(path);
@@ -110,7 +110,7 @@ async function use(page: Page, path: string, width: number, wide: string[]) {
   // Build.
   if (PLAYGROUND.has(path)) {
     await page.getByRole("button", { name: /^build/ }).click();
-    await expect(log(page)).toContainText("$ typeshi build");
+    await expect(log(page)).toContainText("$ tock build");
   } else {
     await page.keyboard.press("ControlOrMeta+Enter");
     await expect(log(page)).toContainText(/wagmi|ngmi/);

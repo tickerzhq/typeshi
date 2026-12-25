@@ -7,7 +7,7 @@ export type Diag = {
   /** 0-based, in characters. */
   column: number;
   width: number;
-  /** The check that refused it (`SHI006`), or null. `typeshi explain <code>` prints its page. */
+  /** The check that refused it (`SHI006`), or null. `tock explain <code>` prints its page. */
   code: string | null;
   /** rustc-style, exactly what the CLI prints (without color). */
   rendered: string;
@@ -42,7 +42,7 @@ export type Example = {
   diags: Pick<Diag, "severity" | "message" | "label" | "rendered">[];
 };
 
-/** A real exploit rewritten in typeshi (docs/exploits), and what the compiler says about it. */
+/** A real exploit rewritten in tock (docs/exploits), and what the compiler says about it. */
 export type Exploit = {
   id: string;
   name: string;

@@ -192,13 +192,13 @@ export default function SignalLab() {
           <Glyph name="link" /> <span aria-live="polite">{sharing || "Share"}</span>
         </button>
         {source && (
-          <a className={`${button} no-underline`} download={`typeshi-signals-${seed}-${method}-${budget}.shi`}
+          <a className={`${button} no-underline`} download={`tock-signals-${seed}-${method}-${budget}.shi`}
             href={`data:text/plain;charset=utf-8,${encodeURIComponent(source)}`}>
             <Glyph name="code" /> Save .shi
           </a>
         )}
         {proof ? (
-          <a className={`${button} no-underline`} download={`typeshi-signals-${seed}-${method}-${budget}.lean`}
+          <a className={`${button} no-underline`} download={`tock-signals-${seed}-${method}-${budget}.lean`}
             href={`data:text/plain;charset=utf-8,${encodeURIComponent(proof)}`}>
             <Glyph name="proof" /> Lean proof
           </a>

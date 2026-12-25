@@ -14,14 +14,14 @@ export const twinPath = (path: string) => (path === "/" ? "/md" : "/md" + path);
 
 export const twins: Twin[] = web.pages.flatMap((p) => {
   if (!("title" in p) || !p.title || !p.description) return [];
-  const title = p.path === "/" ? "typeshi" : cap(p.title);
+  const title = p.path === "/" ? "tock" : cap(p.title);
   return [{ path: p.path, md: twinPath(p.path), title, description: p.description }];
 });
 
 // The same three sentences Labs ends its twins with (labs/app/content/home.ts), so the sites agree.
 const system = [
   ["Tickerz", "https://tickerz.com", "measurement infrastructure for people, agents and markets. Everything gets a ticker."],
-  ["typeshi", SITE, "a language any AI can learn, change and teach to another AI."],
+  ["tock", SITE, "a language any AI can learn, change and teach to another AI."],
   ["Tickerz Labs", "https://labs.tickerz.com", "where Tickerz tests how what one AI learns passes to the next."],
 ];
 
@@ -47,7 +47,7 @@ const sections = (() => {
 export function markdown(path: string): string | null {
   const twin = twins.find((t) => t.path === path);
   if (!twin) return null;
-  const lead = twin === home ? web.home.title.replace(/^typeshi · /, "") : null;
+  const lead = twin === home ? web.home.title.replace(/^tock · /, "") : null;
   return [
     `# ${twin.title}`,
     "",

@@ -18,7 +18,7 @@ test("a local date column becomes a rule, count and proof without disclosing oth
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   await page.getByRole("button", { name: "Count and generate proof" }).click();
   await expect(page.getByRole("cell")).toHaveText(["2026-10-31", "2", "2026-11-01", "1"]);
-  const src = await page.getByRole("textbox", { name: /TypeShi rule/ }).inputValue();
+  const src = await page.getByRole("textbox", { name: /Tock rule/ }).inputValue();
   expect(src).toContain("grade display;");
   expect(src).toContain("rights blocked");
   const csv = "day\n2026-10-31\n2026-10-31\n2026-11-01\n";
@@ -37,7 +37,7 @@ test("a local date column becomes a rule, count and proof without disclosing oth
   }
   expect(sent.join(" ")).not.toMatch(/appointments\.csv|patient|Booked|Arrived|2026-10-31/);
   await page.getByRole("button", { name: "Reset example" }).click();
-  await expect(page.getByRole("textbox", { name: /TypeShi rule/ })).toHaveValue(/no_cap PERM/);
+  await expect(page.getByRole("textbox", { name: /Tock rule/ })).toHaveValue(/no_cap PERM/);
   await expect(page.getByRole("table")).toHaveCount(0);
 });
 
@@ -56,5 +56,5 @@ test("the picker rejects ambiguous inputs and never silently drops rows", async 
   await expect(error).toContainText("unique");
   await expect(page.getByRole("button", { name: "Count and generate proof" })).toHaveCount(0);
   await page.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.getByRole("textbox", { name: /TypeShi rule/ })).toHaveValue(/no_cap PERM/);
+  await expect(page.getByRole("textbox", { name: /Tock rule/ })).toHaveValue(/no_cap PERM/);
 });
