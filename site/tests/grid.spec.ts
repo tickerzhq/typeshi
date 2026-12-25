@@ -139,8 +139,8 @@ test("navigation fits and the first exchange stays in place as the proof opens",
     }
     const headline = (await hero.locator("h1").boundingBox())!;
     expect(Math.abs(headline.x - grid.left)).toBeLessThan(1);
-    const start = (await hero.getByRole("link", { name: "Evolve a program" }).boundingBox())!;
-    const live = (await hero.getByRole("link", { name: "See it begin" }).boundingBox())!;
+    const start = (await hero.getByRole("link", { name: "See it begin" }).boundingBox())!;
+    const live = (await hero.getByRole("link", { name: "Watch live" }).boundingBox())!;
     expect(start.y, `actions align at ${width}`).toBe(live.y);
     const first = (await hero.getByRole("link", { name: "First contact" }).boundingBox())!;
     const next = (await hero.getByRole("button", { name: "Next world" }).boundingBox())!;

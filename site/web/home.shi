@@ -7,8 +7,8 @@ deadass HOME: Page = Page::new(
         Block::Hero(
             "What if AI could redesign its own", "programming language?",
             "A language AIs build, check and pass on. No shared words needed.",
-            Link::new("/genesis", "Evolve a program"),
             Link::new("/origin", "See it begin"),
+            Link::new("/live", "Watch live"),
             Link::new("/#recount", "See it in Tickerz"),
         ),
         Block::Findings(
