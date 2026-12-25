@@ -64,17 +64,20 @@ export function flipped(a, b, turns = 20000) {
   for (let t = 0; t < turns; t++) if (Math.abs(gaps.reduce((s, g) => s + (r() < 0.5 ? g : -g), 0)) >= real - 1e-9) as++;
   return as / (turns + 1);
 }
+// Questions of the given languages that a line of plain steps can answer (bench/test/nested.test.mjs). Added after the run, to read the score, not to give the verdict.
+const PLAIN = [3, 4, 8], needsForms = (x) => !(x.run.startsWith("given") && PLAIN.includes(x.q));
 export function verdict(list = rows()) {
   return [...new Set(list.map((x) => x.model))].map((model) => {
-    const [veiled, jumbled, scrambled, source] = ["veiled", "jumbled", "scrambled", "source"].map((arm) => list.filter((x) => x.model === model && x.arm === arm)), p = { jumbled: flipped(veiled, jumbled), scrambled: flipped(veiled, scrambled) };
+    const [veiled, jumbled, scrambled, source] = ["veiled", "jumbled", "scrambled", "source"].map((arm) => list.filter((x) => x.model === model && x.arm === arm)), p = { jumbled: flipped(veiled, jumbled), scrambled: flipped(veiled, scrambled) }, [hardVeiled, hardJumbled, hardScrambled, hardSource] = [veiled, jumbled, scrambled, source].map((xs) => xs.filter(needsForms));
     const learned = share(veiled) > share(jumbled) && share(veiled) > share(scrambled) && p.jumbled < 0.01 && p.scrambled < 0.01;
     return { model, veiled: count(veiled), jumbled: count(jumbled), scrambled: count(scrambled), source: count(source), new_combinations: count(veiled.filter((x) => x.run.startsWith("given") && x.q > NESTED)), cut: `${list.filter((x) => x.model === model && x.cut).length} of ${list.filter((x) => x.model === model).length}`, p,
+      afterwards: { needs_forms: { veiled: count(hardVeiled), jumbled: count(hardJumbled), scrambled: count(hardScrambled), source: count(hardSource), p: flipped(hardVeiled, hardJumbled) } },
       says: share(source) < 0.25 ? "too weak: it cannot use the languages with the rulebook either" : !learned ? "not shown to learn the grammar" : share(veiled) >= share(source) / 2 ? "learns the grammar" : "learns some of the grammar" };
   });
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [, , cmd, out] = process.argv;
   if (cmd === "jobs") { const j = jobs(); writeFileSync(out, JSON.stringify(j)); console.log(`${plan.stage}: ${j.jobs.length} questions, at most ${j.cap_usd} USD`); }
-  else if (cmd === "grade") { const r = rows(out && out !== "--json" ? readFileSync(out, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : answers()); if (process.argv.includes("--json")) console.log(JSON.stringify({ verdict: verdict(r), rows: r }, null, 1)); else { const by = Map.groupBy(r, (x) => `${x.model} ${x.run} ${x.arm}`); console.table([...by].map(([what, xs]) => ({ what, solved: count(xs), wrote: xs.filter((x) => x.wrote).length, cut: xs.filter((x) => x.cut).length, tokens: Math.round(xs.reduce((s, x) => s + x.tokens, 0) / xs.length) }))); if (r.some((x) => x.arm === "jumbled")) console.table(verdict(r).map(({ p, ...v }) => ({ ...v, "p jumbled": p.jumbled.toFixed(4), "p scrambled": p.scrambled.toFixed(4) }))); } }
+  else if (cmd === "grade") { const r = rows(out && out !== "--json" ? readFileSync(out, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : answers()); if (process.argv.includes("--json")) console.log(JSON.stringify({ verdict: verdict(r), rows: r }, null, 1)); else { const by = Map.groupBy(r, (x) => `${x.model} ${x.run} ${x.arm}`); console.table([...by].map(([what, xs]) => ({ what, solved: count(xs), wrote: xs.filter((x) => x.wrote).length, cut: xs.filter((x) => x.cut).length, tokens: Math.round(xs.reduce((s, x) => s + x.tokens, 0) / xs.length) }))); if (r.some((x) => x.arm === "jumbled")) console.table(verdict(r).map(({ p, afterwards: a, ...v }) => ({ ...v, "needs forms": a.needs_forms.veiled, "p of those": a.needs_forms.p.toFixed(4), "p jumbled": p.jumbled.toFixed(4), "p scrambled": p.scrambled.toFixed(4) }))); } }
   else throw new Error("jobs <file> or grade [file] [--json]");
 }

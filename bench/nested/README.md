@@ -17,7 +17,7 @@ Half the `given` questions combine forms in a way no shown program does. Veiled 
 - **The `free` world has no controls.** They were planned and stopped, because a learner given broken marks costs many times what a real one does. Its row was never part of the verdict.
 - **The grammars are familiar.** All four inventors chose marks that open and close around a part, as most programming languages do. A learner that has read a great deal of code may already expect that. The marks were hidden, the habit was not.
 - **Repeating twice or three times was not a loop.** Both `given` inventors wrote the part out again instead. Their real loop is "do this until that is true", which three questions need or can use. The `free` languages count their repeats from the list itself.
-- **One model family,** as inventor and as learner. Sixteen veiled learners in all.
+- **One model family,** as inventor and as learner. Sixteen veiled learners in all. Three small models from other companies came after, [below](#other-companies-models).
 - **Nothing here is proved in Lean.** Programs are judged by running them.
 
 The rules below were fixed, committed and pushed before the first model call. They are unchanged.
@@ -72,7 +72,26 @@ node --test bench/test/nested.test.mjs
 
 ## Other companies' models
 
-The rules here were fixed, committed and pushed before the run they are for. Two trials came first and are in `families.json`. None of their answers count.
+**Mostly they could not.** One of the three can use the languages at all, and it picked up a little of them from the marks. Run on 2026-12-25 on Amazon Bedrock: 960 questions, 7.17 USD.
+
+| questions solved | gpt-oss-20b (OpenAI) | qwen3-coder-30b (Alibaba) | ministral-3-8b (Mistral) |
+|---|---|---|---|
+| random marks, and what they do (`veiled`) | 15 of 192 | 0 of 64 | 1 of 64 |
+| the same marks in another order (`jumbled`) | 0 of 64 | 0 of 64 | 0 of 64 |
+| each program beside the wrong results (`scrambled`) | 0 of 64 | 0 of 64 | 0 of 64 |
+| the notation and its interpreter (`source`) | 55 of 128 | 0 of 64 | 0 of 64 |
+| by the rules below | learns some of the grammar | too weak to tell | too weak to tell |
+
+How to read it:
+
+- **The label is kinder than the evidence.** 8 of gpt-oss-20b's 15 answers are to questions that a line of plain steps can say, so they show the marks were learned and not the grammar. The other 7 choose, join, or do something to each number, and one puts a choice inside a choice. Over the questions that need such forms it solved 7 of 174 against 0 of 58, p = 0.03. That is above the 0.01 set beforehand. This cut was made after the run.
+- **14 of the 15 are in the `given` languages.** In the two whose inventors chose what to say, it solved 1 of 96.
+- **Much of the gap may be room.** 202 of its 448 answers ran out at 64,000 tokens, 105 of them from the random marks. With more room it might solve more. That was not tried.
+- **Family and size cannot be told apart here.** These models are far smaller than the family that invented the languages and learned them without a miss. A large model from another company is the test that would separate the two, and it has not been run.
+
+### The rules
+
+These were fixed, committed and pushed before the run they are for. Two trials came first and are in `families.json`. None of their answers count.
 
 Three models that anyone can download, from OpenAI, Alibaba and Mistral, see the four languages above exactly as the first learners did. They are far smaller than the family that invented the languages, so each question is its own prompt. The marks, the examples, the questions and the hidden lists are the same.
 
@@ -90,6 +109,6 @@ node --test bench/test/families.test.mjs
 
 ## Next
 
-- Another family of models as the learner. If the grammar is only familiar to its own kind, this is where it shows.
+- A large model from another company as the learner. The small ones above leave family and size mixed.
 - A language that is not brackets: an inventor told that nothing may open and close.
 - Then the question this is for: can a language like this let a mind solve something it could not solve before?

@@ -25,7 +25,7 @@ signal means something?
 | Question | Answer on 2026-12-25 | Where |
 |---|---|---|
 | Can a model learn a language with no words, from examples alone? | Yes, a small one: 46 of 48 new programs, and 0 of 48 when the examples were scrambled | [bench/wordless](../bench/wordless/README.md) |
-| Can it learn a wordless language with grammar: choices, loops, programs inside programs? | Yes: 128 of 128, and 127 of 128 where the inventor also chose what to say. 0 of 64 when the results were scrambled. One model family | [bench/nested](../bench/nested/README.md) |
+| Can it learn a wordless language with grammar: choices, loops, programs inside programs? | Yes: 128 of 128, and 127 of 128 where the inventor also chose what to say. 0 of 64 when the results were scrambled. One model family. A small OpenAI model solved 15 of 192, and two others were too weak to tell | [bench/nested](../bench/nested/README.md) |
 | Can models redesign tock and teach each version on? | Yes, three times. All 48 programs passed. Only size improved | [bench/teach](../bench/teach/README.md) |
 | Does a redesigned language make a model better at hard tasks? | Not shown: 32 of 72 against 22, p = 0.051. Plain TypeScript got 28 | [bench/solve](../bench/solve/README.md) |
 | Does it hold for other model families? | Not known. The runs above used one family. The test on open models is built | [bench/gpu](../bench/gpu/README.md) |
@@ -43,8 +43,8 @@ Counting public numbers is a use of tock, not the point of it. New language work
 
 ## What comes next
 
-1. The wordless language with grammar in front of other model families, and one whose grammar is not brackets.
-   The first run is done ([bench/nested](../bench/nested/README.md)).
+1. The wordless language with grammar in front of a large model from another company, and one whose grammar is not brackets.
+   The first run and one with three small models are done ([bench/nested](../bench/nested/README.md)).
 2. The harder tasks with enough learners to settle the 32 against 22, on several model families.
 3. Then the gain itself: a language that lets a model solve what it could not solve before.
 
