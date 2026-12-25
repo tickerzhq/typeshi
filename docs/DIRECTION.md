@@ -25,10 +25,14 @@ signal means something?
 | Question | Answer on 2026-12-25 | Where |
 |---|---|---|
 | Can a model learn a language with no words, from examples alone? | Yes, a small one: 46 of 48 new programs, and 0 of 48 when the examples were scrambled | [bench/wordless](../bench/wordless/README.md) |
-| Can it learn a wordless language with grammar: choices, loops, programs inside programs? | Yes: 128 of 128, and 127 of 128 where the inventor also chose what to say. 0 of 64 when the results were scrambled. One model family | [bench/nested](../bench/nested/README.md) |
+| Can it learn a wordless language with grammar: choices, loops, programs inside programs? | Yes: 128 of 128, and 127 of 128 where the inventor also chose what to say. 0 of 64 when the results were scrambled. One model family. A small OpenAI model solved 15 of 192, and two others were too weak to tell | [bench/nested](../bench/nested/README.md) |
 | Can models redesign tock and teach each version on? | Yes, three times. All 48 programs passed. Only size improved | [bench/teach](../bench/teach/README.md) |
 | Does a redesigned language make a model better at hard tasks? | Not shown: 32 of 72 against 22, p = 0.051. Plain TypeScript got 28 | [bench/solve](../bench/solve/README.md) |
 | Does it hold for other model families? | Not shown. The redesigned language beat the starting one on one open model of three, 444 of 1,200 programs against 204, and changed nothing on the other two. TypeScript solved 687 on that same model | [bench/gpu](../bench/gpu/BEDROCK.md) |
+| Does it hold on new tasks? | On that one model, yes: 134 of 384 against 60, on 24 tasks written afterwards, and 253 against 192 when it thinks longer. TypeScript got 200 and 294 | [bench/loop](../bench/loop/README.md) |
+| Can a loop with no person in it improve it? | Not shown. Nine rounds with two small open models as designers gave a version level with the one it started from | [bench/loop](../bench/loop/README.md) |
+| How does it do against other languages? | On that model it is level with Go, Rust and Ruby within noise, and behind Python and TypeScript | [bench/loop](../bench/loop/README.md) |
+| Can it be fast? | On programs that model wrote, compiled tock took 0.76 microseconds an input, Rust 0.93, Go 1.11 and TypeScript 1.43, over 14 tasks. Rust was faster on 5 of them | [bench/compiler](../bench/compiler/README.md) |
 
 ## The parts
 
@@ -43,8 +47,8 @@ Counting public numbers is a use of tock, not the point of it. New language work
 
 ## What comes next
 
-1. The wordless language with grammar in front of other model families, and one whose grammar is not brackets.
-   The first run is done ([bench/nested](../bench/nested/README.md)).
+1. The wordless language with grammar in front of a large model from another company, and one whose grammar is not brackets.
+   The first run and one with three small models are done ([bench/nested](../bench/nested/README.md)).
 2. The harder tasks with enough learners to settle the 32 against 22, on several model families.
 3. Then the gain itself: a language that lets a model solve what it could not solve before.
 

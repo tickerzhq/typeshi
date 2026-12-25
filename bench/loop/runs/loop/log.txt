@@ -1,0 +1,40 @@
+[4m 0.41$] v0 38/160, g1b 38/160
+[14m 0.80$] r1b from v0, forgive: "indexing error recovery" 15/80 (18.8%, parent 22.9%), replay +0 -0
+[14m 0.80$] round 1: 1 of 6 passed, best v0 "v0" 22.9% of 240, 3 versions
+[27m 1.54$] r2a from v0, invent: "state tracking" 11/80 (13.8%, parent 22.9%)
+[27m 1.54$] r2e from g1b, cross: "explicit state" 20/80 (25.0%, parent 22.5%)
+[27m 1.54$] r2f from g1b, invent: "operator precedence" 19/80 (23.8%, parent 22.5%)
+[27m 1.54$] r2c from g1b, forgive: "out-of-bounds access" 17/80 (21.3%, parent 22.5%), replay +0 -0
+[27m 1.54$] round 2: 4 of 6 passed, best v0 "v0" 22.9% of 240, 7 versions
+[43m 2.41$] r3a from r2c, cross: "" 43/160 (26.9%, parent 21.3%)
+[43m 2.41$] r3c from r2e, add: "explicit state" 43/160 (26.9%, parent 25.0%)
+[43m 2.41$] r3f from g1b, invent: "explicit state tracking" 19/80 (23.8%, parent 22.5%)
+[43m 2.41$] r3d from r2e, forgive: "out-of-bounds forgiveness" 22/80 (27.5%, parent 25.0%), replay +0 -0
+[43m 2.41$] round 3: 4 of 6 passed, best r3a "" 26.9% of 160, 11 versions
+[66m 3.16$] r4b from r2f, forgive: "forgiving bounds" 18/80 (22.5%, parent 23.8%), replay +0 -0
+[66m 3.16$] r4f from r3d, invent: "state resets" 17/80 (21.3%, parent 27.5%)
+[66m 3.16$] r4c from r2f, simplify: "state reset guideline" 45/160 (28.1%, parent 23.8%)
+[66m 3.16$] round 4: 3 of 6 passed, best r4c "state reset guideline" 28.1% of 160, 14 versions
+[79m 3.80$] r5f from r3a, cross: "state reset" 14/80 (17.5%, parent 26.9%), replay +0 -0
+[79m 3.80$] r5d from r3c, forgive: "forgive out-of-bounds" 23/80 (28.7%, parent 26.9%), replay +0 -0
+[79m 3.80$] round 5: 2 of 6 passed, best r4c "state reset guideline" 27.1% of 240, 16 versions
+[90m 4.54$] r6e from r3a, invent: "NullPropagation" 46/160 (28.7%, parent 26.9%), replay +1 -0
+[90m 4.54$] r6b from r3a, simplify: "state reset guideline" 23/80 (28.7%, parent 26.9%)
+[90m 4.54$] r6f from r3f, teach: "state reset guidelines" 24/80 (30.0%, parent 23.8%)
+[90m 4.55$] round 6: 3 of 6 passed, best r6e "NullPropagation" 28.7% of 160, 19 versions
+[100m 5.39$] r7b from r6b, cross: "State Reset" 18/80 (22.5%, parent 24.4%)
+[100m 5.39$] r7f from r3c, simplify: "state reset guideline" 19/80 (23.8%, parent 26.9%)
+[100m 5.39$] r7a from r6b, forgive: "forgiving interpreter" 20/80 (25.0%, parent 24.4%)
+[100m 5.39$] r7d from r6b, cross: "null propagation" 17/80 (21.3%, parent 24.4%)
+[100m 5.39$] round 7: 4 of 6 passed, best r6e "NullPropagation" 28.7% of 160, 23 versions
+[109m 6.24$] r8c from r6e, forgive: "forgiving interpreter" 24/80 (30.0%, parent 28.7%)
+[109m 6.24$] r8a from r6f, simplify: "state reset guideline" 18/80 (22.5%, parent 30.0%)
+[109m 6.24$] r8f from r4b, forgive: "forgiving interpreter" 19/80 (23.8%, parent 26.7%)
+[109m 6.24$] r8e from r6f, forgive: "forgiving interpreter" 19/80 (23.8%, parent 30.0%), replay +0 -0
+[109m 6.24$] round 8: 4 of 6 passed, best r6e "NullPropagation" 28.7% of 160, 27 versions
+[123m 7.01$] r9b from r3d, forgive: "state reset guideline" 20/80 (25.0%, parent 28.7%), replay +0 -0
+[123m 7.01$] r9d from r6f, invent: "shortestPath built-in" 19/80 (23.8%, parent 30.0%), replay +0 -0
+[123m 7.01$] r9c from r6f, forgive: "state reset guideline" 22/80 (27.5%, parent 30.0%)
+[124m 7.01$] round 9: 3 of 6 passed, best r3d "out-of-bounds forgiveness" 28.7% of 240, 30 versions
+[140m 7.84$] chosen: r4c "state reset guideline" 27.1% of 240
+[167m 10.50$] exam: 3072 answers, 0 lost

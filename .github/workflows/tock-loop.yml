@@ -1,0 +1,79 @@
+# The thinking test (bench/loop/think.json) and the loop that improves the language by itself (bench/loop/loop.json),
+# and the languages agents already use, on the same tasks (bench/loop/langs.json).
+# Each starts when its file changes on this branch. GitHub's token opens a role that can only call three open models. No keys.
+name: tock loop
+
+on:
+  push:
+    branches: [claude/tock-loop]
+    paths: [bench/loop/think.json, bench/loop/loop.json, bench/loop/langs.json]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  changed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      think: ${{ steps.c.outputs.think }}
+      loop: ${{ steps.c.outputs.loop }}
+      langs: ${{ steps.c.outputs.langs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: c
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git cat-file -e "$BEFORE^{commit}" 2>/dev/null || BEFORE="$(git merge-base HEAD origin/main)"
+          for x in think loop langs; do git diff --quiet "$BEFORE" HEAD -- "bench/loop/$x.json" && echo "$x=no" >> "$GITHUB_OUTPUT" || echo "$x=yes" >> "$GITHUB_OUTPUT"; done
+  run:
+    needs: changed
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [think, loop, langs]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    concurrency:
+      group: tock-loop-${{ matrix.what }}
+    name: ${{ matrix.what }}
+    env:
+      GO: ${{ needs.changed.outputs[matrix.what] }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.GO == 'yes'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: env.GO == 'yes'
+        with:
+          node-version: 26
+      - if: env.GO == 'yes'
+        run: |
+          npm ci --prefix site --ignore-scripts
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install -q boto3
+          echo "PYTHON=$RUNNER_TEMP/py/bin/python" >> "$GITHUB_ENV"
+          sudo apt-get install -y -qq bubblewrap && sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - if: env.GO == 'yes'
+        run: node --no-warnings bench/loop/${{ matrix.what }}.mjs run out
+        env:
+          AWS_LEARNER_ROLE: ${{ secrets.AWS_LEARNER_ROLE }} # the role's ARN; unset, the job ends before any call
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && env.GO == 'yes'
+        with:
+          name: ${{ matrix.what }}
+          path: out
+          retention-days: 90
+      - if: env.GO == 'yes'
+        run: node --no-warnings bench/loop/${{ matrix.what }}.mjs grade out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && env.GO == 'yes'
+        with:
+          name: ${{ matrix.what }}-graded
+          path: out
+          retention-days: 90

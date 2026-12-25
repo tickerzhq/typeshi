@@ -42,7 +42,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-      - run: node --test bench/test/wordless.test.mjs bench/test/nested.test.mjs
+      - run: node --test bench/test/wordless.test.mjs bench/test/nested.test.mjs bench/test/families.test.mjs
       # The harder test of the language loop: every committed raw answer graded again gives the committed results. No model is asked.
       - run: |
           npm ci --prefix site --ignore-scripts
@@ -113,6 +113,9 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           npm ci --prefix site --ignore-scripts
           node --test --test-concurrency=1 bench/test/gpu.test.mjs bench/test/bedrock.test.mjs # one at a time: each may fetch the pinned commit
+          # The compiler of the redesigned language does what its interpreter does, on programs written to be hard.
+          node --test bench/test/loop.test.mjs
+          node bench/compiler/check.mjs cases
 
   blood:
     name: blood counter (pre-alpha)
