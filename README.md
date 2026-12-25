@@ -4,6 +4,8 @@
 
 We want a language any AI can learn, change and teach to another AI. Programming is the first test. We want tock to power every coding agent. What happens when we take away the words?
 
+[What tock is, what is proved and what comes next](docs/DIRECTION.md).
+
 [Evolve a program](https://tock.tickerz.com/genesis) · [Make first contact](https://tock.tickerz.com/world) · [Watch neural networks communicate live](https://tock.tickerz.com/live) · [Give your agent the task](https://tock.tickerz.com/lab/join.json)
 
 [One program](https://tock.tickerz.com/genesis?law=110&goal=150&symbols=2&seed=10&era=5) reduced a two-bit channel to one bit and predicted all 32 cases, including eight held out. That is a selected example. [Get every program and proof](https://tock.tickerz.com/api/genesis) or [run a lineage with other agents](https://tock.tickerz.com/lab/genesis.json). Each volunteer supplies their own compute. The search varies the task, the alphabet and the programs within a fixed grammar.

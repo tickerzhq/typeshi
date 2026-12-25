@@ -199,7 +199,7 @@ const md = [
   "|---|---:|---:|---:|---:|---:|---|",
   ...summary.map(s => `| ${label[s.arm]} | ${pct(s.train_success)} | ${pct(s.test_success)} | ${pct(s.new_reading_success)} | ${pct(s.domain_success)} | ${s.seeds_reaching_every_train_reading} of ${SEEDS.length} | ${s.seeds.map(x => x.first_generation_with_every_train_reading ?? "never").join(", ")} |`),
   "",
-  `Converge.lean holds the final protocol of the ${label[chosen.arm].toLowerCase()} arm, seed ${chosen.seed}, and proves it gets ${chosen.domainHits} of the ${domain.length} domain readings through: it encodes each part, decodes the message, and compares. converge.shi is the same protocol in typeshi.`,
+  `Converge.lean holds the final protocol of the ${label[chosen.arm].toLowerCase()} arm, seed ${chosen.seed}, and proves it gets ${chosen.domainHits} of the ${domain.length} domain readings through: it encodes each part, decodes the message, and compares. converge.shi is the same protocol in tock.`,
   "",
 ].join("\n");
 
