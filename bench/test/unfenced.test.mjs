@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { held, train } from "../nested/world.mjs";
@@ -31,7 +31,7 @@ test("the first learners' answers get the scores they had, and no answer solves 
   const was = JSON.parse(readFileSync(at("../nested/results.json"), "utf8")).filter((r) => r.arm === "veiled" && r.learner === 1);
   for (const r of was) { const { inv, world } = load(r.run, at("../nested/runs")), seed = [...r.run].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) % 100000; assert.equal(gradeAnswer(inv, world, seed, "veiled", readFileSync(at(`../nested/runs/${r.run}/veiled-1.raw.md`), "utf8")).ok.map(Number).join(""), r.ok); assert.ok(gradeAnswer(inv, world, seed, "veiled", "Stopped after fifteen minutes without an answer.").ok.every((x) => !x)); }
 });
-test("the committed table is the saved answers graded again", { skip: !existsSync(at("../unfenced/results.json")) }, () => {
-  assert.deepEqual(JSON.parse(readFileSync(at("../unfenced/results.json"), "utf8")), regrade());
-  assert.ok(readdirSync(at("../unfenced/runs")).length >= 2);
+test("the committed table is the saved answers graded again, and the page says what it says", () => {
+  const rows = JSON.parse(readFileSync(at("../unfenced/results.json"), "utf8")), page = readFileSync(at("../unfenced/README.md"), "utf8"); assert.deepEqual(rows, regrade());
+  for (const arm of ["veiled", "jumbled", "scrambled", "source"]) { const ok = rows.filter((r) => r.arm === arm).map((r) => r.ok), n = (s) => s.join("").split("1").length - 1; assert.ok(page.includes(`| \`${arm}\` | ${n(ok)} of ${16 * ok.length} | ${n(ok.map((s) => s.slice(8)))} of ${8 * ok.length} |`), arm); }
 });

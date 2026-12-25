@@ -1,0 +1,142 @@
+[
+  {
+    "run": "given-gus",
+    "arm": "jumbled",
+    "learner": 1,
+    "solved": 0,
+    "of": 16,
+    "answered": 0,
+    "stopped": true,
+    "ok": "0000000000000000"
+  },
+  {
+    "run": "given-gus",
+    "arm": "scrambled",
+    "learner": 1,
+    "solved": 0,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "0000000000000000"
+  },
+  {
+    "run": "given-gus",
+    "arm": "source",
+    "learner": 1,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-gus",
+    "arm": "veiled",
+    "learner": 1,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-gus",
+    "arm": "veiled",
+    "learner": 2,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-gus",
+    "arm": "veiled",
+    "learner": 3,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-gus",
+    "arm": "veiled",
+    "learner": 4,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-hal",
+    "arm": "jumbled",
+    "learner": 1,
+    "solved": 0,
+    "of": 16,
+    "answered": 0,
+    "stopped": true,
+    "ok": "0000000000000000"
+  },
+  {
+    "run": "given-hal",
+    "arm": "scrambled",
+    "learner": 1,
+    "solved": 0,
+    "of": 16,
+    "answered": 0,
+    "stopped": true,
+    "ok": "0000000000000000"
+  },
+  {
+    "run": "given-hal",
+    "arm": "source",
+    "learner": 1,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-hal",
+    "arm": "veiled",
+    "learner": 1,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-hal",
+    "arm": "veiled",
+    "learner": 2,
+    "solved": 15,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111110111111111"
+  },
+  {
+    "run": "given-hal",
+    "arm": "veiled",
+    "learner": 3,
+    "solved": 15,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111110111111111"
+  },
+  {
+    "run": "given-hal",
+    "arm": "veiled",
+    "learner": 4,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111111111"
+  }
+]
