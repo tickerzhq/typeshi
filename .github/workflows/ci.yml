@@ -112,7 +112,7 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           npm ci --prefix site --ignore-scripts
-          node --test bench/test/gpu.test.mjs
+          node --test bench/test/gpu.test.mjs bench/test/bedrock.test.mjs
 
   blood:
     name: blood counter (pre-alpha)

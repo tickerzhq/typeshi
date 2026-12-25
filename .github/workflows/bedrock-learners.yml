@@ -38,7 +38,7 @@ jobs:
           node bench/gpu/bedrock.mjs job ${{ matrix.model }} "$RUNNER_TEMP/job.json"
       - run: '"$RUNNER_TEMP/py/bin/python" bench/gpu/bedrock.py "$RUNNER_TEMP/job.json" out'
         env:
-          AWS_LEARNER_ROLE: arn:aws:iam::139672756741:role/typeshi-bedrock-learners # a name, not a key: only this repository's branches can open it
+          AWS_LEARNER_ROLE: ${{ secrets.AWS_LEARNER_ROLE }} # the role's ARN; unset, the job ends before any call
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
