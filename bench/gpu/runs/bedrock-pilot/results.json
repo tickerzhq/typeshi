@@ -1,0 +1,691 @@
+{
+ "run": "bedrock-pilot",
+ "protocol": "typeshi-bedrock/1",
+ "set": "pilot",
+ "arms": [
+  "ts",
+  "v0",
+  "notes",
+  "g1b",
+  "scrambled"
+ ],
+ "models": {
+  "gpt-oss-20b": {
+   "model": "openai.gpt-oss-20b-1:0",
+   "revision": "bedrock us-east-1",
+   "learners": 3,
+   "engine": "bedrock converse",
+   "device": "bedrock",
+   "dtype": "not told",
+   "arms": {
+    "ts": {
+     "solved": 36,
+     "of": 48,
+     "perTask": {
+      "account": 1,
+      "lots": 3,
+      "sum": 3,
+      "sessions": 3,
+      "later": 2,
+      "wrap": 3,
+      "machine": 2,
+      "routes": 1,
+      "order": 1,
+      "cache": 2,
+      "league": 3,
+      "fall": 2,
+      "gaps": 3,
+      "typing": 3,
+      "brackets": 2,
+      "tills": 2
+     },
+     "failures": {
+      "wrong value": 11,
+      "stopped": 1
+     },
+     "tokensOut": 22166
+    },
+    "v0": {
+     "solved": 15,
+     "of": 48,
+     "perTask": {
+      "account": 0,
+      "lots": 1,
+      "sum": 1,
+      "sessions": 2,
+      "later": 2,
+      "wrap": 0,
+      "machine": 0,
+      "routes": 3,
+      "order": 1,
+      "cache": 1,
+      "league": 1,
+      "fall": 0,
+      "gaps": 2,
+      "typing": 0,
+      "brackets": 0,
+      "tills": 1
+     },
+     "failures": {
+      "wrong value": 8,
+      "stopped": 25
+     },
+     "tokensOut": 36622
+    },
+    "notes": {
+     "solved": 13,
+     "of": 48,
+     "perTask": {
+      "account": 0,
+      "lots": 1,
+      "sum": 0,
+      "sessions": 3,
+      "later": 2,
+      "wrap": 0,
+      "machine": 0,
+      "routes": 1,
+      "order": 0,
+      "cache": 1,
+      "league": 2,
+      "fall": 0,
+      "gaps": 1,
+      "typing": 0,
+      "brackets": 2,
+      "tills": 0
+     },
+     "failures": {
+      "wrong value": 3,
+      "stopped": 31,
+      "cut off": 1
+     },
+     "tokensOut": 53480
+    },
+    "g1b": {
+     "solved": 25,
+     "of": 48,
+     "perTask": {
+      "account": 1,
+      "lots": 3,
+      "sum": 3,
+      "sessions": 2,
+      "later": 3,
+      "wrap": 3,
+      "machine": 0,
+      "routes": 2,
+      "order": 1,
+      "cache": 0,
+      "league": 1,
+      "fall": 0,
+      "gaps": 2,
+      "typing": 1,
+      "brackets": 3,
+      "tills": 0
+     },
+     "failures": {
+      "no answer": 1,
+      "stopped": 10,
+      "wrong value": 11,
+      "cut off": 1
+     },
+     "tokensOut": 50674
+    },
+    "scrambled": {
+     "solved": 0,
+     "of": 48,
+     "perTask": {
+      "account": 0,
+      "lots": 0,
+      "sum": 0,
+      "sessions": 0,
+      "later": 0,
+      "wrap": 0,
+      "machine": 0,
+      "routes": 0,
+      "order": 0,
+      "cache": 0,
+      "league": 0,
+      "fall": 0,
+      "gaps": 0,
+      "typing": 0,
+      "brackets": 0,
+      "tills": 0
+     },
+     "failures": {
+      "no answer": 43,
+      "stopped": 5
+     },
+     "tokensOut": 5125
+    }
+   },
+   "comparisons": [
+    {
+     "what": "g1b against v0",
+     "difference": 10,
+     "of": 48,
+     "tasksBetter": 7,
+     "tasksWorse": 3,
+     "p": 0.1133,
+     "points": 20.8,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "g1b against notes",
+     "difference": 12,
+     "of": 48,
+     "tasksBetter": 10,
+     "tasksWorse": 3,
+     "p": 0.0461,
+     "points": 25,
+     "verdict": "better"
+    },
+    {
+     "what": "g1b against scrambled",
+     "difference": 25,
+     "of": 48,
+     "tasksBetter": 12,
+     "tasksWorse": 0,
+     "p": 0.0005,
+     "points": 52.1,
+     "verdict": "better"
+    },
+    {
+     "what": "g1b against ts",
+     "difference": -11,
+     "of": 48,
+     "tasksBetter": 3,
+     "tasksWorse": 8,
+     "p": 0.0605,
+     "points": -22.9,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "v0 against ts",
+     "difference": -21,
+     "of": 48,
+     "tasksBetter": 1,
+     "tasksWorse": 13,
+     "p": 0.0028,
+     "points": -43.8,
+     "verdict": "worse"
+    },
+    {
+     "what": "notes against v0",
+     "difference": -2,
+     "of": 48,
+     "tasksBetter": 3,
+     "tasksWorse": 5,
+     "p": 0.7969,
+     "points": -4.2,
+     "verdict": "not told apart"
+    }
+   ]
+  },
+  "qwen3-coder-30b": {
+   "model": "qwen.qwen3-coder-30b-a3b-v1:0",
+   "revision": "bedrock us-east-1",
+   "learners": 3,
+   "engine": "bedrock converse",
+   "device": "bedrock",
+   "dtype": "not told",
+   "arms": {
+    "ts": {
+     "solved": 21,
+     "of": 48,
+     "perTask": {
+      "account": 0,
+      "lots": 1,
+      "sum": 1,
+      "sessions": 0,
+      "later": 1,
+      "wrap": 0,
+      "machine": 3,
+      "routes": 3,
+      "order": 2,
+      "cache": 3,
+      "league": 3,
+      "fall": 1,
+      "gaps": 0,
+      "typing": 0,
+      "brackets": 3,
+      "tills": 0
+     },
+     "failures": {
+      "wrong value": 27
+     },
+     "tokensOut": 17160
+    },
+    "v0": {
+     "solved": 14,
+     "of": 48,
+     "perTask": {
+      "account": 0,
+      "lots": 0,
+      "sum": 3,
+      "sessions": 3,
+      "later": 3,
+      "wrap": 0,
+      "machine": 0,
+      "routes": 2,
+      "order": 1,
+      "cache": 0,
+      "league": 2,
+      "fall": 0,
+      "gaps": 0,
+      "typing": 0,
+      "brackets": 0,
+      "tills": 0
+     },
+     "failures": {
+      "wrong value": 19,
+      "stopped": 15
+     },
+     "tokensOut": 18753
+    },
+    "notes": {
+     "solved": 5,
+     "of": 48,
+     "perTask": {
+      "account": 0,
+      "lots": 0,
+      "sum": 2,
+      "sessions": 0,
+      "later": 2,
+      "wrap": 0,
+      "machine": 0,
+      "routes": 0,
+      "order": 0,
+      "cache": 0,
+      "league": 0,
+      "fall": 0,
+      "gaps": 0,
+      "typing": 0,
+      "brackets": 1,
+      "tills": 0
+     },
+     "failures": {
+      "wrong value": 19,
+      "stopped": 21,
+      "cut off": 3
+     },
+     "tokensOut": 48132
+    },
+    "g1b": {
+     "solved": 10,
+     "of": 48,
+     "perTask": {
+      "account": 0,
+      "lots": 0,
+      "sum": 2,
+      "sessions": 2,
+      "later": 3,
+      "wrap": 0,
+      "machine": 2,
+      "routes": 0,
+      "order": 0,
+      "cache": 0,
+      "league": 1,
+      "fall": 0,
+      "gaps": 0,
+      "typing": 0,
+      "brackets": 0,
+      "tills": 0
+     },
+     "failures": {
+      "wrong value": 28,
+      "cut off": 3,
+      "stopped": 7
+     },
+     "tokensOut": 70582
+    },
+    "scrambled": {
+     "solved": 0,
+     "of": 48,
+     "perTask": {
+      "account": 0,
+      "lots": 0,
+      "sum": 0,
+      "sessions": 0,
+      "later": 0,
+      "wrap": 0,
+      "machine": 0,
+      "routes": 0,
+      "order": 0,
+      "cache": 0,
+      "league": 0,
+      "fall": 0,
+      "gaps": 0,
+      "typing": 0,
+      "brackets": 0,
+      "tills": 0
+     },
+     "failures": {
+      "stopped": 24,
+      "cut off": 24
+     },
+     "tokensOut": 111010
+    }
+   },
+   "comparisons": [
+    {
+     "what": "g1b against v0",
+     "difference": -4,
+     "of": 48,
+     "tasksBetter": 1,
+     "tasksWorse": 5,
+     "p": 0.4063,
+     "points": -8.3,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "g1b against notes",
+     "difference": 5,
+     "of": 48,
+     "tasksBetter": 4,
+     "tasksWorse": 1,
+     "p": 0.25,
+     "points": 10.4,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "g1b against scrambled",
+     "difference": 10,
+     "of": 48,
+     "tasksBetter": 5,
+     "tasksWorse": 0,
+     "p": 0.0625,
+     "points": 20.8,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "g1b against ts",
+     "difference": -11,
+     "of": 48,
+     "tasksBetter": 3,
+     "tasksWorse": 8,
+     "p": 0.1475,
+     "points": -22.9,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "v0 against ts",
+     "difference": -7,
+     "of": 48,
+     "tasksBetter": 3,
+     "tasksWorse": 8,
+     "p": 0.4043,
+     "points": -14.6,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "notes against v0",
+     "difference": -9,
+     "of": 48,
+     "tasksBetter": 1,
+     "tasksWorse": 6,
+     "p": 0.0781,
+     "points": -18.8,
+     "verdict": "not told apart"
+    }
+   ]
+  },
+  "ministral-3-8b": {
+   "model": "mistral.ministral-3-8b-instruct",
+   "revision": "bedrock us-east-1",
+   "learners": 3,
+   "engine": "bedrock converse",
+   "device": "bedrock",
+   "dtype": "not told",
+   "arms": {
+    "ts": {
+     "solved": 4,
+     "of": 48,
+     "perTask": {
+      "account": 0,
+      "lots": 0,
+      "sum": 1,
+      "sessions": 0,
+      "later": 0,
+      "wrap": 0,
+      "machine": 0,
+      "routes": 0,
+      "order": 2,
+      "cache": 0,
+      "league": 0,
+      "fall": 0,
+      "gaps": 0,
+      "typing": 0,
+      "brackets": 0,
+      "tills": 1
+     },
+     "failures": {
+      "wrong value": 26,
+      "does not parse": 12,
+      "stopped": 6
+     },
+     "tokensOut": 17840
+    },
+    "v0": {
+     "solved": 0,
+     "of": 48,
+     "perTask": {
+      "account": 0,
+      "lots": 0,
+      "sum": 0,
+      "sessions": 0,
+      "later": 0,
+      "wrap": 0,
+      "machine": 0,
+      "routes": 0,
+      "order": 0,
+      "cache": 0,
+      "league": 0,
+      "fall": 0,
+      "gaps": 0,
+      "typing": 0,
+      "brackets": 0,
+      "tills": 0
+     },
+     "failures": {
+      "stopped": 41,
+      "wrong value": 7
+     },
+     "tokensOut": 23201
+    },
+    "notes": {
+     "solved": 0,
+     "of": 48,
+     "perTask": {
+      "account": 0,
+      "lots": 0,
+      "sum": 0,
+      "sessions": 0,
+      "later": 0,
+      "wrap": 0,
+      "machine": 0,
+      "routes": 0,
+      "order": 0,
+      "cache": 0,
+      "league": 0,
+      "fall": 0,
+      "gaps": 0,
+      "typing": 0,
+      "brackets": 0,
+      "tills": 0
+     },
+     "failures": {
+      "wrong value": 9,
+      "stopped": 31,
+      "no answer": 8
+     },
+     "tokensOut": 31180
+    },
+    "g1b": {
+     "solved": 4,
+     "of": 48,
+     "perTask": {
+      "account": 0,
+      "lots": 0,
+      "sum": 0,
+      "sessions": 1,
+      "later": 0,
+      "wrap": 0,
+      "machine": 1,
+      "routes": 1,
+      "order": 0,
+      "cache": 0,
+      "league": 1,
+      "fall": 0,
+      "gaps": 0,
+      "typing": 0,
+      "brackets": 0,
+      "tills": 0
+     },
+     "failures": {
+      "stopped": 27,
+      "wrong value": 17
+     },
+     "tokensOut": 22650
+    },
+    "scrambled": {
+     "solved": 0,
+     "of": 48,
+     "perTask": {
+      "account": 0,
+      "lots": 0,
+      "sum": 0,
+      "sessions": 0,
+      "later": 0,
+      "wrap": 0,
+      "machine": 0,
+      "routes": 0,
+      "order": 0,
+      "cache": 0,
+      "league": 0,
+      "fall": 0,
+      "gaps": 0,
+      "typing": 0,
+      "brackets": 0,
+      "tills": 0
+     },
+     "failures": {
+      "stopped": 34,
+      "cut off": 12,
+      "no answer": 2
+     },
+     "tokensOut": 69414
+    }
+   },
+   "comparisons": [
+    {
+     "what": "g1b against v0",
+     "difference": 4,
+     "of": 48,
+     "tasksBetter": 4,
+     "tasksWorse": 0,
+     "p": 0.125,
+     "points": 8.3,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "g1b against notes",
+     "difference": 4,
+     "of": 48,
+     "tasksBetter": 4,
+     "tasksWorse": 0,
+     "p": 0.125,
+     "points": 8.3,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "g1b against scrambled",
+     "difference": 4,
+     "of": 48,
+     "tasksBetter": 4,
+     "tasksWorse": 0,
+     "p": 0.125,
+     "points": 8.3,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "g1b against ts",
+     "difference": 0,
+     "of": 48,
+     "tasksBetter": 4,
+     "tasksWorse": 3,
+     "p": 1,
+     "points": 0,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "v0 against ts",
+     "difference": -4,
+     "of": 48,
+     "tasksBetter": 0,
+     "tasksWorse": 3,
+     "p": 0.25,
+     "points": -8.3,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "notes against v0",
+     "difference": 0,
+     "of": 48,
+     "tasksBetter": 0,
+     "tasksWorse": 0,
+     "p": 1,
+     "points": 0,
+     "verdict": "at the floor"
+    }
+   ]
+  }
+ },
+ "claims": [
+  {
+   "what": "g1b against v0",
+   "verdict": "not shown"
+  },
+  {
+   "what": "g1b against notes",
+   "verdict": "not shown"
+  },
+  {
+   "what": "g1b against scrambled",
+   "verdict": "not shown"
+  },
+  {
+   "what": "g1b against ts",
+   "verdict": "not shown"
+  },
+  {
+   "what": "v0 against ts",
+   "verdict": "not shown"
+  },
+  {
+   "what": "notes against v0",
+   "verdict": "not shown"
+  }
+ ],
+ "reread": {
+  "gpt-oss-20b": {
+   "ts": 0,
+   "v0": 0,
+   "notes": 0,
+   "g1b": 0,
+   "scrambled": 0
+  },
+  "qwen3-coder-30b": {
+   "ts": 5,
+   "v0": 21,
+   "notes": 10,
+   "g1b": 44,
+   "scrambled": 0
+  },
+  "ministral-3-8b": {
+   "ts": 12,
+   "v0": 7,
+   "notes": 1,
+   "g1b": 10,
+   "scrambled": 25
+  }
+ }
+}
