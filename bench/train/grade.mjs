@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Grades the answers of the GPU job in the box.   node bench/train/grade.mjs <data folder> <answers folder>
+// Grades the answers of the GPU job in the box.   node bench/train/grade.mjs [folder to write to]   It reads runs/.
 import { readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
@@ -7,11 +7,11 @@ import { SOLVE } from "../gpu/lib.mjs";
 import { FRESH, base, signFlip } from "../loop/kit.mjs";
 import { boxed, programOf } from "./data.mjs";
 import { heldOut } from "./prep.mjs";
-const HERE = new URL("./", import.meta.url).pathname, T = JSON.parse(readFileSync(join(HERE, "train.json"), "utf8")), { hidden } = await import(join(SOLVE, "lib.mjs")), [data, dir] = process.argv.slice(2);
-const V = { tock: base("g1b").source, ts: null }, made = gunzipSync(readFileSync(join(data, "tasks.jsonl.gz"))).toString().trim().split("\n").map((l) => JSON.parse(l)).filter((t) => heldOut(t.id));
+const HERE = new URL("./", import.meta.url).pathname, T = JSON.parse(readFileSync(join(HERE, "train.json"), "utf8")), { hidden } = await import(join(SOLVE, "lib.mjs")), RUNS = join(HERE, "runs"), dir = process.argv[2] ?? RUNS, lines = (f) => gunzipSync(readFileSync(join(RUNS, f))).toString().trim().split("\n").map((l) => JSON.parse(l));
+const V = { tock: base("g1b").source, ts: null }, made = lines("tasks.jsonl.gz").filter((t) => heldOut(t.id));
 const sets = { new: made, fresh: FRESH.map((t) => ({ id: t.id, name: t.id, cases: hidden(t) })) }, out = { protocol: T.protocol, sets: {} }, solved = {};
 for (const [who, lang] of T.cells) {
-  const cell = `${who}-${lang}`, rows = readFileSync(join(dir, `${cell}.jsonl`), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  const cell = `${who}-${lang}`, rows = lines(`${cell}.jsonl.gz`);
   const task = Object.fromEntries(Object.entries(sets).flatMap(([s, ts]) => ts.map((t) => [`${s}/${t.id}`, t]))), jobs = rows.map((r) => { const t = task[`${r.set}/${r.task}`]; return { source: V[lang], program: programOf(t.name, r) ?? "", cases: t.cases }; }), parts = [];
   for (let i = 0; i < jobs.length; i += 24) parts.push(jobs.slice(i, i + 24));
   const one = (j) => boxed([j]).then((r) => r[0], () => ({ solved: false, why: "stopped the grader" })), got = (await Promise.all(parts.map((p) => boxed(p).catch(() => Promise.all(p.map(one)))))).flat();
