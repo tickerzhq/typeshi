@@ -1,4 +1,4 @@
-/* typeshi.
+/* tock.
    Every color, type step, space step, corner and duration comes from the tokens (tokens/*.json,
    generated into tokens.css). This file and the CSS modules only read them; scripts/tokens.test.mjs
    fails on a hand-set value. Dark is the look. Light is the brand's light palette, picked with the

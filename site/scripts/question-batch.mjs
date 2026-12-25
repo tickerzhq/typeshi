@@ -15,7 +15,7 @@ const offset = Number(raw);
 if (process.argv.length > 3 || !/^\d+$/.test(raw) || offset > 40000) {
   throw new RangeError("Supply one integer offset from 0 through 40000.");
 }
-const output = process.env.SIGNAL_OUTPUT || mkdtempSync(join(tmpdir(), "typeshi-signals-"));
+const output = process.env.SIGNAL_OUTPUT || mkdtempSync(join(tmpdir(), "tock-signals-"));
 mkdirSync(output, { recursive: true });
 
 const rounds = 64;

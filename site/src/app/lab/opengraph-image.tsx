@@ -1,7 +1,7 @@
 import { CARD, card } from "@/lib/card";
 import { signalResults } from "@/lib/signal-results";
 
-export const alt = "typeshi signal lab. Can two networks learn to communicate without words?";
+export const alt = "tock signal lab. Can two networks learn to communicate without words?";
 export const size = CARD;
 export const contentType = "image/png";
 

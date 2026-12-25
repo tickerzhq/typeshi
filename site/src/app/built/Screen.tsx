@@ -12,18 +12,18 @@ const { crates, edition, msrv } = content.stack;
 const STEPS = [
   {
     name: "Write a program",
-    text: <>typeshi reads <code>.shi</code> as Rust tokens, so errors point to the line and column you wrote.</>,
+    text: <>tock reads <code>.shi</code> as Rust tokens, so errors point to the line and column you wrote.</>,
     n: `${content.keywords.length} keywords`,
   },
   {
     name: "Check the units",
-    text: <>Add SOL to USDC and <code>typeshi check</code> points out the two different units before you build.</>,
+    text: <>Add SOL to USDC and <code>tock check</code> points out the two different units before you build.</>,
     n: "SHI002",
   },
   {
     name: "Generate Anchor Rust",
-    text: <><code>typeshi build</code> writes <code>lib.rs</code> beside your source and runs <code>anchor build</code>.</>,
-    n: `typeshi v${content.version}`,
+    text: <><code>tock build</code> writes <code>lib.rs</code> beside your source and runs <code>anchor build</code>.</>,
+    n: `tock v${content.version}`,
   },
   {
     name: "Try it in the playground",
@@ -70,7 +70,7 @@ const STACK: { title: string; rows: Row[] }[] = [
     rows: [
       { name: "Playwright", v: npm("@playwright/test"), what: "the built site on a desktop and a phone.", href: "https://playwright.dev" },
       { name: "axe-core", v: npm("@axe-core/playwright"), what: "checks accessibility in both themes.", href: "https://github.com/dequelabs/axe-core" },
-      { name: "GitHub Actions", what: "every check below, on every pull request.", href: "https://github.com/tickerzhq/typeshi/actions" },
+      { name: "GitHub Actions", what: "every check below, on every pull request.", href: "https://github.com/tickerzhq/tock/actions" },
       { name: "Dependabot", what: "crates, npm packages and actions, bumped as pull requests.", href: "https://docs.github.com/code-security/dependabot" },
       { name: "Vercel", what: "hosts the site.", href: "https://vercel.com" },
     ],
@@ -98,9 +98,9 @@ const CHECKS = [
 
 const OPEN = [
   { href: "/llms.txt", name: "llms.txt", text: "the language and examples for agents." },
-  { href: "/tokens/typeshi.resolver.json", name: "/tokens/", text: "the design tokens, in their W3C format." },
+  { href: "/tokens/tock.resolver.json", name: "/tokens/", text: "the design tokens, in their W3C format." },
   { href: "/manifest.webmanifest", name: "manifest", text: "add it to a home screen. the icon is the fn tile." },
-  { href: "https://github.com/tickerzhq/typeshi", name: "github", text: "the compiler, the site, all of it. MIT." },
+  { href: "https://github.com/tickerzhq/tock", name: "github", text: "the compiler, the site, all of it. MIT." },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -109,7 +109,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <ReadingFrame
         here="/built"
         toc={[
-          ["source-h", "This page in typeshi"],
+          ["source-h", "This page in tock"],
           ["flow-h", "The Solana compiler"],
           ["stack-h", "The stack"],
           ["system-h", "The design system"],
@@ -119,7 +119,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       >
         <div className={s.page}>
           <PageHead title="how it's built.">
-            This site uses typeshi to define its pages. The same Rust compiler runs at build time and in the playground.
+            This site uses tock to define its pages. The same Rust compiler runs at build time and in the playground.
           </PageHead>
           {children}
         </div>
@@ -132,9 +132,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export function Source() {
   return (
     <section aria-labelledby="source-h">
-      <h2 id="source-h" className={s.h2}>This page in typeshi</h2>
+      <h2 id="source-h" className={s.h2}>This page in tock</h2>
       <p className={s.sub}>
-        In <a href="https://github.com/tickerzhq/typeshi/tree/main/site/web">site/web</a>, <code>deadass</code> declares
+        In <a href="https://github.com/tickerzhq/tock/tree/main/site/web">site/web</a>, <code>deadass</code> declares
         a constant. This one sets the URL, sitemap priority, title, description and section order for the page you’re reading.
       </p>
       <figure className="m-0 mb-6 overflow-hidden rounded-card border border-line-strong bg-raised">
@@ -145,8 +145,8 @@ export function Source() {
         <pre className="m-0 whitespace-pre-wrap p-4 text-code leading-relaxed">{builtSource}</pre>
       </figure>
       <p className={s.sub}>
-        At build time, <code>typeshi.wasm</code> turns these declarations into Rust.{" "}
-        <a href="https://github.com/tickerzhq/typeshi/blob/main/site/scripts/web.mjs">This site’s web adapter</a>{" "}
+        At build time, <code>tock.wasm</code> turns these declarations into Rust.{" "}
+        <a href="https://github.com/tickerzhq/tock/blob/main/site/scripts/web.mjs">This site’s web adapter</a>{" "}
         reads the Rust and generates Next.js <code>page.tsx</code> files, navigation and the sitemap.
       </p>
       <p className={s.sub}>React handles interactions. Tailwind and design tokens control how each section looks.</p>

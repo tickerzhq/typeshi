@@ -1,7 +1,7 @@
 import { CARD, card, diagLines, type Line } from "@/lib/card";
 import { decodeShared, verdict } from "@/lib/server-compile";
 
-export const alt = "A shared typeshi program and what the compiler said about it.";
+export const alt = "A shared tock program and what the compiler said about it.";
 export const size = CARD;
 export const contentType = "image/png";
 
@@ -26,7 +26,7 @@ export default async function Image({ params }: { params: Promise<{ code: string
   const lines: Line[] = v.rendered ? diagLines(v.rendered) : firstLines(src, 6);
   const res = await card({
     kicker: "a shared program",
-    title: v.program ?? "a typeshi program",
+    title: v.program ?? "a tock program",
     terminal: { caption: v.program ? `${v.program}.shi` : "lib.shi", lines, verdict: v.ok ? "wagmi" : "ngmi", size: 22 },
   });
   // A link's program never changes, so its card can live at the edge for good.

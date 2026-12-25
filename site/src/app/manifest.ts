@@ -4,14 +4,14 @@ import { colors } from "@/lib/tokens";
 
 export const dynamic = "force-static";
 
-// Lets a phone or a desktop browser install typeshi like an app. The icons are the brand kit's
+// Lets a phone or a desktop browser install tock like an app. The icons are the brand kit's
 // (scripts/brand-kit.mjs): the fn tile full bleed, and a maskable one Android can crop to any shape, never the
 // same file. Colors are the dark theme's page, the site's default look.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "typeshi",
-    short_name: "typeshi",
+    name: "tock",
+    short_name: "tock",
     description: homeMeta.social,
     start_url: "/",
     scope: "/",

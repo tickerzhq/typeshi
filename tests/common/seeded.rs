@@ -1,6 +1,6 @@
 //! The seeded files of tests/window.rs, shared with tests/blood.rs: the same rules and files for every counter.
 
-use typeshi::rule;
+use tock::rule;
 
 /// A `count rows where "score" OP constant [over N days]` rule reading a CSV of `day,score`.
 pub fn synth(op: &str, constant: &str, window: Option<u32>) -> String {

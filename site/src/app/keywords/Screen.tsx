@@ -37,7 +37,7 @@ export function How() {
         <li>
           <b>tokens, not regex.</b>
           <span>
-            typeshi reads <code>.shi</code> as Rust tokens with real line and column numbers, then rewrites the
+            tock reads <code>.shi</code> as Rust tokens with real line and column numbers, then rewrites the
             slang into plain Anchor.
           </span>
         </li>
@@ -45,14 +45,14 @@ export function How() {
           <b>printed like a human wrote it.</b>
           <span>
             the result is parsed with <code>syn</code> and printed with <code>prettyplease</code>.{" "}
-            <code>typeshi build</code> then runs <code>anchor build</code>.
+            <code>tock build</code> then runs <code>anchor build</code>.
           </span>
         </li>
         <li>
           <b>errors find their way home.</b>
           <span>
             every token remembers where it came from, so when rustc complains about the generated{" "}
-            <code>.rs</code>, typeshi points at the line you wrote.
+            <code>.rs</code>, tock points at the line you wrote.
           </span>
         </li>
       </ol>

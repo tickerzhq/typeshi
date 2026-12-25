@@ -4,7 +4,7 @@ import { useState } from "react";
 import Glyph from "@/components/ui/Glyph";
 import seal from "@/generated/seal.json";
 
-// The Tickerz company ML-DSA-65 key, as tickerz.com/trust publishes it (typeshi src/seal.rs COMPANY_KEY_SHA256).
+// The Tickerz company ML-DSA-65 key, as tickerz.com/trust publishes it (tock src/seal.rs COMPANY_KEY_SHA256).
 const COMPANY_KEY = "c215a5f13466db6c07e299bad094ddff023ec57f63da21133fc8965deeae920a";
 const CONTEXT = "typeshi-lean-replay-v1";
 const API = "https://tickerz.com/api/typeshi/replays/october";
@@ -16,7 +16,7 @@ type Check = "idle" | "checking" | "holds" | "fails" | "unsigned" | "unavailable
 const bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join("");
 
-/** Every byte after the six seal lines (typeshi src/seal.rs). */
+/** Every byte after the six seal lines (tock src/seal.rs). */
 function body(text: string) {
   let rest = text;
   for (let i = 0; i < 6; i++) rest = rest.slice(rest.indexOf("\n") + 1);

@@ -11,7 +11,7 @@ import s from "./scoreboard.module.css";
 // The experiments have separate, replayable records. runs.json belongs to bench/publish.mjs.
 type Run = { date: string; commit: string; mode: string; summary: Record<string, unknown> | null } & Record<string, unknown>;
 const S = runs.suites as unknown as Record<string, Run | null>;
-const REPO = "https://github.com/tickerzhq/typeshi";
+const REPO = "https://github.com/tickerzhq/tock";
 const EVIDENCE = `${REPO}/tree/main/site/experiments`;
 
 function Stamp({ run }: { run: Run }) {
@@ -99,16 +99,16 @@ export function Pilot() {
     <section aria-labelledby="evolution" className={s.section}>
       <h2 id="evolution" className={s.h2}>Can a language improve itself?</h2>
       <p className={s.stamp}>Agent pilot · Dec 14, 2026 · <a href={`${EVIDENCE}/syntax`}>Prompts, replies and grader</a></p>
-      <p>The search made 128 random draws from the keywords and layout the compiler accepts, and all 128 passed the gate. To pass, six money programs had to read back to the same tree, and <code>typeshi check</code> had to pass the {g.sound} sound ones and refuse all {g.broken} broken ones with the code for what each breaks. The cheapest draw changed one thing: a record&apos;s fields go on one line. Then three fresh agent sessions each wrote the same {B.total} new programs: A in original typeshi, B in that cheapest layout, C in English.</p>
-      <Scores rows={[["A · Original typeshi", A], [<>B · <code>{B.view}</code></>, B], ["C · English", C]]} />
-      <p><strong>{((1 - B.tokens / A.tokens) * 100).toFixed(1)}% fewer tokens, same accuracy.</strong> Every typeshi answer had to parse to the exact program and pass <code>typeshi check</code>: A passed {A.compiles}/{A.total} and B {B.compiles}/{B.total}. Inside what the compiler accepts there is little to trim. Structured English used {((1 - C.tokens / A.tokens) * 100).toFixed(0)}% fewer tokens than typeshi, but <code>typeshi check</code> does not read it.</p>
+      <p>The search made 128 random draws from the keywords and layout the compiler accepts, and all 128 passed the gate. To pass, six money programs had to read back to the same tree, and <code>tock check</code> had to pass the {g.sound} sound ones and refuse all {g.broken} broken ones with the code for what each breaks. The cheapest draw changed one thing: a record&apos;s fields go on one line. Then three fresh agent sessions each wrote the same {B.total} new programs: A in original tock, B in that cheapest layout, C in English.</p>
+      <Scores rows={[["A · Original tock", A], [<>B · <code>{B.view}</code></>, B], ["C · English", C]]} />
+      <p><strong>{((1 - B.tokens / A.tokens) * 100).toFixed(1)}% fewer tokens, same accuracy.</strong> Every tock answer had to parse to the exact program and pass <code>tock check</code>: A passed {A.compiles}/{A.total} and B {B.compiles}/{B.total}. Inside what the compiler accepts there is little to trim. Structured English used {((1 - C.tokens / A.tokens) * 100).toFixed(0)}% fewer tokens than tock, but <code>tock check</code> does not read it.</p>
       {followup.misses.length === 0
         ? <p><code>{B.view}</code> missed no programs, so the follow-up, which turns the compiler&apos;s messages on B&apos;s misses into one instruction for a fresh batch, had nothing to run.</p>
         : <>
           <h3 className={s.h3}>What changed with feedback?</h3>
           <p>The follow-up turns the compiler&apos;s and parser&apos;s messages on B&apos;s misses into one instruction for a fresh batch. <code>{B.view}</code> missed {followup.misses.length} programs.</p>
         </>}
-      <p className={s.note}>One batch per session, the first reply saved. Exact means the entire parsed program matched and, for typeshi, the compiler passed it. Per 1k tokens is exact programs per thousand tokens. Tokens count the visible task and reply using <code>o200k_base</code>. This small grammar test measures neither billed usage nor general coding ability.</p>
+      <p className={s.note}>One batch per session, the first reply saved. Exact means the entire parsed program matched and, for tock, the compiler passed it. Per 1k tokens is exact programs per thousand tokens. Tokens count the visible task and reply using <code>o200k_base</code>. This small grammar test measures neither billed usage nor general coding ability.</p>
     </section>
   );
 }
@@ -200,7 +200,7 @@ export function Views() {
       {rt ? (
         <>
           <Stamp run={rt} />
-          <p>One money tree, three ways to read it: typeshi, English and JSON. A view ships only if every program, sound or broken, reads back to the same tree. A typeshi view also has to agree with the compiler.</p>
+          <p>One money tree, three ways to read it: tock, English and JSON. A view ships only if every program, sound or broken, reads back to the same tree. A tock view also has to agree with the compiler.</p>
           <div className={s.scroll}>
             <table className={s.table}>
               <thead><tr><th>view</th><th className={s.num}>programs</th><th>lossless</th></tr></thead>
@@ -210,7 +210,7 @@ export function Views() {
           {rt.checker && (
             <>
               <p>
-                {rt.checker.good.filter((g) => g.passes).length} of {rt.checker.good.length} sound programs pass <code>typeshi check</code>;{" "}
+                {rt.checker.good.filter((g) => g.passes).length} of {rt.checker.good.length} sound programs pass <code>tock check</code>;{" "}
                 {rt.checker.bad.filter((b) => b.matched).length} of {rt.checker.bad.length} broken ones are refused with the check for what they break.
               </p>
               <div className={s.scroll}>
@@ -238,13 +238,13 @@ export function Speed() {
           <Stamp run={sp} />
           <div className={s.scroll}>
             <table className={s.table}>
-              <thead><tr><th>typeshi check on</th><th>runs</th><th>median</th></tr></thead>
+              <thead><tr><th>tock check on</th><th>runs</th><th>median</th></tr></thead>
               <tbody>{sp.check.map((c) => <tr key={c.target}><td><code>{c.target}</code></td><td>{c.runs}</td><td>{c.medianMs} ms</td></tr>)}</tbody>
             </table>
           </div>
           <div className={s.scroll}>
             <table className={s.table}>
-              <thead><tr><th>program</th><th>typeshi tokens</th><th>Rust tokens</th><th>ratio</th></tr></thead>
+              <thead><tr><th>program</th><th>tock tokens</th><th>Rust tokens</th><th>ratio</th></tr></thead>
               <tbody>{sp.sourceSize.rows.map((r) => <tr key={r.example}><td><code>{r.example.split("/").slice(-3, -2)[0]}</code></td><td>{r.shiTokens}</td><td>{r.rustTokens}</td><td>{r.tokenRatio}</td></tr>)}</tbody>
             </table>
           </div>
@@ -301,12 +301,12 @@ export function Models() {
       <h3 className={s.h3}>fixed in one try from the error alone</h3>
       {fx ? (<><Stamp run={fx} /><p>{JSON.stringify(fx.summary)}</p></>) : <NotRun what="14 tasks are ready: 6 fixtures and the 8 exploits, with a grader checked against reference fixes." needs="AI_GATEWAY_API_KEY or ANTHROPIC_API_KEY" />}
       <h3 className={s.h3}>AlgoVeri and VerifyThisBench</h3>
-      {vf ? (<><Stamp run={vf} /><p>{JSON.stringify(vf.summary)}</p></>) : <NotRun what="AlgoVeri and VerifyThisBench have no published TypeShi pass rate. The VerifyThisBench adapter currently counts input rows." needs="a model key, pinned verifiers and a complete benchmark adapter" />}
+      {vf ? (<><Stamp run={vf} /><p>{JSON.stringify(vf.summary)}</p></>) : <NotRun what="AlgoVeri and VerifyThisBench have no published Tock pass rate. The VerifyThisBench adapter currently counts input rows." needs="a model key, pinned verifiers and a complete benchmark adapter" />}
       <h3 className={s.h3}>Live syntax benchmark</h3>
       <p>
         The <a href={`${REPO}/blob/main/bench/evolve/evolve.mjs`}>algorithm</a> mutates the grammar,
         using only keywords and layout the compiler accepts. Every example must translate back to the same
-        program, and <code>typeshi check</code> must pass the sound ones and refuse the broken ones with the
+        program, and <code>tock check</code> must pass the sound ones and refuse the broken ones with the
         expected code. Then an agent tries each task in both
         the old and new syntax. Only an exact match counts. A variant wins if it produces more correct
         programs per 1,000 tokens across prompts and replies.

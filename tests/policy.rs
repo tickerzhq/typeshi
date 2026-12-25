@@ -2,7 +2,7 @@
 //! Every output must be JSON the vendor documents; every blank check must be refused (SHI008).
 
 use serde_json::Value;
-use typeshi::policy;
+use tock::policy;
 
 const USDC_MINT: &str = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const SHOP: &str = "7h44au9S2DwyKgAbsepUv459K59cEHBqE9EjSCtC15bi";
@@ -205,9 +205,9 @@ fn the_compiler_checks_pocket_money_and_writes_no_rust_for_it() {
             frame Thing {{ n: u64 }}
         }}"
     );
-    let o = typeshi::transpile(&src, &typeshi::Options::default()).unwrap_or_else(|d| panic!("{d:?}"));
+    let o = tock::transpile(&src, &tock::Options::default()).unwrap_or_else(|d| panic!("{d:?}"));
     assert!(!o.rust.contains("pocket_money") && !o.rust.contains(SHOP), "{}", o.rust);
     let bad = src.replace("cap USDC = 1;", "");
-    let d = typeshi::transpile(&bad, &typeshi::Options::default()).unwrap_err();
+    let d = tock::transpile(&bad, &tock::Options::default()).unwrap_err();
     assert!(d.iter().any(|x| x.code == Some("SHI008")), "{d:?}");
 }

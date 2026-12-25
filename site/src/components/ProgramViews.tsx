@@ -47,7 +47,7 @@ function readProgram(text: string, view: View, syntax: Syntax) {
     }
     return program;
   } catch {
-    return view === "machine" ? "Check the JSON structure, names and operations." : view === "code" ? "This is not typeshi the parser can read." : "Check the line format, spaces and punctuation.";
+    return view === "machine" ? "Check the JSON structure, names and operations." : view === "code" ? "This is not tock the parser can read." : "Check the line format, spaces and punctuation.";
   }
 }
 
@@ -144,7 +144,7 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
   }
 
   function changeOperation() {
-    // Money in and a credit become a debit and money out, or back. Both directions pass typeshi check.
+    // Money in and a credit become a debit and money out, or back. Both directions pass tock check.
     const updated = structuredClone(program);
     updated.fns[0] = flip(updated.fns[0]);
     if (isVault) updated.fns[0].name = adding ? "withdraw" : "deposit";

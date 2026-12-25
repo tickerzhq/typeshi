@@ -20,7 +20,7 @@ pub struct Diag {
     pub width: usize,
     /// The punchline under the carets.
     pub label: String,
-    /// A stable code for the checks that guard real money, e.g. `SHI001`. `typeshi explain <code>`
+    /// A stable code for the checks that guard real money, e.g. `SHI001`. `tock explain <code>`
     /// prints what it catches, the exploit behind it and the fix.
     pub code: Option<&'static str>,
     /// How to fix it, printed as `= help:` under the snippet.
@@ -114,7 +114,7 @@ impl Diag {
         out
     }
 
-    /// One JSON object on one line, for editors and CI (`typeshi check --json`).
+    /// One JSON object on one line, for editors and CI (`tock check --json`).
     /// Lines and columns are 1-based; `end_column` is exclusive. No location: nulls.
     pub fn to_json(&self, file: &str) -> String {
         let severity = match self.level {

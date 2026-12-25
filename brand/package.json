@@ -1,7 +1,7 @@
 {
-  "name": "typeshi-brand",
+  "name": "tock-brand",
   "private": true,
-  "description": "Draws the social preview and README header from real typeshi output. node make.mjs",
+  "description": "Draws the social preview and README header from real tock output. node make.mjs",
   "type": "module",
   "scripts": {
     "make": "node make.mjs"

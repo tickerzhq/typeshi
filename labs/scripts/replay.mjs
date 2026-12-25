@@ -1,4 +1,4 @@
-// Run in the typeshi checkout. This is the same engine as First Contact.
+// Run in the tock checkout. This is the same engine as First Contact.
 import { start, advance, exchange } from "../../site/src/lib/ecology.ts";
 import { demonstrations, deliveries } from "../../site/src/lib/contact.ts";
 import { infer } from "../../site/src/lib/translation.ts";
@@ -38,7 +38,7 @@ export function experiment(seeds = 128) {
   }
   return {
     protocol:"tickerz-labs-migration-v1",
-    source:"https://github.com/tickerzhq/typeshi/tree/main/labs/scripts/replay.mjs",
+    source:"https://github.com/tickerzhq/tock/tree/main/labs/scripts/replay.mjs",
     method:"At generation 120 freeze the translator learned from three example directions. Exchange a fraction of each group once, in four evenly spaced blocks, instead of breeding at +1. The 0% control also skips breeding at +1. Continue with identical random streams. Score both steps of west followed by north, east or south, using all agent pairs in both directions.",
     format:"worlds[].runs[percentIndex][generationIndex][metricIndex] contains successful route counts. Divide by trialsPerSnapshot. Each retrained translator fits three current examples. Map digit i gives the other group's signal for i.",
     agentsPerGroup:80, trialsPerSnapshot:38400, percentages,

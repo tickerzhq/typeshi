@@ -1,11 +1,11 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "typeshi experiments",
+    "title": "tock experiments",
     "version": "1.0.0",
     "description": "Free, read-only replays. All inputs are public. Requests need no credentials and do not store entries."
   },
-  "servers": [{"url":"https://typeshi.tickerz.com"}],
+  "servers": [{"url":"https://tock.tickerz.com"}],
   "security": [],
   "paths": {
     "/api/contact": {
@@ -13,7 +13,7 @@
         "operationId": "firstContact",
         "summary": "Get the static signal translation challenge",
         "description": "Choose a seed from the task file, commit to a map locally, then read the corresponding precomputed score. No query parameters, credentials or submissions.",
-        "externalDocs": {"url":"https://typeshi.tickerz.com/world"},
+        "externalDocs": {"url":"https://tock.tickerz.com/world"},
         "responses": {
           "200": {
             "description": "Get the static signal translation challenge.",
@@ -103,7 +103,7 @@
       "get": {
         "operationId":"translationStudy",
         "summary":"Replay the homepage experiment and retrieve the translators",
-        "description":"Rounds 0–3 use that many examples. Each world lists A's send table and B's read table for the first pair. Look up a round's map in translators for its typeshi source and Lean proof of signal recovery.",
+        "description":"Rounds 0–3 use that many examples. Each world lists A's send table and B's read table for the first pair. Look up a round's map in translators for its tock source and Lean proof of signal recovery.",
         "responses":{"200":{"description":"Route scores and programs","content":{"application/json":{"schema":{
           "type":"object",
           "required":["protocol","method","worlds","totals","translators","improved","worse"],
@@ -123,7 +123,7 @@
       "get": {
         "operationId":"programDictionary",
         "summary":"Run an evolved function on a ring of cells",
-        "description":"Each word contains a four-bit code, 32 output bits, provenance, typeshi source and Lean proof. The replay object describes a shared starting state and synchronous update rule.",
+        "description":"Each word contains a four-bit code, 32 output bits, provenance, tock source and Lean proof. The replay object describes a shared starting state and synchronous update rule.",
         "responses":{"200":{"description":"Dictionary, reuse counts and replay settings","content":{"application/json":{"schema":{
           "type":"object",
           "required":["protocol","method","replay","words","used","raw","encoded","testSize"],
@@ -145,7 +145,7 @@
         "operationId": "genesisWorlds",
         "summary": "Read all built-in Genesis worlds",
         "description": "This static response accepts no inputs. Open a replay or use the linked protocol to run additional worlds on your own computer. A public GitHub pull request can optionally propose a run using a data-only marker such as typeshi-genesis-v1=110,150,2,1.",
-        "externalDocs": {"url":"https://typeshi.tickerz.com/lab/genesis.json"},
+        "externalDocs": {"url":"https://tock.tickerz.com/lab/genesis.json"},
         "responses": {
           "200": {
             "description": "Read all built-in Genesis worlds.",

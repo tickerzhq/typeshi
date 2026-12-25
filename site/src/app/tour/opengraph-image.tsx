@@ -6,14 +6,14 @@ const chapters = [...new Set(content.tour.map((l) => l.chapter))].map((name) => 
   n: content.tour.filter((l) => l.chapter === name).length,
 }));
 
-export const alt = `The typeshi tour: ${content.tour.length} lessons in ${chapters.length} chapters, ${chapters.map((c) => c.name).join(", ")}.`;
+export const alt = `The tock tour: ${content.tour.length} lessons in ${chapters.length} chapters, ${chapters.map((c) => c.name).join(", ")}.`;
 export const size = CARD;
 export const contentType = "image/png";
 
 export default function Image() {
   return card({
     path: "/tour",
-    title: "learn typeshi by breaking it.",
+    title: "learn tock by breaking it.",
     lede: `${content.tour.length} short lessons. the real compiler checks each one as you type.`,
     terminal: {
       caption: `${chapters.length} chapters`,

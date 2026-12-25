@@ -29,9 +29,9 @@ test("web: the real compiler preserves declaration order, nested blocks and stri
   ]);
 });
 
-test("web: typeshi diagnostics retain the source filename and location", () => {
+test("web: tock diagnostics retain the source filename and location", () => {
   assert.throws(() => read("\ndeadass HOME: Page = Page::new(rug!());"), /not on our watch, anon[\s\S]*home\.shi:2:/);
-  assert.throws(() => read("deadass HOME: Page = ;"), /home\.shi: typeshi rejected/);
+  assert.throws(() => read("deadass HOME: Page = ;"), /home\.shi: tock rejected/);
 });
 
 test("web: refuse duplicate declarations, extra code and rules erased by the compiler", () => {

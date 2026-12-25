@@ -1,4 +1,4 @@
-//! `typeshi intent`: a program, a stated intent, a proof that one meets the other, and a receipt.
+//! `tock intent`: a program, a stated intent, a proof that one meets the other, and a receipt.
 //!
 //! An agent writes a counting rule (`rules/hours70.shi`) and, apart from it, what the rule is meant to do
 //! (`rules/hours70.intent`). The compiler reads the rule's meaning (its filter, bar and window), writes each claim
@@ -154,11 +154,7 @@ pub fn parse(src: &str) -> Result<Intent, String> {
                 data: unquote(data).ok_or("the data is a quoted path")?,
                 today: unquote(today).ok_or("the date is quoted")?,
             },
-            _ => {
-                return Err(format!(
-                    "`{s};` is not a claim typeshi can state yet (see docs/intent.md)"
-                ))
-            }
+            _ => return Err(format!("`{s};` is not a claim tock can state yet (see docs/intent.md)")),
         };
         claims.push((s, claim));
     }
@@ -472,7 +468,7 @@ pub fn lean_version(lean: &str) -> String {
         .unwrap_or_default()
 }
 
-/// What `typeshi intent` produces: the Lean file, the receipt, and whether every claim was proved.
+/// What `tock intent` produces: the Lean file, the receipt, and whether every claim was proved.
 pub struct Outcome {
     pub lean: String,
     pub receipt: String,
@@ -516,7 +512,7 @@ pub fn run(root: &Path, intent_path: &str, lean: &str) -> Result<Outcome, String
     let r = rule::from_source(&program_src)
         .map_err(|d| {
             format!(
-                "{} does not compile: {} problem(s); run `typeshi rule {}`",
+                "{} does not compile: {} problem(s); run `tock rule {}`",
                 intent.program,
                 d.len(),
                 intent.program
@@ -566,11 +562,11 @@ pub fn run(root: &Path, intent_path: &str, lean: &str) -> Result<Outcome, String
 
     let model = model(root)?;
     let header = format!(
-        "/-\nWritten by `typeshi intent {intent_path}`: do not edit. Each claim of the intent is a theorem about the\nprogram as the compiler read it from {}. Figures are at 10^-{}.\nThe definitions and lemmas below are lean/WindowCount.lean's, without its cases.\n-/\n",
+        "/-\nWritten by `tock intent {intent_path}`: do not edit. Each claim of the intent is a theorem about the\nprogram as the compiler read it from {}. Figures are at 10^-{}.\nThe definitions and lemmas below are lean/WindowCount.lean's, without its cases.\n-/\n",
         intent.program,
         18 - unit.ilog10()
     );
-    let tmp = std::env::temp_dir().join(format!("typeshi-intent-{}", std::process::id()));
+    let tmp = std::env::temp_dir().join(format!("tock-intent-{}", std::process::id()));
     std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
     let check = |thms: &[(String, String, String)]| -> Result<(), String> {
         let f = tmp.join("Intent.lean");
@@ -695,12 +691,12 @@ fn receipt(
         json_string(&hex(&sha256(intent_src.as_bytes()))),
         json_string(&version),
         json_string(&hex(&sha256(lean_text.as_bytes()))),
-        json_string(&format!("typeshi {}", env!("CARGO_PKG_VERSION"))),
+        json_string(&format!("tock {}", env!("CARGO_PKG_VERSION"))),
         claims.join(",\n")
     )
 }
 
-/// Where `typeshi intent rules/x.intent --write` puts its files: `rules/x/Intent.lean` and `rules/x/receipt.json`.
+/// Where `tock intent rules/x.intent --write` puts its files: `rules/x/Intent.lean` and `rules/x/receipt.json`.
 pub fn out_dir(intent_path: &str) -> PathBuf {
     let p = Path::new(intent_path);
     p.with_extension("")

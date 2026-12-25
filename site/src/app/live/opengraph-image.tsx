@@ -1,5 +1,5 @@
 import { CARD, card } from "@/lib/card";
-export const alt = "The typeshi live experiment. Two networks, eight lights, four questions.";
+export const alt = "The tock live experiment. Two networks, eight lights, four questions.";
 export const size = CARD;
 export const contentType = "image/png";
 export default function Image() {
@@ -8,7 +8,7 @@ export default function Image() {
     title: "Watch two AIs communicate.",
     lede: "What would they say if they could choose their own signals?",
     terminal: {
-      caption: "typeshi / Live experiments",
+      caption: "tock / Live experiments",
       lines: [
         { text: "01    Train two pairs of networks" },
         { text: "02    Swap their partners" },

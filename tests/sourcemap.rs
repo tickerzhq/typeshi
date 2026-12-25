@@ -3,15 +3,15 @@
 mod common;
 
 use common::{find, fixture, resync, root};
-use typeshi::remap::{Generated, Remap};
-use typeshi::{transpile, Options, Pos};
+use tock::remap::{Generated, Remap};
+use tock::{transpile, Options, Pos};
 
-fn ok(src: &str) -> typeshi::Output {
+fn ok(src: &str) -> tock::Output {
     transpile(src, &Options::default()).unwrap_or_else(|d| panic!("{d:?}"))
 }
 
 /// Where the generated text `gen` lands in the `.shi`, as the `.shi` line's text.
-fn lands_on<'a>(o: &typeshi::Output, src: &'a str, gen: &str) -> &'a str {
+fn lands_on<'a>(o: &tock::Output, src: &'a str, gen: &str) -> &'a str {
     let (l, c) = find(&o.rust, gen);
     let p = o
         .map
@@ -90,7 +90,7 @@ fn every_kind_of_item_maps_home() {
 }
 
 #[test]
-fn typeshi_s_own_lines_map_nowhere() {
+fn tock_s_own_lines_map_nowhere() {
     let o = ok(&fixture("rustc/gm_counter.shi"));
     for gen in [
         "use anchor_lang::prelude::*;",
@@ -147,7 +147,7 @@ fn real_rustc_errors_point_at_the_shi() {
 }
 
 #[test]
-fn errors_in_typeshi_s_own_code_say_so() {
+fn errors_in_tock_s_own_code_say_so() {
     let src = fixture("rustc/gm_counter.shi");
     let o = ok(&src);
     let (l, _) = find(&o.rust, "pub enum Cope");
@@ -168,6 +168,6 @@ fn errors_in_typeshi_s_own_code_say_so() {
         out.extend(remap.line(&line));
     }
     let text = out.join("\n");
-    assert!(text.contains("is typeshi's own code, not a line you wrote"), "{text}");
+    assert!(text.contains("is tock's own code, not a line you wrote"), "{text}");
     assert!(!text.contains("lib.shi:"), "{text}");
 }

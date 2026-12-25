@@ -16,7 +16,7 @@ test("a shared program opens in the playground and unfurls with its own card", a
   const shared = await context.newPage();
   await shared.goto(path);
   await expect(shared.getByRole("log", { name: "compiler output" })).toContainText("absolutely not.", { timeout: 15_000 });
-  await expect(shared).toHaveTitle(/release, a typeshi program/);
+  await expect(shared).toHaveTitle(/release, a tock program/);
   expect(await shared.locator('meta[property="og:description"]').getAttribute("content")).toBe("error: absolutely not.");
   expect(await shared.locator('meta[name="robots"]').getAttribute("content")).toContain("noindex");
   const og = await shared.locator('meta[property="og:image"]').first().getAttribute("content");

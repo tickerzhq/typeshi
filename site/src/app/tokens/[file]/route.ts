@@ -1,11 +1,11 @@
 import contrastMore from "../../../../tokens/contrast-more.json";
 import light from "../../../../tokens/light.json";
 import base from "../../../../tokens/tokens.json";
-import resolver from "../../../../tokens/typeshi.resolver.json";
+import resolver from "../../../../tokens/tock.resolver.json";
 
-// The design tokens, public, exactly as committed (DTCG 2025.10). Start at /tokens/typeshi.resolver.json.
+// The design tokens, public, exactly as committed (DTCG 2025.10). Start at /tokens/tock.resolver.json.
 const FILES: Record<string, unknown> = {
-  "typeshi.resolver.json": resolver,
+  "tock.resolver.json": resolver,
   "tokens.json": base,
   "light.json": light,
   "contrast-more.json": contrastMore,

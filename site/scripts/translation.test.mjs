@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { initSync, transpile } from "../src/wasm/typeshi_wasm.js";
+import { initSync, transpile } from "../src/wasm/tock_wasm.js";
 import { infer, translationStudy } from "../src/lib/translation.ts";
 import { handoff } from "../src/lib/handoff.ts";
 import { lexicon } from "../src/lib/symbols.ts";
@@ -10,7 +10,7 @@ import { evolveRing, initial } from "../src/lib/ring.ts";
 
 const read = path => readFileSync(new URL("../public/"+path,import.meta.url));
 const maps = JSON.parse(read("openapi.json")).components.schemas.SignalMap.enum;
-initSync({module:read("typeshi.wasm")});
+initSync({module:read("tock.wasm")});
 
 test("every prefix uses only its examples and agrees with the public replay", () => {
   const { totals, improved, worse, worlds } = translationStudy();
@@ -36,8 +36,8 @@ test("all signal permutations compile and the proof rejects an incorrect inverse
     assert.equal(JSON.parse(transpile(source,false)).ok,true);
     return proof.replaceAll("TypeshiTranslation", "Translation"+m);
   });
-  if (process.env.TYPESHI_LEAN) {
-    const check = input => spawnSync(process.env.TYPESHI_LEAN,["--stdin"],{input,encoding:"utf8"});
+  if (process.env.TOCK_LEAN) {
+    const check = input => spawnSync(process.env.TOCK_LEAN,["--stdin"],{input,encoding:"utf8"});
     const result = check(proofs.join("\n"));
     assert.equal(result.status,0,result.stdout + result.stderr);
     assert.equal(check(handoff("0231").proof.replace("reverse := table 0 3 1 2","reverse := table 0 1 2 3")).status,1);
@@ -80,7 +80,7 @@ test("swapping two outputs preserves reversibility and reaches every translator"
       reachable.add(next);
     }
     for (const seed of [1,128]) {
-      const url = new URL(remixLink(seed,map),"https://typeshi.tickerz.com");
+      const url = new URL(remixLink(seed,map),"https://tock.tickerz.com");
       assert.deepEqual(readRemix(url.search),{seed,map});
     }
   }

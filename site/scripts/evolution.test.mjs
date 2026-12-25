@@ -6,9 +6,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runTrial, tableEra, intervene } from "../src/lib/evolution.ts";
 import { synthesize } from "../src/lib/genesis-code.ts";
-import { initSync, transpile } from "../src/wasm/typeshi_wasm.js";
+import { initSync, transpile } from "../src/wasm/tock_wasm.js";
 import { evaluate, library, fingerprint } from "../src/lib/rewrites.ts";
-initSync({ module: readFileSync(new URL("../public/typeshi.wasm", import.meta.url)) });
+initSync({ module: readFileSync(new URL("../public/tock.wasm", import.meta.url)) });
 const compile = (src) => JSON.parse(transpile(src, false));
 const design = { law: 102, goal: 27, symbols: 2, treatment: "E", predict: "tie", ops: "&|^" };
 const round = runTrial(design, 14976270, [], (src) => compile(src).ok);
@@ -52,7 +52,7 @@ test("automatically learned programs transfer only to exact matches", () => {
   assert.throws(() => tableEra(2 ** 32), RangeError);
 });
 
-const lean = process.env.TYPESHI_LEAN;
+const lean = process.env.TOCK_LEAN;
 test("Lean checks every learned expression and rejects a false proof", { skip: !lean }, () => {
   for (const c of round.candidates) {
     const r = spawnSync(lean, ["--stdin"], { input: c.proof, encoding: "utf8", timeout: 30000 });
@@ -62,12 +62,12 @@ test("Lean checks every learned expression and rejects a false proof", { skip: !
   assert.equal(spawnSync(lean, ["--stdin"], { input: bad, timeout: 30000 }).status, 1);
 });
 
-const rustc = process.env.TYPESHI_RUSTC || "rustc";
+const rustc = process.env.TOCK_RUSTC || "rustc";
 test(
   "emitted Rust preserves every byte at the machine level",
   { skip: spawnSync(rustc, ["--version"]).error?.code === "ENOENT" },
   () => {
-    const folder = mkdtempSync(join(tmpdir(), "typeshi-learned-"));
+    const folder = mkdtempSync(join(tmpdir(), "tock-learned-"));
     try {
       const path = join(folder, "check");
       const modules = round.candidates.map(

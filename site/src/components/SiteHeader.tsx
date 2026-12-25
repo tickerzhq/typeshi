@@ -18,7 +18,7 @@ export function Mark({ version }: { version: string }) {
       <span aria-hidden="true" className="hidden size-6 shrink-0 @min-[16rem]:grid place-items-center rounded-tag bg-brand font-mono text-label font-bold tracking-tight text-on-brand">
         fn
       </span>
-      <span className="truncate font-mono text-lede font-bold tracking-tight">typeshi</span>
+      <span className="truncate font-mono text-lede font-bold tracking-tight">tock</span>
       <span className="hidden font-mono text-label text-ink-3 sm:inline">v{version}</span>
     </span>
   );
@@ -60,7 +60,7 @@ export default function SiteHeader({ version }: { version: string }) {
           ))}
         </nav>
         <div className="-mr-3 flex shrink-0 items-center justify-self-end gap-1">
-          <a href="https://github.com/tickerzhq/typeshi" aria-label="typeshi on GitHub" className={`${ICON_BUTTON} hidden sm:inline-flex sm:w-auto sm:gap-2 sm:px-3`}>
+          <a href="https://github.com/tickerzhq/tock" aria-label="tock on GitHub" className={`${ICON_BUTTON} hidden sm:inline-flex sm:w-auto sm:gap-2 sm:px-3`}>
             <Glyph name="github" size="md" />
             <span className="hidden text-small font-medium @min-[68.75rem]:inline">GitHub</span>
           </a>

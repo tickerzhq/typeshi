@@ -7,12 +7,12 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { discover } from "../src/lib/genesis.ts";
 import { synthesize } from "../src/lib/genesis-code.ts";
-import { transpile } from "../src/wasm/typeshi_wasm.js";
+import { transpile } from "../src/wasm/tock_wasm.js";
 import { parseProposal, step } from "./genesis-batch.mjs";
 
 const line = "typeshi-genesis-v1=110,150,2,1";
 function folders(t) {
-  const root = mkdtempSync(join(tmpdir(), "typeshi-volunteer-"));
+  const root = mkdtempSync(join(tmpdir(), "tock-volunteer-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const inbox = join(root, "in"), outbox = join(root, "out");
   mkdirSync(inbox);

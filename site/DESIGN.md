@@ -1,4 +1,4 @@
-# typeshi.tickerz.com: design
+# tock.tickerz.com: design
 
 The source of truth for how the site looks and why. Change it in the same pull request as the look.
 For the brand (the `fn` mark, the compiler's own output, the voice) see [`brand/README.md`](../brand/README.md).
@@ -10,7 +10,7 @@ system: Petrol (the teal-black ground, its text tones and lines, one teal accent
 for words and Geist Mono for what you would type or what the compiler prints, headlines light (weight
 300 to 400 at -0.03em and tighter), pill controls, 12 px cards and 8 px inner corners, the same spacing steps (4, 8, 12, 16, 24, 32, 48, 64, 96 px) and type steps (12, 13, 14, 16 px and up) as tickerz.com (Dec 15 2026), a solid bar with a hairline, and no glows, gradients or
 blur. The values are read from tickerz.com's own tokens (`palette.petrol` and `palette.paper` in
-`tokens/tokens.json` say which variable each came from), not redrawn. What stays typeshi's is the
+`tokens/tokens.json` say which variable each came from), not redrawn. What stays tock's is the
 register: the slang, the `fn` mark, and the compiler's colors, each with a job: teal means it worked
 (wagmi) and is the one action, red means it didn't (ngmi), amber is a warning. Every number, error and
 code sample on the site comes from the real compiler or the repo (`scripts/sync.mjs`), never typed.
@@ -58,7 +58,7 @@ The live page runs locally. Visitors can pause it, inspect past exchanges and sa
    permit proof, show Solana output and display an agent's transfer limit.
 5. **Vision.** One open question leads to a roadmap and three expandable project ideas.
    The roadmap explains which pieces exist today, which are targets and which are long-term projections.
-6. **History.** One row leads to `/history`, where typeshi's first life as a Solana language is archived:
+6. **History.** One row leads to `/history`, where tock's first life as a Solana language is archived:
    the playground, the exploits, the checks and the tour, the same blocks the homepage used to end on. The
    home no longer leads with crypto; the archive is labelled as history, not hidden.
    The homepage leaves 48px before each section rule on desktop and 32px on phones. Cases, checks, tour chapters and footer groups expand in place to keep the experiment within the existing page budget. A phone stacks each interactive example below its introduction.
@@ -70,7 +70,7 @@ Tailwind 4, Base UI, self-hosted Geist and Phosphor icons. The [web programs](we
 the page compositions, navigation and sitemap. The React components in each `Screen.tsx`
 provide rendering and interaction. The source view on `/built` reads its own program.
 
-- **Tailwind on the tokens** (`src/app/tw.css`): the theme is cleared and refilled with names for typeshi's tokens
+- **Tailwind on the tokens** (`src/app/tw.css`): the theme is cleared and refilled with names for tock's tokens
   (`bg-raised`, `text-ink-2`, `text-section`, `rounded-card`), so a class can only reach a token. Breakpoints are the
   grid's only: `sm` 600, `md` 900, `lg` 1100. No preflight: pages still on CSS modules keep their element styles, and
   `globals.css` sits in the base layer so a utility on an element wins over it, as tickerz.com sets it.
@@ -164,9 +164,9 @@ share one with `generateStaticParams`, so every card is a static file.
 | `/` | The Friday sentence, Saturday period binding and actual SHI009 diagnostic from the altered `$LAYOFFS` example |
 | `/play`, `/keywords` | lines of `gm_counter` beside the Rust the compiler writes for them (the phrasebook and `keywordPairs`, both checked by `sync.mjs`) |
 | `/tour` | the five chapters and their lesson counts |
-| `/exploits` | `typeshi check` refusing the biggest exploit, with its name and loss in the caption |
-| `/history` | `typeshi check` refusing the last exploit in the ledger, with its name and loss in the caption |
-| `/opinions` | `typeshi check` on a Friday deploy |
+| `/exploits` | `tock check` refusing the biggest exploit, with its name and loss in the caption |
+| `/history` | `tock check` refusing the last exploit in the ledger, with its name and loss in the caption |
+| `/opinions` | `tock check` on a Friday deploy |
 | `/tour/<lesson>` | the line of `lib.rs` the solution writes that the lesson checks for, or the error or warning it is about (`proof` in `content.json`, from `sync.mjs`) |
 | `/built` | `.shi` to `lib.rs` to the wasm, its gzipped size, and the page count |
 
@@ -200,7 +200,7 @@ version):
 
 | file | what it holds |
 |---|---|
-| `typeshi.resolver.json` | the order the others apply in: the base set, then a `theme` modifier (dark, light), then `contrast` (normal, more) |
+| `tock.resolver.json` | the order the others apply in: the base set, then a `theme` modifier (dark, light), then `contrast` (normal, more) |
 | `tokens.json` | primitives (the OKLCH palette), the dark theme's semantic colors, type, space, radius, size, duration, easing |
 | `light.json` | the light theme: the same semantic names, other values |
 | `contrast-more.json` | what changes when the system asks for more contrast |
@@ -215,7 +215,7 @@ edited by hand:
 
 The icons come from the same colors through `npm run icons` (above).
 
-The tokens are public at `/tokens/typeshi.resolver.json` (and its three sets), so any tool or agent can
+The tokens are public at `/tokens/tock.resolver.json` (and its three sets), so any tool or agent can
 build on the same values.
 
 ### Two layers
@@ -233,7 +233,7 @@ build on the same values.
 - **Dark is the look and the default.** Like Linear's marketing site, the site is dark by design.
 - **Light** is the brand's light palette (the README header's light colors), for reading in daylight. The
   half-filled circle in the header turns it on and the choice is remembered (`localStorage`
-  `typeshi:theme`). A script in `<head>` applies it before the first paint, so there is no flash.
+  `tock:theme`). A script in `<head>` applies it before the first paint, so there is no flash.
   Light is Tickerz's paper ground; accent text turns its dark teal (`palette.paper.brand`), because the
   bright teal fails contrast as text on paper; the bright teal stays as the button fill.
 - **More contrast** follows the system (`prefers-contrast: more`): secondary and tertiary text move to
@@ -259,7 +259,7 @@ so lines keep their length while the font loads.
 
 Two roles. **Geist Sans** is the reading and display face: headings at 700 (`--weight-heavy`) with tight
 tracking (-0.02 to -0.06 em, tighter as they grow), body, navigation, buttons and labels. **Geist Mono** is
-for code: code samples, the terminal, the editor, the `typeshi` wordmark, `--gigamaxx`, file names. Before
+for code: code samples, the terminal, the editor, the `tock` wordmark, `--gigamaxx`, file names. Before
 Nov 22 2026 mono did every job and the site read as a terminal printout; Vercel's Geist, Bun, Deno and
 Biome all keep mono for what you type.
 
@@ -363,7 +363,7 @@ Nothing is colored for decoration. A new color needs a job first.
   to make room. Plain words come from the compiler's own rewrite (`plain()` in the wasm), so the Rust
   never changes. Back without an edit gives the exact slang; after an edit `src/lib/dialect.ts` puts the
   slang words back and keeps them only if the compiler's plain rewrite agrees, else the text stays as
-  typed, which compiles the same. The choice is kept in `localStorage` (`typeshi:dialect`, like the
+  typed, which compiles the same. The choice is kept in `localStorage` (`tock:dialect`, like the
   theme) and every program the reader opens follows it. The editor colors a plain keyword like the slang
   it stands for, only where the compiler reads it as one (`program vault {`, `instruction fn`, not a
   field called `unit`), from `WORDS` in `src/dialect.rs` via `sync.mjs`. `tests/dialect.spec.ts` checks it.
@@ -385,7 +385,7 @@ right going back, 56 to 72 px, and the header stays put. Other page loads skip t
 
 ## Agents
 
-`/llms.txt` is built from the same `content.json` as the pages: what typeshi is, every keyword and the
+`/llms.txt` is built from the same `content.json` as the pages: what tock is, every keyword and the
 Rust it becomes, the banned moves, the fixed error codes, a whole program and the tour. The tokens are at
 `/tokens/`. This file is the design source of truth.
 
@@ -421,7 +421,7 @@ Rust it becomes, the banned moves, the fixed error codes, a whole program and th
   screen's width they may take (19, 13 and 11vw). It never binds at the default text size on any phone.
   Names break after an underscore (`golden_` / `parachute`, `src/lib/wbr.tsx`), the home's doors stack
   their number above the name, and the skip link hides by its own height, since its edge showed over the
-  header. The site's home is https://typeshi.tickerz.com.
+  header. The site's home is https://tock.tickerz.com.
 - **Nov 24 2026, tickerz.com's stack**: Tailwind 4, Base UI and lucide-react at tickerz.com's versions; the bar, the
   phone menu, the footer, sections, cards and rows rebuilt with them and with tickerz.com's spacing numbers; a grid
   audit in the e2e suite. Fixed: the old global `.grid` and link underline sat outside any layer and beat utilities.
@@ -454,7 +454,7 @@ Rust it becomes, the banned moves, the fixed error codes, a whole program and th
   its program before the editor loads; cross-document slides in the tour; `/llms.txt` and `/tokens/`.
   Fixed on the way: the header overflowed at 320 px, and on phones a lesson's terminal and lib.rs panes
   were 0 px tall.
-- **Nov 24 2026, the Tickerz look**: typeshi lives at typeshi.tickerz.com and is a Tickerz project, so it
+- **Nov 24 2026, the Tickerz look**: tock lives at tock.tickerz.com and is a Tickerz project, so it
   wears the parent's live system instead of its own. The source was tickerz.com as served (measured in
   a browser: Petrol ground, Geist with 400-weight headlines, teal pill primary, outline pill secondary,
   12 px cards, a plain bar), not Tickerz's DESIGN.md, which still described square corners. Lime and

@@ -1,5 +1,5 @@
 // one SOL deposited credits 1,000 USDC: `amount` is SOL, `vault.usdc` is USDC.
-// typeshi refuses it (SHI002). run `typeshi explain SHI002`.
+// tock refuses it (SHI002). run `tock explain SHI002`.
 
 gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
 

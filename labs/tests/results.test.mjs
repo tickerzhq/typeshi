@@ -25,7 +25,7 @@ test("llms.txt states every result and links the other two sites", () => {
   const text = llms();
   assert.match(text, /labs\.tickerz\.com\/results\.md/);
   for (const r of results) assert.ok(text.includes(`${r.value} ${r.unit}`), r.id);
-  for (const site of ["https://tickerz.com", "https://typeshi.tickerz.com"]) assert.ok(text.includes(`](${site})`), site);
+  for (const site of ["https://tickerz.com", "https://tock.tickerz.com"]) assert.ok(text.includes(`](${site})`), site);
   assert.doesNotMatch(text, /[\u2013\u2014!]|NaN|undefined/);
 });
 

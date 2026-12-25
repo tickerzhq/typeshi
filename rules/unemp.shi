@@ -1,5 +1,5 @@
 // unemp.shi. The US Bureau of Labor Statistics, LNS14000000.
-// Compile with typeshi rule rules/unemp.shi --emit json
+// Compile with tock rule rules/unemp.shi --emit json
 no_cap UNEMP {
     version 1 from "2026-10-07";
     rulebook "Rulebook v0.2, 2026-10-04";

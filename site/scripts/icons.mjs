@@ -83,7 +83,7 @@ export const ICONS = [
 
 /** What a picture is drawn from: the drawing and its size. A PNG carries this in a tEXt chunk. */
 export const sourceHash = (svg, size) => createHash("sha256").update(`${size}\n${svg}`).digest("hex").slice(0, 16);
-export const HASH_KEY = "typeshi:drawing";
+export const HASH_KEY = "tock:drawing";
 
 /** Adds a tEXt chunk right after IHDR. */
 function stamp(png, key, value) {

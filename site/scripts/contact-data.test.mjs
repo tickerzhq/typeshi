@@ -20,7 +20,7 @@ test("the static contact manifest points to every map and keeps held-out scores 
   const response = GET();
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
   const guide = await response.json();
-  const prefix = "https://typeshi.tickerz.com/lab/contact/";
+  const prefix = "https://tock.tickerz.com/lab/contact/";
   assert.equal(guide.protocol, "typeshi-contact-v1");
   assert.equal(guide.tasks, prefix + "tasks.json");
   assert.equal(guide.example, prefix + "0123.json");

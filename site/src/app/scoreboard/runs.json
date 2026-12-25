@@ -41,21 +41,21 @@
           "matched": true
         },
         {
-          "exploit": "Moonwell (on Base, in Solidity; the same mistake, written in typeshi)",
+          "exploit": "Moonwell (on Base, in Solidity; the same mistake, written in tock)",
           "lost": "$1.78M of bad debt",
           "expected": "SHI002",
           "refused": true,
           "matched": true
         },
         {
-          "exploit": "Morpho PAXG/USDC market (on Ethereum, an oracle setting; the same mistake, written in typeshi)",
+          "exploit": "Morpho PAXG/USDC market (on Ethereum, an oracle setting; the same mistake, written in tock)",
           "lost": "about $230K borrowed against $350 of PAXG",
           "expected": "SHI007",
           "refused": true,
           "matched": true
         },
         {
-          "exploit": "Qubit QBridge (Ethereum to BNB Chain, in Solidity; the same mistake, written in typeshi)",
+          "exploit": "Qubit QBridge (Ethereum to BNB Chain, in Solidity; the same mistake, written in tock)",
           "lost": "about $80M",
           "expected": "SHI006",
           "refused": true,
@@ -73,32 +73,32 @@
         {
           "lang": "rust",
           "status": "not run",
-          "reason": "the cases exist only in typeshi; no port to compare against yet"
+          "reason": "the cases exist only in tock; no port to compare against yet"
         },
         {
           "lang": "typescript",
           "status": "not run",
-          "reason": "the cases exist only in typeshi; no port to compare against yet"
+          "reason": "the cases exist only in tock; no port to compare against yet"
         },
         {
           "lang": "solidity",
           "status": "not run",
-          "reason": "the cases exist only in typeshi; no port to compare against yet"
+          "reason": "the cases exist only in tock; no port to compare against yet"
         },
         {
           "lang": "lean",
           "status": "not run",
-          "reason": "the cases exist only in typeshi; no port to compare against yet"
+          "reason": "the cases exist only in tock; no port to compare against yet"
         },
         {
           "lang": "dafny",
           "status": "not run",
-          "reason": "the cases exist only in typeshi; no port to compare against yet"
+          "reason": "the cases exist only in tock; no port to compare against yet"
         },
         {
           "lang": "verus",
           "status": "not run",
-          "reason": "the cases exist only in typeshi; no port to compare against yet"
+          "reason": "the cases exist only in tock; no port to compare against yet"
         }
       ]
     },
@@ -272,7 +272,7 @@
         }
       ],
       "sourceSize": {
-        "note": "typeshi source against the Rust it emits (a stand-in for hand-written Rust, which is not in the repo). Lexical tokens, not model tokens.",
+        "note": "tock source against the Rust it emits (a stand-in for hand-written Rust, which is not in the repo). Lexical tokens, not model tokens.",
         "rows": [
           {
             "example": "examples/trenches/programs/degen_desk/src/lib.shi",
@@ -312,7 +312,7 @@
         {
           "metric": "runtime against hand-written Rust",
           "status": "not measured",
-          "reason": "typeshi emits plain Rust, so runtime equals the emitted Rust by construction; no hand-written twin exists to time"
+          "reason": "tock emits plain Rust, so runtime equals the emitted Rust by construction; no hand-written twin exists to time"
         },
         {
           "metric": "cargo check of emitted Rust",
@@ -355,9 +355,9 @@
       "summary": null,
       "tools": [
         {
-          "lang": "typeshi",
+          "lang": "tock",
           "present": true,
-          "version": "typeshi: lock in fn.",
+          "version": "tock: lock in fn.",
           "binary": "confirmed",
           "source": "this repo"
         },

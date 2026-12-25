@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/meta";
 export const metadata = pageMeta({
   "path": "/opinions",
   "title": "opinions",
-  "description": "The compiler has opinions: banned moves that don't compile, six error codes that never change, and what typeshi build says when you fail again."
+  "description": "The compiler has opinions: banned moves that don't compile, six error codes that never change, and what tock build says when you fail again."
 });
 
 export default function Page() {

@@ -29,10 +29,10 @@ fn pattern(v: &Value, scope: &str) -> Option<String> {
 
 #[test]
 fn grammar_knows_every_banned_move() {
-    let g = json("editors/vscode/syntaxes/typeshi.tmLanguage.json");
-    assert_eq!(g["scopeName"], "source.typeshi");
-    let banned = pattern(&g, "invalid.illegal.banned-move.typeshi").expect("banned-move pattern");
-    for (name, _) in typeshi::BANNED {
+    let g = json("editors/vscode/syntaxes/tock.tmLanguage.json");
+    assert_eq!(g["scopeName"], "source.tock");
+    let banned = pattern(&g, "invalid.illegal.banned-move.tock").expect("banned-move pattern");
+    for (name, _) in tock::BANNED {
         assert!(
             banned.contains(name),
             "`{name}!` is banned but the grammar doesn't flag it"
@@ -42,7 +42,7 @@ fn grammar_knows_every_banned_move() {
 
 #[test]
 fn grammar_knows_the_slang() {
-    let raw = std::fs::read_to_string(root().join("editors/vscode/syntaxes/typeshi.tmLanguage.json")).unwrap();
+    let raw = std::fs::read_to_string(root().join("editors/vscode/syntaxes/tock.tmLanguage.json")).unwrap();
     for word in [
         // items
         "stealth_launch",
@@ -135,8 +135,8 @@ fn grammar_knows_the_slang() {
 
 #[test]
 fn grammar_knows_the_plain_dialect() {
-    let raw = std::fs::read_to_string(root().join("editors/vscode/syntaxes/typeshi.tmLanguage.json")).unwrap();
-    for (plain, _, _) in typeshi::dialect::WORDS {
+    let raw = std::fs::read_to_string(root().join("editors/vscode/syntaxes/tock.tmLanguage.json")).unwrap();
+    for (plain, _, _) in tock::dialect::WORDS {
         assert!(raw.contains(plain), "the grammar doesn't know the plain word `{plain}`");
     }
 }
@@ -145,10 +145,10 @@ fn grammar_knows_the_plain_dialect() {
 fn extension_wires_up_shi_files() {
     let p = json("editors/vscode/package.json");
     let lang = &p["contributes"]["languages"][0];
-    assert_eq!(lang["id"], "typeshi");
+    assert_eq!(lang["id"], "tock");
     assert_eq!(lang["extensions"][0], ".shi");
     let grammar = &p["contributes"]["grammars"][0];
-    assert_eq!(grammar["scopeName"], "source.typeshi");
+    assert_eq!(grammar["scopeName"], "source.tock");
     assert!(root()
         .join("editors/vscode")
         .join(grammar["path"].as_str().unwrap())

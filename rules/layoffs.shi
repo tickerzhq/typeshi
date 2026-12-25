@@ -1,11 +1,11 @@
 // layoffs.shi: the rule $LAYOFFS is counted under, written once.
 // no cap: the words, the counter, the recount and the contract all come from this file.
 //
-//   typeshi rule rules/layoffs.shi                  the rule in plain English, and its hash
-//   typeshi rule rules/layoffs.shi --emit json      the canonical JSON the hash is taken of
-//   typeshi rule rules/layoffs.shi --emit ts        the counter, for the site and the recount
-//   typeshi rule rules/layoffs.shi --emit anchor    the program a market settles through
-//   typeshi count rules/layoffs.shi ar539.csv       count the Labor Department's file under it
+//   tock rule rules/layoffs.shi                  the rule in plain English, and its hash
+//   tock rule rules/layoffs.shi --emit json      the canonical JSON the hash is taken of
+//   tock rule rules/layoffs.shi --emit ts        the counter, for the site and the recount
+//   tock rule rules/layoffs.shi --emit anchor    the program a market settles through
+//   tock count rules/layoffs.shi ar539.csv       count the Labor Department's file under it
 
 no_cap LAYOFFS {
     version 1 from "2026-10-07";

@@ -1,6 +1,6 @@
 //! The social preview and the README header show real compiler output (brand/make.mjs draws them from
-//! `typeshi check` on tests/fixtures/rug.shi). If the compiler's words change, this fails until the pictures
-//! are drawn again, so they never show a message typeshi no longer prints.
+//! `tock check` on tests/fixtures/rug.shi). If the compiler's words change, this fails until the pictures
+//! are drawn again, so they never show a message tock no longer prints.
 mod common;
 
 use std::process::Command;
@@ -13,7 +13,7 @@ fn brand_pictures_show_what_the_compiler_says_today() {
     };
     let dir = common::scratch("brand");
     std::fs::write(dir.join("rug.shi"), common::fixture("rug.shi")).unwrap();
-    let out = Command::new(env!("CARGO_BIN_EXE_typeshi"))
+    let out = Command::new(env!("CARGO_BIN_EXE_tock"))
         .arg("check")
         .arg(&dir)
         .output()

@@ -3,12 +3,12 @@ import content from "../src/generated/content.json" with { type: "json" };
 
 // The slang/plain switch: the same program in either dialect, the same Rust out of the compiler.
 const term = (page: Page) => page.getByRole("log", { name: "compiler output" });
-const source = (page: Page) => page.getByRole("textbox", { name: /typeshi source/ });
+const source = (page: Page) => page.getByRole("textbox", { name: /tock source/ });
 const dialect = (page: Page) => page.getByRole("radiogroup", { name: "dialect" });
 const option = (page: Page, name: "slang" | "plain") => dialect(page).getByRole("radio", { name });
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1000) < 860;
 // /play keeps the whole program as a draft on every change; CodeMirror only renders the lines on screen.
-const draft = (page: Page) => page.evaluate(() => localStorage.getItem("typeshi:draft") ?? "");
+const draft = (page: Page) => page.evaluate(() => localStorage.getItem("tock:draft") ?? "");
 const vault = content.examples.find((e) => e.id === "vault")!.source;
 
 async function generatedRust(page: Page) {
@@ -104,7 +104,7 @@ test("a program edited in plain words compiles, and switches to slang", async ({
   await expect.poll(() => draft(page)).toContain("instruction fn bump");
   await expect(term(page)).toContainText("wagmi");
   await page.getByRole("button", { name: /^build/ }).click();
-  await expect(term(page)).toContainText("$ typeshi build");
+  await expect(term(page)).toContainText("$ tock build");
   await expect(term(page)).toContainText("program hello");
   await expect(term(page)).toContainText("wagmi");
 
@@ -121,7 +121,7 @@ test("a program edited in plain words compiles, and switches to slang", async ({
 
 test("a tour lesson reads in plain words too", async ({ page }) => {
   await page.goto("/");
-  await page.evaluate(() => localStorage.setItem("typeshi:dialect", "plain"));
+  await page.evaluate(() => localStorage.setItem("tock:dialect", "plain"));
   const lesson = content.tour[1];
   await page.goto(`/tour/${lesson.slug}`);
   await expect(option(page, "plain")).toHaveAttribute("aria-checked", "true");
@@ -131,5 +131,5 @@ test("a tour lesson reads in plain words too", async ({ page }) => {
   await option(page, "slang").click();
   await expect(source(page)).toContainText("stealth_launch hello {");
   await expect(source(page)).toContainText("frame Counter {");
-  expect(await page.evaluate(() => localStorage.getItem("typeshi:dialect"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("tock:dialect"))).toBeNull();
 });

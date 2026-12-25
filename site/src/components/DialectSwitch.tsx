@@ -5,7 +5,7 @@ import { DIALECTS, type Dialect } from "@/lib/dialect";
 import s from "./DialectSwitch.module.css";
 
 const TITLE: Record<Dialect, string> = {
-  slang: "typeshi's own words: stealth_launch, lock_in fn, send_it!",
+  slang: "tock's own words: stealth_launch, lock_in fn, send_it!",
   plain: "the same program in plain words: program, instruction fn, transfer!",
 };
 

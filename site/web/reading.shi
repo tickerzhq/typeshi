@@ -1,24 +1,24 @@
 deadass OPINIONS: Page = Page::new(
     "/opinions", 60, "opinions",
-    "The compiler has opinions: banned moves that don't compile, six error codes that never change, and what typeshi build says when you fail again.",
+    "The compiler has opinions: banned moves that don't compile, six error codes that never change, and what tock build says when you fail again.",
     &[Block::Banned, Block::Says, Block::Diagnostics, Block::Confessions],
 );
 
 deadass EXPLOITS: Page = Page::new(
     "/exploits", 80, "exploits",
-    "{exploitCount} real exploits, about {exploitTotal} of losses, rewritten in typeshi. None of them compile, a fixed version of each does, and near misses that still compile show where the checks stop.",
+    "{exploitCount} real exploits, about {exploitTotal} of losses, rewritten in tock. None of them compile, a fixed version of each does, and near misses that still compile show where the checks stop.",
     &[Block::Ledger, Block::Cases, Block::Limits],
 );
 
 deadass KEYWORDS: Page = Page::new(
     "/keywords", 60, "keywords",
-    "Every typeshi keyword, and the Rust or Anchor it becomes. Plus how the compiler works.",
+    "Every tock keyword, and the Rust or Anchor it becomes. Plus how the compiler works.",
     &[Block::Words, Block::How],
 );
 
 deadass ROADMAP: Page = Page::new(
     "/roadmap", 60, "roadmap",
-    "What typeshi does today, what it is building next, the targets measured on a public scoreboard, and clearly labeled projections from five to forty years out.",
+    "What tock does today, what it is building next, the targets measured on a public scoreboard, and clearly labeled projections from five to forty years out.",
     &[Block::Vision, Block::Horizons],
 );
 
@@ -33,15 +33,15 @@ deadass SCOREBOARD: Page = Page::new(
 
 deadass HISTORY: Page = Page::new(
     "/history", 50, "history",
-    "Where typeshi started: a Solana language in crypto slang whose compiler refused the bugs behind {exploitCount} real exploits. Archived, and it still compiles.",
+    "Where tock started: a Solana language in crypto slang whose compiler refused the bugs behind {exploitCount} real exploits. Archived, and it still compiles.",
     &[
         Block::Intro(
-            "Where typeshi started",
-            "Before typeshi was about machines redesigning their own language, it was a Solana language written in crypto slang. Its compiler refused the bugs behind {exploitCount} real exploits, about {exploitTotal} of losses. Everything below still compiles and is still tested. It is no longer the point of the project.",
+            "Where tock started",
+            "Before tock was about machines redesigning their own language, it was typeshi, a Solana language written in crypto slang. Its compiler refused the bugs behind {exploitCount} real exploits, about {exploitTotal} of losses. Everything below still compiles and is still tested. It is no longer the point of the project.",
         ),
-        Block::Compiler("Playground", "/play", "Compile typeshi to Anchor Rust in your browser.", Link::new("/keywords", "See the keywords")),
+        Block::Compiler("Playground", "/play", "Compile tock to Anchor Rust in your browser.", Link::new("/keywords", "See the keywords")),
         Block::Cases("Exploits", "/exploits", "The compiler rejects all {exploitCount} examples based on real incidents.", Link::new("/scoreboard", "See the benchmarks")),
-        Block::Checks("The checks", "https://github.com/tickerzhq/typeshi/tree/main/docs/checks"),
+        Block::Checks("The checks", "https://github.com/tickerzhq/tock/tree/main/docs/checks"),
         Block::Tour("Tour", "/tour"),
     ],
 );

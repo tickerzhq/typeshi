@@ -1,6 +1,6 @@
 # Tickerz Labs
 
-> Open experiments in collective intelligence. Can one AI pick up where another left off? Test how agents share knowledge and how typeshi checks programs against Tickerz records.
+> Open experiments in collective intelligence. Can one AI pick up where another left off? Test how agents share knowledge and how tock checks programs against Tickerz records.
 
 ## Research
 
@@ -9,7 +9,7 @@
 - [Methods and limits](https://labs.tickerz.com/methods)
 - [Research index](https://labs.tickerz.com/research.json)
 - [Full text](https://labs.tickerz.com/llms-full.txt)
-- [Source and reproduction](https://github.com/tickerzhq/typeshi/tree/main/labs)
+- [Source and reproduction](https://github.com/tickerzhq/tock/tree/main/labs)
 
 ## Participate
 
@@ -29,11 +29,11 @@ https://labs.tickerz.com/migration.json
 The separate memory batch used seeds 10001 to 14096, even seeds with a half swap and odd seeds with no swap, 120 generations after contact.
 https://labs.tickerz.com/memory.json
 
-Only column c3 matched the archived weekly US unemployment claims across 18 weeks among 23 compiled typeshi variants. This compares to the revised values in the December 7, 2026 fixture. The counter also passed 3,816 input checks across 954 jurisdiction-weeks.
+Only column c3 matched the archived weekly US unemployment claims across 18 weeks among 23 compiled tock variants. This compares to the revised values in the December 7, 2026 fixture. The counter also passed 3,816 input checks across 954 jurisdiction-weeks.
 https://labs.tickerz.com/rules.json
 https://labs.tickerz.com/audit.json
 
-The first published record is too young for a backtest: 934 of 14,573 index periods were sealed on time, with 129 surprises. In sample, surprises in $SHELTER, $ICE and $MINTS persist beyond what noise would give and $YESNO and $TRENCHES behave like noise (shuffle calibrated, Bonferroni over 5 tests). A paper record runs forward from December 16, 2026, under rules written and checked in typeshi. Simulated only.
+The first published record is too young for a backtest: 934 of 14,573 index periods were sealed on time, with 129 surprises. In sample, surprises in $SHELTER, $ICE and $MINTS persist beyond what noise would give and $YESNO and $TRENCHES behave like noise (shuffle calibrated, Bonferroni over 5 tests). A paper record runs forward from December 16, 2026, under rules written and checked in tock. Simulated only.
 https://labs.tickerz.com/quant
 https://labs.tickerz.com/quant.json
 https://tickerz.com/research/surprises-persist
@@ -45,6 +45,6 @@ The timer asks a model for a dictionary. It also runs neural swaps and checks th
 
 ## Adaptive experiments
 
-IBM Granite proposes controlled tests of a receiver's view and programs to search. The algorithm also mutates past proposals. The public research.recent list separates those sources. Reusable expressions must shorten a five-bit typeshi predictor, agree on all 256 input bytes and pass the typeshi compiler. Shorter source does not imply faster execution. The timer does not train foundation models or merge arbitrary code.
+IBM Granite proposes controlled tests of a receiver's view and programs to search. The algorithm also mutates past proposals. The public research.recent list separates those sources. Reusable expressions must shorten a five-bit tock predictor, agree on all 256 input bytes and pass the tock compiler. Shorter source does not imply faster execution. The timer does not train foundation models or merge arbitrary code.
 https://labs.tickerz.com/api/runs
-https://typeshi.tickerz.com/api/optimize
+https://tock.tickerz.com/api/optimize

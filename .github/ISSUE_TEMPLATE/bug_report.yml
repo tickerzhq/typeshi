@@ -1,5 +1,5 @@
 name: bug
-description: typeshi did something wrong
+description: tock did something wrong
 labels: [bug]
 body:
   - type: textarea
@@ -26,6 +26,6 @@ body:
     id: version
     attributes:
       label: version
-      description: "`typeshi --version`, your OS, and `anchor --version` if it's a build problem"
+      description: "`tock --version`, your OS, and `anchor --version` if it's a build problem"
     validations:
       required: true

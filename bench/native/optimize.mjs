@@ -2,11 +2,11 @@
 // Offline minimization over the eight binary choices in the native benchmark.
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { initSync, plain, transpile } from "../../site/src/wasm/typeshi_wasm.js";
+import { initSync, plain, transpile } from "../../site/src/wasm/tock_wasm.js";
 import { lexTokens } from "../lib/common.mjs";
 import { CODE_CHOICES, CORPUS, NEGATIVES, codeView, parseCode, renderCode, same } from "./tree.mjs";
 
-initSync({ module: readFileSync(new URL("../../site/public/typeshi.wasm", import.meta.url)) });
+initSync({ module: readFileSync(new URL("../../site/public/tock.wasm", import.meta.url)) });
 const compile = source => JSON.parse(transpile(source, false)); // Keep logging observable.
 const axes = Object.entries(CODE_CHOICES).flatMap(([group, choices]) =>
   Object.entries(choices).map(([key, options]) => ({ group, key, options })));

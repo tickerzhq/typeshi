@@ -1,9 +1,9 @@
-//! `typeshi rule <file> --emit blood`: the Blood counter against `rule::count` on every committed rule and fixture,
+//! `tock rule <file> --emit blood`: the Blood counter against `rule::count` on every committed rule and fixture,
 //! the seeded files of tests/window.rs, and files written to reach each branch of the readers.
 //!
 //! Blood is pre-alpha and not every machine has it. The generated files are checked everywhere; the Blood programs
-//! run when `TYPESHI_BLOOD` names a `blood` binary or `blood` is on PATH, as `TYPESHI_LEAN` does for Lean. CI's
-//! blood job installs the version in `typeshi::rule::blood::BLOOD_VERSION`.
+//! run when `TOCK_BLOOD` names a `blood` binary or `blood` is on PATH, as `TOCK_LEAN` does for Lean. CI's
+//! blood job installs the version in `tock::rule::blood::BLOOD_VERSION`.
 
 mod common;
 
@@ -12,7 +12,7 @@ use common::{fixture, root};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use typeshi::rule::{self, blood, Rule};
+use tock::rule::{self, blood, Rule};
 
 fn load(src: &str) -> Rule {
     rule::from_source(src).unwrap_or_else(|d| panic!("{d:?}")).remove(0)
@@ -62,7 +62,7 @@ fn the_committed_blood_counters_are_current() {
 fn a_rule_blood_cannot_count_yet_is_refused_by_name() {
     for n in ["cpi", "corecpi", "jobs", "unemp"] {
         assert!(blood::unsupported(&committed(n)).unwrap().contains("BLS"), "{n}");
-        let out = Command::new(env!("CARGO_BIN_EXE_typeshi"))
+        let out = Command::new(env!("CARGO_BIN_EXE_tock"))
             .current_dir(root())
             .args(["rule", &format!("rules/{n}.shi"), "--emit", "blood"])
             .output()
@@ -104,7 +104,7 @@ fn the_counter_names_its_rule_and_its_constants() {
 // Running the Blood counter
 // ---------------------------------------------------------------------------------------------------------------
 
-/// The `blood` to run: `TYPESHI_BLOOD`, else `blood` on PATH. None on a machine without Blood. A `TYPESHI_BLOOD`
+/// The `blood` to run: `TOCK_BLOOD`, else `blood` on PATH. None on a machine without Blood. A `TOCK_BLOOD`
 /// that does not run fails the test, so CI's blood job cannot pass by checking nothing.
 fn blood_bin() -> Option<PathBuf> {
     let runs = |bin: &Path| {
@@ -113,8 +113,8 @@ fn blood_bin() -> Option<PathBuf> {
             .output()
             .is_ok_and(|o| o.status.success())
     };
-    if let Some(bin) = std::env::var_os("TYPESHI_BLOOD").map(PathBuf::from) {
-        assert!(runs(&bin), "TYPESHI_BLOOD={} does not run", bin.display());
+    if let Some(bin) = std::env::var_os("TOCK_BLOOD").map(PathBuf::from) {
+        assert!(runs(&bin), "TOCK_BLOOD={} does not run", bin.display());
         return Some(bin);
     }
     runs(Path::new("blood")).then(|| "blood".into())

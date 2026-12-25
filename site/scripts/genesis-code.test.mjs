@@ -6,9 +6,9 @@ import { join } from "node:path";
 import test from "node:test";
 import { synthesize } from "../src/lib/genesis-code.ts";
 import { discover, target } from "../src/lib/genesis.ts";
-import { initSync, transpile } from "../src/wasm/typeshi_wasm.js";
+import { initSync, transpile } from "../src/wasm/tock_wasm.js";
 
-initSync({ module: readFileSync(new URL("../public/typeshi.wasm", import.meta.url)) });
+initSync({ module: readFileSync(new URL("../public/tock.wasm", import.meta.url)) });
 const genome = { law: 110, goal: 150, symbols: 2 };
 const [era] = discover(genome, 1, 1);
 const simple = read => ({ ...era, culture: { send: Array(8).fill(0), read: [...read, ...read] } });
@@ -55,9 +55,9 @@ test("invalid genomes and culture tables fail before emission", () => {
   ]) assert.throws(() => synthesize({ ...era, culture: { ...era.culture, ...bad } }), RangeError);
 });
 
-const rustc = process.env.TYPESHI_RUSTC || "rustc";
+const rustc = process.env.TOCK_RUSTC || "rustc";
 test("execute the emitted Rust on every byte, including the upper three ignored bits", {
-  skip: spawnSync(rustc, ["--version"]).error?.code === "ENOENT" && "Set TYPESHI_RUSTC to rustc",
+  skip: spawnSync(rustc, ["--version"]).error?.code === "ENOENT" && "Set TOCK_RUSTC to rustc",
 }, () => {
   // Keep compiler output verbatim between the Anchor import and generated error enum.
   const modules = cases.map((item, i) => {
@@ -69,7 +69,7 @@ test("execute the emitted Rust on every byte, including the upper three ignored 
     const expected = Array.from({ length: 32 }, (_, x) => reference(item, x));
     return "for x in 0..=255u8 { assert_eq!(case" + i + "::predict(x), " + JSON.stringify(expected) + "[usize::from(x & 31)]); }";
   });
-  const dir = mkdtempSync(join(tmpdir(), "typeshi-predict-"));
+  const dir = mkdtempSync(join(tmpdir(), "tock-predict-"));
   try {
     const exe = join(dir, "predict" + (process.platform === "win32" ? ".exe" : ""));
     const input = modules.join("\n") + "\nfn main() {\n" + checks.join("\n") + "\n}";
@@ -82,9 +82,9 @@ test("execute the emitted Rust on every byte, including the upper three ignored 
   }
 });
 
-const lean = process.env.TYPESHI_LEAN;
+const lean = process.env.TOCK_LEAN;
 test("Lean verifies every implementation and rejects false predictions and scores", {
-  skip: lean ? false : "Set TYPESHI_LEAN to Lean 4.36.0",
+  skip: lean ? false : "Set TOCK_LEAN to Lean 4.36.0",
 }, () => {
   const check = input => spawnSync(lean, ["--stdin"], { input, encoding: "utf8", timeout: 30000 });
   for (const item of cases) {

@@ -114,7 +114,7 @@ function plainWords(words: EditorWords): [string, string][] {
   ];
 }
 
-/** Highlights typeshi's own words on top of Rust highlighting, from the same lists the VS Code grammar uses. */
+/** Highlights tock's own words on top of Rust highlighting, from the same lists the VS Code grammar uses. */
 function slang(words: EditorWords): Extension {
   const alt = (xs: string[]) => [...xs].sort((a, b) => b.length - a.length).join("|");
   const groups: [string, string][] = [
@@ -182,7 +182,7 @@ export function sourceEditor(opts: {
           indentWithTab,
         ]),
         EditorView.contentAttributes.of({
-          "aria-label": "typeshi source, lib.shi. Press Escape then Tab to leave the editor.",
+          "aria-label": "tock source, lib.shi. Press Escape then Tab to leave the editor.",
           spellcheck: "false",
           autocapitalize: "off",
           autocorrect: "off",
@@ -234,7 +234,7 @@ export function showDiagnostics(view: EditorView, diags: Diag[]) {
       to,
       severity: d.severity,
       message: d.label ? `${d.message}\n${d.label}` : d.message,
-      source: "typeshi",
+      source: "tock",
     });
   }
   view.dispatch(setDiagnostics(view.state, out));

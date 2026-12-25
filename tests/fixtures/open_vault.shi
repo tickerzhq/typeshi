@@ -1,5 +1,5 @@
 // a vault anyone can drain: `vault.cabal` is never checked against the signer.
-// typeshi refuses it (SHI001). run `typeshi explain SHI001`.
+// tock refuses it (SHI001). run `tock explain SHI001`.
 
 gm!("7PxhmDuhhe394QJgKyW1P7Ce4dPCfFPN2yKq4KCCj7Vj");
 

@@ -102,8 +102,8 @@ test("Lean refused every break and accepted the control, and the page says it is
 test("the page says what was tested, what a failed read does and what is assumed", () => {
   const words = proven.map((b) => b.p ?? "").join("\n"), {days, limits, questions, numbers} = data.tests;
   const n = (x) => x.toLocaleString("en-US");
-  assert.ok(words.includes(`On ${n(days + limits)} made-up files the programs printed what typeshi’s own counter gives.`));
-  assert.ok(words.includes(`On ${n(questions + numbers)} more, with questions typeshi cannot ask yet`));
+  assert.ok(words.includes(`On ${n(days + limits)} made-up files the programs printed what tock’s own counter gives.`));
+  assert.ok(words.includes(`On ${n(questions + numbers)} more, with questions tock cannot ask yet`));
   assert.match(words, /a read fails, and it prints nothing and ends with status 1/);
   assert.match(words, /assumes that writing the answer works/);
 });

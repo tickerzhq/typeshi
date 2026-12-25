@@ -2,14 +2,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
-import { initSync, lean_replay, transpile } from "../wasm/typeshi_wasm.js";
+import { initSync, lean_replay, transpile } from "../wasm/tock_wasm.js";
 import type { CompileResult, LeanReplayRequest, LeanReplayResult } from "./types";
 
 let ready = false;
 
 function ensureReady() {
   if (!ready) {
-    initSync({ module: readFileSync(join(process.cwd(), "public", "typeshi.wasm")) });
+    initSync({ module: readFileSync(join(process.cwd(), "public", "tock.wasm")) });
     ready = true;
   }
 }

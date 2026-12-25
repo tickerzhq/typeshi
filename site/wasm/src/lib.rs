@@ -21,7 +21,7 @@ fn esc(s: &str) -> String {
     o
 }
 
-fn diag_json(d: &typeshi::Diag, src: &str, file: &str) -> String {
+fn diag_json(d: &tock::Diag, src: &str, file: &str) -> String {
     format!(
         "{{\"severity\":{},\"message\":{},\"label\":{},\"line\":{},\"column\":{},\"width\":{},\"code\":{},\"rendered\":{}}}",
         esc(if d.is_error() { "error" } else { "warning" }),
@@ -40,14 +40,14 @@ fn diag_json(d: &typeshi::Diag, src: &str, file: &str) -> String {
 #[wasm_bindgen]
 pub fn transpile(src: &str, strip_logs: bool) -> String {
     let file = "lib.shi";
-    let opts = typeshi::Options {
+    let opts = tock::Options {
         strip_logs,
         source_name: file.into(),
     };
-    output(src, file, typeshi::transpile(src, &opts))
+    output(src, file, tock::transpile(src, &opts))
 }
 
-fn output(src: &str, file: &str, result: Result<typeshi::Output, Vec<typeshi::Diag>>) -> String {
+fn output(src: &str, file: &str, result: Result<tock::Output, Vec<tock::Diag>>) -> String {
     match result {
         Ok(out) => {
             let diags: Vec<String> = out.diags.iter().map(|d| diag_json(d, src, file)).collect();
@@ -75,26 +75,26 @@ fn table_error(e: &str) -> String {
 }
 
 /// Transpile with a dialect table read first, the way `#![dialect(neuralese)]` reads the
-/// neuralese one. `table` is the JSON of `typeshi::dialect::Table`. The same JSON as
+/// neuralese one. `table` is the JSON of `tock::dialect::Table`. The same JSON as
 /// [`transpile`], or `{"ok":false,"error":"..."}` when the table does not parse.
 #[wasm_bindgen]
 pub fn transpile_with(src: &str, table: &str, strip_logs: bool) -> String {
-    let table = match typeshi::dialect::Table::parse(table) {
+    let table = match tock::dialect::Table::parse(table) {
         Ok(t) => t,
         Err(e) => return table_error(&e),
     };
     let file = "lib.shi";
-    let opts = typeshi::Options {
+    let opts = tock::Options {
         strip_logs,
         source_name: file.into(),
     };
-    output(src, file, typeshi::transpile_with(src, &opts, &table.word_refs()))
+    output(src, file, tock::transpile_with(src, &opts, &table.word_refs()))
 }
 
 /// A slang source in the dialect `table` describes: `{"ok":true,"source":"..."}`, or `{"ok":false,"error":"..."}`.
 #[wasm_bindgen]
 pub fn rewrite_with(src: &str, table: &str) -> String {
-    let rewritten = typeshi::dialect::Table::parse(table).and_then(|t| typeshi::dialect::to_dialect(src, &t));
+    let rewritten = tock::dialect::Table::parse(table).and_then(|t| tock::dialect::to_dialect(src, &t));
     match rewritten {
         Ok(s) => format!("{{\"ok\":true,\"source\":{}}}", esc(&s)),
         Err(e) => table_error(&e),
@@ -105,7 +105,7 @@ pub fn rewrite_with(src: &str, table: &str) -> String {
 /// word of the table is an identifier in `src`. `{"ok":true}` or `{"ok":false,"error":"..."}`.
 #[wasm_bindgen]
 pub fn table_check(table: &str, src: &str) -> String {
-    let checked = typeshi::dialect::Table::parse(table).and_then(|t| {
+    let checked = tock::dialect::Table::parse(table).and_then(|t| {
         t.check()?;
         if src.is_empty() {
             Ok(())
@@ -122,7 +122,7 @@ pub fn table_check(table: &str, src: &str) -> String {
 /// The committed neuralese table, as JSON.
 #[wasm_bindgen]
 pub fn neuralese() -> String {
-    typeshi::dialect::neuralese().json()
+    tock::dialect::neuralese().json()
 }
 
 /// Check a `no_cap` rule file. Returns JSON:
@@ -130,7 +130,7 @@ pub fn neuralese() -> String {
 /// the compiler's diagnostics when it doesn't (SHI009 when the words and the code disagree).
 #[wasm_bindgen]
 pub fn rule(src: &str, file: &str) -> String {
-    match typeshi::rule::from_source(src) {
+    match tock::rule::from_source(src) {
         Ok(rules) if rules.len() == 1 => {
             let r = &rules[0];
             format!(
@@ -138,7 +138,7 @@ pub fn rule(src: &str, file: &str) -> String {
                 esc(&r.ticker),
                 esc(&r.hash()),
                 esc(&r.code_hash()),
-                esc(&typeshi::rule::text(r, file)),
+                esc(&tock::rule::text(r, file)),
             )
         }
         Ok(_) => "{\"ok\":false,\"ticker\":null,\"hash\":null,\"code_hash\":null,\"text\":\"\",\"diags\":[]}".into(),
@@ -169,7 +169,7 @@ pub fn lean_replay(src: &str, csv: &str, since: &str, today: &str) -> String {
     if csv.len() > 1024 * 1024 {
         return replay_error("the CSV exceeds 1 MiB", &[]);
     }
-    let rules = match typeshi::rule::from_source(src) {
+    let rules = match tock::rule::from_source(src) {
         Ok(rules) if rules.len() == 1 => rules,
         Ok(_) => return replay_error("add exactly one no_cap rule", &[]),
         Err(diags) => {
@@ -178,7 +178,7 @@ pub fn lean_replay(src: &str, csv: &str, since: &str, today: &str) -> String {
         }
     };
     let rule = &rules[0];
-    match typeshi::proof::daily_rows(rule, csv.as_bytes(), since, today) {
+    match tock::proof::daily_rows(rule, csv.as_bytes(), since, today) {
         Ok(replay) => {
             let readings: Vec<String> = replay
                 .readings
@@ -203,7 +203,7 @@ pub fn lean_replay(src: &str, csv: &str, since: &str, today: &str) -> String {
 /// The same program in the plain dialect: `{"ok":true,"plain":"..."}`, or `{"ok":false,"error":"..."}`.
 #[wasm_bindgen]
 pub fn plain(src: &str) -> String {
-    match typeshi::dialect::to_plain(src) {
+    match tock::dialect::to_plain(src) {
         Ok(p) => format!("{{\"ok\":true,\"plain\":{}}}", esc(&p)),
         Err(e) => format!("{{\"ok\":false,\"error\":{}}}", esc(&e)),
     }
@@ -211,25 +211,25 @@ pub fn plain(src: &str) -> String {
 
 #[wasm_bindgen]
 pub fn escalation(streak: u32) -> String {
-    typeshi::banter::escalation(streak as u64).to_string()
+    tock::banter::escalation(streak as u64).to_string()
 }
 
 /// One roast, picked by the caller (the page supplies the randomness).
 #[wasm_bindgen]
 pub fn fud(i: u32) -> String {
-    let all = typeshi::banter::FUD;
+    let all = tock::banter::FUD;
     all[(i as usize) % all.len()].to_string()
 }
 
 #[wasm_bindgen]
 pub fn wen_moon() -> String {
-    typeshi::wen_moon().to_string()
+    tock::wen_moon().to_string()
 }
 
 /// `[[macro, why]]` for every banned move.
 #[wasm_bindgen]
 pub fn banned() -> String {
-    let v: Vec<String> = typeshi::BANNED
+    let v: Vec<String> = tock::BANNED
         .iter()
         .map(|(a, b)| format!("[{},{}]", esc(a), esc(b)))
         .collect();
@@ -239,7 +239,7 @@ pub fn banned() -> String {
 /// `[[name, message]]` for the six fixed error codes.
 #[wasm_bindgen]
 pub fn fixed_errors() -> String {
-    let v: Vec<String> = typeshi::FIXED_ERRORS
+    let v: Vec<String> = tock::FIXED_ERRORS
         .iter()
         .map(|(a, b)| format!("[{},{}]", esc(a), esc(b)))
         .collect();

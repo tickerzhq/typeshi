@@ -101,7 +101,13 @@ shi, meant, avow, vow, writ, tenet, oath, troth, sooth, kept, and typeshi itself
 
 The three proposed, in order: **typeshi**, **troth**, **sooth**. GitHub account names could only be partly checked.
 
-**Pick: keep typeshi.** Every alternative checked collides on at least one registry, and most collide with a project
+**Decided on 2026-12-25: tock.** The founder picked it after this survey, so the pick below no longer holds. A clock
+repeats one identical sound and people hear two, tick and tock: the difference is made in the listener, not in the
+signal ([Brochard et al. 2003](https://pubmed.ncbi.nlm.nih.gov/12807411/)). That is what this language is after. Known costs: Tock is also an operating system written
+in Rust (tock/tock) and a chat toolkit, and the plain name is taken on npm, PyPI and crates.io. Files keep the `.shi`
+ending, and sealed records, proof namespaces and on-chain addresses keep the old name.
+
+**Pick on 2026-12-24: keep typeshi.** Every alternative checked collides on at least one registry, and most collide with a project
 making the same promise. The costs are real: the slang reading, "shi" as a homophone for unpleasant words in Chinese
 and Japanese, and no unscoped npm or PyPI name. This is a recommendation for the founder. No rename PR is opened.
 

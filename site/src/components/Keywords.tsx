@@ -27,10 +27,10 @@ export default function Keywords({ rows }: { rows: { shi: string; rust: string; 
       />
       <div className={s.scroll}>
         <table className={s.table}>
-          <caption className="visually-hidden">typeshi keywords and the Rust or Anchor they become</caption>
+          <caption className="visually-hidden">tock keywords and the Rust or Anchor they become</caption>
           <thead>
             <tr>
-              <th scope="col">typeshi</th>
+              <th scope="col">tock</th>
               <th scope="col">Rust / Anchor</th>
             </tr>
           </thead>

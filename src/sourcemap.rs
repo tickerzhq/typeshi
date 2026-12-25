@@ -1,8 +1,8 @@
 //! Where did this line of Rust come from?
 //!
-//! typeshi keeps a map from the tokens of the generated Rust back to the `.shi`
+//! tock keeps a map from the tokens of the generated Rust back to the `.shi`
 //! tokens they came from. When rustc or `anchor build` fails on `lib.rs`, the
-//! error can point at the line you wrote instead of the line typeshi wrote.
+//! error can point at the line you wrote instead of the line tock wrote.
 //!
 //! How: every token the transpiler copies or expands keeps a span in the `.shi`
 //! (macro expansions take the span of the argument they came from, or of the
@@ -63,7 +63,7 @@ const WINDOW: usize = 64;
 
 impl SourceMap {
     /// Where generated `line` (1-based), `col` (0-based) came from in the `.shi`.
-    /// `None` for lines typeshi wrote on its own (the `Cope` enum, helpers, imports).
+    /// `None` for lines tock wrote on its own (the `Cope` enum, helpers, imports).
     pub fn lookup(&self, line: usize, col: usize) -> Option<Pos> {
         self.find(line, col).map(|(p, _)| p)
     }

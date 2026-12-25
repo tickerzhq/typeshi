@@ -24,11 +24,11 @@ test("signal tables preserve every byte and reject malformed inputs", () => {
   }
 });
 
-const lean = process.env.TYPESHI_LEAN;
+const lean = process.env.TOCK_LEAN;
 test("Lean checks all 256 inputs and rejects a single wrong translation", {
-  skip: lean ? false : "Set TYPESHI_LEAN to the Lean 4.36.0 executable",
+  skip: lean ? false : "Set TOCK_LEAN to the Lean 4.36.0 executable",
 }, () => {
-  const dir = mkdtempSync(join(tmpdir(), "typeshi-signals-"));
+  const dir = mkdtempSync(join(tmpdir(), "tock-signals-"));
   try {
     const file = join(dir, "Signals.lean");
     function check(source) {

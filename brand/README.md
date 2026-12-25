@@ -1,10 +1,10 @@
 # brand
 
-typeshi's mark is the `fn` tile: `fn` in Geist Mono Bold, dark on a teal tile with corners a sixth of its side.
+tock's mark is the `fn` tile: `fn` in Geist Mono Bold, dark on a teal tile with corners a sixth of its side.
 It sits beside the name in the site's header, and it is every icon: the browser tab, the home screen, the
 share cards, the pictures here. Nothing is drawn by hand. The letters are Geist Mono's own outlines, read out of
 the font by [`site/scripts/glyphs.mjs`](../site/scripts/glyphs.mjs), and every color is a design token. The rest
-of the look is the compiler: what `typeshi check` really prints, set in Geist Mono.
+of the look is the compiler: what `tock check` really prints, set in Geist Mono.
 
 | File | Size | For |
 |---|---|---|
@@ -26,7 +26,7 @@ Every page's share card is drawn at build by `site/src/lib/card.tsx`. Both are i
 - The tile is teal (`accent-fill`, `#41d3ce`) in both themes, and `fn` on it is `text-on-accent` (`#060e0f`), the
   same pair as the one button on every page. `fn` is the word the teal already sets in the headline of the README
   header and the social preview, `lock in fn.`
-- Beside it, the name: `typeshi` in Geist Mono Bold. Nothing else: no tagline in the lockup, no gradient, no outline.
+- Beside it, the name: `tock` in Geist Mono Bold. Nothing else: no tagline in the lockup, no gradient, no outline.
 - In a tab with a light theme the tile gets a hairline in the light theme's dark teal (`#006c6e`), because the
   teal on white has little edge (about 1.5:1). That is the only variant.
 - Don't redraw it, recolor it or set `fn` in another face. Change the tokens or `icons.mjs` and run `npm run icons`,

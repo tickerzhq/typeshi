@@ -1,4 +1,4 @@
-/* Tailwind, as tickerz.com runs it (Tailwind 4, the same version), on typeshi's tokens. Only the theme and the
+/* Tailwind, as tickerz.com runs it (Tailwind 4, the same version), on tock's tokens. Only the theme and the
    utilities are loaded: no preflight, so the pages still styled by CSS modules keep their own element styles.
    Every value below is a name for a token from tokens/*.json (tokens.css, written by npm run tokens); none is set
    here. Tailwind's own colors, sizes, corners and breakpoints are cleared so a class can only reach the tokens.

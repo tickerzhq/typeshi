@@ -16,7 +16,7 @@ import { useTabs } from "./Tabs";
 
 type Editor = typeof import("./editor");
 
-const DRAFT_KEY = "typeshi:draft";
+const DRAFT_KEY = "tock:draft";
 const FILES = ["shi", "rs"] as const;
 
 type Line = { kind: "cmd" | "out" | "err" | "warn" | "good" | "bad" | "dim"; text: string };
@@ -116,9 +116,9 @@ export default function Playground({
     const warnings = r.diags.length - errors;
     if (mode === "build") {
       track("build", { ok: r.ok });
-      out.push({ kind: "cmd", text: `$ typeshi build${strip.current ? " --gigamaxx" : ""}` });
+      out.push({ kind: "cmd", text: `$ tock build${strip.current ? " --gigamaxx" : ""}` });
     } else {
-      out.push({ kind: "cmd", text: "$ typeshi check" });
+      out.push({ kind: "cmd", text: "$ tock check" });
     }
     for (const d of r.diags) out.push({ kind: d.severity === "error" ? "err" : "warn", text: d.rendered.trimEnd() });
 
@@ -269,7 +269,7 @@ export default function Playground({
 
   return (
     <div className={`${s.cq} ${full ? s.full : ""}`}>
-      <section className={s.pg} aria-label="typeshi playground" aria-busy={busy}>
+      <section className={s.pg} aria-label="tock playground" aria-busy={busy}>
         <div className={s.bar}>
           <div className={s.left}>
             <label htmlFor={selectId} className="visually-hidden">
@@ -299,7 +299,7 @@ export default function Playground({
               className={s.flag}
               aria-pressed={gigamaxx}
               onClick={toggleGigamaxx}
-              title="strip every log, like typeshi build --gigamaxx"
+              title="strip every log, like tock build --gigamaxx"
             >
               --gigamaxx
             </button>

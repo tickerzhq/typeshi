@@ -7,7 +7,7 @@
 // Writes tests/fixtures/paper/ (the tables, a copy of paper-rules.json and source.json naming the
 // commit) and lean/PaperTables.lean (the price, outcome and side tables and the named stop paths,
 // checked in Lean). Then run scripts/lean-check.sh.
-// examples/trenches/programs/paper_rules/tests/golden.rs runs the typeshi program on these tables;
+// examples/trenches/programs/paper_rules/tests/golden.rs runs the tock program on these tables;
 // tests/paper.rs fails when the Lean file and the tables disagree.
 //
 // Every column comes from a rules.ts function except three, which rules.ts does not export:

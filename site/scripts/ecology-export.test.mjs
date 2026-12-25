@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { start } from "../src/lib/ecology.ts";
 import { relayProof, relaySource } from "../src/lib/ecology-export.ts";
-import { initSync, transpile } from "../src/wasm/typeshi_wasm.js";
+import { initSync, transpile } from "../src/wasm/tock_wasm.js";
 
 const world = start(1);
 const perfectA = { send: [2, 0, 3, 1], read: [1, 2, 3, 0] };
@@ -13,7 +13,7 @@ const wrong = { send: [0, 1, 2, 3], read: [1, 2, 3, 0] };
 const cases = [[world.a[0], world.b[0]], [wrong, wrong], [perfectA, perfectB]];
 
 test("compile both directions and check the exported relay outputs and scores", () => {
-  initSync({ module: readFileSync(new URL("../public/typeshi.wasm", import.meta.url)) });
+  initSync({ module: readFileSync(new URL("../public/tock.wasm", import.meta.url)) });
   for (const [a, b] of cases) {
     const result = JSON.parse(transpile(relaySource(a, b), false));
     assert.equal(result.ok, true, JSON.stringify(result.diags));
@@ -47,9 +47,9 @@ test("both exports reject missing or malformed signal and direction values", () 
   }
 });
 
-const lean = process.env.TYPESHI_LEAN;
+const lean = process.env.TOCK_LEAN;
 test("Lean accepts exact imperfect and perfect scores and rejects an inflated score", {
-  skip: lean ? false : "Set TYPESHI_LEAN to the Lean 4.36.0 executable",
+  skip: lean ? false : "Set TOCK_LEAN to the Lean 4.36.0 executable",
 }, () => {
   function check(input) {
     const result = spawnSync(lean, ["--stdin"], { input, encoding: "utf8", timeout: 30000 });

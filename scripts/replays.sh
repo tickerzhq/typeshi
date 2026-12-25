@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Regenerate replays/*.lean: the sealed Lean replay of every production counter on its committed
 # source file, and of the two vintage examples. Unsigned here: tickerz.com signs the same bytes with the company key, and
-# `TICKERZ_MLDSA_SEED=... typeshi count ... --emit lean` gives the identical signed file.
+# `TICKERZ_MLDSA_SEED=... tock count ... --emit lean` gives the identical signed file.
 # tests/rule.rs fails when one is stale. Check them with scripts/lean-check.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 cargo build --quiet --locked
-bin=target/debug/typeshi
+bin=target/debug/tock
 fixtures=tests/fixtures/rules
 emit() { env -u TICKERZ_MLDSA_SEED "$bin" count "$@" --emit lean; }
 for ticker in jobs unemp cpi corecpi; do

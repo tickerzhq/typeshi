@@ -1,10 +1,10 @@
-//! `typeshi prove`. Lean and the compiler in `lean/proven` are not needed here: `lean/proven/check.sh`
+//! `tock prove`. Lean and the compiler in `lean/proven` are not needed here: `lean/proven/check.sh`
 //! runs them. These tests pin the untrusted steps around them and the records they left.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use typeshi::{prove, rule};
+use tock::{prove, rule};
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
@@ -99,7 +99,7 @@ fn prove_refuses_an_open_day_and_a_folder() {
         ("site/fixtures/lean/perm.csv", "2026-12-08", "not over"),
         ("site/fixtures/lean", "2026-12-07", "can't read"),
     ] {
-        let o = Command::new(env!("CARGO_BIN_EXE_typeshi"))
+        let o = Command::new(env!("CARGO_BIN_EXE_tock"))
             .args([
                 "prove",
                 "site/fixtures/lean/perm.shi",
@@ -109,7 +109,7 @@ fn prove_refuses_an_open_day_and_a_folder() {
                 "--today",
                 "2026-12-08",
             ])
-            .env("TYPESHI_PROVEN", "/nowhere")
+            .env("TOCK_PROVEN", "/nowhere")
             .current_dir(root())
             .output()
             .unwrap();
@@ -139,7 +139,7 @@ fn a_certificate_gives_back_its_program() {
     assert_eq!(prove::certified("no program"), None);
 }
 
-/// `lean/proven/cases.json` holds what the proven programs printed on made-up files. typeshi's own
+/// `lean/proven/cases.json` holds what the proven programs printed on made-up files. tock's own
 /// counter gives the same for each, so the two can not drift apart unseen.
 #[test]
 fn the_programs_and_the_compiler_count_the_same() {
@@ -231,7 +231,7 @@ fn the_proof_is_the_one_that_was_checked() {
 
 #[test]
 fn prove_without_its_compiler_says_how_to_build_it() {
-    let o = Command::new(env!("CARGO_BIN_EXE_typeshi"))
+    let o = Command::new(env!("CARGO_BIN_EXE_tock"))
         .args([
             "prove",
             "site/fixtures/lean/perm.shi",
@@ -239,7 +239,7 @@ fn prove_without_its_compiler_says_how_to_build_it() {
             "--day",
             "2026-12-07",
         ])
-        .env("TYPESHI_PROVEN", "/nowhere")
+        .env("TOCK_PROVEN", "/nowhere")
         .current_dir(root())
         .output()
         .unwrap();

@@ -1,12 +1,12 @@
 //! The intent loop: $HOURS70's receipt, a wrong intent refuted, and the proposals ledger.
 //!
-//! Lean runs only where `TYPESHI_LEAN` names it (CI's lean job); everywhere else the receipt and ledger are
+//! Lean runs only where `TOCK_LEAN` names it (CI's lean job); everywhere else the receipt and ledger are
 //! checked against the files they hash, and Lean's verdicts are taken from CI.
 
 mod common;
 
 use common::root;
-use typeshi::{evolve, intent, rule};
+use tock::{evolve, intent, rule};
 
 fn read(p: &str) -> String {
     std::fs::read_to_string(root().join(p)).unwrap_or_else(|e| panic!("{p}: {e}"))
@@ -24,7 +24,7 @@ fn hours70() -> rule::Rule {
 fn the_receipt_names_the_files_it_proves() {
     let receipt = read("rules/hours70/receipt.json");
     let r = hours70();
-    let stale = "rules/hours70/receipt.json is stale: run `typeshi intent rules/hours70.intent --write`";
+    let stale = "rules/hours70/receipt.json is stale: run `tock intent rules/hours70.intent --write`";
     for want in [
         sha("rules/hours70.shi"),
         sha("rules/hours70.intent"),
@@ -54,7 +54,7 @@ fn the_receipt_names_the_files_it_proves() {
 }
 
 #[test]
-fn an_intent_names_only_claims_typeshi_can_state() {
+fn an_intent_names_only_claims_tock_can_state() {
     let e = intent::parse("intent X for \"a.shi\" { counts every row; }").unwrap_err();
     assert!(e.contains("is not a claim"), "{e}");
     let i = intent::parse(&read("tests/fixtures/intent/hours70-wrong.intent")).unwrap();
@@ -65,8 +65,8 @@ fn an_intent_names_only_claims_typeshi_can_state() {
 
 #[test]
 fn a_wrong_intent_is_refuted_by_cases_lean_checks() {
-    let Ok(lean) = std::env::var("TYPESHI_LEAN") else {
-        eprintln!("skipped: set TYPESHI_LEAN to a Lean 4.36.0 binary (CI's lean job does)");
+    let Ok(lean) = std::env::var("TOCK_LEAN") else {
+        eprintln!("skipped: set TOCK_LEAN to a Lean 4.36.0 binary (CI's lean job does)");
         return;
     };
     let out = intent::run(root(), "tests/fixtures/intent/hours70-wrong.intent", &lean).unwrap();
@@ -104,7 +104,7 @@ fn the_ledger_holds_every_proposal_on_its_current_inputs() {
             .unwrap_or_else(|| panic!("proposal {} is not in the ledger", p.id));
         assert!(
             v.ends_with(&evolve::inputs_hash(root(), &src, &p)),
-            "proposal {} changed after its verdict: run `typeshi evolve proposals --write`",
+            "proposal {} changed after its verdict: run `tock evolve proposals --write`",
             p.id
         );
         ids.push(p.id);

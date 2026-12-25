@@ -8,7 +8,7 @@ import { MORE, PAGES } from "@/lib/pages";
 import { Mark } from "./SiteHeader";
 
 /**
- * The phone menu, tickerz.com's (src/components/v2/PhoneMenu.tsx) with typeshi's pages: a full-screen sheet with its
+ * The phone menu, tickerz.com's (src/components/v2/PhoneMenu.tsx) with tock's pages: a full-screen sheet with its
  * own bar in the same place, so the X sits where the menu button was; the pages with an icon tile and one line; the
  * rest in two columns; the two actions at the bottom, clear of the home bar.
  */

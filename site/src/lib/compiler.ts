@@ -9,7 +9,7 @@ class Compiler {
   private worker: Worker | null = null;
   private pending = new Map<number, Pending>();
   private seq = 0;
-  private direct: Promise<typeof import("../wasm/typeshi_wasm.js")> | null = null;
+  private direct: Promise<typeof import("../wasm/tock_wasm.js")> | null = null;
 
   constructor() {
     try {
@@ -36,7 +36,7 @@ class Compiler {
   }
 
   private mainThread() {
-    this.direct ??= import("../wasm/typeshi_wasm.js").then(async (m) => {
+    this.direct ??= import("../wasm/tock_wasm.js").then(async (m) => {
       await m.default({ module_or_path: WASM_URL });
       return m;
     });

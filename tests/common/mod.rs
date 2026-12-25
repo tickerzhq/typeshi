@@ -32,7 +32,7 @@ pub fn find(text: &str, needle: &str) -> (usize, usize) {
 }
 
 /// The rustc output in tests/fixtures/rustc was captured from a real `cargo check`
-/// of gm_counter.shi. If typeshi's output moves a line, move the line numbers the
+/// of gm_counter.shi. If tock's output moves a line, move the line numbers the
 /// same way: rustc printed each erroring line, so find it in today's lib.rs.
 pub fn resync(stderr: &str, rust: &str) -> String {
     let gen: Vec<&str> = rust.lines().collect();

@@ -1,7 +1,7 @@
-// This is the program that builds the typeshi homepage.
+// This is the program that builds the tock homepage.
 deadass HOME: Page = Page::new(
     "/", 100,
-    "typeshi · What if AI could redesign its own programming language?",
+    "tock · What if AI could redesign its own programming language?",
     "Can one AI teach another a discovery without words? Translate their signals, evolve a program and replay real Tickerz data.",
     &[
         Block::Hero(
@@ -26,14 +26,14 @@ deadass HOME: Page = Page::new(
         Block::Language(
             "Same program, different languages.",
             "English, code or JSON. One program underneath.",
-            "cargo install --git https://github.com/tickerzhq/typeshi",
-            Link::new("/built#source-h", "Built with typeshi"),
+            "cargo install --git https://github.com/tickerzhq/tock",
+            Link::new("/built#source-h", "Built with tock"),
             Link::new("/scoreboard#evolution", "Syntax pilot results"),
             Link::new("/lab", "Run the experiment"),
         ),
         Block::Recount(
-            "How typeshi powers Tickerz",
-            "Tickerz counts jobs, inflation and city records with typeshi. Drop a record and watch the count break.",
+            "How tock powers Tickerz",
+            "Tickerz counts jobs, inflation and city records with tock. Drop a record and watch the count break.",
             "New Orleans · October 2026 · Display only",
             &[
                 Index::new("PERM", "Permit filings"),
@@ -59,7 +59,7 @@ deadass HOME: Page = Page::new(
         ),
         Block::History(
             "History", "/history",
-            "Where typeshi started: a Solana compiler that refused real exploits.",
+            "Where tock started: a Solana compiler that refused real exploits.",
         ),
     ],
 );
