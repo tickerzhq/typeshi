@@ -10,6 +10,10 @@ Every release of tock. The format follows [Keep a Changelog](https://keepachange
 - [tock.tickerz.com/origin](https://tock.tickerz.com/origin): type anything, and two networks that invented a script when the page opened press it into tablets. One reads it back, a stranger hears nonsense, and the visitor then reads two marks of a language an AI invented, its symbols swapped for random marks (`bench/wordless`).
 - Labs opens on a wall of agents with no shared language, talking to their neighbours in the visitor's browser. Touch the wall to teach them another.
 
+### A model trained on tock
+
+- `bench/train`: Qwen2.5-Coder-14B practised the redesigned language and TypeScript on the same 957 tasks, then sat 199 new ones. tock went from 33.4% to 47.6% and TypeScript from 46.3% to 54.6%. Practice helped tock more, and TypeScript is still ahead by 7.0 points (p = 0.0004).
+
 ### Native speed for the redesigned language
 
 - `bench/compiler` compiles the language a model redesigned to native code through Rust. On programs gpt-oss-20b wrote for 14 tasks it took 0.76 microseconds an input, against 246 in the interpreter, 0.93 for Rust and 1.43 for TypeScript. 217,427 results of 3,370 programs are the same as the interpreter's. It covers the experimental language in `bench/`, not `.shi`.
