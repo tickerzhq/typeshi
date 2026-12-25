@@ -95,6 +95,24 @@ jobs:
           node bench/teach/loop.mjs regrade
           node --test bench/test/teach-loop.test.mjs
 
+  # The open-model learners (bench/gpu): no model and no GPU. Prompts and rules are as frozen, the committed CPU run
+  # grades to its results, and programs a model wrote stay in bubblewrap, which Ubuntu's AppArmor stops by default.
+  gpu-grading:
+    name: open-model learners (grading only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          npm ci --prefix site --ignore-scripts
+          node --test bench/test/gpu.test.mjs
+
   blood:
     name: blood counter (pre-alpha)
     runs-on: ubuntu-latest

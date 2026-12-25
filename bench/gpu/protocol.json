@@ -1,0 +1,151 @@
+{
+  "protocol": "typeshi-gpu/1",
+  "frozen_on": "2026-12-24",
+  "question": "Do open models that learn the language another model redesigned (g1b) solve more problems than open models that learn the language it started from (v0)?",
+  "apart": "Learners here are open models. They are their own experiment: their answers are never added to bench/solve's hosted learners, and a result here does not change a result there.",
+  "learner": "One seed of one model: its answers to all 24 held-out tasks of an arm. bench/solve's own prompt, asked for one task at a time, because a reply of 24 programs does not fit in these models' memory on two T4s. So scores are not comparable with bench/solve's, which asks for all 24 in one reply.",
+  "metric": "Programs solved, by bench/solve's grader: right on 60 hidden inputs and the edge cases. One try. An answer that is missing, under another task's name, cut off at max_tokens or stopped by a limit is not solved.",
+  "primary": "g1b against v0, in each model: bench/solve's exact two-sided sign-flip test, paired by task, p < 0.05. Every other comparison is secondary and is for reading.",
+  "claim": "Better is claimed only if at least two of the three models show it and none shows the opposite. A model in which both arms solve under 5% is at the floor and counts for neither side. Otherwise the result is 'not shown'.",
+  "control": "If g1b does not beat scrambled in the models that show a gain, no gain may be put down to the language. The notes arm is v0 with bench/solve's advice on writing: a gain over v0 that is not a gain over notes may be the advice and not the language.",
+  "power": "node bench/gpu/run.mjs power. With 24 tasks and 100 learners, in one model, a true gain of 8 points is found about 80% of the time at a base of 20 to 50 solved in 100, and a gain of 5 points about 70% at a base of 10. Beyond this it is the number of tasks that limits the test, not the number of learners.",
+  "stopping": "All learners of all three models are asked. No score is looked at to decide whether to go on. A run stopped by Kaggle's time limit is resumed with the learners still missing. An answer that was given is never asked for again.",
+  "tuned": "Nothing here was tuned on held-out tasks. The CPU run uses two lessons and two practice tasks.",
+  "solve": {
+    "commit": "9e74b6348f33087de123ebe27adc31fabf03a627",
+    "rules": "3b5344670958c34d62f793b9cbaa823406cf8e754beab0ff830e3a303eaf40d7"
+  },
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "max_tokens": 4096
+  },
+  "engine": {
+    "gpus": 2,
+    "max_model_len": 10240,
+    "chunk": 10,
+    "seconds": 36000
+  },
+  "floor": 0.05,
+  "agree": 2,
+  "first": {
+    "set": "held",
+    "arms": [
+      "ts",
+      "v0",
+      "notes",
+      "g1b",
+      "scrambled"
+    ],
+    "learners": 100,
+    "compare": [
+      [
+        "g1b",
+        "v0"
+      ],
+      [
+        "g1b",
+        "notes"
+      ],
+      [
+        "g1b",
+        "scrambled"
+      ],
+      [
+        "g1b",
+        "ts"
+      ],
+      [
+        "v0",
+        "ts"
+      ],
+      [
+        "notes",
+        "v0"
+      ]
+    ],
+    "models": [
+      {
+        "name": "qwen25-coder-14b",
+        "id": "Qwen/Qwen2.5-Coder-14B-Instruct-AWQ",
+        "revision": "eb3172f06a6d6b3a15f08947b0668d782e4d2d2c"
+      },
+      {
+        "name": "seed-coder-8b",
+        "id": "ByteDance-Seed/Seed-Coder-8B-Instruct",
+        "revision": "1c5af72afa21c22c9272a0b60a3a404195e88fcd"
+      },
+      {
+        "name": "granite-41-8b",
+        "id": "ibm-granite/granite-4.1-8b",
+        "revision": "1504002f650e656a0a3789d99574df12e3e94ed0"
+      }
+    ]
+  },
+  "cpu": {
+    "set": [
+      "podium",
+      "gate",
+      "lots",
+      "order"
+    ],
+    "arms": [
+      "ts",
+      "v0",
+      "notes",
+      "g1b",
+      "scrambled"
+    ],
+    "learners": 2,
+    "engine": {
+      "chunk": 2
+    },
+    "compare": [
+      [
+        "g1b",
+        "v0"
+      ],
+      [
+        "g1b",
+        "notes"
+      ],
+      [
+        "g1b",
+        "scrambled"
+      ],
+      [
+        "g1b",
+        "ts"
+      ],
+      [
+        "v0",
+        "ts"
+      ],
+      [
+        "notes",
+        "v0"
+      ]
+    ],
+    "models": [
+      {
+        "name": "qwen25-coder-05b",
+        "id": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+        "revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25"
+      }
+    ],
+    "sampling": {
+      "max_tokens": 1024
+    }
+  },
+  "frozen": {
+    "rules": "f3f04b7753b23185dafa5bc13dbb693ad6cf61e096a28dc4d13552db2d73f8a4",
+    "prompts": "e5ec61dc62239d6ee8743fd7a3bf38573a0968b1935b1130a94f9fe36889c64e",
+    "files": {
+      "learn.py": "e5a27758bb298a9515cd2ad26ad30cedffadb02dc13925e829d92077d444cf19",
+      "kernel.py": "83633b3a94677fb999b5b80c7931a7e8e1422c08f993853a1a5a12570c25cccc",
+      "worker.mjs": "d44d908d0db848bf26e25751bbb3ca8a299b76c8704620970c6ac438f7329d2f",
+      "lib.mjs": "cad36bd1a53c898f1bf4d14d7dbcb91be3a31dffeb254f5865b916ab93a214ab",
+      "run.mjs": "8e970e9761852d9e1d94e7257dbb8be6320eb061da9202e1bfa87c728e6c3f2f"
+    }
+  }
+}

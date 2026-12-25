@@ -19,6 +19,8 @@ node --test bench/test/*.test.mjs   # the harness's own tests
 
 Each run is written to `bench/results/<suite>-<date>.json` with the commit and whether the tree was dirty. `publish.mjs` takes only measured runs (`mode: "real"`) and live model runs (`mode: "live"`) from a clean tree. To put a new number on the site: commit the code, run the suite, commit the result, run `publish.mjs`, commit `runs.json`.
 
+Open models on free GPUs, as learners of the languages in bench/solve: [gpu/](gpu/README.md).
+
 ## Model calls
 
 Model suites need `--live` and a key: `AI_GATEWAY_API_KEY` (Vercel AI Gateway, checked first) or `ANTHROPIC_API_KEY`. Without both they run dry. A dry run makes no network call, spends nothing, scores nothing, ships nothing, and never reaches the site.

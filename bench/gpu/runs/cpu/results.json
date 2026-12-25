@@ -1,0 +1,194 @@
+{
+ "run": "cpu",
+ "protocol": "typeshi-gpu/1",
+ "set": [
+  "podium",
+  "gate",
+  "lots",
+  "order"
+ ],
+ "arms": [
+  "ts",
+  "v0",
+  "notes",
+  "g1b",
+  "scrambled"
+ ],
+ "models": {
+  "qwen25-coder-05b": {
+   "model": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+   "revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+   "learners": 2,
+   "engine": "vllm 0.32.0",
+   "device": "cpu",
+   "dtype": "bfloat16",
+   "arms": {
+    "ts": {
+     "solved": 4,
+     "of": 8,
+     "perTask": {
+      "podium": 2,
+      "gate": 2,
+      "lots": 0,
+      "order": 0
+     },
+     "failures": {
+      "no answer": 4
+     },
+     "tokensOut": 1699
+    },
+    "v0": {
+     "solved": 1,
+     "of": 8,
+     "perTask": {
+      "podium": 0,
+      "gate": 1,
+      "lots": 0,
+      "order": 0
+     },
+     "failures": {
+      "stopped": 3,
+      "no answer": 4
+     },
+     "tokensOut": 2035
+    },
+    "notes": {
+     "solved": 2,
+     "of": 8,
+     "perTask": {
+      "podium": 0,
+      "gate": 2,
+      "lots": 0,
+      "order": 0
+     },
+     "failures": {
+      "cut off": 2,
+      "no answer": 3,
+      "stopped": 1
+     },
+     "tokensOut": 4586
+    },
+    "g1b": {
+     "solved": 1,
+     "of": 8,
+     "perTask": {
+      "podium": 0,
+      "gate": 1,
+      "lots": 0,
+      "order": 0
+     },
+     "failures": {
+      "stopped": 4,
+      "no answer": 2,
+      "cut off": 1
+     },
+     "tokensOut": 2841
+    },
+    "scrambled": {
+     "solved": 0,
+     "of": 8,
+     "perTask": {
+      "podium": 0,
+      "gate": 0,
+      "lots": 0,
+      "order": 0
+     },
+     "failures": {
+      "no answer": 3,
+      "stopped": 2,
+      "cut off": 3
+     },
+     "tokensOut": 4357
+    }
+   },
+   "comparisons": [
+    {
+     "what": "g1b against v0",
+     "difference": 0,
+     "of": 8,
+     "tasksBetter": 0,
+     "tasksWorse": 0,
+     "p": 1,
+     "points": 0,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "g1b against notes",
+     "difference": -1,
+     "of": 8,
+     "tasksBetter": 0,
+     "tasksWorse": 1,
+     "p": 1,
+     "points": -12.5,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "g1b against scrambled",
+     "difference": 1,
+     "of": 8,
+     "tasksBetter": 1,
+     "tasksWorse": 0,
+     "p": 1,
+     "points": 12.5,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "g1b against ts",
+     "difference": -3,
+     "of": 8,
+     "tasksBetter": 0,
+     "tasksWorse": 2,
+     "p": 0.5,
+     "points": -37.5,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "v0 against ts",
+     "difference": -3,
+     "of": 8,
+     "tasksBetter": 0,
+     "tasksWorse": 2,
+     "p": 0.5,
+     "points": -37.5,
+     "verdict": "not told apart"
+    },
+    {
+     "what": "notes against v0",
+     "difference": 1,
+     "of": 8,
+     "tasksBetter": 1,
+     "tasksWorse": 0,
+     "p": 1,
+     "points": 12.5,
+     "verdict": "not told apart"
+    }
+   ]
+  }
+ },
+ "claims": [
+  {
+   "what": "g1b against v0",
+   "verdict": "not shown"
+  },
+  {
+   "what": "g1b against notes",
+   "verdict": "not shown"
+  },
+  {
+   "what": "g1b against scrambled",
+   "verdict": "not shown"
+  },
+  {
+   "what": "g1b against ts",
+   "verdict": "not shown"
+  },
+  {
+   "what": "v0 against ts",
+   "verdict": "not shown"
+  },
+  {
+   "what": "notes against v0",
+   "verdict": "not shown"
+  }
+ ]
+}
