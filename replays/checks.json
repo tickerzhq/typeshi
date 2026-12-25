@@ -30,6 +30,6 @@
     {"path": "replays/unemp.lean", "sha256": "11796234c52e9a978646573a8c9cc049c85a7eee57f19b8507ffd9d1a6627cb8"},
     {"path": "rules/hours70/Intent.lean", "sha256": "3bf08f399011f56ce9eba4bedc181ba65734b4acb4593f6490d952bcef9add62"},
     {"path": "site/public/recount/october.lean", "sha256": "7ef6f1403140c564fe9c1c86450f7a9c3d530ecead142d40c58e696dd81d6d23"},
-    {"path": "site/public/site.lean", "sha256": "ab9c399cb1a65e1e45262f909ed8472adc069c8e90995ff0d2960e69bab1b0f9"}
+    {"path": "site/public/site.lean", "sha256": "e037069dfcde45ac117a65c0d9fc1445a3b86f07ae2b0a538647161fac57a2b5"}
   ]
 }
