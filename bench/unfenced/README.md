@@ -20,7 +20,7 @@ Every language in [bench/nested](../nested/README.md) marks a part by opening an
 
 - **The controls mostly ran out of time.** Both jumbled learners and one of the two scrambled ones were stopped at fifteen minutes with no answer. They score nothing under the rules below, but a stopped learner is weaker evidence than a wrong one. Every veiled learner finished within two minutes. The one scrambled learner that did answer got 0 of 16.
 - **One model family,** as inventor and as learner. Two inventors and eight veiled learners.
-- **The learner may know this grammar too.** Polish notation is in books and in code. The marks were hidden, the habit was not.
+- **The learner may know this grammar too.** Polish notation is in books and in code. The marks were hidden, the habit was not. With both known grammars banned, learners did much worse on questions that combine forms, in [bench/unknown](../unknown/README.md).
 - **Two extra inventor calls were started by a test of the script and stopped within a minute.** Nothing they wrote was saved or read.
 
 The rules below were fixed, committed and pushed before the first model call. They are unchanged.

@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { execute } from "../wordless/run.mjs";
 import { held, train } from "../nested/world.mjs";
-import { fences, inventPrompt as unfencedPrompt, load } from "../unfenced/run.mjs";
+import { fences, gradeAnswer, inventPrompt as unfencedPrompt, load } from "../unfenced/run.mjs";
 import { between, counted, inventPrompt, regrade } from "../unknown/run.mjs";
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), old = (dir, run) => load(run, at(`../${dir}/runs`)).inv.programs;
@@ -24,4 +25,22 @@ test("the inventor is told what the last ones were told, and two lines more", ()
   const was = unfencedPrompt("given").split("\n"), now = inventPrompt("given").split("\n"), more = now.filter((l) => !was.includes(l));
   assert.equal(more.length, 2); assert.ok(more[0].startsWith("- No mark may take a fixed number")); assert.deepEqual(now.filter((l) => !more.includes(l)), was);
 });
-if (existsSync(at("../unknown/results.json"))) test("the committed table is the saved answers graded again", () => assert.deepEqual(JSON.parse(readFileSync(at("../unknown/results.json"), "utf8")), regrade()));
+if (existsSync(at("../unknown/results.json"))) test("the committed table is the saved answers graded again, and the page says what it says", () => {
+  const rows = JSON.parse(readFileSync(at("../unknown/results.json"), "utf8")), page = readFileSync(at("../unknown/README.md"), "utf8"), n = (s) => s.join("").split("1").length - 1; assert.deepEqual(rows, regrade());
+  for (const arm of ["veiled", "jumbled", "scrambled"]) { const ok = rows.filter((r) => r.arm === arm).map((r) => r.ok); assert.ok(page.includes(`| \`${arm}\` | ${n(ok)} of ${16 * ok.length} | ${n(ok.map((s) => s.slice(8)))} of ${8 * ok.length} |`), arm); }
+  for (const run of ["given-jun", "given-lou"]) assert.ok(page.includes(`passed, ${n(rows.filter((r) => r.run === run && r.arm === "veiled").map((r) => r.ok))} of 64`), run);
+  assert.equal(n(rows.filter((r) => r.arm === "veiled").map((r) => [11, 13, 14, 15].map((q) => r.ok[q - 1]).join(""))), 0);
+});
+test("the refusal of given-kit was the check's mistake: a mark it says takes two parts runs with one and with three", () => {
+  const { inv } = load("given-kit", at("../unknown/runs")); assert.ok(counted(inv.programs)[0].includes("● takes 2"));
+  assert.deepEqual(execute(inv.source, [["●+", [1, 2, 3, 4]], ["●+●*●-", [1, 2, 3, 4]]]), [[1, 3, 3, 5], [1, -6, 3, -10]]);
+});
+// The questions most learners missed, answered by hand from each inventor's own rules. Without these a miss could be the language's fault.
+const RIGHT = {
+  "given-jun": { 6: "=.$:~:!", 11: "=.$..*.:-:/", 12: "@@.=..+.:-", 13: "%.#..+:-", 14: "=.+.+.+:%:.=::+", 15: "$.%..*.:-:^" },
+  "given-lou": { 2: "?..$.~+.*", 11: "&...?..$.*~.^..", 12: "&.+~&.+~", 13: "?...:..@.#+~..", 14: "&...+..++?..:.+.", 15: "?....$...?..:.*~.=..." },
+};
+for (const [run, answers] of Object.entries(RIGHT)) test(`${run} can say every question its learners missed`, () => {
+  const { inv, world } = load(run, at("../unknown/runs")), list = Array.from({ length: 16 }, (_, k) => answers[k + 1] ?? null), { ok } = gradeAnswer(inv, world, 0, "source", "```json\n" + JSON.stringify(list) + "\n```");
+  assert.deepEqual(ok.flatMap((x, k) => (x ? [k + 1] : [])), Object.keys(answers).map(Number));
+});

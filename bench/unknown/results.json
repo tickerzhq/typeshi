@@ -1,0 +1,137 @@
+[
+  {
+    "run": "given-ivo",
+    "arm": "gate",
+    "failed": [
+      "shown 6: wrong output on some list",
+      "brackets: & fences on both sides"
+    ]
+  },
+  {
+    "run": "given-jun",
+    "arm": "jumbled",
+    "learner": 1,
+    "solved": 1,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "0010000000000000"
+  },
+  {
+    "run": "given-jun",
+    "arm": "scrambled",
+    "learner": 1,
+    "solved": 0,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "0000000000000000"
+  },
+  {
+    "run": "given-jun",
+    "arm": "veiled",
+    "learner": 1,
+    "solved": 10,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111101111000001"
+  },
+  {
+    "run": "given-jun",
+    "arm": "veiled",
+    "learner": 2,
+    "solved": 11,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111101111010001"
+  },
+  {
+    "run": "given-jun",
+    "arm": "veiled",
+    "learner": 3,
+    "solved": 12,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111010001"
+  },
+  {
+    "run": "given-jun",
+    "arm": "veiled",
+    "learner": 4,
+    "solved": 10,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111101111000001"
+  },
+  {
+    "run": "given-kit",
+    "arm": "gate",
+    "failed": [
+      "fixed counts, from the front: ● takes 2, ○ takes 1, ▲ takes 2, △ takes 1, ■ takes 2, □ takes 1, ◆ takes 2, ◇ takes 1"
+    ]
+  },
+  {
+    "run": "given-lou",
+    "arm": "jumbled",
+    "learner": 1,
+    "solved": 0,
+    "of": 16,
+    "answered": 0,
+    "stopped": true,
+    "ok": "0000000000000000"
+  },
+  {
+    "run": "given-lou",
+    "arm": "scrambled",
+    "learner": 1,
+    "solved": 0,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "0000000000000000"
+  },
+  {
+    "run": "given-lou",
+    "arm": "veiled",
+    "learner": 1,
+    "solved": 10,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1011111111000001"
+  },
+  {
+    "run": "given-lou",
+    "arm": "veiled",
+    "learner": 2,
+    "solved": 9,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1011111110000001"
+  },
+  {
+    "run": "given-lou",
+    "arm": "veiled",
+    "learner": 3,
+    "solved": 9,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1011111111000000"
+  },
+  {
+    "run": "given-lou",
+    "arm": "veiled",
+    "learner": 4,
+    "solved": 9,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1011111110000001"
+  }
+]
