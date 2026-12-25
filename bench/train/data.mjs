@@ -34,11 +34,13 @@ const PLAIN = { "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2
 export const plain = (s) => s.replace(/[^\x00-\x7f]/g, (c) => PLAIN[c] ?? c);
 export function parseTask(answer) {
   const raw = plain(answer.replace(/\r/g, "")), name = raw.match(/^[#*\s]*NAME[:*\s]*`?"?([A-Za-z][A-Za-z0-9 _-]{1,40}?)"?`?[*\s]*$/m)?.[1].trim().toLowerCase().replace(/[ _]+/g, "-");
-  const text = raw.match(/^[#*\s]*TEXT[:*]*\s*([\s\S]*?)\n\s*```/m)?.[1]?.trim(), code = raw.match(/^\s*```(?:js|javascript|JS)?[ \t]*\n([\s\S]*?)\n\s*```/m)?.[1];
+  // One block, or several in a row, or none: the code begins where `gen` does.
+  const blocks = [...raw.matchAll(/^\s*```(?:js|javascript|JS)?[ \t]*\n([\s\S]*?)\n\s*```/gm)].map((m) => m[1]), at = raw.search(/^\s*(?:const|let|function)\s+gen\b/m);
+  const text = raw.slice(0, blocks.length ? raw.search(/^\s*```/m) : Math.max(at, 0)).match(/^[#*\s]*TEXT[:*]*\s*([\s\S]*)$/m)?.[1]?.trim(), code = blocks.length ? blocks.join("\n") : at < 0 ? null : raw.slice(at).replace(/^\s*(?:EDGES?|SOLVE|GEN)[:*]*\s*$/gm, "").trim();
   if (!name || !text || !code) return { why: `not in the form, no ${[!name && "name", !text && "text", !code && "code"].filter(Boolean).join(", ")}` };
   if (/[^\x00-\x7f]/.test(text + code)) return { why: "characters beyond ASCII" };
   if (/Math\.random|\bDate\b|require|import|process|globalThis/.test(code)) return { why: "uses what it may not" };
-  const words = text.split(/\s+/).length; if (words < 35 || words > 230) return { why: "text too short or too long" };
+  const words = text.split(/\s+/).length; if (words < 35 || words > 300) return { why: "text too short or too long" };
   if (!/\b(gen)\b/.test(code) || !/\bedge\b/.test(code) || !/\bsolve\b/.test(code)) return { why: "a part is missing" };
   return { name, text, code };
 }
