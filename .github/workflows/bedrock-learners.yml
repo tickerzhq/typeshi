@@ -1,0 +1,47 @@
+# Open models on Amazon Bedrock as learners (bench/gpu/bedrock.mjs). The stage and its spending cap are in bench/gpu/bedrock.json.
+# It runs when bedrock.json changes on its own branch, or by hand. GitHub's token opens a role that can only call three models.
+name: bedrock learners
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/bedrock-learners]
+    paths: [bench/gpu/bedrock.json]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: bedrock-learners
+  cancel-in-progress: false
+
+jobs:
+  learn:
+    name: ${{ matrix.model }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [gpt-oss-20b, qwen3-coder-30b, ministral-3-8b]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: |
+          npm ci --prefix site --ignore-scripts
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install -q boto3
+          node bench/gpu/bedrock.mjs job ${{ matrix.model }} "$RUNNER_TEMP/job.json"
+      - run: '"$RUNNER_TEMP/py/bin/python" bench/gpu/bedrock.py "$RUNNER_TEMP/job.json" out'
+        env:
+          AWS_LEARNER_ROLE: ${{ secrets.AWS_LEARNER_ROLE }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ${{ matrix.model }}
+          path: out
+          retention-days: 30

@@ -1,0 +1,12 @@
+{
+  "stage": "smoke",
+  "models": [
+    { "name": "gpt-oss-20b", "id": "openai.gpt-oss-20b-1:0", "revision": "bedrock us-east-1", "usd_per_million": [0.07, 0.3], "extra": { "reasoning_effort": "low" } },
+    { "name": "qwen3-coder-30b", "id": "qwen.qwen3-coder-30b-a3b-v1:0", "revision": "bedrock us-east-1", "usd_per_million": [0.15, 0.6] },
+    { "name": "ministral-3-8b", "id": "mistral.ministral-3-8b-instruct", "revision": "bedrock us-east-1", "usd_per_million": [0.15, 0.15] }
+  ],
+  "stages": {
+    "smoke": { "set": ["podium"], "arms": ["ts"], "learners": 1, "chunk": 1, "at_once": 1, "cap": 0.02 },
+    "pilot": { "set": "pilot", "arms": ["ts", "v0", "notes", "g1b", "scrambled"], "learners": 3, "chunk": 3, "at_once": 20, "cap": 0.5 }
+  }
+}
