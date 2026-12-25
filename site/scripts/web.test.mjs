@@ -21,14 +21,14 @@ test("all Next page modules come from the checked-in .shi sources", () => {
 test("an edit in .shi changes the page composition, content and navigation", () => {
   const changed = compileSite({
     ...files,
-    "home.shi": files["home.shi"].replaceAll("What if AI could redesign its own", "Example title"),
+    "home.shi": files["home.shi"].replaceAll("A language that\"", "Example title\""),
     "built.shi": files["built.shi"].replace("Block::Source, Block::Flow", "Block::Flow, Block::Source"),
     "navigation.shi": files["navigation.shi"].replace('"Genesis"', '"Goals"'),
   });
   const built = changed.get("src/app/built/page.tsx");
   assert.ok(built.indexOf("<Flow />") < built.indexOf("<Source />"));
   assert.match(changed.get("src/app/page.tsx"), /<Hero title=\{"Example title"\}/);
-  assert.equal(manifest(changed).nav.main[1].label, "Goals");
+  assert.equal(manifest(changed).nav.main.find((n) => n.href === "/genesis").label, "Goals");
   assert.notEqual(manifest(result).sourceHash, manifest(changed).sourceHash);
   assert.equal(changed.get("src/app/tour/page.tsx"), result.get("src/app/tour/page.tsx"));
 });

@@ -89,3 +89,8 @@
 @utility home-row {
   @apply grid-page items-start gap-y-5 border-t border-line pt-6 sm:gap-y-6 md:pt-10;
 }
+
+/* Marcellus, for headlines and anything set as large as one. */
+@utility font-display {
+  font-family: var(--font-display);
+}

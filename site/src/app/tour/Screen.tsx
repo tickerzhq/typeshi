@@ -1,30 +1,22 @@
-import Footer from "@/components/Footer";
-import PageHead from "@/components/PageHead";
+import { PageEnd } from "@/components/Plate";
 import TourIndex from "@/components/TourIndex";
 import content from "@/generated/content.json";
 import type { Lesson } from "@/lib/types-tour";
-import s from "./tour.module.css";
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <div className={`wrap ${s.page}`}>{children}</div>
-      <Footer />
-    </>
-  );
+  return <>{children}<PageEnd from="/tour" /></>;
 }
 
 export function Heading({ title, description }: { title: string; description: string }) {
-  return <PageHead title={title}>{description}</PageHead>;
+  return (
+    <header className="frame pt-10 pb-8 md:pt-20 md:pb-14">
+      <h1 className="m-0 max-w-[11ch] text-heading leading-[0.96] tracking-[-0.035em]">{title}</h1>
+      <p className="mt-4 mb-0 max-w-[34ch] text-lede text-ink-2 md:text-subhead">{description}</p>
+    </header>
+  );
 }
 
 export function Lessons() {
-  const lessons = (content.tour as Lesson[]).map(({ n, slug, chapter, title, body }) => ({
-    n,
-    slug,
-    chapter,
-    title,
-    blurb: body.split("\n\n")[0].replace(/\*\*/g, ""),
-  }));
+  const lessons = (content.tour as Lesson[]).map(({ n, slug, title }) => ({ n, slug, title }));
   return <TourIndex lessons={lessons} />;
 }

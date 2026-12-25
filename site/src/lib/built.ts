@@ -21,7 +21,7 @@ export const wasmKB = kb(wasm.length);
 export const wasmGzipKB = kb(gzipSync(wasm, { level: 9 }).length);
 
 /** Both variable fonts, cut to Latin. */
-export const fontKB = kb(["Geist-Latin.woff2", "GeistMono-Latin.woff2"].reduce((n, f) => n + statSync(join(site, "src/fonts", f)).size, 0));
+export const fontKB = kb(["Geist-Latin.woff2", "GeistMono-Latin.woff2", "Marcellus-Latin.woff2"].reduce((n, f) => n + statSync(join(site, "src/fonts", f)).size, 0));
 
 /** The CSS variables tokens.css defines (each `--name:` in its :root). */
 export const tokenCount = new Set(readFileSync(join(site, "src/app/tokens.css"), "utf8").match(/--[a-z0-9-]+(?=:)/g)).size;

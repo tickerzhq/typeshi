@@ -87,6 +87,8 @@ function bindings(paths, values) {
   const signatures = {
     HOME: {
       Hero: { title: text, accent: text, description: text, world: link, primary: link, secondary: link },
+      Meet: { title: text },
+      Objects: { label: text },
       Symbols: heading,
       Findings: { ...heading, later: text, takeaway: text, explore: link, guest: link },
       Language: { ...heading, install: text, source: link, trial: link, lab: link },
@@ -97,6 +99,7 @@ function bindings(paths, values) {
     HISTORY: { Intro: heading, Compiler: more, Cases: more, Checks: section, Tour: section },
     LAB: { Agents: { ...heading, joinLink: link }, Signals: { ...heading, prompt: text, source: link, results: link } },
     GENESIS: { Invention: { ...heading, contact: link }, Participate: heading },
+    ORIGIN: { Say: { title: text, prompt: text, partner: text, stranger: text, again: text }, Learn: { title: text }, Taught: { ...heading, label: text, source: link, next: link } },
     WORLD: { World: { ...heading, source: link }, Evidence: { ...heading, runs: link } },
     LIVE: { Learning: { ...heading, source: link } },
     LEAN: { Heading: { ...heading, linkText: text, href }, Proof: {} },
@@ -105,7 +108,7 @@ function bindings(paths, values) {
     LESSON: { Lesson: {} },
     SHARED: { Shared: {} },
     BUILT: { Source: {}, Flow: {}, Stack: {}, Design: {}, Checks: {}, Open: {} },
-    EXPLOITS: { Ledger: {}, Cases: {}, Limits: {} },
+    EXPLOITS: { Ledger: {}, Limits: {} },
     OPINIONS: { Banned: {}, Says: {}, Diagnostics: {}, Confessions: {} },
     KEYWORDS: { Words: {}, How: {} },
     ROADMAP: { Vision: {}, Horizons: {} },

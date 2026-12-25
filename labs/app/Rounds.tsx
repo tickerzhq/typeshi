@@ -1,5 +1,6 @@
 "use client";
 import Glyph from "./Glyph";
+import {Drawer} from "./Plate";
 import {useEffect,useState} from "react";
 
 import Evolution,{type Research} from "./Evolution";
@@ -33,10 +34,9 @@ export default function Rounds(){
   const table=feed?.history?byConflicts(feed.history):[];
   const record=feed?.recent.length&&feed.recent.every(r=>r.hits.learned!=null)?learner(feed.recent as never):null;
   return <><Evolution research={feed?.research} failed={failed}/>
-    <section className="tk-sec tk-rule tk-rs" id="rounds" aria-labelledby="round-title">
+    <Drawer id="rounds" title="Can it learn when to update?">
     <div className="split">
       <div>
-        <h2 className="tk-h2" id="round-title">When should AI change its mind?</h2>
         <p className="copy">Three clues. An old dictionary. We ask Llama to translate, then race its answer against three simple rules.</p>
         {row&&<p className="copy">The groups used <b>{row.examples.map(pair=>pair.join("→")).join(" · ")}</b>. {row.switched?"Half the agents switched groups.":"Everyone stayed in their group."}</p>}
         <div className="tk-actions"><a className="tk-btn" href="/methods">How it works</a><a href="/api/runs">Round data <Glyph name="download"/></a></div>
@@ -71,5 +71,5 @@ export default function Rounds(){
         <tbody>{table.map(t=><tr key={t.conflicts}><th scope="row">{t.conflicts} of 3</th><td>{t.rounds.toLocaleString("en-US")}</td>{strategies.map(s=><td key={s}>{pct(t.rates[s])}</td>)}</tr>)}</tbody>
       </table></div>
     </div>}
-  </section></>
+  </Drawer></>
 }

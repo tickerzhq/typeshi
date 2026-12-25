@@ -166,7 +166,7 @@ export default function ProgramViews({ trials }: { trials: Syntax[] }) {
   }
 
   return (
-    <section aria-label="Program views" className="@container min-w-0 overflow-hidden rounded-card border border-line-strong bg-terminal">
+    <section aria-label="Program views" className="@container min-w-0 stage">
       <div className="min-w-0">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between border-b border-line bg-raised px-1 sm:px-3">

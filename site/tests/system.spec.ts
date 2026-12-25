@@ -11,7 +11,7 @@ const ready = async (page: Page) => {
   await expect(page.getByRole("log", { name: "compiler output" }).first()).toContainText(/wagmi|ngmi/, { timeout: 15_000 });
   // The build button fades in as the first verdict lands. Colors are judged on the page at rest, not halfway there.
   await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity),
+    document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline).every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity),
   );
 };
 
@@ -158,12 +158,12 @@ test("llms.txt and the design tokens are public", async ({ request }) => {
   const resolver = await (await request.get("/tokens/tock.resolver.json")).json();
   expect(Object.keys(resolver.modifiers)).toEqual(["theme", "contrast"]);
   const base = await (await request.get("/tokens/tokens.json")).json();
-  expect(base.color.accent.fill.$value).toBe("{palette.petrol.brand}");
+  expect(base.color.mark.fill.$value).toBe("{palette.petrol.brand}");
 });
 
 test("every page has a Markdown twin, at /md and by Accept: text/markdown", async ({ page, request }) => {
   const twins = web.pages.filter((p) => "title" in p);
-  expect(twins.length).toBe(15);
+  expect(twins.length).toBe(16);
   for (const { path } of twins) {
     const md = path === "/" ? "/md" : "/md" + path;
     const res = await request.get(md);
@@ -188,7 +188,8 @@ test("the proof and evidence routes stay public and appear in the sitemap", asyn
     expect(sitemap).toContain(`${path}</loc>`);
     expect((await request.get(path)).status(), path).toBe(200);
   }
-  await page.goto("/scoreboard");
+  await page.goto("/scoreboard#exploits-h");
+  await page.getByRole("heading", { name: "Model runs" }).click();
   await expect(page.getByText("Unmeasured.", { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/8 of 8 refused/)).toBeVisible();
 });
@@ -261,7 +262,7 @@ test("every page has its own share card, its own title, and a large-image card f
   test.skip(info.project.name !== "desktop", "one run is enough");
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
-  expect(pages.length).toBe(content.tour.length + 15);
+  expect(pages.length).toBe(content.tour.length + 16);
   const images = new Set<string>();
   const titles = new Set<string>();
   for (const path of pages) {
@@ -283,13 +284,16 @@ test("every page has its own share card, its own title, and a large-image card f
 
 test("/built is linked from the footer and names what the site really ships", async ({ page }) => {
   await page.goto("/tour");
+  await page.getByRole("navigation", { name: "footer" }).getByText("Everything").click();
   await page.getByRole("navigation", { name: "footer" }).getByRole("link", { name: "How it's built" }).click();
   await expect(page).toHaveURL(/\/built$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("how it's built.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Built with itself.");
+  await page.locator("#source-h > summary").click();
+  await page.locator("#flow-h > summary").click();
   await expect(page.getByText(`tock v${content.version}`)).toBeVisible();
   const sitemap = await (await page.request.get("/sitemap.xml")).text();
   const pageCount = sitemap.match(/<loc>/g)?.length;
-  expect(pageCount).toBe(content.tour.length + 15);
+  expect(pageCount).toBe(content.tour.length + 16);
   await expect(page.getByText(`${pageCount} pages`)).toBeVisible();
   await expect(page.getByRole("link", { name: "Download the Lean proof" })).toHaveAttribute("href", "/site.lean");
   const certificate = await (await page.request.get("/site.lean")).text();

@@ -1,7 +1,5 @@
 import Link from "next/link";
-import Footer from "@/components/Footer";
-import PageHead from "@/components/PageHead";
-import ReadingFrame from "@/components/ReadingFrame";
+import { Drawer, Drawers, PageEnd, Plate } from "@/components/Plate";
 import content from "@/generated/content.json";
 
 const { intro, sections } = content.roadmap as {
@@ -9,6 +7,8 @@ const { intro, sections } = content.roadmap as {
   sections: { title: string; label: string; note: string; paragraphs: string[]; items: string[] }[];
 };
 const id = (t: string) => `r-${t.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+
+const cap = (t: string) => t[0].toUpperCase() + t.slice(1).replace("december", "December");
 
 /** The same tiny markdown the tour uses: `code` and **bold**. */
 function inline(text: string, key: string) {
@@ -45,42 +45,38 @@ const goals = [
   },
 ];
 
-const LABEL: Record<string, string> = {
-  target: "border-warn text-warn",
-  projection: "border-line-strong text-ink-3",
-};
-
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <ReadingFrame here="/roadmap" toc={sections.map((s) => [id(s.title), s.title])}>
-        <PageHead title="roadmap.">{intro[0]}</PageHead>
-        {children}
-      </ReadingFrame>
-      <Footer />
+      <Plate page="/roadmap" title="What survives us?" field action={{ href: "#intent", label: "Walk forward" }}>
+        Can an idea outlive the minds that had it, and start a different one?
+      </Plate>
+      <Drawers>{children}</Drawers>
+      <PageEnd from="/roadmap" />
     </>
   );
 }
 
 export function Vision() {
   return (
-    <section className="mt-10" aria-labelledby="intent">
-      <h2 id="intent" className="m-0 text-section font-normal leading-tight">What survives when the language changes?</h2>
-      <p className="mt-3 text-ink-2">
-        In our <Link href="/lab">eight lights experiment</Link>, two pairs can agree on a pattern
-        while using different signals for it. We want to know if that holds for a scientific discovery,
-        a plan or an idea a human has yet to name. In <Link href="/world">First contact</Link>, two populations
-        inherit signals and evolve apart. Can a discovery survive its inventors, cross between worlds
-        and become the starting point for a different kind of intelligence?
-      </p>
-      {goals.map((goal) => (
-        <div key={goal.title} className="mt-6">
-          <h3 className="m-0 text-lede font-medium">{goal.title}</h3>
-          <p className="mt-1 mb-0 text-ink-2">{goal.text}</p>
+    <>
+      <Drawer id="intent" title="What survives when the language changes?">
+        <div className="text-body text-ink-2 [&>p]:mt-0">
+          <p>{intro[0]}</p>
+          <p>
+            In our <Link href="/lab">eight lights experiment</Link>, two pairs can agree on a pattern
+            while using different signals for it. We want to know if that holds for a scientific discovery,
+            a plan or an idea a human has yet to name. In <Link href="/world">First contact</Link>, two populations
+            inherit signals and evolve apart. Can a discovery survive its inventors, cross between worlds
+            and become the starting point for a different kind of intelligence?
+          </p>
+          <p>{intro.slice(1).join(" ")}</p>
         </div>
-      ))}
-      <p className="mt-6 text-ink-2">{intro.slice(1).join(" ")}</p>
-    </section>
+      </Drawer>
+      <Drawer title="What we want to build">
+        {goals.map((goal) => <div key={goal.title} className="mb-8"><h3 className="m-0 text-subhead">{goal.title}</h3><p className="mt-1 mb-0 text-body text-ink-2">{goal.text}</p></div>)}
+      </Drawer>
+    </>
   );
 }
 
@@ -88,31 +84,15 @@ export function Horizons() {
   return (
     <>
       {sections.map((s) => (
-        <section key={s.title} aria-labelledby={id(s.title)} className="mt-12">
-          <h2 id={id(s.title)} className="m-0 flex flex-wrap items-baseline gap-x-3 text-section font-normal leading-tight tracking-[-0.02em]">
-            {s.title}
-            {s.label ? (
-              <span className={`rounded-tag border px-2 font-mono text-label tracking-wide ${LABEL[s.label] ?? LABEL.projection}`}>
-                {s.label}
-              </span>
-            ) : null}
-          </h2>
-          {s.note ? <p className="mb-0 mt-2 text-small text-ink-3">{s.note}</p> : null}
-          {s.paragraphs.map((p, i) => (
-            <p key={i} className="mb-0 mt-4 text-body text-ink-2">
-              {inline(p, `${s.title}-p${i}`)}
-            </p>
-          ))}
+        <Drawer key={s.title} id={id(s.title)} title={cap(s.title)} side={s.label || undefined}>
+          {s.note ? <p className="m-0 text-body text-ink-3">{s.note}</p> : null}
+          {s.paragraphs.map((p, i) => <p key={i} className="mb-0 mt-4 text-body text-ink-2">{inline(p, `${s.title}-p${i}`)}</p>)}
           {s.items.length ? (
-            <ul className="m-0 mt-4 list-none border-t border-line p-0">
-              {s.items.map((it, i) => (
-                <li key={i} className="border-b border-line py-4 text-body leading-[1.5] text-ink-2">
-                  {inline(it, `${s.title}-${i}`)}
-                </li>
-              ))}
+            <ul className="m-0 mt-4 grid list-none gap-5 p-0">
+              {s.items.map((it, i) => <li key={i} className="text-body leading-[1.5] text-ink-2">{inline(it, `${s.title}-${i}`)}</li>)}
             </ul>
           ) : null}
-        </section>
+        </Drawer>
       ))}
     </>
   );

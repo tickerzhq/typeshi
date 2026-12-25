@@ -14,7 +14,10 @@ import Playground from "@/components/Playground";
 import ProgramViews from "@/components/ProgramViews";
 import RuleDiagram from "@/components/RuleDiagrams";
 import TickerzRecount from "@/components/TickerzRecount";
-import Section from "@/components/SecHead";
+import { Carving, Drawer, Plate, Scene } from "@/components/Plate";
+import Reveal from "@/components/Reveal";
+import Turn from "@/components/Turn";
+import { thing, THINGS } from "@/lib/objects";
 import content from "@/generated/content.json";
 import permits from "../../public/recount/perm.json";
 import rentals from "../../public/recount/strpa.json";
@@ -112,10 +115,8 @@ function Examples() {
   );
 }
 
-const BUTTON = "inline-flex min-h-11 items-center justify-center gap-1 rounded-control px-3 py-2 text-center text-small font-medium no-underline transition-colors @[21rem]:gap-2 @[21rem]:px-4 @[21rem]:text-body @[32rem]:px-5";
 const ROW = "grid min-h-11 grid-cols-[minmax(0,1fr)_28px] items-center gap-4 py-5 text-ink no-underline transition-colors hover:bg-hover";
-const GO = "grid size-7 place-items-center rounded-control border border-line-strong text-ink-2 transition-colors group-hover:text-ink";
-
+const GO = "grid size-7 place-items-center text-ink-2 transition-colors group-hover:text-ink";
 
 type Action = { href: string; label: string };
 type SectionProps = { title: string; href: string };
@@ -123,37 +124,33 @@ type MoreProps = SectionProps & { description: string; more: Action };
 const records = { PERM: permits, STRPA: rentals };
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}<Footer compact /></>;
+  return <><Reveal />{children}<div className="pt-20 md:pt-40" /><Footer /></>;
+}
+
+/** Closed until asked for: one big line on the home, everything about it inside. */
+function Fold({ id, title, side, children }: { id: string; title: string; side?: string; children: React.ReactNode }) {
+  return <div className="frame scroll-mt-16"><Drawer id={id} title={title} side={side} wide>{children}</Drawer></div>;
 }
 
 const study = cache(translationStudy);
 const smallLink = "inline-flex min-h-11 items-center gap-1 text-small text-ink-2 no-underline hover:text-ink hover:underline";
 
-export function Hero({ title, accent, description, world, primary, secondary }: {
-  title: string; accent: string; description: string;
-  world: Action; primary: Action; secondary: Action;
+export function Hero({ title, accent, description, world, primary }: {
+  title: string; accent: string; description: string; world: Action; primary: Action; secondary: Action;
 }) {
+  return <Plate page="/" id="hero-h" title={<>{title} {accent}</>} action={world} second={primary} art={<Turn of={thing("/")} />}>{description}</Plate>;
+}
+
+/** The demo that makes the point: two groups, the same four signals, different meanings. */
+export function Meet({ title }: { title: string }) {
+  return <Scene id="meet" title={title}><ContactDemo worlds={study().worlds} /></Scene>;
+}
+
+export function Objects({ label }: { label: string }) {
   return (
-    <section aria-labelledby="hero-h" className="frame grid-page items-center gap-y-6 pt-8 sm:gap-y-8 sm:pt-12 md:gap-y-0 md:pt-14">
-      <div className="@container home-copy">
-        <h1 id="hero-h" className="m-0 text-[length:clamp(var(--step-section),9.35cqi,var(--step-heading))] font-[300] leading-[1.04] tracking-[-0.045em]">
-          <span className="block text-balance">{title}</span>{" "}<span className="block text-balance">{accent}</span>
-        </h1>
-        <p className="mb-0 mt-4 max-w-[44ch] text-pretty text-lede leading-[1.5] sm:mt-5 text-ink-2">{description}</p>
-        <div className="mt-6 flex flex-wrap gap-2 sm:gap-3 lg:mt-8">
-          <Link href={world.href} className={`${BUTTON} bg-brand text-on-brand hover:bg-brand-hover`}>
-            {world.label} <Glyph name="next" />
-          </Link>
-          <Link href={primary.href} className={`${BUTTON} border border-line-strong text-ink hover:bg-hover`}>
-            <Glyph name="play" /> {primary.label}
-          </Link>
-          <a href={secondary.href} className="hidden min-h-11 items-center gap-1 px-2 text-small text-ink-2 no-underline hover:text-ink hover:underline @[32rem]:inline-flex">
-            {secondary.label} <Glyph name="next" />
-          </a>
-        </div>
-      </div>
-      <ContactDemo worlds={study().worlds} />
-    </section>
+    <nav aria-label={label} className="wall mt-20 md:mt-40">
+      {THINGS.slice(1, 9).map((t) => <Link key={t.href} href={t.href}><Carving of={t} small /><span>{t.name}</span></Link>)}
+    </nav>
   );
 }
 
@@ -161,24 +158,23 @@ export function Findings(props: {
   title:string; description:string; later:string; takeaway:string; explore:Action; guest:Action;
 }) {
   const { worlds, ...report } = study();
-  return <Results {...props} study={{...report, count:worlds.length}} />;
+  return <div className="mt-20 md:mt-40"><Fold id="findings" title={props.title}><Results {...props} study={{...report, count:worlds.length}} /></Fold></div>;
 }
 
 export function Symbols(props: {title:string; description:string}) {
-  return <Dictionary {...props} data={lexicon()} />;
+  return <Fold id="symbols" title={props.title}><Dictionary description={props.description} data={lexicon()} /></Fold>;
 }
 
 export function Language({title, description, install, source, trial, lab}: {
   title:string; description:string; install:string; source:Action; trial:Action; lab:Action;
 }) {
   return (
-    <section id="language" aria-labelledby="language-h" data-sec="" className="frame pt-8 md:pt-12">
-      <div className="home-row md:grid-rows-[auto_1fr]">
+    <Fold id="language" title={title}>
+      <div className="grid-page items-start gap-y-6 md:grid-rows-[auto_1fr]">
         <div className="home-copy">
-          <h2 id="language-h" className="m-0 text-section font-normal leading-tight tracking-tight">{title}</h2>
-          <p className="mt-3 mb-0 max-w-[42ch] text-lede text-ink-2">{description}</p>
+          <p className="m-0 max-w-[42ch] text-lede text-ink-2">{description}</p>
         </div>
-        <div id="views" className="home-half md:row-span-2">
+        <div id="views" className="home-half scroll-mt-16 md:row-span-2">
           <ProgramViews trials={content.syntaxTrials} />
         </div>
         <div className="home-copy">
@@ -198,16 +194,15 @@ export function Language({title, description, install, source, trial, lab}: {
           </div>
         </div>
       </div>
-    </section>
+    </Fold>
   );
 }
 
 export function Vision({ title, href, ideas }: SectionProps & { ideas: { title: string; line: string }[] }) {
   return (
-    <section id="vision" aria-labelledby="vision-h" data-sec="" className="frame pt-8 md:pt-12">
-      <div className="home-row">
+    <Fold id="vision" title={title}>
+      <div className="grid-page items-start gap-y-6">
         <div className="home-copy">
-          <h2 id="vision-h" className="m-0 text-section font-normal leading-tight tracking-tight">{title}</h2>
           <Link href={href} className={smallLink}>Explore the roadmap <Glyph name="next" /></Link>
         </div>
         <div className="home-half">
@@ -224,7 +219,7 @@ export function Vision({ title, href, ideas }: SectionProps & { ideas: { title: 
           </details>
         </div>
       </div>
-    </section>
+    </Fold>
   );
 }
 
@@ -233,11 +228,10 @@ export function Recount({ title, description, period, indexes, series, csv, sour
   indexes: { ticker: keyof typeof records; label: string }[]; series: { ticker: string; label: string }[]; csv: Action; sources: Action;
 }) {
   return (
-    <section id="recount" aria-labelledby="recount-h" data-sec="" className="frame pt-8 md:pt-12">
-      <div className="home-row">
+    <Fold id="recount" title={title}>
+      <div className="grid-page items-start gap-y-8">
         <div className="home-copy">
-          <h2 id="recount-h" className="m-0 text-section font-normal leading-tight tracking-tight">{title}</h2>
-          <p className="mt-3 mb-0 max-w-[40ch] text-lede text-ink-2">
+          <p className="m-0 max-w-[40ch] text-lede text-ink-2">
             {description}
           </p>
           <Economy series={series} />
@@ -267,43 +261,28 @@ export function Recount({ title, description, period, indexes, series, csv, sour
         </div>
         <div className="home-half"><Examples /></div>
       </div>
-    </section>
+    </Fold>
   );
 }
 
 export function Compiler({ title, href, description, more }: MoreProps) {
   return (
-    <Section id="play" className="pt-8! md:pt-12!" title={title} href={href} sub={
-      <>{description} <Link href={more.href}>{more.label}</Link></>
-    }>
-      <div className="relative isolate">
-        <Playground examples={examples} words={content.editor as EditorWords} />
-      </div>
-    </Section>
+    <Scene id="play" title={<Link href={href} className="text-inherit no-underline hover:underline">{title}</Link>}>
+      <div className="relative isolate"><Playground examples={examples} words={content.editor as EditorWords} /></div>
+      <p className="mt-4 mb-14 text-body text-ink-2 md:mb-28">{description} <Link href={more.href}>{more.label}</Link></p>
+    </Scene>
   );
 }
 
 function Guide({ id, title, href, children }: SectionProps & { id:string; children:React.ReactNode }) {
-  return (
-    <section id={id} aria-labelledby={id+"-h"} data-sec="" className="frame pt-8 md:pt-12">
-      <div className="grid-page items-start border-t border-line pt-3 md:pt-6">
-        <h2 id={id+"-h"} className="home-half m-0 text-subhead font-normal tracking-tight">
-          <Link href={href} className="inline-flex min-h-11 items-center gap-2 no-underline hover:text-brand-text">
-            {title} <Glyph name="out" />
-          </Link>
-        </h2>
-        <div className="home-half">{children}</div>
-      </div>
-    </section>
-  );
+  return <Fold id={id} title={title}>{children}<Link href={href} className={smallLink}>Open {title.toLowerCase()}</Link></Fold>;
 }
 
 export function Cases({ title, href, description, more }: MoreProps) {
   return (
     <Guide id="exploits" title={title} href={href}>
-      <details>
-        <Disclosure className="text-body">{description}</Disclosure>
-        <Link href={more.href} className={smallLink}>{more.label} <Glyph name="next" /></Link>
+      <div>
+        <p className="mt-0">{description} <Link href={more.href}>{more.label}</Link></p>
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(10rem,100%),1fr))] gap-3 p-0 md:gap-4 lg:grid-cols-3">
           {exploits.map((e) => (
             <li key={e.id} className="flex min-w-0">
@@ -323,7 +302,7 @@ export function Cases({ title, href, description, more }: MoreProps) {
             </li>
           ))}
         </ul>
-      </details>
+      </div>
     </Guide>
   );
 }
@@ -339,8 +318,7 @@ export function History({ title, href, description }: SectionProps & { descripti
 export function Checks({ title, href }: SectionProps) {
   return (
     <Guide id="checks" title={title} href={href}>
-      <details>
-        <Disclosure className="text-body">Browse all {checks.length} checks</Disclosure>
+      <div>
         <ul className="m-0 list-none border-t border-line p-0">
           {checks.map(([code, title]) => (
             <li key={code} className="border-b border-line">
@@ -356,7 +334,7 @@ export function Checks({ title, href }: SectionProps) {
             </li>
           ))}
         </ul>
-      </details>
+      </div>
     </Guide>
   );
 }
@@ -364,8 +342,7 @@ export function Checks({ title, href }: SectionProps) {
 export function Tour({ title, href }: SectionProps) {
   return (
     <Guide id="tour" title={title} href={href}>
-      <details>
-        <Disclosure className="text-body">{content.tour.length} lessons in {chapters.length} chapters</Disclosure>
+      <div>
         <ul className="m-0 list-none border-t border-line p-0">
           {chapters.map((c) => (
             <li key={c.name} className="border-b border-line last:border-0">
@@ -383,7 +360,7 @@ export function Tour({ title, href }: SectionProps) {
             </li>
           ))}
         </ul>
-      </details>
+      </div>
     </Guide>
   );
 }

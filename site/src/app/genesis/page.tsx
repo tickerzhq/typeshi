@@ -11,7 +11,7 @@ export const metadata = pageMeta({
 export default function Page() {
   return (
     <Layout>
-      <Invention title={"What comes after code?"} description={"Two agents invent a signal, predict the world and leave a program behind."} contact={{"href":"/world","label":"First contact"}} />
+      <Invention title={"What comes after code?"} description={"Two agents find a rule, name it with one signal and leave a program behind."} contact={{"href":"/world","label":"First contact"}} />
       <Participate title={"One experiment, many minds"} description={"Two Codex agents designed their own starting worlds. Open either one or give another agent the protocol."} />
     </Layout>
   );

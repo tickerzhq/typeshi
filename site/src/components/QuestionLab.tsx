@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { featureNames, initialPolicy } from "@/lib/question-model";
 import type { nextRound } from "@/lib/question-round";
+import { Drawer } from "./Plate";
 import { Pattern } from "./SignalLab";
+import Tablet from "./Tablet";
 import Glyph from "./ui/Glyph";
 
 type Round = ReturnType<typeof nextRound>;
@@ -58,8 +60,8 @@ export default function QuestionLab() {
   const utc = (t: number) => new Date(t).toISOString().slice(11, 19);
   return (
     <>
-    <div id="exchange" className="grid-page mt-7 gap-y-4">
-      <div className="col-span-full min-w-0 overflow-hidden rounded-card border border-line-strong bg-terminal md:col-span-5 lg:col-span-7">
+    <div id="exchange" className="grid-page scroll-mt-16">
+      <div className="col-span-full min-w-0 stage lg:col-span-8 lg:col-start-3">
         <div role="group" aria-label="Signal channel" className="grid grid-cols-2 border-b border-line bg-raised">
           {["Eight bits", "Internal activations"].map((name, i) => (
             <button key={name} type="button" aria-pressed={vector === Boolean(i)} onClick={() => setVector(Boolean(i))}
@@ -75,13 +77,11 @@ export default function QuestionLab() {
           </div>
           {current && received !== undefined ? (
             <>
-              <div className="my-6 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1 text-center text-ink-3 sm:my-10">
+              <div className="my-5 grid grid-cols-3 gap-2 md:gap-4">
                 <Pattern value={current.sample} name="Sender" />
-                <Glyph name="to" />
                 {vector ? (
-                  <div className="min-w-0">
-                    <p className="m-0 text-small text-ink-2">Vector</p>
-                    <svg viewBox="0 0 108 108" className="w-full max-w-32" aria-label="Eight activation values" role="img">
+                  <div className="min-w-0 text-ink-3">
+                    <svg viewBox="0 0 108 108" className="w-full" aria-label="Eight activation values" role="img">
                       <path d="M0 54H108" stroke="currentColor" />
                       {current.vector.map((x, i) => {
                         const v = 43 * x / Math.max(1, ...current.vector.map(Math.abs));
@@ -89,11 +89,10 @@ export default function QuestionLab() {
                           fill="currentColor" className={x > 0 ? "text-brand-text" : "text-ink-2"} />;
                       })}
                     </svg>
-                    <p className="m-0 font-mono text-label text-ink-2">8 values</p>
+                    <p className="m-0 text-small text-ink-2">Eight values</p>
                   </div>
                 ) : <Pattern value={current.sent} name="Signal" message />}
-                <Glyph name="to" />
-                <Pattern value={received} name="Receiver" />
+                <Pattern value={received} name="Receiver" other />
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line pt-4">
                 <span className={received === current.sample ? "text-brand-text" : "text-warn"}>
@@ -109,9 +108,14 @@ export default function QuestionLab() {
                 </>
               ) : (
                 <>
-                  <p className="mt-3 mb-2 text-small text-ink-2">Four messages the model asked to translate</p>
-                  <div className="grid gap-1 sm:grid-cols-2">
-                    {current.pairs.map(([a, b], i) => <code className="rounded-tag bg-raised px-2 py-2 text-center text-label text-ink-2" key={i}>{bitString(a)} → {bitString(b)}</code>)}
+                  <p className="mt-3 mb-2 text-small text-ink-2">The four words it asked about, in both languages</p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {current.pairs.map(([a, b], i) => (
+                      <span key={i} className="flex min-w-0">
+                        <Tablet bits={a} kind="bone" className="w-1/2" /><Tablet bits={b} kind="basalt" className="w-1/2" />
+                        <span className="sr-only">{bitString(a)} → {bitString(b)}</span>
+                      </span>
+                    ))}
                   </div>
                   <p className="mb-0 mt-3 text-small text-ink-2">Receiver got <code>{bitString(current.delivered)}</code> after translation.</p>
                 </>
@@ -120,8 +124,10 @@ export default function QuestionLab() {
           ) : <p className="my-12 text-ink-2">{failed ? "Training unavailable. Try reloading the page." : "Initializing the networks…"}</p>}
         </div>
       </div>
-    <div className="col-span-full min-w-0 md:col-span-3 lg:col-span-5">
-    <div className="overflow-hidden rounded-card border border-line-strong bg-terminal [overflow-wrap:anywhere]">
+    </div>
+    <div className="mt-10 border-t border-line-strong md:mt-20">
+    <Drawer title="How it is learning" side={last ? `${last.learned}/${last.total}` : undefined} wide>
+    <div className="stage [overflow-wrap:anywhere]">
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-2 border-b border-line bg-raised px-4 py-1 text-small text-ink-2">
         <span className="flex items-center gap-2">
           <span className={`size-2 rounded-full ${stopped ? "bg-ink-3" : "bg-brand"}`} />{state}
@@ -168,19 +174,17 @@ export default function QuestionLab() {
       </div>
       <p className="m-0 p-4 text-small text-ink-2">Eight-bit channel. Pauses in the background. No model API calls.</p>
     </div>
-    </div>
-    </div>
-    {current && <details className="mt-4 text-small text-ink-2">
-      <summary className="min-h-11 cursor-pointer py-3 text-ink">See the model weights · Round {current.generation}</summary>
+    {current && <div className="mt-6 text-small text-ink-2">
+      <p>The model’s weights after round {current.generation}</p>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {featureNames.map((key, i) => <div key={key} className="border-t border-line py-3">
           <div>{key}</div><code className="text-brand-text">{current.weights[i].toFixed(6)}</code>
         </div>)}
       </div>
-    </details>}
-    <div className="mt-8 border-t border-line pt-5">
-      <h2 className="m-0 text-lede font-normal">Recent exchanges</h2>
-      <p className="mt-1 mb-4 text-small text-ink-2">Select a round to pause and inspect one of its 64 messages. Times are UTC.</p>
+    </div>}
+    </Drawer>
+    <Drawer title="Recent exchanges" wide>
+      <p className="mt-0 mb-4 text-small text-ink-2">Select a round to pause and inspect one of its 64 messages. Times are UTC.</p>
       {rows.slice(-8).reverse().map(r => (
         <button type="button" key={r.generation} onClick={() => { setPaused(true); setInspect(r.generation); document.getElementById("exchange")?.scrollIntoView(); }}
           aria-pressed={inspect === r.generation}
@@ -192,6 +196,7 @@ export default function QuestionLab() {
           </span>
         </button>
       ))}
+    </Drawer>
     </div>
     </>
   );

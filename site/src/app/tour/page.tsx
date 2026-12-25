@@ -11,7 +11,7 @@ export const metadata = pageMeta({
 export default function Page() {
   return (
     <Layout>
-      <Heading title={"learn tock by breaking it."} description={"25 lessons, about half an hour. The compiler checks each one as you type."} />
+      <Heading title={"Learn by breaking it."} description={"25 small lessons. The compiler checks as you type."} />
       <Lessons />
     </Layout>
   );

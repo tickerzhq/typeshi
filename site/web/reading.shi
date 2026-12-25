@@ -7,7 +7,7 @@ deadass OPINIONS: Page = Page::new(
 deadass EXPLOITS: Page = Page::new(
     "/exploits", 80, "exploits",
     "{exploitCount} real exploits, about {exploitTotal} of losses, rewritten in tock. None of them compile, a fixed version of each does, and near misses that still compile show where the checks stop.",
-    &[Block::Ledger, Block::Cases, Block::Limits],
+    &[Block::Ledger, Block::Limits],
 );
 
 deadass KEYWORDS: Page = Page::new(
@@ -36,8 +36,8 @@ deadass HISTORY: Page = Page::new(
     "Where tock started: a Solana language in crypto slang whose compiler refused the bugs behind {exploitCount} real exploits. Archived, and it still compiles.",
     &[
         Block::Intro(
-            "Where tock started",
-            "Before tock was about machines redesigning their own language, it was typeshi, a Solana language written in crypto slang. Its compiler refused the bugs behind {exploitCount} real exploits, about {exploitTotal} of losses. Everything below still compiles and is still tested. It is no longer the point of the project.",
+            "It started with money.",
+            "The first version was a Solana language in crypto slang, called typeshi. It still compiles.",
         ),
         Block::Compiler("Playground", "/play", "Compile tock to Anchor Rust in your browser.", Link::new("/keywords", "See the keywords")),
         Block::Cases("Exploits", "/exploits", "The compiler rejects all {exploitCount} examples based on real incidents.", Link::new("/scoreboard", "See the benchmarks")),

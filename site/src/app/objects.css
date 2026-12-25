@@ -1,0 +1,143 @@
+/* The carved objects and how a page is laid out around one (components/Plate.tsx). Phone first. */
+@layer components {
+  h1, h2, h3 { font-family: var(--font-display); font-weight: var(--weight-regular); letter-spacing: -0.02em; line-height: var(--leading-heading); }
+
+  .plate {
+    position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end;
+    min-height: 100svh; margin-top: calc(-1 * var(--size-header)); padding-top: calc(var(--size-header) + min(64vw, 38svh));
+    background: var(--surface-page); color: var(--text-primary);
+  }
+  .plate[data-object="horizon"], .onward[data-object="horizon"] { color-scheme: dark; }
+  .plate-art { position: absolute; inset: 0; z-index: -1; }
+  .plate-art img { position: absolute; top: min(2svh, var(--space-m)); left: 50%; width: min(124vw, 78svh); height: auto; max-width: none; translate: -50% 0; animation: arrive var(--dur-arrive) var(--ease-out) both; }
+  /* The words always stand on the ground, never on the stone. */
+  .plate::after { content: ""; position: absolute; inset: auto 0 0; height: 62%; z-index: -1; background: linear-gradient(to top, var(--surface-page) 46%, transparent); }
+  .plate-copy { padding-bottom: calc(max(var(--space-l), env(safe-area-inset-bottom))); }
+  .plate-copy h1 { margin: 0; max-width: 11ch; font-size: var(--step-heading); line-height: 0.96; letter-spacing: -0.035em; text-wrap: balance; }
+  .plate-copy > * { animation: rise var(--dur-arrive) var(--ease-out) var(--dur-wait) both; }
+  .plate-copy > * + * { animation-delay: calc(2 * var(--dur-wait)); }
+  .plate-copy > * + * + * { animation-delay: calc(3 * var(--dur-wait)); }
+  .plate[data-field] .plate-art img { top: 0; left: 0; width: 100%; height: 74svh; object-fit: cover; translate: none; }
+
+  @media (min-width: 900px) {
+    .plate { padding-top: calc(var(--size-header) + var(--space-2xl)); }
+    .plate-art img { top: 50%; left: auto; right: max(-5vw, calc(50% - 50rem)); width: min(56vw, 104svh); translate: 0 -50%; }
+    .plate-copy h1 { max-width: 5.4em; }
+    .plate::after { inset: 0 auto 0 0; width: 58%; height: auto; background: linear-gradient(to right, var(--surface-page) 60%, transparent); }
+    .plate-copy { padding-bottom: var(--space-2xl); }
+    .plate[data-field] .plate-art img { height: 100%; object-position: 50% 60%; }
+    .plate[data-field]::after { width: 80%; background: linear-gradient(to right, var(--surface-page) 12%, transparent); }
+  }
+
+  /* Scrolling away, the object comes closer and the words go first. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .plate-art { animation: nearer linear both; animation-timeline: scroll(); animation-range: 0 100svh; }
+    }
+  }
+
+  .drawer { border-bottom: 1px solid var(--border-strong); }
+  .drawer > summary { display: flex; align-items: center; gap: var(--space-s); min-height: 4.75rem; padding-block: var(--space-s); cursor: pointer; list-style: none; }
+  .drawer > summary::-webkit-details-marker { display: none; }
+  .drawer > summary > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; transition: translate var(--dur-state) var(--ease-out); }
+  .drawer > summary:hover > :first-child { translate: var(--space-2xs) 0; }
+  .drawer-side { flex: none; font-size: var(--step-body); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .drawer-sign { position: relative; flex: none; width: 1.25rem; height: 1.25rem; }
+  .drawer-sign::before, .drawer-sign::after { content: ""; position: absolute; inset: 50% 0 auto; border-top: 1.5px solid; transition: rotate var(--dur-state) var(--ease-out); }
+  .drawer-sign::after { rotate: 90deg; }
+  .drawer[open] > summary .drawer-sign::after { rotate: 0deg; }
+  @media (min-width: 900px) { .drawer > summary { min-height: 7rem; } }
+  @supports (interpolate-size: allow-keywords) {
+    .drawer { interpolate-size: allow-keywords; }
+    .drawer::details-content { height: 0; overflow: clip; transition: height var(--dur-page) var(--ease-in-out), content-visibility var(--dur-page) allow-discrete; }
+    .drawer[open]::details-content { height: auto; }
+  }
+
+  .onward { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 88svh; margin-top: var(--space-3xl); overflow: clip; background: var(--surface-page); color: var(--text-primary); text-decoration: none; }
+  .onward img { position: absolute; z-index: -1; top: 0; left: 50%; width: max(118vw, 60svh); height: auto; max-width: none; translate: -50% 0; transition: scale var(--dur-arrive) var(--ease-out); }
+  .onward::after { content: ""; position: absolute; inset: 45% 0 0; z-index: -1; background: linear-gradient(to top, var(--surface-page) 20%, transparent); }
+  .onward span { --n: 8; padding-bottom: var(--space-l); font: var(--weight-regular) min(var(--step-display), calc(170vw / var(--n))) / 0.9 var(--font-display); letter-spacing: -0.04em; }
+  .onward:hover img { scale: 1.04; }
+  @media (min-width: 900px) { .onward img { top: 50%; width: min(78vw, 120svh); translate: -30% -50%; } }
+
+  /* The bar is glass over an object and solid over reading. */
+  .bar { background: var(--surface-page); }
+  @supports (animation-timeline: scroll()) {
+    body:has(.plate) .bar { background: linear-gradient(var(--surface-page) 30%, transparent); border-color: transparent; animation: settle linear both; animation-timeline: scroll(); animation-range: 60svh 92svh; }
+    body:has(.plate[data-object="horizon"]) .bar { color-scheme: dark; }
+  }
+
+  .wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3xs); }
+  .wall a { position: relative; display: block; overflow: clip; aspect-ratio: 4 / 5; background: var(--surface-sunk); color: var(--text-primary); text-decoration: none; }
+  .wall img { position: absolute; inset: 0; width: 100%; height: 84%; object-fit: cover; transition: scale var(--dur-arrive) var(--ease-out); }
+  .wall a:hover img { scale: 1.06; }
+  .wall span { position: absolute; inset: auto var(--space-s) var(--space-xs); font: var(--weight-regular) var(--step-subhead) / 1.1 var(--font-display); }
+  @media (min-width: 600px) { .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+}
+@keyframes arrive { from { opacity: 0; scale: 1.08; } }
+@keyframes rise { from { opacity: 0; translate: 0 var(--space-m); } }
+@keyframes nearer { to { scale: 1.16; opacity: 0.25; } }
+@keyframes settle { to { background-color: var(--surface-page); border-color: var(--border-default); } }
+@layer components {
+  /* A working instrument: the width of the phone, no box round it. */
+  .stage { overflow: hidden; margin-inline: calc(-1 * var(--gutter)); background: var(--surface-sunk); }
+  @media (min-width: 900px) { .stage { margin-inline: 0; } }
+}
+@layer components {
+  .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-3xs); margin: 0; padding: 0 var(--gutter) var(--space-2xl); list-style: none; }
+  .menu-grid a { display: block; padding-bottom: var(--space-s); color: var(--text-primary); font: var(--weight-regular) var(--step-section) / 1.1 var(--font-display); text-decoration: none; }
+  .menu-grid img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: contain; }
+  .menu-grid a[aria-current] span, .menu-grid a:hover span { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; }
+  @media (min-width: 900px) { .menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+}
+@layer components {
+  .turn canvas { position: absolute; top: min(2svh, var(--space-m)); left: 50%; width: min(124vw, 78svh); height: auto; translate: -50% 0; opacity: 0; }
+  .turn[data-turning] canvas { opacity: 1; }
+  .turn[data-turning] img { visibility: hidden; }
+  @media (min-width: 900px) { .turn canvas { top: 50%; left: auto; right: max(-5vw, calc(50% - 50rem)); width: min(56vw, 104svh); translate: 0 -50%; } }
+}
+@layer components {
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-m) var(--space-2xs); margin: 0; padding: 0; list-style: none; }
+  .tiles a { display: block; color: var(--text-primary); text-decoration: none; font: var(--weight-regular) var(--step-subhead) / 1.15 var(--font-display); }
+  .tiles i { display: block; aspect-ratio: 1; margin-bottom: var(--space-2xs); background: url("/objects/tiles-900.avif") 0 0 / 300% 700%; transition: scale var(--dur-page) var(--ease-out), filter var(--dur-page) var(--ease-out); }
+  .tiles a:hover i { scale: 0.97; }
+  .tiles a[data-done] i { filter: sepia(1) hue-rotate(118deg) saturate(1.5) brightness(0.8); }
+  @media (min-width: 600px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-l) var(--space-s); } }
+  @media (min-width: 1100px) { .tiles { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+}
+@layer components {
+  .tablet { position: relative; display: block; aspect-ratio: 1; background: url("/objects/tablet-bone.avif") center / 104%; }
+  .tablet[data-kind="clay"] { background-image: url("/objects/tablet-clay.avif"); }
+  .tablet[data-kind="basalt"] { background-image: url("/objects/tablet-basalt.avif"); }
+  /* A cut is dark inside and catches the lamp on its lower edge. */
+  .tablet svg { display: block; width: 100%; fill: var(--stone-cut); filter: drop-shadow(0 1px 0 var(--stone-glint)) drop-shadow(0 -0.5px 0 var(--stone-shade)); }
+  .tablet[data-kind="basalt"] svg { fill: var(--stone-bone); filter: drop-shadow(0 -1px 1px var(--stone-shade)); }
+}
+@layer components {
+  /* What was typed, as tablets, as large as the window allows. */
+  .speech { --phone: 3; --wide: 5; display: grid; flex: 1; align-content: center; grid-template-columns: repeat(var(--phone), minmax(0, 1fr)); gap: var(--space-3xs); padding-block: var(--space-m); }
+  .reading { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-l) var(--space-xs); margin: 0; padding: 0; list-style: none; }
+  .reading li:last-child { grid-column: 1 / -1; }
+  .answers { display: flex; flex-wrap: wrap; gap: var(--space-s) var(--space-m); --tile: min(5rem, 14vw); }
+  .answers .tablet { width: var(--tile); }
+  @media (min-width: 900px) {
+    .speech { grid-template-columns: repeat(var(--wide), minmax(0, 13rem)); gap: var(--space-2xs); }
+    .reading { grid-template-columns: 1fr 1fr 2fr; gap: var(--space-l); }
+    .reading li:last-child { grid-column: auto; }
+    .answers { gap: var(--space-l) var(--space-xl); }
+  }
+}
+@layer components {
+  /* The four numbers stand under their pillars. */
+  .plate[data-object="pillars"] .plate-art img { width: min(100vw, 70svh); }
+  .pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xs); margin: 0 0 var(--space-l); }
+  .pillars > div { display: flex; flex-direction: column; }
+  .pillars dd { margin: 0; font: var(--weight-regular) var(--step-section) / 1 var(--font-display); }
+  .pillars dt { margin-top: var(--space-3xs); font-size: var(--step-small); color: var(--text-secondary); }
+  @media (min-width: 900px) { .plate[data-object="pillars"] .plate-art img { width: min(56vw, 100svh); } .pillars { max-width: 34rem; } }
+  .tile { display: block; width: min(38vw, 11rem); aspect-ratio: 1; background: url("/objects/tiles-900.avif") 0 0 / 300% 700%; }
+}
+@layer components {
+  /* An object that runs out of its picture fades out of it. */
+  :is(.plate, .onward)[data-object="tally"] img, :is(.plate, .onward)[data-object="seal"] img { mask-image: linear-gradient(var(--stone-cut) 72%, transparent 98%); }
+}

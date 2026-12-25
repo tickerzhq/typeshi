@@ -24,3 +24,12 @@ export const mono = localFont({
   adjustFontFallback: false,
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", "monospace"],
 });
+
+// Marcellus (SIL OFL 1.1, src/fonts/OFL-Marcellus.txt), one weight, Latin: every headline.
+export const display = localFont({
+  src: "../fonts/Marcellus-Latin.woff2",
+  variable: "--font-marcellus",
+  weight: "400",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+});
