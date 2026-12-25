@@ -20,7 +20,7 @@ export function GET() {
       "",
     ]),
     `Methods and limits: ${lab}/methods`,
-    "Source: https://github.com/tickerzhq/tock/tree/main/labs",
+    "Source: https://github.com/tickerzhq/typeshi/tree/main/labs",
     "",
   ].join("\n");
   return new Response(body, {headers: {"Content-Type": "text/markdown; charset=utf-8"}});

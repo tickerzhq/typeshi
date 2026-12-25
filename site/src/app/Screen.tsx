@@ -21,7 +21,7 @@ import rentals from "../../public/recount/strpa.json";
 import { permitReplay } from "@/lib/lean-example";
 import type { EditorWords, Example, Exploit } from "@/lib/types";
 
-const REPO = "https://github.com/tickerzhq/tock/blob/main";
+const REPO = "https://github.com/tickerzhq/typeshi/blob/main";
 const CHECKS = `${REPO}/docs/checks`;
 const examples = content.examples as Example[];
 const exploits = content.exploits as Exploit[];

@@ -26,7 +26,7 @@ deadass HOME: Page = Page::new(
         Block::Language(
             "Same program, different languages.",
             "English, code or JSON. One program underneath.",
-            "cargo install --git https://github.com/tickerzhq/tock",
+            "cargo install --git https://github.com/tickerzhq/typeshi",
             Link::new("/built#source-h", "Built with tock"),
             Link::new("/scoreboard#evolution", "Syntax pilot results"),
             Link::new("/lab", "Run the experiment"),

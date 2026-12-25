@@ -9,7 +9,7 @@ import Glyph from "@/components/ui/Glyph";
 import SignalLab from "@/components/SignalLab";
 
 type Action = { href: string; label: string };
-const REPO = "https://github.com/tickerzhq/tock/blob/main";
+const REPO = "https://github.com/tickerzhq/typeshi/blob/main";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return <>{children}<Footer /></>;

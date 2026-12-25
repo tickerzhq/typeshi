@@ -11,7 +11,7 @@ import s from "./scoreboard.module.css";
 // The experiments have separate, replayable records. runs.json belongs to bench/publish.mjs.
 type Run = { date: string; commit: string; mode: string; summary: Record<string, unknown> | null } & Record<string, unknown>;
 const S = runs.suites as unknown as Record<string, Run | null>;
-const REPO = "https://github.com/tickerzhq/tock";
+const REPO = "https://github.com/tickerzhq/typeshi";
 const EVIDENCE = `${REPO}/tree/main/site/experiments`;
 
 function Stamp({ run }: { run: Run }) {

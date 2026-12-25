@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   replay:
-    if: github.repository == 'tickerzhq/tock' && github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main'
+    if: github.repository_id == 1406648576 && github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

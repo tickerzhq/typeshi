@@ -56,7 +56,7 @@ function restore(path) {
 
 async function publicPulls() {
   try {
-    const url = "https://api.github.com/repos/tickerzhq/tock/pulls?state=open&per_page=30&sort=created&direction=desc";
+    const url = "https://api.github.com/repos/tickerzhq/typeshi/pulls?state=open&per_page=30&sort=created&direction=desc";
     const res = await fetch(url, {
       credentials: "omit", redirect: "error", signal: AbortSignal.timeout(10000),
       headers: { Accept: "application/vnd.github+json", "User-Agent": "tock-genesis" },

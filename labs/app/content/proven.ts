@@ -3,7 +3,7 @@
 import data from "../../public/proven.json" with {type: "json"};
 import type {Block} from "./blocks.ts";
 
-const repo = "https://github.com/tickerzhq/tock";
+const repo = "https://github.com/tickerzhq/typeshi";
 const count = (n: number) => n.toLocaleString("en-US");
 const {days, limits, questions, numbers} = data.tests;
 

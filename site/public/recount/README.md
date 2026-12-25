@@ -9,7 +9,7 @@ The homepage runs the [public tock counters](https://github.com/tickerzhq/ticker
 
 The city publishes these records under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Each saved object contains only the original timestamp. Two rows with the same timestamp count twice.
 
-We reconstructed [perm.shi](perm.shi) and [strpa.shi](strpa.shi) from the canonical rule JSON and column bindings in the public counters, using the [PERM example](https://github.com/tickerzhq/tock/blob/main/site/fixtures/lean/perm.shi) and the [counting rule grammar](https://github.com/tickerzhq/tock/blob/main/docs/rules.md). The offline test compiles both files with the browser compiler and checks the rule and code hashes against the counters. Matching hashes establish the same rule and counting inputs. The original source text may differ.
+We reconstructed [perm.shi](perm.shi) and [strpa.shi](strpa.shi) from the canonical rule JSON and column bindings in the public counters, using the [PERM example](https://github.com/tickerzhq/typeshi/blob/main/site/fixtures/lean/perm.shi) and the [counting rule grammar](https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md). The offline test compiles both files with the browser compiler and checks the rule and code hashes against the counters. Matching hashes establish the same rule and counting inputs. The original source text may differ.
 
 ## Reproduce the comparison
 

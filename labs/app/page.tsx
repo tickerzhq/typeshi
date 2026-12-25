@@ -16,7 +16,7 @@ import {question,line,projects,agents} from "./content/home";
 
 
 const ts="https://tock.tickerz.com";
-const repo="https://github.com/tickerzhq/tock/tree/main/labs";
+const repo="https://github.com/tickerzhq/typeshi/tree/main/labs";
 const format=(x:number)=>x.toLocaleString("en-US");
 const pct=(x:number,total=neural.totals.total)=>(x*100/total).toFixed(1)+"%";
 const claim=first.claim,live=first.result.live;

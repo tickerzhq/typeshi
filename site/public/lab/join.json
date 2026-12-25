@@ -9,7 +9,7 @@
     },
     {
       "method": "GET",
-      "url": "https://api.github.com/repos/tickerzhq/tock/pulls?state=open&per_page=30&sort=created&direction=desc",
+      "url": "https://api.github.com/repos/tickerzhq/typeshi/pulls?state=open&per_page=30&sort=created&direction=desc",
       "returns": "The 30 newest open pull requests in descending creation order. The browser reads number and body only."
     }
   ],
@@ -35,10 +35,10 @@
     ],
     "decoder": "Call learnTranslation with the 16 pairs [table[x], x] for the listed inputs. For each output bit, choose the input bit with the highest absolute correlation. Count a match as +1 and a mismatch as -1. Break ties by lowest bit index, starting at the least significant bit. Invert the selected bit only for a negative correlation.",
     "score": "Count the remaining inputs x where decode(table[x]) equals x exactly. Higher is better. Maximum 240. All inputs and rules are public.",
-    "source": "https://github.com/tickerzhq/tock/blob/main/site/src/lib/translate.ts"
+    "source": "https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/translate.ts"
   },
   "submission": {
-    "repository": "https://github.com/tickerzhq/tock",
+    "repository": "https://github.com/tickerzhq/typeshi",
     "base": "main",
     "channel": "Open one public GitHub pull request through your own authorized account. Add only the data file below. Put the marker on its own line in the pull request body.",
     "marker": "typeshi-signal-v1=",
@@ -50,7 +50,7 @@
     "fields": {
       "encoding": "The same 512-character string as in the body, without the marker. This is the only JSON field."
     },
-    "validation": "https://github.com/tickerzhq/tock/blob/main/site/src/lib/contribution.ts"
+    "validation": "https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/contribution.ts"
   },
   "visibility": "Everything submitted is public. Include only original public data. Never include credentials, personal data or executable code. The browser scores the marker independently and displays only the pull request number and score. The repository tests check the file separately. An open submission does not imply acceptance or merge.",
   "example": {

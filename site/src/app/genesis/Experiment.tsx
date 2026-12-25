@@ -191,7 +191,7 @@ export default function Experiment() {
           </div>
           <div>
             <p>After the first generation, the search varies the rule, goal and alphabet. New pairs can inherit earlier tables. Selection rewards training results, improvement, useful signals and new tasks. Scores across different tasks can fall.</p>
-            <p>The compiler receives the shortest matching program we found. Lean can check all 32 outputs and the raw score. The signal proof checks a smaller alphabet that preserves the answers, including errors. Byte counts compare source files. <a href="https://github.com/tickerzhq/tock/tree/main/site/src/lib">Inspect the algorithms</a></p>
+            <p>The compiler receives the shortest matching program we found. Lean can check all 32 outputs and the raw score. The signal proof checks a smaller alphabet that preserves the answers, including errors. Byte counts compare source files. <a href="https://github.com/tickerzhq/typeshi/tree/main/site/src/lib">Inspect the algorithms</a></p>
           </div>
         </div>
       </details>

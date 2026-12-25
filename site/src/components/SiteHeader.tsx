@@ -60,7 +60,7 @@ export default function SiteHeader({ version }: { version: string }) {
           ))}
         </nav>
         <div className="-mr-3 flex shrink-0 items-center justify-self-end gap-1">
-          <a href="https://github.com/tickerzhq/tock" aria-label="tock on GitHub" className={`${ICON_BUTTON} hidden sm:inline-flex sm:w-auto sm:gap-2 sm:px-3`}>
+          <a href="https://github.com/tickerzhq/typeshi" aria-label="tock on GitHub" className={`${ICON_BUTTON} hidden sm:inline-flex sm:w-auto sm:gap-2 sm:px-3`}>
             <Glyph name="github" size="md" />
             <span className="hidden text-small font-medium @min-[68.75rem]:inline">GitHub</span>
           </a>

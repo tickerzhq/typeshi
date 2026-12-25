@@ -7,7 +7,7 @@ import { compiler } from "@/lib/compiler";
 import type { RuleResult } from "@/lib/types";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const SOURCE = "https://github.com/tickerzhq/tock/blob/main";
+const SOURCE = "https://github.com/tickerzhq/typeshi/blob/main";
 
 // The initial verdict is from the build. Edit only the sentence in a local copy of the real rule.
 // The period binding stays fixed, so a different day produces the compiler's own SHI009.

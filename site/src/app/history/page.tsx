@@ -14,7 +14,7 @@ export default function Page() {
       <Intro title={"Where tock started"} description={"Before tock was about machines redesigning their own language, it was typeshi, a Solana language written in crypto slang. Its compiler refused the bugs behind 8 real exploits, about $469M and 1,027 SOL of losses. Everything below still compiles and is still tested. It is no longer the point of the project."} />
       <Compiler title={"Playground"} href={"/play"} description={"Compile tock to Anchor Rust in your browser."} more={{"href":"/keywords","label":"See the keywords"}} />
       <Cases title={"Exploits"} href={"/exploits"} description={"The compiler rejects all 8 examples based on real incidents."} more={{"href":"/scoreboard","label":"See the benchmarks"}} />
-      <Checks title={"The checks"} href={"https://github.com/tickerzhq/tock/tree/main/docs/checks"} />
+      <Checks title={"The checks"} href={"https://github.com/tickerzhq/typeshi/tree/main/docs/checks"} />
       <Tour title={"Tour"} href={"/tour"} />
     </Layout>
   );

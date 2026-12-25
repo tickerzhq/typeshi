@@ -6,8 +6,8 @@ import { learnTranslation } from "@/lib/translate";
 import { challenge } from "../../public/lab/join.json";
 import Glyph from "./ui/Glyph";
 
-const repo = "https://github.com/tickerzhq/tock";
-const endpoint = "https://api.github.com/repos/tickerzhq/tock/pulls?state=open&per_page=30&sort=created&direction=desc";
+const repo = "https://github.com/tickerzhq/typeshi";
+const endpoint = "https://api.github.com/repos/tickerzhq/typeshi/pulls?state=open&per_page=30&sort=created&direction=desc";
 const examples = challenge.trainingInputs;
 const heldOut = Array.from({ length: 256 }, (_, i) => i).filter(i => !examples.includes(i));
 type Entry = { pr: number | null; table: number[] };

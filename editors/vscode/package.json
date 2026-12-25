@@ -13,7 +13,7 @@
   "homepage": "https://tock.tickerz.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tickerzhq/tock",
+    "url": "https://github.com/tickerzhq/typeshi",
     "directory": "editors/vscode"
   },
   "engines": {

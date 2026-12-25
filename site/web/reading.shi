@@ -41,7 +41,7 @@ deadass HISTORY: Page = Page::new(
         ),
         Block::Compiler("Playground", "/play", "Compile tock to Anchor Rust in your browser.", Link::new("/keywords", "See the keywords")),
         Block::Cases("Exploits", "/exploits", "The compiler rejects all {exploitCount} examples based on real incidents.", Link::new("/scoreboard", "See the benchmarks")),
-        Block::Checks("The checks", "https://github.com/tickerzhq/tock/tree/main/docs/checks"),
+        Block::Checks("The checks", "https://github.com/tickerzhq/typeshi/tree/main/docs/checks"),
         Block::Tour("Tour", "/tour"),
     ],
 );

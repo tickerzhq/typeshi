@@ -19,6 +19,6 @@
   ],
   "scoring": "For each distinct ordered pair, test all four directions. Compare cross-group accuracy against the same seed without the code and against shuffled messages. Replaying the same seed and code is deterministic.",
   "data": "https://tock.tickerz.com/lab/worlds.json",
-  "engine": "https://github.com/tickerzhq/tock/blob/main/site/src/lib/world-run.ts",
+  "engine": "https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/world-run.ts",
   "other_challenge": "https://tock.tickerz.com/lab/join.json"
 }

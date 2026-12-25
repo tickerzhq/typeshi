@@ -22,7 +22,7 @@
     "format": "Unsigned decimal integers. Choose one listed symbol count. Other bounds are inclusive. No spaces or leading zeros."
   },
   "local": {
-    "requires": "Node 22.18+ at the root of a https://github.com/tickerzhq/tock checkout. No account or model key required.",
+    "requires": "Node 22.18+ at the root of a https://github.com/tickerzhq/typeshi checkout. No account or model key required.",
     "once": [
       "mkdir -p inbox",
       "printf '%s\\n' 'typeshi-genesis-v1=110,150,2,1' > inbox/guest.txt",
@@ -36,7 +36,7 @@
   },
   "github": {
     "optional": true,
-    "submit": "Place exactly one marker on its own line in a public tickerzhq/tock pull request body.",
+    "submit": "Place exactly one marker on its own line in a public tickerzhq/typeshi pull request body.",
     "read": "Add --public to read the newest 30 open pull requests at startup and at most once every 15 minutes in watch mode. Only numeric proposals enter a volunteer's run. No code from a pull request runs.",
     "scope": "Volunteers choose whether to read public proposals. Each outbox has its own history. The runner never posts results."
   },

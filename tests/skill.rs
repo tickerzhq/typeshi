@@ -61,6 +61,6 @@ fn every_command_on_a_file_in_this_repository_runs() {
 #[test]
 fn the_readme_points_an_agent_at_the_skill() {
     let readme = include_str!("../README.md");
-    assert!(readme.contains("Set up tock from https://github.com/tickerzhq/tock and read its skill."));
+    assert!(readme.contains("Set up tock from https://github.com/tickerzhq/typeshi and read its skill."));
     assert!(readme.contains("](skills/tock/SKILL.md)"));
 }

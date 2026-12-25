@@ -49,8 +49,8 @@ export const sources: [string, string][] = [
   ["Download the study's results", "/quant.json"],
   ["The live paper record", "https://tickerz.com/data/paper-record.json"],
   ["The study on Tickerz", "https://tickerz.com/research/surprises-persist"],
-  ["The rules in tock", "https://github.com/tickerzhq/tock/blob/main/examples/trenches/programs/paper_rules/src/lib.shi"],
-  ["How the rules are checked", "https://github.com/tickerzhq/tock/blob/main/docs/rules.md#the-paper-records-rules"],
+  ["The rules in tock", "https://github.com/tickerzhq/typeshi/blob/main/examples/trenches/programs/paper_rules/src/lib.shi"],
+  ["How the rules are checked", "https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md#the-paper-records-rules"],
 ];
 
 /** The page and its Markdown twin read this one list. */

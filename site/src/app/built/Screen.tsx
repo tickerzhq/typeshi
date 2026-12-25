@@ -70,7 +70,7 @@ const STACK: { title: string; rows: Row[] }[] = [
     rows: [
       { name: "Playwright", v: npm("@playwright/test"), what: "the built site on a desktop and a phone.", href: "https://playwright.dev" },
       { name: "axe-core", v: npm("@axe-core/playwright"), what: "checks accessibility in both themes.", href: "https://github.com/dequelabs/axe-core" },
-      { name: "GitHub Actions", what: "every check below, on every pull request.", href: "https://github.com/tickerzhq/tock/actions" },
+      { name: "GitHub Actions", what: "every check below, on every pull request.", href: "https://github.com/tickerzhq/typeshi/actions" },
       { name: "Dependabot", what: "crates, npm packages and actions, bumped as pull requests.", href: "https://docs.github.com/code-security/dependabot" },
       { name: "Vercel", what: "hosts the site.", href: "https://vercel.com" },
     ],
@@ -100,7 +100,7 @@ const OPEN = [
   { href: "/llms.txt", name: "llms.txt", text: "the language and examples for agents." },
   { href: "/tokens/tock.resolver.json", name: "/tokens/", text: "the design tokens, in their W3C format." },
   { href: "/manifest.webmanifest", name: "manifest", text: "add it to a home screen. the icon is the fn tile." },
-  { href: "https://github.com/tickerzhq/tock", name: "github", text: "the compiler, the site, all of it. MIT." },
+  { href: "https://github.com/tickerzhq/typeshi", name: "github", text: "the compiler, the site, all of it. MIT." },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -134,7 +134,7 @@ export function Source() {
     <section aria-labelledby="source-h">
       <h2 id="source-h" className={s.h2}>This page in tock</h2>
       <p className={s.sub}>
-        In <a href="https://github.com/tickerzhq/tock/tree/main/site/web">site/web</a>, <code>deadass</code> declares
+        In <a href="https://github.com/tickerzhq/typeshi/tree/main/site/web">site/web</a>, <code>deadass</code> declares
         a constant. This one sets the URL, sitemap priority, title, description and section order for the page you’re reading.
       </p>
       <figure className="m-0 mb-6 overflow-hidden rounded-card border border-line-strong bg-raised">
@@ -146,7 +146,7 @@ export function Source() {
       </figure>
       <p className={s.sub}>
         At build time, <code>tock.wasm</code> turns these declarations into Rust.{" "}
-        <a href="https://github.com/tickerzhq/tock/blob/main/site/scripts/web.mjs">This site’s web adapter</a>{" "}
+        <a href="https://github.com/tickerzhq/typeshi/blob/main/site/scripts/web.mjs">This site’s web adapter</a>{" "}
         reads the Rust and generates Next.js <code>page.tsx</code> files, navigation and the sitemap.
       </p>
       <p className={s.sub}>React handles interactions. Tailwind and design tokens control how each section looks.</p>

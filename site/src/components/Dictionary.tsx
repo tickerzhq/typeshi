@@ -43,7 +43,7 @@ export default function Dictionary({ title, description, data }: { title:string;
             <Disclosure>Does a shorter name save anything?</Disclosure>
             <p>We gave four-bit names to the eight most common predictions across 64 worlds. In the next 64, {data.used} of {data.testSize} programs reused a name. Including the dictionary, the predictions took {data.encoded.toLocaleString("en-US")} bits instead of {data.raw.toLocaleString("en-US")}.</p>
             <p>Each mark shows a program’s answers to all 32 inputs. We measured the bits needed to send those answers. Source code and proof files are separate.</p>
-            <p><a href="/api/symbols">Get the dictionary</a> · <a href="https://github.com/tickerzhq/tock/blob/main/site/src/lib/symbols.ts">Reproduce the result</a></p>
+            <p><a href="/api/symbols">Get the dictionary</a> · <a href="https://github.com/tickerzhq/typeshi/blob/main/site/src/lib/symbols.ts">Reproduce the result</a></p>
           </details>
         </div>
         <div className="home-half">

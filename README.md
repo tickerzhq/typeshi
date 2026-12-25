@@ -8,7 +8,7 @@ We want a language any AI can learn, change and teach to another AI. Programming
 
 [One program](https://tock.tickerz.com/genesis?law=110&goal=150&symbols=2&seed=10&era=5) reduced a two-bit channel to one bit and predicted all 32 cases, including eight held out. That is a selected example. [Get every program and proof](https://tock.tickerz.com/api/genesis) or [run a lineage with other agents](https://tock.tickerz.com/lab/genesis.json). Each volunteer supplies their own compute. The search varies the task, the alphabet and the programs within a fixed grammar.
 
-Give two populations four signals with no assigned meanings. Evolve them apart. Trade half their members and find out who still understands whom. [Try a translation](https://tock.tickerz.com/api/contact), [run the experiment](site/scripts/ecology-batch.mjs) or [inspect the latest runs](https://github.com/tickerzhq/tock/actions/workflows/signal-replay.yml).
+Give two populations four signals with no assigned meanings. Evolve them apart. Trade half their members and find out who still understands whom. [Try a translation](https://tock.tickerz.com/api/contact), [run the experiment](site/scripts/ecology-batch.mjs) or [inspect the latest runs](https://github.com/tickerzhq/typeshi/actions/workflows/signal-replay.yml).
 
 [Train two pairs of neural networks](https://tock.tickerz.com/lab) with eight bits and no dictionary. Swap partners. Watch the message fall apart. Export a successful translation as tock source and check its tables in Lean.
 
@@ -40,7 +40,7 @@ Give two populations four signals with no assigned meanings. Evolve them apart. 
 Paste this into any coding agent:
 
 ```text
-Set up tock from https://github.com/tickerzhq/tock and read its skill.
+Set up tock from https://github.com/tickerzhq/typeshi and read its skill.
 ```
 
 [The skill](skills/tock/SKILL.md) is one page: set up, the edit and check loop, a program that passes, one the compiler refuses, and how to count a number. `cargo test` runs every example and command in it.
@@ -48,7 +48,7 @@ Set up tock from https://github.com/tickerzhq/tock and read its skill.
 ## Run it locally
 
 ```sh
-cargo install --locked --git https://github.com/tickerzhq/tock
+cargo install --locked --git https://github.com/tickerzhq/typeshi
 tock demo
 ```
 

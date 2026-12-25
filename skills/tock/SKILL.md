@@ -12,7 +12,7 @@ tock reads `.shi` files and writes plain Anchor 1.2 Rust. Its checks stop bugs t
 Needs Rust 1.85 or later. `check`, `rule` and `count` need nothing else. `tock build` and `tock test` also need Anchor 1.2 and the Solana CLI.
 
 ```sh
-cargo install --locked --git https://github.com/tickerzhq/tock
+cargo install --locked --git https://github.com/tickerzhq/typeshi
 tock demo
 ```
 
@@ -75,7 +75,7 @@ program counter {
 
 ## Count a number
 
-Start from a rule in [`rules/`](https://github.com/tickerzhq/tock/tree/main/rules) and change it. From a checkout:
+Start from a rule in [`rules/`](https://github.com/tickerzhq/typeshi/tree/main/rules) and change it. From a checkout:
 
 ```sh
 tock rule rules/layoffs.shi
@@ -87,7 +87,7 @@ tock count rules/jobs.shi tests/fixtures/rules/bls-2026-12-13.json --since 2026-
 
 ## Read next
 
-- [Plain dialect](https://github.com/tickerzhq/tock/blob/main/docs/plain.md): every keyword
-- [Counting rules](https://github.com/tickerzhq/tock/blob/main/docs/rules.md)
-- [What is proven, and what is not](https://github.com/tickerzhq/tock/blob/main/docs/proven.md)
+- [Plain dialect](https://github.com/tickerzhq/typeshi/blob/main/docs/plain.md): every keyword
+- [Counting rules](https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md)
+- [What is proven, and what is not](https://github.com/tickerzhq/typeshi/blob/main/docs/proven.md)
 - [Language reference in one file](https://tock.tickerz.com/llms.txt)

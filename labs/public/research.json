@@ -35,13 +35,13 @@
       "view": "https://labs.tickerz.com/quant",
       "study": "https://tickerz.com/research/surprises-persist",
       "paperRecord": "https://tickerz.com/data/paper-record.json",
-      "rules": "https://github.com/tickerzhq/tock/tree/main/examples/trenches/programs/paper_rules"
+      "rules": "https://github.com/tickerzhq/typeshi/tree/main/examples/trenches/programs/paper_rules"
     },
     {
       "name": "Migration and meaning",
       "question": "How does a one-time population exchange affect an inherited translator?",
       "data": "https://labs.tickerz.com/migration.json",
-      "source": "https://github.com/tickerzhq/tock/tree/main/labs",
+      "source": "https://github.com/tickerzhq/typeshi/tree/main/labs",
       "replay": "In the tock checkout, with Node 24, run node labs/scripts/replay.mjs",
       "view": "https://labs.tickerz.com/?mix=50&g=1000#research",
       "translator": "https://tock.tickerz.com/?world={seed}&signals={map}#contact"
@@ -64,7 +64,7 @@
     {
       "name": "Forecast transfer",
       "data": "https://labs.tickerz.com/transfer.json",
-      "source": "https://github.com/tickerzhq/tock/blob/main/labs/engine/transfer.mjs",
+      "source": "https://github.com/tickerzhq/typeshi/blob/main/labs/engine/transfer.mjs",
       "inputs": "https://tickerz.com/rules/catalog.json",
       "methods": "https://labs.tickerz.com/methods#transfer"
     }

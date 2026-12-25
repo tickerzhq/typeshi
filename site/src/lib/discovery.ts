@@ -5,7 +5,7 @@ import web from "@/generated/web.json" with { type: "json" };
 import { publicPages } from "./publicPages";
 import { SITE, TEXT_GUIDES } from "./site";
 
-const repo = "https://github.com/tickerzhq/tock/blob/main/";
+const repo = "https://github.com/tickerzhq/typeshi/blob/main/";
 const tickerz = "https://tickerz.com";
 export const catalog = tickerz + "/rules/catalog.json";
 export const replay = tickerz + "/recount#rules";

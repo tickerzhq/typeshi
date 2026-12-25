@@ -25,7 +25,7 @@ const FRAMEWORK: Part = {
   name: "the tock framework",
   line: "One rule file generates the counter, the recount and the on-chain program. The api, the mcp tool and the front end come next.",
   stand: "building",
-  href: "https://github.com/tickerzhq/tock/blob/main/docs/rules.md",
+  href: "https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md",
 };
 const TOOLS: Part[] = [
   { name: "tock check", line: "Proof review for code you already have, in typescript, rust and solidity.", stand: "planned" },
@@ -40,7 +40,7 @@ const STD: Part = {
   name: "tock std",
   line: "The proven standard library: money, units, ownership, access and counts. The checks behind it run today.",
   stand: "building",
-  href: "https://github.com/tickerzhq/tock/tree/main/docs/checks",
+  href: "https://github.com/tickerzhq/typeshi/tree/main/docs/checks",
 };
 const CORE: Part = {
   name: "tock",

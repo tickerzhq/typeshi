@@ -1,5 +1,5 @@
 {
-  "sourceHash": "594dfe08dd67be7d5be06e4d9927d01f20f5a0a10686ff7edf340d04eb090b43",
+  "sourceHash": "740b7ef9d9b8fbda7bff151454190b7ced3bea0f2b781c08e119e6f3240decc1",
   "home": {
     "title": "tock · What if AI could redesign its own programming language?",
     "description": "Can one AI teach another a discovery without words? Translate their signals, evolve a program and replay real Tickerz data."
@@ -171,7 +171,7 @@
         "label": "How it's built"
       },
       {
-        "href": "https://github.com/tickerzhq/tock/tree/main/docs/checks",
+        "href": "https://github.com/tickerzhq/typeshi/tree/main/docs/checks",
         "label": "The checks"
       },
       {
@@ -179,11 +179,11 @@
         "label": "llms.txt"
       },
       {
-        "href": "https://github.com/tickerzhq/tock/releases",
+        "href": "https://github.com/tickerzhq/typeshi/releases",
         "label": "Releases"
       },
       {
-        "href": "https://github.com/tickerzhq/tock",
+        "href": "https://github.com/tickerzhq/typeshi",
         "label": "GitHub"
       },
       {
@@ -253,7 +253,7 @@
             "label": "Keywords"
           },
           {
-            "href": "https://github.com/tickerzhq/tock/tree/main/docs/checks",
+            "href": "https://github.com/tickerzhq/typeshi/tree/main/docs/checks",
             "label": "The checks"
           }
         ]
@@ -266,7 +266,7 @@
             "label": "How it's built"
           },
           {
-            "href": "https://github.com/tickerzhq/tock/blob/main/docs/rules.md",
+            "href": "https://github.com/tickerzhq/typeshi/blob/main/docs/rules.md",
             "label": "Counting rules"
           },
           {
@@ -278,7 +278,7 @@
             "label": "Design tokens"
           },
           {
-            "href": "https://github.com/tickerzhq/tock/releases",
+            "href": "https://github.com/tickerzhq/typeshi/releases",
             "label": "Releases"
           }
         ]
@@ -299,11 +299,11 @@
             "label": "Roadmap"
           },
           {
-            "href": "https://github.com/tickerzhq/tock",
+            "href": "https://github.com/tickerzhq/typeshi",
             "label": "GitHub"
           },
           {
-            "href": "https://github.com/tickerzhq/tock/blob/main/CHANGELOG.md",
+            "href": "https://github.com/tickerzhq/typeshi/blob/main/CHANGELOG.md",
             "label": "Changelog"
           },
           {
