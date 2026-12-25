@@ -15,7 +15,7 @@ Half the `given` questions combine forms in a way no shown program does. Veiled 
 
 - **Two of the four jumbled learners gave no answer that counts.** Each wrote past 200,000 tokens on marks with no order to find, and the run ended without one clean answer. They were not tried again. The 2 of 32 is over the two that finished, so the third test below rests on two learners.
 - **The `free` world has no controls.** They were planned and stopped, because a learner given broken marks costs many times what a real one does. Its row was never part of the verdict.
-- **The grammars are familiar.** All four inventors chose marks that open and close around a part, as most programming languages do. A learner that has read a great deal of code may already expect that. The marks were hidden, the habit was not.
+- **The grammars are familiar.** All four inventors chose marks that open and close around a part, as most programming languages do. A learner that has read a great deal of code may already expect that. The marks were hidden, the habit was not. Languages with no brackets came after, in [bench/unfenced](../unfenced/README.md).
 - **Repeating twice or three times was not a loop.** Both `given` inventors wrote the part out again instead. Their real loop is "do this until that is true", which three questions need or can use. The `free` languages count their repeats from the list itself.
 - **One model family,** as inventor and as learner. Sixteen veiled learners in all. Three small models from other companies came after, [below](#other-companies-models).
 - **Nothing here is proved in Lean.** Programs are judged by running them.

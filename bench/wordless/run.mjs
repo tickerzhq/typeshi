@@ -41,14 +41,15 @@ export function solves(source, programs, tasks) {
   return ok;
 }
 
-export function ask(prompt) {
+/** One answer from a fresh mind. With a limit in milliseconds, a mind that goes past it is stopped and the answer is null. */
+export function ask(prompt, limit = 0) {
   const cwd = mkdtempSync(join(tmpdir(), "wordless-"));
   mkdirSync(join(cwd, ".claude/agents"), { recursive: true });
   writeFileSync(join(cwd, ".claude/agents/mind.md"), "---\nname: mind\ndescription: One mind in the wordless experiment. No tools.\ntools: []\n---\nAnswer in exactly the format the message asks for. You have no tools and one try.\n");
   return new Promise((done, fail) => {
     const c = spawn("claude", ["-p", "--agent", "mind", "--strict-mcp-config", "--setting-sources", "project", "--no-session-persistence", "--output-format", "json"], { cwd, stdio: ["pipe", "pipe", "pipe"] });
-    let out = "", err = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (err += d));
-    c.on("close", (code) => { rmSync(cwd, { recursive: true, force: true }); if (code) return fail(new Error(err || out)); const r = JSON.parse(out); if (r.is_error || r.num_turns !== 1) return fail(new Error(`not one clean turn: ${out.slice(0, 400)}`)); done(r.result); });
+    let out = "", err = "", late = false; const clock = limit && setTimeout(() => { late = true; c.kill("SIGKILL"); }, limit); c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (err += d));
+    c.on("close", (code) => { clearTimeout(clock || undefined); rmSync(cwd, { recursive: true, force: true }); if (late) return done(null); if (code) return fail(new Error(err || out)); const r = JSON.parse(out); if (r.is_error || r.num_turns !== 1) return fail(new Error(`not one clean turn: ${out.slice(0, 400)}`)); done(r.result); });
     c.stdin.end(prompt);
   });
 }
