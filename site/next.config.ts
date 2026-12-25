@@ -9,6 +9,10 @@ const markdown = [{ type: "header" as const, key: "accept", value: "(.*)text/mar
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The language was called typeshi until December 2026. Its old address forwards for good, path and query kept.
+  async redirects() {
+    return [{ source: "/:path*", has: [{ type: "host" as const, value: "typeshi\\.tickerz\\.com" }], destination: "https://tock.tickerz.com/:path*", permanent: true }];
+  },
   async rewrites() {
     return { beforeFiles: twins.map(([source, destination]) => ({ source, destination, has: markdown })), afterFiles: [], fallback: [] };
   },
