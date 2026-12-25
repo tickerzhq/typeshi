@@ -29,7 +29,7 @@ def client():
             k = boto3.client("sts", region_name="us-east-1").assume_role_with_web_identity(
                 RoleArn=os.environ["AWS_LEARNER_ROLE"], RoleSessionName="tock-nested", WebIdentityToken=token)["Credentials"]
             runtime = boto3.client("bedrock-runtime", region_name="us-east-1", aws_access_key_id=k["AccessKeyId"], aws_secret_access_key=k["SecretAccessKey"],
-                                   aws_session_token=k["SessionToken"], config=Config(retries={"max_attempts": 1}, read_timeout=900, max_pool_connections=64))
+                                   aws_session_token=k["SessionToken"], config=Config(retries={"max_attempts": 1}, read_timeout=1800, tcp_keepalive=True, max_pool_connections=64))
             made_at = time.time()
         return runtime
 

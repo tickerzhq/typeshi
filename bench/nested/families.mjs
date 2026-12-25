@@ -30,7 +30,7 @@ export function single(full, q) {
 export function jobs(stage = plan.stage) {
   const s = plan.stages[stage], runs = s.languages ?? plan.languages, models = plan.models.filter((m) => !s.models || s.models.includes(m.name)), questions = s.questions ?? held.map((_, k) => k + 1), list = [], text = {};
   // Learner by learner, so a run cut short by its cap holds whole rounds of every arm.
-  for (let n = 1; n <= Math.max(...Object.values(s.arms)); n++) for (const run of runs) for (const q of questions) for (const [arm, most] of Object.entries(s.arms)) if (n <= most) for (const m of models) {
+  for (let n = 1; n <= Math.max(...Object.values(s.arms)); n++) for (const run of runs) for (const q of questions) for (const [arm, most] of Object.entries(s.arms)) for (const m of models) if (n <= (s.one_learner_an_arm?.includes(m.name) ? 1 : most)) {
     text[`${run}/${arm}/${q}`] ??= single(language(run).text[arm], q); list.push({ model: m.name, prompt: `${run}/${arm}/${q}`, learner: n });
   }
   return { cap_usd: s.cap_usd, temperature: plan.temperature, models, prompts: text, jobs: list };

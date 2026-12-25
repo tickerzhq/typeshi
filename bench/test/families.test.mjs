@@ -7,7 +7,8 @@ const at = (f) => new URL(`../nested/${f}`, import.meta.url), read = (f) => read
 
 test("the other companies' models see what the first learners saw, one question at a time", () => {
   const { prompts, jobs: list, models } = jobs("full"), arms = plan.stages.full.arms;
-  assert.equal(models.length, 3); assert.equal(list.length, 3 * 4 * 16 * Object.values(arms).reduce((a, b) => a + b));
+  assert.equal(models.length, 3); assert.equal(list.length, 64 * (7 + 4 + 4));
+  assert.equal(new Set(list.map((q) => JSON.stringify(q))).size, list.length);
   for (const run of plan.languages) for (const arm of Object.keys(arms)) {
     if (run.startsWith("free") && /jumbled|scrambled/.test(arm)) continue; // those were never asked of the first learners
     const first = read(`runs/${run}/${arm}-1.prompt.md`), see = first.split("\n\nNow the other way")[0];

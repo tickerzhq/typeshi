@@ -1,18 +1,22 @@
 {
   "protocol": "tock-nested-families/1",
-  "stage": "pilot",
+  "stage": "full",
+  "frozen_on": "2026-12-25",
   "question": "Can models from other companies learn the wordless languages with grammar that one family invented, from examples alone?",
   "languages": ["given-cor", "given-dot", "free-eve", "free-fay"],
   "models": [
-    { "name": "gpt-oss-20b", "maker": "OpenAI", "id": "openai.gpt-oss-20b-1:0", "usd_per_million": [0.07, 0.3], "extra": { "reasoning_effort": "high" }, "max_tokens": 32000 },
-    { "name": "gpt-oss-20b-medium", "maker": "OpenAI", "id": "openai.gpt-oss-20b-1:0", "usd_per_million": [0.07, 0.3], "extra": { "reasoning_effort": "medium" }, "max_tokens": 32000 },
+    { "name": "gpt-oss-20b", "maker": "OpenAI", "id": "openai.gpt-oss-20b-1:0", "usd_per_million": [0.07, 0.3], "extra": { "reasoning_effort": "medium" }, "max_tokens": 64000 },
     { "name": "qwen3-coder-30b", "maker": "Alibaba", "id": "qwen.qwen3-coder-30b-a3b-v1:0", "usd_per_million": [0.15, 0.6], "max_tokens": 16000 },
     { "name": "ministral-3-8b", "maker": "Mistral", "id": "mistral.ministral-3-8b-instruct", "usd_per_million": [0.15, 0.15], "max_tokens": 16000 }
   ],
   "temperature": 0.7,
-  "trials": "A first trial asked all 16 questions in one prompt, as the first learners were asked: 12 answers, 0.06 USD, none solved. gpt-oss-20b ran out of 32,000 tokens every time and the two others failed with the interpreter in front of them, so that run could not have told anything. Here each question is its own prompt.",
+  "trials": [
+    "Sixteen questions in one prompt, as the first learners were asked: 12 answers, 0.06 USD, none solved. gpt-oss-20b ran out of 32,000 tokens every time and the two others failed with the interpreter in front of them.",
+    "One question to a prompt, questions 1, 5, 9 and 13 of two languages: 64 answers, 0.29 USD. With the interpreter gpt-oss-20b solved 4 of 8 at high effort and 5 of 8 at medium. With the marks alone it solved 0 and 1, and 13 of those 16 answers ran out of 32,000 tokens. The two others solved none of 32.",
+    "So gpt-oss-20b runs at medium effort with twice the room, and the two others get one learner an arm, enough to say whether they can use the languages at all. No trial answer is counted."
+  ],
+  "stopping": "Every question is asked once and no score is looked at before the run ends. A question whose call failed is asked again by the same rules. If the cap stops the run, what is missing is reported.",
   "stages": {
-    "pilot": { "languages": ["given-cor", "free-fay"], "questions": [1, 5, 9, 13], "arms": { "veiled": 1, "source": 1 }, "cap_usd": 1 },
-    "full": { "models": ["gpt-oss-20b", "qwen3-coder-30b", "ministral-3-8b"], "arms": { "veiled": 4, "jumbled": 2, "scrambled": 2, "source": 2 }, "cap_usd": 9 }
+    "full": { "arms": { "veiled": 3, "jumbled": 1, "scrambled": 1, "source": 2 }, "one_learner_an_arm": ["qwen3-coder-30b", "ministral-3-8b"], "cap_usd": 9 }
   }
 }

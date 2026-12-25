@@ -70,6 +70,24 @@ node bench/nested/run.mjs grade          # grades every saved answer again, no m
 node --test bench/test/nested.test.mjs
 ```
 
+## Other companies' models
+
+The rules here were fixed, committed and pushed before the run they are for. Two trials came first and are in `families.json`. None of their answers count.
+
+Three models that anyone can download, from OpenAI, Alibaba and Mistral, see the four languages above exactly as the first learners did. They are far smaller than the family that invented the languages, so each question is its own prompt. The marks, the examples, the questions and the hidden lists are the same.
+
+- **Too weak to tell:** a model that solves less than a quarter of the questions with the interpreter in front of it. Its other scores say nothing about the languages.
+- **Learns the grammar:** it solves more from the random marks than from the same marks in another order, and more than from examples with the wrong results, each at p < 0.01, and at least half the share it solves with the interpreter.
+- **Learns some of the grammar:** the same, but less than half that share.
+- **Not shown:** anything else.
+
+The test flips the gap between two arms at random, question by question, over the 64 questions of the four languages. An answer that runs out of room is wrong, in every arm.
+
+```
+node bench/nested/families.mjs grade
+node --test bench/test/families.test.mjs
+```
+
 ## Next
 
 - Another family of models as the learner. If the grammar is only familiar to its own kind, this is where it shows.

@@ -31,6 +31,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install -q boto3
           node bench/nested/families.mjs jobs "$RUNNER_TEMP/jobs.json"
           mkdir out
+          sudo sysctl -w net.ipv4.tcp_keepalive_time=60 net.ipv4.tcp_keepalive_intvl=30 # an answer can take ten silent minutes
       - run: '"$RUNNER_TEMP/py/bin/python" bench/nested/families.py "$RUNNER_TEMP/jobs.json" out/answers.jsonl'
         env:
           AWS_LEARNER_ROLE: arn:aws:iam::139672756741:role/typeshi-bedrock-learners # a name, not a key: only this repository's branches can open it
