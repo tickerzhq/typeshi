@@ -6,7 +6,7 @@ Every release of tock. The format follows [Keep a Changelog](https://keepachange
 
 ### The name
 
-- typeshi is now **tock**: the command, the crate, the site at [tock.tickerz.com](https://tock.tickerz.com), the repository, the editor grammar and the environment variables (`TOCK_LEAN`, `TOCK_BLOOD`, `TOCK_PROVEN`, `TOCK_BIN`). Reinstall to get the `tock` command. Programs keep the `.shi` ending and need no change.
+- typeshi is now **tock**: the command, the crate, the site at [tock.tickerz.com](https://tock.tickerz.com), the editor grammar and the environment variables (`TOCK_LEAN`, `TOCK_BLOOD`, `TOCK_PROVEN`, `TOCK_BIN`). Reinstall to get the `tock` command. Programs keep the `.shi` ending and need no change.
 - The language did not change. With the old name put back, the compiler's output matches the hashes pinned before the change (`tests/vintage.rs`, `site/scripts/economy.mjs`), and settlement programs keep their on-chain addresses.
 - Protocol names inside signed or hashed records (`typeshi-bindings/1`, `typeshi-lean-replay-v1`, `typeshi seal v1`), Lean namespaces, past experiments and dated notes keep the old name, so everything already checked still checks.
 
