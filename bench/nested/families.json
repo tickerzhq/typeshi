@@ -5,12 +5,14 @@
   "languages": ["given-cor", "given-dot", "free-eve", "free-fay"],
   "models": [
     { "name": "gpt-oss-20b", "maker": "OpenAI", "id": "openai.gpt-oss-20b-1:0", "usd_per_million": [0.07, 0.3], "extra": { "reasoning_effort": "high" }, "max_tokens": 32000 },
+    { "name": "gpt-oss-20b-medium", "maker": "OpenAI", "id": "openai.gpt-oss-20b-1:0", "usd_per_million": [0.07, 0.3], "extra": { "reasoning_effort": "medium" }, "max_tokens": 32000 },
     { "name": "qwen3-coder-30b", "maker": "Alibaba", "id": "qwen.qwen3-coder-30b-a3b-v1:0", "usd_per_million": [0.15, 0.6], "max_tokens": 16000 },
     { "name": "ministral-3-8b", "maker": "Mistral", "id": "mistral.ministral-3-8b-instruct", "usd_per_million": [0.15, 0.15], "max_tokens": 16000 }
   ],
   "temperature": 0.7,
+  "trials": "A first trial asked all 16 questions in one prompt, as the first learners were asked: 12 answers, 0.06 USD, none solved. gpt-oss-20b ran out of 32,000 tokens every time and the two others failed with the interpreter in front of them, so that run could not have told anything. Here each question is its own prompt.",
   "stages": {
-    "pilot": { "languages": ["given-cor", "free-fay"], "arms": { "veiled": 1, "source": 1 }, "cap_usd": 0.5 },
-    "full": { "arms": { "veiled": 10, "jumbled": 5, "scrambled": 5, "source": 5 }, "cap_usd": 5 }
+    "pilot": { "languages": ["given-cor", "free-fay"], "questions": [1, 5, 9, 13], "arms": { "veiled": 1, "source": 1 }, "cap_usd": 1 },
+    "full": { "models": ["gpt-oss-20b", "qwen3-coder-30b", "ministral-3-8b"], "arms": { "veiled": 4, "jumbled": 2, "scrambled": 2, "source": 2 }, "cap_usd": 9 }
   }
 }
