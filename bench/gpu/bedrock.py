@@ -57,6 +57,7 @@ def ask(prompt, seed):
                                   **({"additionalModelRequestFields": model["extra"]} if model.get("extra") else {}))
         except ClientError as e:
             code = e.response["Error"]["Code"]
+            print(code, flush=True)
             with lock:
                 held -= most
                 if code not in ("ThrottlingException", "ServiceUnavailableException", "ModelNotReadyException"):
@@ -80,6 +81,12 @@ def ask(prompt, seed):
     return None
 
 
+if not os.environ.get("AWS_LEARNER_ROLE"):
+    raise SystemExit("the secret AWS_LEARNER_ROLE is not set in this repository")
+try:
+    client()  # a sign-in that fails ends the job here, before anything is counted as spent
+except (BotoCoreError, ClientError, OSError) as e:
+    raise SystemExit(f"AWS did not open the role: {clean(e)}")
 started = time.time()
 for at in range(0, len(job["seeds"]), job["chunk"]):
     chunk, before, t = job["seeds"][at:at + job["chunk"]], spent, time.time()
