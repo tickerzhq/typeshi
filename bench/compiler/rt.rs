@@ -3,7 +3,7 @@
 //! Every rule here is the interpreter's. Any stop is a panic with a message, and the program's next `main` is then tried.
 #![allow(static_mut_refs, clippy::missing_safety_doc)]
 use std::cmp::Ordering;
-use std::ptr::{copy_nonoverlapping, null_mut};
+use std::ptr::{copy, copy_nonoverlapping};
 
 #[derive(Clone, Copy)]
 pub enum V { Unset, Null, Bool(bool), Num(i64), Text(bool, u32, *const u8), List(*mut ListObj), Map(*mut MapObj), Fun(*const FnObj), Desc(*const V) }
@@ -13,6 +13,7 @@ const _: () = assert!(std::mem::size_of::<V>() == 16);
 pub struct ListObj { ptr: *mut V, len: u32, cap: u32 }
 #[derive(Clone, Copy)]
 struct Ent { k: V, v: V }
+/// `mask` is 0 while there is no index.
 pub struct MapObj { ents: *mut Ent, used: u32, cap: u32, live: u32, idx: *mut u32, mask: u32 }
 pub type Env = *const *mut V;
 pub struct FnObj { pub code: fn(Env, &[V]) -> V, pub env: Env, pub args: u32, pub nat: i32 }
@@ -34,8 +35,10 @@ pub fn enter() { unsafe { DEPTH += 1; if DEPTH > 400 { stop("too deep") } } }
 pub fn leave() { unsafe { DEPTH -= 1 } }
 
 // ---- the arena
-static mut CUR: *mut u8 = null_mut();
-static mut END: *mut u8 = null_mut();
+// Before the first use the arena is an empty one here, so its two ends always point at something.
+static mut NONE: [u128; 1] = [0];
+static mut CUR: *mut u8 = &raw mut NONE as *mut u8;
+static mut END: *mut u8 = &raw mut NONE as *mut u8;
 static mut CHUNKS: Vec<(*mut u8, usize)> = Vec::new();
 const LIMIT: usize = 3 << 30;
 #[cold] #[inline(never)]
@@ -51,11 +54,11 @@ fn more(size: usize) -> *mut u8 {
 }
 #[inline(always)]
 fn raw(size: usize) -> *mut u8 {
-    unsafe { let p = ((CUR as usize + 15) & !15) as *mut u8; if (END as usize) < p as usize + size || CUR.is_null() { return more(size) } CUR = p.add(size); p }
+    unsafe { let gap = (CUR as usize).wrapping_neg() & 15; if (END as usize - CUR as usize) < gap + size { return more(size) } let p = CUR.add(gap); CUR = p.add(size); p }
 }
 /// Room for bytes, not aligned, so that texts can grow in place at the end of the arena.
 #[inline(always)]
-fn raw_bytes(size: usize) -> *mut u8 { unsafe { let p = CUR; if p.is_null() || (END as usize - p as usize) < size { let q = more(size); CUR = q.add(size); return q } CUR = p.add(size); p } }
+fn raw_bytes(size: usize) -> *mut u8 { unsafe { let p = CUR; if (END as usize - p as usize) < size { let q = more(size); CUR = q.add(size); return q } CUR = p.add(size); p } }
 #[inline(always)]
 fn put<T>(x: T) -> *mut T { let p = raw(std::mem::size_of::<T>()) as *mut T; unsafe { p.write(x) }; p }
 /// Everything made so far is gone. Nothing may be used after this.
@@ -119,7 +122,7 @@ fn tcmp(a: V, b: V) -> Ordering { match (a, b) { (Text(false, n, p), Text(false,
 
 // ---- lists
 #[inline(always)]
-fn items_of<'a>(l: *mut ListObj) -> &'a mut [V] { unsafe { std::slice::from_raw_parts_mut((*l).ptr, (*l).len as usize) } }
+fn items_of<'a>(l: *mut ListObj) -> &'a [V] { unsafe { std::slice::from_raw_parts((*l).ptr, (*l).len as usize) } }
 #[inline(always)]
 pub fn list_cap(cap: usize) -> *mut ListObj { let cap = cap.max(1); unsafe { let l = raw(16 + cap * 16) as *mut ListObj; l.write(ListObj { ptr: (l as *mut V).add(1), len: 0, cap: cap as u32 }); l } }
 #[inline(always)]
@@ -128,7 +131,7 @@ pub fn list(xs: &[V]) -> V { let l = list_cap(xs.len()); unsafe { copy_nonoverla
 fn append(l: *mut ListObj, v: V) { unsafe { if (*l).len == (*l).cap { grow(l) } (*l).ptr.add((*l).len as usize).write(v); (*l).len += 1 } }
 #[cold] #[inline(never)]
 fn grow(l: *mut ListObj) { unsafe { let cap = ((*l).cap as usize * 2).max(4); let p = raw(cap * 16) as *mut V; copy_nonoverlapping((*l).ptr, p, (*l).len as usize); (*l).ptr = p; (*l).cap = cap as u32 } }
-fn take(l: *mut ListObj, i: usize) -> V { let s = items_of(l); let v = s[i]; s.copy_within(i + 1.., i); unsafe { (*l).len -= 1 } v }
+fn take(l: *mut ListObj, i: usize) -> V { unsafe { let v = items_of(l)[i]; let p = (*l).ptr.add(i); copy(p.add(1), p, (*l).len as usize - i - 1); (*l).len -= 1; v } }
 
 // ---- maps: entries in the order they came, with an index once there are more than eight
 fn hash(k: V) -> u64 {
@@ -143,14 +146,14 @@ fn hash(k: V) -> u64 {
 fn place_of(h: u64, mask: u32) -> usize { ((h >> 32) as u32 ^ h as u32) as usize & mask as usize }
 #[inline]
 pub fn map_new(cap: usize) -> *mut MapObj { let cap = cap.max(4); let ents = raw(cap * 32) as *mut Ent;
-    let (idx, mask) = if cap > 8 { let size = (cap * 2).next_power_of_two(); let idx = raw(size * 4) as *mut u32; unsafe { std::ptr::write_bytes(idx, 0, size) } (idx, size as u32 - 1) } else { (null_mut(), 0) };
+    let (idx, mask) = if cap > 8 { let size = (cap * 2).next_power_of_two(); let idx = raw(size * 4) as *mut u32; unsafe { std::ptr::write_bytes(idx, 0, size) } (idx, size as u32 - 1) } else { (&raw mut NONE as *mut u32, 0) };
     put(MapObj { ents, used: 0, cap: cap as u32, live: 0, idx, mask }) }
 #[inline(always)]
-fn ents<'a>(m: *mut MapObj) -> &'a mut [Ent] { unsafe { std::slice::from_raw_parts_mut((*m).ents, (*m).used as usize) } }
+fn ents<'a>(m: *mut MapObj) -> &'a [Ent] { unsafe { std::slice::from_raw_parts((*m).ents, (*m).used as usize) } }
 #[inline(always)]
 fn seek(m: *mut MapObj, k: V) -> Option<usize> {
     unsafe {
-        if (*m).idx.is_null() { return ents(m).iter().position(|e| key_same(e.k, k)) }
+        if (*m).mask == 0 { return ents(m).iter().position(|e| key_same(e.k, k)) }
         let mut at = place_of(hash(k), (*m).mask);
         loop { let i = *(*m).idx.add(at); if i == 0 { return None } if key_same((*(*m).ents.add(i as usize - 1)).k, k) { return Some(i as usize - 1) } at = (at + 1) & (*m).mask as usize }
     }
@@ -169,18 +172,18 @@ fn rebuild(m: *mut MapObj) {
         let p = raw(cap * 32) as *mut Ent; let mut n = 0;
         for e in ents(m).iter() { if !matches!(e.k, Unset) { p.add(n).write(*e); n += 1 } }
         (*m).ents = p; (*m).used = n as u32; (*m).cap = cap as u32;
-        if cap > 8 { let size = cap * 2; let size = size.next_power_of_two(); let idx = raw(size * 4) as *mut u32; std::ptr::write_bytes(idx, 0, size); (*m).idx = idx; (*m).mask = size as u32 - 1; for i in 0..n { note(m, i) } } else { (*m).idx = null_mut() }
+        if cap > 8 { let size = cap * 2; let size = size.next_power_of_two(); let idx = raw(size * 4) as *mut u32; std::ptr::write_bytes(idx, 0, size); (*m).idx = idx; (*m).mask = size as u32 - 1; for i in 0..n { note(m, i) } } else { (*m).mask = 0 }
     }
 }
 fn note(m: *mut MapObj, i: usize) { unsafe { let mut at = place_of(hash((*(*m).ents.add(i)).k), (*m).mask); while *(*m).idx.add(at) != 0 { at = (at + 1) & (*m).mask as usize } *(*m).idx.add(at) = i as u32 + 1 } }
 /// `k` is a key already. A list is stored as a copy, so that later changes to it do not reach the map.
 #[inline]
 pub fn map_set(m: *mut MapObj, k: V, v: V) {
-    if let Some(i) = seek(m, k) { ents(m)[i].v = v; return }
-    unsafe { if (*m).used == (*m).cap { rebuild(m) } let i = (*m).used; (*m).ents.add(i as usize).write(Ent { k: if let List(_) = k { clone(k, 0) } else { k }, v }); (*m).used += 1; (*m).live += 1; if !(*m).idx.is_null() { note(m, i as usize) } }
+    if let Some(i) = seek(m, k) { unsafe { (*(*m).ents.add(i)).v = v } return }
+    unsafe { if (*m).used == (*m).cap { rebuild(m) } let i = (*m).used; (*m).ents.add(i as usize).write(Ent { k: if let List(_) = k { clone(k, 0) } else { k }, v }); (*m).used += 1; (*m).live += 1; if (*m).mask != 0 { note(m, i as usize) } }
 }
 // A removed entry stays in its place without a key, and so in the index: a search goes past it.
-fn map_del(m: *mut MapObj, k: V) { if let Some(i) = seek(m, k) { let e = &mut ents(m)[i]; e.k = Unset; e.v = Null; unsafe { (*m).live -= 1 } } }
+fn map_del(m: *mut MapObj, k: V) { if let Some(i) = seek(m, k) { unsafe { (*m).ents.add(i).write(Ent { k: Unset, v: Null }); (*m).live -= 1 } } }
 /// A value as a key, or None if it cannot be one.
 #[inline(always)]
 fn key(v: V) -> Option<V> {
@@ -500,7 +503,7 @@ pub fn sort(a: &[V]) -> V {
         merge_sort(&mut v, &mut |x, y| match apply(f, &[x, y]) { Bool(b) => b, Null => false, r => number(r) < 0 });
         return list(&v.iter().map(|x| x.1).collect::<Vec<_>>());
     }
-    if let Null = f { if xs.iter().all(|x| matches!(x, Num(_))) { let List(r) = list(xs) else { unreachable!() }; items_of(r).sort_by_key(|x| if let Num(n) = x { *n } else { 0 }); return List(r) } }
+    if let Null = f { if xs.iter().all(|x| matches!(x, Num(_))) { let mut v = xs.to_vec(); v.sort_by_key(|x| if let Num(n) = x { *n } else { 0 }); return list(&v) } }
     let snap: Vec<V> = xs.to_vec(); let given = truthy_fn(f); let mut v: Vec<(V, V)> = snap.iter().map(|&x| (if given { back(f, &[x]) } else { x }, x)).collect();
     merge_sort(&mut v, &mut |x, y| compare(x, y) == Ordering::Less); let r = list_cap(v.len()); for x in v { append(r, x.1) } List(r)
 }
@@ -544,7 +547,7 @@ pub static NAT: &[Nat] = &[
     ("len", 1, |a| len(a[0])), ("push", 2, |a| push(a[0], a[1])),
     ("pop", 1, |a| { if let Map(_) = a[0] { return remove(&[a[0], arg(a, 1, Null)]) } let l = lst(a[0]); let n = items_of(l).len(); if n == 0 { Null } else if let Null = arg(a, 1, Null) { take(l, n - 1) } else { take(l, spot(l, a[1])) } }),
     ("shift", 1, |a| { let l = lst(a[0]); if items_of(l).is_empty() { Null } else { take(l, 0) } }),
-    ("insert", 3, |a| { let l = lst(a[0]); let n = items_of(l).len(); let i = number(a[1]).clamp(0, n as i64) as usize; append(l, Null); let s = items_of(l); s.copy_within(i..n, i + 1); s[i] = a[2]; a[0] }),
+    ("insert", 3, |a| { let l = lst(a[0]); let n = items_of(l).len(); let i = number(a[1]).clamp(0, n as i64) as usize; append(l, Null); unsafe { let p = (*l).ptr.add(i); copy(p, p.add(1), n - i); p.write(a[2]) } a[0] }),
     ("remove", 2, remove), ("keys", 1, |a| if let Null = a[0] { list(&[]) } else if let Map(_) = a[0] { List(items(a[0])) } else { stop("expected map") }),
     ("values", 1, |a| match a[0] { Null => list(&[]), Map(m) => { let r = list_cap(ents(m).len()); for e in ents(m).iter() { if !matches!(e.k, Unset) { append(r, e.v) } } List(r) } _ => stop("expected map") }),
     ("entries", 1, |a| entries(a[0])), ("has", 2, |a| Bool(has(a[0], a[1]))), ("get", 2, |a| match at(a[0], a[1]) { Null => arg(a, 2, Null), v => v }),
@@ -566,7 +569,7 @@ pub static NAT: &[Nat] = &[
     ("unique", 1, |a| { let r = list_cap(4); each(a[0], |x, _| { let n = items_of(r); spend(1 + (n.len() as i64 >> 3)); if !n.iter().any(|&y| same(x, y)) { append(r, x) } true }); List(r) }), ("enumerate", 1, enumerate),
     ("zip", 2, |a| { let (x, y) = (items_of(items(a[0])), items_of(items(a[1]))); let r = list_cap(x.len()); for (&p, &q) in x.iter().zip(y.iter()) { append(r, list(&[p, q])) } List(r) }), ("reverse", 1, reverse), ("sort", 1, sort), ("desc", 1, |a| Desc(put(a[0]))),
     ("group", 2, |a| { let m = map_new(4); each(a[0], |x, _| { let k = real_key(back(a[1], &[x])); let l = match at(Map(m), k) { Null => { let l = list_cap(4); map_set(m, k, List(l)); l } v => lst(v) }; append(l, x); true }); Map(m) }),
-    ("repeat", 2, |a| { let c = number(a[1]).max(0); let n = match a[0] { Text(_, n, _) => n as usize, List(l) => items_of(l).len(), _ => stop("expected text or list") }; spend((c as f64 * n as f64 / 8.0).min(1e18) as i64); let one = match a[0] { List(l) => items_of(l), _ => &mut [] }; if n == 0 { return if let List(_) = a[0] { list(&[]) } else { lit(b"") } } if let List(_) = a[0] { let r = list_cap(n * c as usize); for _ in 0..c { for &x in one.iter() { append(r, x) } } return List(r) } let l = list_cap(c as usize); for _ in 0..c { append(l, a[0]) } joined(l, lit(b"")) }),
+    ("repeat", 2, |a| { let c = number(a[1]).max(0); let n = match a[0] { Text(_, n, _) => n as usize, List(l) => items_of(l).len(), _ => stop("expected text or list") }; spend((c as f64 * n as f64 / 8.0).min(1e18) as i64); let one = match a[0] { List(l) => items_of(l), _ => &[] }; if n == 0 { return if let List(_) = a[0] { list(&[]) } else { lit(b"") } } if let List(_) = a[0] { let r = list_cap(n * c as usize); for _ in 0..c { for &x in one.iter() { append(r, x) } } return List(r) } let l = list_cap(c as usize); for _ in 0..c { append(l, a[0]) } joined(l, lit(b"")) }),
     ("pad", 2, |a| padded(a, true, lit(b"0"))), ("padr", 2, |a| padded(a, false, lit(b" "))), ("copy", 1, |a| deep(a[0], 0)), ("days", 1, days),
     ("ymd", 1, |a| ymd3(a[0]).map_or(Null, |(y, m, d)| list(&[Num(y), Num(m), Num(d)]))), ("date", 1, |a| ymd3(a[0]).map_or(Null, |(y, m, d)| from_str(&format!("{y:04}-{m:02}-{d:02}")))),
     ("weekday", 1, |a| match a[0] { Num(n) => n, v => match days(&[v]) { Num(n) => n, _ => return Null } }.rem_euclid(7).pipe(|n| Num(if n == 0 { 7 } else { n }))), ("monthdays", 2, |a| { let (y, m) = (number(a[0]), number(a[1])); if !(1..=12).contains(&m) { stop("no such month") } Num(monthdays(y, m)) }), ("leap", 1, |a| Bool(leap(number(a[0])))),

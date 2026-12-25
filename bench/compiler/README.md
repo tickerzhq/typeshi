@@ -38,6 +38,8 @@ or by calls too deep (400).
 - 3,370 programs that models wrote, on every hidden input: 217,427 results, 31,822 of them stops. The same.
 - 147 programs written to be hard, 16,634 results: the same.
 
+- Miri, Rust's checker of memory use, found no fault in 165 of these programs (`node bench/compiler/miri.mjs`). `rt.rs` manages its memory by hand, so this is checked apart.
+
 `node bench/compiler/check.mjs models` and `check.mjs cases` run both again. This is testing, not a proof. The differences known:
 
 - A map inside a key, or `push`, `slice`, `sort` or `reverse` called under another name, is reported as not compiled. So are inputs with numbers that are not whole.
