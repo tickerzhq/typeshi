@@ -12,7 +12,7 @@ SRC, WORK, OUT, KEEP = "/opt/ml/input/data/code", "/tmp/tock", "/opt/ml/output/d
 TRAIN = ["torch==2.14.0", "trl==1.20.0", "peft==0.22.0", "transformers==5.27.1", "accelerate==1.16.0", "datasets==5.2.0"]
 ASK = ["vllm==0.35.0"]
 T = json.loads(Path(SRC, "train.json").read_text())
-start, total = time.time(), float(os.environ.get("TOCK_TOTAL", "17000"))
+start, total = time.time(), float(os.environ.get("TOCK_TOTAL", "20500"))
 env = {**os.environ, "HF_HOME": f"{WORK}/hf", "HF_HUB_DISABLE_PROGRESS_BARS": "1", "HF_HUB_DISABLE_TELEMETRY": "1", "DO_NOT_TRACK": "1", "VLLM_NO_USAGE_STATS": "1",
        "VLLM_WORKER_MULTIPROC_METHOD": "spawn", "TOKENIZERS_PARALLELISM": "false", "PYTORCH_ALLOC_CONF": "expandable_segments:True"}
 
