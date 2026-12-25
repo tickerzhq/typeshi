@@ -469,6 +469,22 @@ Rust it becomes, the banned moves, the fixed error codes, a whole program and th
   are square. The palette and Geist stay, shared with tickerz.com. Three directions were compared as
   previews (research paper, instrument, editorial) and B was chosen.
 
+## Origin
+
+`/origin` is one object: a clay tablet, drawn in three.js, that carries the whole page. The founder's brief was cut marks,
+clay, bone and texture, ancient or alien, and "a language that doesn't say anything". Writing began as counting tokens
+pressed into clay ([Schmandt-Besserat](https://sites.utexas.edu/dsb/tokens/the-evolution-of-writing/)), which is also where Tickerz begins.
+
+- **A mark is its message.** Eight bits, eight strokes, each always in the same place (`src/lib/marks.ts`). The live networks
+  send eight bits; the programs in `bench/wordless` are braille cells of eight dots. One script writes both.
+- **Pale means understood.** Pigment fills a mark when the listener got its pattern exactly right. Nothing else is pale.
+- **Every mark is real.** The first three scenes come from networks trained in the visitor's browser, new weights on each
+  visit (`?seed=` repeats one). The puzzle and the twelve rows are answers on file, checked by `scripts/marks.test.mjs`.
+- **The light is the interaction.** It is low and follows the pointer, the way worn tablets are read.
+- **The page is always dark**, in both themes, and the clay is the one warm thing on Petrol. Its colors live in the shader.
+- One canvas, plain WebGL (smaller than the WebGPU build and quicker to a first frame), fewer pixels when a machine is slow,
+  nothing drawn off screen. Reduced motion shows each scene finished. Without WebGL the same marks are drawn flat.
+
 ## First contact
 
 The World page turns a replay into two family trees. Read the two circles from their centers to their rims.

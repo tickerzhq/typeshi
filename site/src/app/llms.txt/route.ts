@@ -32,6 +32,7 @@ export function GET() {
     `- [The tour](${base}/tour): ${content.tour.length} short lessons, each checked by the real compiler in the browser`,
     `- [Playground](${base}/play): write tock and see the Rust it becomes`,
     `- [Lean replay](${base}/play/lean): choose a CSV date column locally or use the archived example. Download an unsigned receipt and a daily count proof to check independently in Lean.`,
+    `- [Origin](${base}/origin) shows two networks inventing a code, a stranger failing to read it, and a language one AI wrote that others learned from examples.`,
     `- [Genesis](${base}/genesis) turns agent predictions into programs. [Worlds and source](${base}/api/genesis) · [Volunteer protocol](${base}/lab/genesis.json) · [Translation task](${base}/api/contact) · [OpenAPI](${base}/openapi.json).`,
     `- [Symbol dictionary](${base}/api/symbols) gives you eight programs and the rules to replay each world. [Translation results](${base}/api/contact/results) includes the tock translators and Lean checks.`,
     `- [First contact](${base}/world) evolves two populations of agents. Compare cross-population communication before and after migration. Export one pair as tock and Lean.`,

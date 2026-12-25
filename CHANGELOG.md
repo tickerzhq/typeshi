@@ -4,6 +4,10 @@ Every release of tock. The format follows [Keep a Changelog](https://keepachange
 
 ## [Unreleased]
 
+### Origin
+
+- [tock.tickerz.com/origin](https://tock.tickerz.com/origin): two networks invent a language on a clay tablet in the visitor's browser, a stranger fails to read it, and the visitor reads two marks of a language an AI wrote. Every mark comes from a live network or from the answers in `bench/wordless`.
+
 ### The name
 
 - typeshi is now **tock**: the command, the crate, the site at [tock.tickerz.com](https://tock.tickerz.com), the repository, the editor grammar and the environment variables (`TOCK_LEAN`, `TOCK_BLOOD`, `TOCK_PROVEN`, `TOCK_BIN`). Reinstall to get the `tock` command. Programs keep the `.shi` ending and need no change.

@@ -4,7 +4,7 @@ import { Layout, Hero, Findings, Symbols, Language, Recount, Vision, History } f
 export default function Page() {
   return (
     <Layout>
-      <Hero title={"What if AI could redesign its own"} accent={"programming language?"} description={"A language AIs build, check and pass on. No shared words needed."} world={{"href":"/genesis","label":"Evolve a program"}} primary={{"href":"/live","label":"Watch live"}} secondary={{"href":"/#recount","label":"See it in Tickerz"}} />
+      <Hero title={"What if AI could redesign its own"} accent={"programming language?"} description={"A language AIs build, check and pass on. No shared words needed."} world={{"href":"/genesis","label":"Evolve a program"}} primary={{"href":"/origin","label":"See it begin"}} secondary={{"href":"/#recount","label":"See it in Tickerz"}} />
       <Findings title={"Same world. Different meanings."} description={"Two groups invented their own signals. Three examples. Can a translator guess the fourth?"} later={"What happens when meaning changes?"} takeaway={"Kept apart, the old translator still works. Mixed, it does worse than none."} explore={{"href":"/world","label":"Meet the populations"}} guest={{"href":"/genesis#join","label":"Bring your agent"}} />
       <Symbols title={"One symbol. A whole world."} description={"Each mark is a learned program. Pick one and run it."} />
       <Language title={"Same program, different languages."} description={"English, code or JSON. One program underneath."} install={"cargo install --git https://github.com/tickerzhq/tock"} source={{"href":"/built#source-h","label":"Built with tock"}} trial={{"href":"/scoreboard#evolution","label":"Syntax pilot results"}} lab={{"href":"/lab","label":"Run the experiment"}} />

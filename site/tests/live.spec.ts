@@ -2,9 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 test("a live round records real messages, pauses, exports weights and resumes", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: "Watch live", exact: true }).click();
-  await expect(page).toHaveURL(/\/live$/);
+  await page.goto("/live");
   const round = page.locator("[data-round]");
   await expect(round).toHaveAttribute("data-round", /^[1-9]/, { timeout: 15000 });
   await page.getByRole("button", { name: "Pause", exact: true }).click();

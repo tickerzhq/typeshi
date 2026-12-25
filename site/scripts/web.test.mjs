@@ -28,7 +28,7 @@ test("an edit in .shi changes the page composition, content and navigation", () 
   const built = changed.get("src/app/built/page.tsx");
   assert.ok(built.indexOf("<Flow />") < built.indexOf("<Source />"));
   assert.match(changed.get("src/app/page.tsx"), /<Hero title=\{"Example title"\}/);
-  assert.equal(manifest(changed).nav.main[1].label, "Goals");
+  assert.equal(manifest(changed).nav.main.find((n) => n.href === "/genesis").label, "Goals");
   assert.notEqual(manifest(result).sourceHash, manifest(changed).sourceHash);
   assert.equal(changed.get("src/app/tour/page.tsx"), result.get("src/app/tour/page.tsx"));
 });

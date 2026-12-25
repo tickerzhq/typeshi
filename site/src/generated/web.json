@@ -1,5 +1,5 @@
 {
-  "sourceHash": "594dfe08dd67be7d5be06e4d9927d01f20f5a0a10686ff7edf340d04eb090b43",
+  "sourceHash": "7f2ad0a3a97429e57641e168b486775754539f24ffa207151ae22f097e01b91c",
   "home": {
     "title": "tock · What if AI could redesign its own programming language?",
     "description": "Can one AI teach another a discovery without words? Translate their signals, evolve a program and replay real Tickerz data."
@@ -68,6 +68,12 @@
       "description": "Watch agents turn a shared discovery into a working program. Change the world, test what survives and pass it on."
     },
     {
+      "path": "/origin",
+      "priority": 0.95,
+      "title": "Origin",
+      "description": "Two neural networks invent a language on a clay tablet in your browser. Hand it to a stranger, then learn one an AI wrote."
+    },
+    {
       "path": "/opinions",
       "priority": 0.6,
       "title": "opinions",
@@ -106,6 +112,12 @@
   ],
   "nav": {
     "main": [
+      {
+        "href": "/origin",
+        "label": "Origin",
+        "line": "A language that doesn’t say anything",
+        "icon": "Route"
+      },
       {
         "href": "/#recount",
         "label": "Tickerz",
@@ -199,6 +211,10 @@
       {
         "label": "Learn",
         "links": [
+          {
+            "href": "/origin",
+            "label": "Origin"
+          },
           {
             "href": "/genesis",
             "label": "Genesis"

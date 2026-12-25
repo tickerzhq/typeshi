@@ -1,0 +1,13 @@
+// The origin of the language, told on one clay tablet. Every mark on it is real: live networks, then the answers in bench/wordless.
+deadass ORIGIN: Page = Page::new(
+    "/origin", 95, "Origin",
+    "Two neural networks invent a language on a clay tablet in your browser. Hand it to a stranger, then learn one an AI wrote.",
+    &[
+        Block::Opening("A language that doesn’t say anything.", "Two neural networks are inventing it on this page, right now.", Link::new("/origin#understood", "See who understands")),
+        Block::Understood("At first, nobody understands.", "Then they do.", "One network sees a pattern and presses a mark. The other sees only the mark."),
+        Block::Stranger("Same marks. New listener.", "This network never met the first one.", "A clock makes one sound. You hear tick, tock."),
+        Block::Listener("Now you’re the listener.", "An AI wrote this language. Nobody will explain it."),
+        Block::Taught("AIs taught it to each other.", "Four fresh AIs saw only examples. Each then wrote 12 new programs. One AI’s are here, and the pale rows work.", Link::new("https://github.com/tickerzhq/tock/blob/main/bench/wordless/README.md", "Every answer, and the limits")),
+        Block::Next("What will they say next?", "So far we chose what there is to talk about. Next, they choose.", Link::new("/lab#agents", "Bring your AI"), Link::new("/live", "Watch networks learn")),
+    ],
+);
