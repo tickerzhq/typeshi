@@ -41,15 +41,30 @@ export function solves(source, programs, tasks) {
   return ok;
 }
 
-/** One answer from a fresh mind. With a limit in milliseconds, a mind that goes past it is stopped and the answer is null. */
-export function ask(prompt, limit = 0) {
+/** What a run of the command said, from the lines it printed. A reply can come in more than one turn, when it is cut off and goes on. All of it is kept, in order. */
+export function replyOf(out) {
+  const lines = out.split("\n").flatMap((l) => { try { return [JSON.parse(l)]; } catch { /* floor: a line cut in half by a stop says nothing */ return []; } }), end = lines.findLast((l) => l?.type === "result"), turns = new Map();
+  for (const l of lines) if (l?.type === "assistant" && !l.parent_tool_use_id) for (const b of l.message?.content ?? []) if (b.type === "text") turns.set(l.message.id, (turns.get(l.message.id) ?? "") + b.text);
+  const said = [...turns.values()].join(""), failed = !end ? "the command ended without a result" : end.is_error ? `the command failed: ${end.result || JSON.stringify(end.errors ?? end.subtype)}` : !said && !end.result ? "the reply was empty" : null;
+  return { text: turns.size > 1 ? said : end?.result || said, said, turns: turns.size, failed };
+}
+/** Names of models and sessions, and addresses, taken out of what is kept in public. */
+export const scrub = (s) => s.replace(/claude-[\w.[\]-]+/g, "(model)").replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, "(id)").replace(/\b(msg|req|session|toolu)_\w+/g, "(id)").replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "(address)");
+
+// Stopping this script stops the minds it started.
+const live = new Set(); let watching = false;
+const watch = () => { if (watching) return; watching = true; for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(s, () => { for (const c of live) c.kill("SIGKILL"); process.exit(1); }); };
+/** One answer from a fresh mind. With a limit in milliseconds, a mind that goes past it is stopped and the answer is null.
+ *  `keep` gets everything the command printed before any of it is read, so no reply can be lost to a mistake in reading it. */
+export function ask(prompt, limit = 0, keep = () => {}) {
   const cwd = mkdtempSync(join(tmpdir(), "wordless-"));
   mkdirSync(join(cwd, ".claude/agents"), { recursive: true });
   writeFileSync(join(cwd, ".claude/agents/mind.md"), "---\nname: mind\ndescription: One mind in the wordless experiment. No tools.\ntools: []\n---\nAnswer in exactly the format the message asks for. You have no tools and one try.\n");
   return new Promise((done, fail) => {
-    const c = spawn("claude", ["-p", "--agent", "mind", "--strict-mcp-config", "--setting-sources", "project", "--no-session-persistence", "--output-format", "json"], { cwd, stdio: ["pipe", "pipe", "pipe"] });
-    let out = "", err = "", late = false; const clock = limit && setTimeout(() => { late = true; c.kill("SIGKILL"); }, limit); c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (err += d));
-    c.on("close", (code) => { clearTimeout(clock || undefined); rmSync(cwd, { recursive: true, force: true }); if (late) return done(null); if (code) return fail(new Error(err || out)); const r = JSON.parse(out); if (r.is_error || r.num_turns !== 1) return fail(new Error(`not one clean turn: ${out.slice(0, 400)}`)); done(r.result); });
+    const c = spawn("claude", ["-p", "--agent", "mind", "--strict-mcp-config", "--setting-sources", "project", "--no-session-persistence", "--output-format", "stream-json", "--verbose"], { cwd, stdio: ["pipe", "pipe", "pipe"] });
+    watch(); live.add(c); c.on("error", fail); c.stdin.on("error", () => { /* floor: a command that ended early is reported when it closes */ });
+    let out = "", err = "", late = false; const clock = limit && setTimeout(() => { late = true; c.kill("SIGKILL"); }, limit); c.stdout.setEncoding("utf8").on("data", (d) => (out += d)); c.stderr.setEncoding("utf8").on("data", (d) => (err += d));
+    c.on("close", () => { clearTimeout(clock || undefined); live.delete(c); rmSync(cwd, { recursive: true, force: true }); try { keep(out + (err && `\n${err}`)); } catch (e) { return fail(e); } if (late) return done(null); const r = replyOf(out); if (r.failed) return fail(new Error([r.failed, err].filter(Boolean).join("\n"))); done(r.text); });
     c.stdin.end(prompt);
   });
 }
