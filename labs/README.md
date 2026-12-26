@@ -34,6 +34,8 @@ The same timer asks Granite to propose a new Genesis experiment. A repeated, inv
 
 At 720 scheduled runs per day this uses 720 KV writes and at most 720 requests per model with output limits of 16 tokens for Llama and 90 for Granite. The worker reserves estimated units per UTC day and stops requesting inference at 8,000 units. This is a local estimate and cannot enforce a billing cap across services. Account quotas are shared. Check [Workers AI rates](https://developers.cloudflare.com/workers-ai/platform/pricing/), [KV limits](https://developers.cloudflare.com/kv/platform/limits/) and [Workers limits](https://developers.cloudflare.com/workers/platform/limits/). Disable the trigger to stop new runs.
 
+The Worker runs in the Tickerz Cloudflare account. Its name, bindings and timer are in `worker/cloudflare.config.ts`. From `labs/worker`, `npm ci && npm run check` builds it without uploading and `npm run deploy` publishes it. Results stay in KV across deploys.
+
 The two canonical HTML pages appear in the sitemap. The API catalog, OpenAPI description, text guides and datasets support direct use. See [Google Search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), [OpenAI crawlers](https://developers.openai.com/api/docs/bots), [RFC 9727](https://www.rfc-editor.org/rfc/rfc9727.html), [llms.txt](https://llmstxt.org/), [Base UI](https://base-ui.com/react/components/tabs) and [Vercel design guidance](https://vercel.com/design/guidelines).
 
 ## Forecast transfer

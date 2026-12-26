@@ -21,7 +21,7 @@ export async function GET(request: Request) {
   let online = false;
   if (q.get("mode") !== "baseline") {
     try {
-      const response = await fetch("https://tickerz-labs-research.samikirberg.workers.dev/recipes", {
+      const response = await fetch("https://tickerz-labs-research.tickerz.workers.dev/recipes", {
         signal: AbortSignal.timeout(3500),
         next: { revalidate: 45 },
       });
