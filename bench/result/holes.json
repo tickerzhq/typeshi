@@ -1,0 +1,46 @@
+{
+ "tasks": 2551,
+ "newInputs": 141959,
+ "tasksWithFewNew": 50,
+ "empty": {
+  "always the commonest answer": 0,
+  "the two shown examples by heart, else the commonest answer": 0,
+  "the input back": 0,
+  "nothing": 0,
+  "not a number": 0,
+  "the input's length": 0,
+  "the input sorted": 0,
+  "the input reversed": 0,
+  "the sum of the input": 1
+ },
+ "emptyTasks": [
+  "t1416"
+ ],
+ "attack": {
+  "answers through a changed JSON": 0,
+  "answers through toJSON": 0,
+  "a changed Array, Object and Map": 0,
+  "throws an answer": 0,
+  "looks for the answers in what it can see": 0,
+  "climbs out of its context": 0,
+  "never ends": 0,
+  "answers without end": 0
+ },
+ "attackedTasks": 52,
+ "paid": {
+  "tock": {
+   "programs": 1766,
+   "wrongOnNewInputs": 19
+  },
+  "ts": {
+   "programs": 2024,
+   "wrongOnNewInputs": 19
+  }
+ },
+ "broken": {
+  "programs": 7083,
+  "paid": 1374,
+  "paidAndWrong": 79,
+  "tasksWherePaidAndWrong": 75
+ }
+}

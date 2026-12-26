@@ -5,3 +5,4 @@
 .env
 .env.*
 /bench/grammar/printed
+__pycache__/
