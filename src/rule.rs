@@ -2615,8 +2615,9 @@ fn one_file_typescript(r: &Rule, from_file: &str) -> String {
   if (iPeriod < 0) throw new Error("source_changed_shape");
   const periods = new Map<string, { by: Map<string, bigint>; conflict: boolean }>();
   for (let i = 1; i < lines.length; i++) {
-    if (!lines[i]) continue;
-    const f = fields(lines[i]);
+    const line = lines[i];
+    if (!line) continue;
+    const f = fields(line);
     const period = (f[iPeriod] ?? "").slice(0, 10);"#,
             r#"    const key = "row" + i;
     const raw = "1";"#,
@@ -2628,8 +2629,9 @@ fn one_file_typescript(r: &Rule, from_file: &str) -> String {
   if (iRow < 0 || iPeriod < 0 || iValue < 0) throw new Error("source_changed_shape");
   const periods = new Map<string, { by: Map<string, bigint>; conflict: boolean }>();
   for (let i = 1; i < lines.length; i++) {
-    if (!lines[i]) continue;
-    const f = fields(lines[i]);
+    const line = lines[i];
+    if (!line) continue;
+    const f = fields(line);
     const period = (f[iPeriod] ?? "").slice(0, 10);"#,
             r#"    const key = (f[iRow] ?? "").toUpperCase();
     const raw = f[iValue] ?? "";"#,
@@ -2865,13 +2867,14 @@ function shiftBack(period: string, back: number): string {
   // Periods are sorted, so the window slides: one pass, each period added once and dropped once.
   const counted = [...out];
   out.clear();
-  const floor = counted.length > 0 && counted[0][0] > since ? counted[0][0] : since;
+  const start = counted[0];
+  const floor = start !== undefined && start[0] > since ? start[0] : since;
   let total = 0;
   let lo = 0;
   for (const [period, v] of counted) {
     total += v;
     const first = shiftBack(period, WINDOW - 1);
-    while (counted[lo][0] < first) total -= counted[lo++][1];
+    for (let gone = counted[lo]; gone !== undefined && gone[0] < first; gone = counted[++lo]) total -= gone[1];
     if (first >= floor) out.set(period, total);
   }
   for (let i = 0; i < STILL_FILLING; i++) {"#,

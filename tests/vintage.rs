@@ -153,6 +153,12 @@ fn a_rule_with_no_vintage_compiles_to_the_bytes_it_always_did() {
         );
         // The compiler was named typeshi until Dec 25 2026. With the old name back, every byte is the one pinned.
         let compiled = compiled.replace("tock", "typeshi");
+        // Index reads were written out for noUncheckedIndexedAccess on Dec 26 2026, with the same results. Undone here.
+        let compiled = compiled
+            .replace("    const line = lines[i];\n    if (!line) continue;\n    const f = fields(line);", "    if (!lines[i]) continue;\n    const f = fields(lines[i]);")
+            .replace("  const start = counted[0];\n  const floor = start !== undefined && start[0] > since ? start[0] : since;", "  const floor = counted.length > 0 && counted[0][0] > since ? counted[0][0] : since;")
+            .replace("    for (let gone = counted[lo]; gone !== undefined && gone[0] < first; gone = counted[++lo]) total -= gone[1];", "    while (counted[lo][0] < first) total -= counted[lo++][1];")
+            .replace("BigInt((match[1] ?? \"\") + (match[2] ?? \"\") + (match[3] ?? \"\").padEnd(3, \"0\"))", "BigInt(match[1] + match[2] + (match[3] ?? \"\").padEnd(3, \"0\"))");
         assert_eq!(rule::hex(&rule::sha256(compiled.as_bytes())), all, "{name} changed");
     }
 }
