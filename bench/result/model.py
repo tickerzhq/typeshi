@@ -165,14 +165,17 @@ class Model:
         size = torch.tensor([len(t) for t in tasks], device=d)
         ids = torch.tensor([t + [0] * (wide - len(t)) for t in tasks], device=d)
         real = torch.arange(wide, device=d)[None] < size[:, None]
-        x, turn = F.embedding(ids, self.w["model.embed_tokens.weight"]), self._turn(P + torch.arange(wide, device=d)[None].expand(rows, -1))
-        seen, own = torch.ones(wide, wide, dtype=torch.bool, device=d).tril()[None] & real[:, None], []
-        for i in range(self.layers):
-            x, kv = self._step(x, i, turn, guide[i], None, seen)
-            own.append(kv)
+        tril, turn, last, own = torch.ones(wide, wide, dtype=torch.bool, device=d).tril()[None], self._turn(P + torch.arange(wide, device=d)[None]), [], []
+        for part in torch.arange(rows, device=d).split(8):  # every token of a task looks at the whole guide, so a few tasks at a time
+            x, kvs = F.embedding(ids[part], self.w["model.embed_tokens.weight"]), []
+            for i in range(self.layers):
+                x, kv = self._step(x, i, turn, guide[i], None, tril & real[part][:, None])
+                kvs.append(kv)
+            last.append(x[torch.arange(len(part), device=d), size[part] - 1])
+            own.append(kvs)
+        own = [tuple(torch.cat([o[i][j] for o in own]) for j in (0, 1)) for i in range(self.layers)]
         many = lambda t: t.repeat_interleave(each, 0)
-        own, real, size = [(many(k), many(v)) for k, v in own], many(real), many(size)
-        x = many(x[torch.arange(rows, device=d), torch.tensor([len(t) - 1 for t in tasks], device=d)])
+        own, real, size, x = [(many(k), many(v)) for k, v in own], many(real), many(size), many(torch.cat(last))
         live, out = torch.arange(rows * each, device=d), [[[], False] for _ in range(rows * each)]
         history = []
         ends = torch.tensor(sorted(stop), device=d)

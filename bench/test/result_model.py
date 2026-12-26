@@ -40,6 +40,10 @@ for (t, _), rows in zip(tasks, got):
     assert rows[0][0] == rows[1][0] and len(rows[0][0]) <= 40
     lp = m.logprobs(prefix, [(t, [rows[0][0]])], 1e-4)[0][0]
     assert lp.min() > -0.7, f"sampling and training read differently: {lp.min()}"
+# Many tasks at once are read a few at a time, and each still gets the answer it gets alone.
+lots = [draw(2 + n % 5) for n in range(19)]
+one = [m.sample(prefix, [t], 1, {0}, 20, 1e-4, 1.0, torch.Generator().manual_seed(1))[0][0][0] for t in lots]
+assert [r[0][0] for r in m.sample(prefix, lots, 1, {0}, 20, 1e-4, 1.0, torch.Generator().manual_seed(1))] == one, "tasks read together differ from tasks read alone"
 # 4. Sampling follows the model's distribution: the first token of 40,000 draws, and rows that end stop there.
 t = tasks[0][0]
 rows = m.sample(prefix, [t], 40000, set(range(1, 97)), 3, 1.0, 1.0, torch.Generator().manual_seed(2))[0]
