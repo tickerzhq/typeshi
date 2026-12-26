@@ -183,6 +183,14 @@ impl Built {
             .collect())
     }
 
+    /// Both refuse the file for a row dated a day that names no period, and for no other reason.
+    fn refuses_another_day(&self, r: &Rule, text: &str, since: &str, today: &str) {
+        for e in [rule::count(r, text, since, today), self.count(text, since, today)] {
+            let e = e.expect_err("a row on another day");
+            assert!(e.starts_with("source_row_on_another_day: a row is dated "), "{e}");
+        }
+    }
+
     /// Blood and `rule::count` agree on the file: the same periods and values, or both refuse it.
     fn agrees(&self, r: &Rule, text: &str, since: &str, today: &str, what: &str) -> BTreeMap<String, i64> {
         let rust = rule::count(r, text, since, today);
@@ -544,16 +552,24 @@ fn weeks_and_months_close_the_same_in_blood_and_rust() {
         .replace("open until the day is over;", "open until the month is over;");
     let r = load(&monthly);
     let b = build(&bin, &r, "monthly", true);
+    // A row with no readable figure is not a row of the rule, so its day refuses nothing.
     let mut csv = String::from("day,score\n");
     for (i, m) in ["2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-05"]
         .iter()
         .enumerate()
     {
-        csv.push_str(&format!("{m}-01,{i}\n{m}-01,-1\n{m}-15,9\n"));
+        csv.push_str(&format!("{m}-01,{i}\n{m}-01,-1\n{m}-15,abc\n"));
     }
     for today in ["2026-03-31", "2026-04-01", "2026-06-01"] {
         b.agrees(&r, &csv, "0000-00-00", today, "months");
         b.agrees(&r, &csv, "2026-01-01", today, "months from January");
+    }
+    assert!(!rule::count(&r, &csv, "0000-00-00", "2026-06-01").unwrap().is_empty());
+    // A row on another day refuses the file, whether it passes the filter or not, unless it is before `since`.
+    for row in ["2025-12-15,9", "2025-12-15,-1"] {
+        let off = format!("{csv}{row}\n");
+        b.refuses_another_day(&r, &off, "0000-00-00", "2026-06-01");
+        b.agrees(&r, &off, "2026-01-01", "2026-06-01", "the other day is before since");
     }
     // Weeks ending Saturday, summed over a window of 2 weeks.
     let weekly = synth("<=", "-2.5", Some(2))
@@ -564,12 +580,61 @@ fn weeks_and_months_close_the_same_in_blood_and_rust() {
     let r = load(&weekly);
     let b = build(&bin, &r, "weekly", true);
     for seed in 0..10 {
-        b.agrees(
+        // Daily dates are refused; the same rows moved to the Saturday their week ends on are counted.
+        let daily = seeded_csv(seed);
+        b.refuses_another_day(&r, &daily, "0000-00-00", "2026-11-29");
+        let counts = b.agrees(
             &r,
-            &seeded_csv(seed),
+            &by_saturday(&daily),
             "0000-00-00",
-            "2026-11-29",
+            "2026-12-31",
             &format!("weeks on seed{seed}"),
         );
+        assert!(!counts.is_empty(), "seed{seed} counted no week");
     }
+    // `count rows` with no filter, in both formats, over three rows a day from 2026-08-01 to 2026-11-30.
+    let days = rule::days_from_civil("2026-08-01").unwrap()..=rule::days_from_civil("2026-11-30").unwrap();
+    let days: Vec<String> = days.map(rule::civil_from_days).collect();
+    for (format, cadence, period) in [("csv", "month", "month"), ("json", "week", "week ending saturday")] {
+        let r = load(
+            &filings(format)
+                .replace("period day =", &format!("period {period} ="))
+                .replace("until the day is over", &format!("until the {cadence} is over")),
+        );
+        let b = build(&bin, &r, &format!("filings-{cadence}"), false);
+        let file = |dates: &[&String]| match format {
+            "csv" => format!(
+                "filed-on\n{}",
+                dates.iter().map(|d| format!("{d}\n{d}\n{d}\n")).collect::<String>()
+            ),
+            _ => {
+                let rows: Vec<String> = dates.iter().map(|d| format!(r#"{{"filed-on":"{d}"}}"#)).collect();
+                doc(&rows.iter().map(String::as_str).collect::<Vec<_>>())
+            }
+        };
+        b.refuses_another_day(&r, &file(&days.iter().collect::<Vec<_>>()), "2026-08-01", "2026-12-10");
+        // Every seventh day from Saturday 2026-08-01, or the first of each month, is keyed as the rule reads it.
+        let keyed: Vec<&String> = match cadence {
+            "week" => days.iter().step_by(7).collect(),
+            _ => days.iter().filter(|d| d.ends_with("-01")).collect(),
+        };
+        let counts = b.agrees(&r, &file(&keyed), "2026-08-01", "2026-12-10", cadence);
+        assert_eq!(counts.len(), keyed.len(), "{cadence}");
+    }
+}
+
+/// Each row of a `day,score` file moved to the Saturday its week ends on.
+fn by_saturday(csv: &str) -> String {
+    csv.lines()
+        .map(|l| {
+            let Some((date, rest)) = l.split_once(',') else {
+                return format!("{l}\n");
+            };
+            let Some(day) = rule::days_from_civil(date) else {
+                return format!("{l}\n");
+            };
+            let saturday = rule::civil_from_days(day + (6 - (day + 4)).rem_euclid(7));
+            format!("{saturday},{rest}\n")
+        })
+        .collect()
 }

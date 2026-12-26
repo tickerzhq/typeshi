@@ -58,6 +58,8 @@ pub const TICKERZ_ORACLE: &str = "838cdWMpb2WeAT4stt7rgaBcwEcJh5ziS9P9RKLeTw7o";
 const NEVER_EDITED: &str =
     "A print is never edited: a correction is a new signed report that names the one it corrects.";
 const ROW_LIMIT_ERROR: &str = "source_row_limit_reached";
+/// `count rows` by month or week over a file with rows on other days: the file is refused, see `keyed_day`.
+const OTHER_DAY_ERROR: &str = "source_row_on_another_day";
 
 const DAYS: [&str; 7] = [
     "sunday",
@@ -1699,19 +1701,15 @@ fn count_copy(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap
             Some((p, _)) if *p == period => Some(last),
             _ => index.get(period).copied(),
         };
+        let mut another_day = false;
         if known.is_none() {
             let Some(day) = days_from_civil(period) else { continue };
             if period < since {
                 continue;
             }
-            // A week is keyed by the day it ends on; a row keyed by any other day is not a week of this rule.
-            if let Cadence::Week(end) = r.cadence {
-                if (day + 4).rem_euclid(7) != end as i64 {
-                    continue;
-                }
-            }
-            // A month is keyed by its first day; a row keyed by any other day is not a month of this rule.
-            if matches!(r.cadence, Cadence::Month) && &period[8..10] != "01" {
+            another_day = !is_key(r, period, day);
+            // A sum reads one figure per member per period, so a row keyed by any other day is not one of its rows.
+            if another_day && !r.count_rows {
                 continue;
             }
         }
@@ -1720,6 +1718,14 @@ fn count_copy(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap
         };
         if key.is_empty() {
             continue;
+        }
+        // A count of rows says it counts every row of the period, and this one would be left out.
+        if another_day {
+            return Err(format!(
+                "{OTHER_DAY_ERROR}: a row is dated {period}, and this rule reads a {p} only from rows dated on {}. Counting the rest would leave this row out, so nothing is counted. For a file of daily dates, count by day: `period day = ...;`",
+                keyed_day(r),
+                p = r.cadence_name()
+            ));
         }
         // A filtered row is still a row of its period, worth one when it passes and nothing when it does not.
         let v = match &r.filter {
@@ -1819,12 +1825,7 @@ pub(crate) fn newest_closed(r: &Rule, text: &str, today: &str) -> Result<Option<
         .into_iter()
         .map(|p| p.chars().take(10).collect::<String>())
         .filter(|p| {
-            days_from_civil(p).is_some_and(|day| match r.cadence {
-                Cadence::Week(end) => (day + 4).rem_euclid(7) == end as i64,
-                Cadence::Month => &p[8..10] == "01",
-                _ => true,
-            }) && p.as_str() < today
-                && is_over(r, p, today)
+            days_from_civil(p).is_some_and(|day| is_key(r, p, day)) && p.as_str() < today && is_over(r, p, today)
         })
         .collect();
     Ok(closed.into_iter().nth_back(r.still_filling as usize))
@@ -1859,12 +1860,7 @@ pub fn member_rows(r: &Rule, text: &str, since: &str) -> Result<Vec<(String, Str
         if period.as_str() < since {
             continue;
         }
-        if let Cadence::Week(end) = r.cadence {
-            if (day + 4).rem_euclid(7) != end as i64 {
-                continue;
-            }
-        }
-        if matches!(r.cadence, Cadence::Month) && &period[8..10] != "01" {
+        if !is_key(r, &period, day) {
             continue;
         }
         let key = key.to_uppercase();
@@ -2288,6 +2284,25 @@ impl<'a> Parser<'a> {
     }
 }
 
+/// Whether a date (`day` is its day number) names a period of the rule: any day for a daily rule, the day a week ends
+/// on, the first of a month.
+fn is_key(r: &Rule, date: &str, day: i64) -> bool {
+    match r.cadence {
+        Cadence::Day => true,
+        Cadence::Week(end) => (day + 4).rem_euclid(7) == end as i64,
+        Cadence::Month => &date[8..10] == "01",
+    }
+}
+
+/// The day a week or a month is keyed by, in words.
+fn keyed_day(r: &Rule) -> String {
+    match r.cadence {
+        Cadence::Week(_) => format!("the {} it ends on", r.ends()),
+        Cadence::Month => "its first day".into(),
+        Cadence::Day => "the day itself".into(),
+    }
+}
+
 /// Whether a period is over on `today`. A day or a week is keyed by its last day, so it is over
 /// once today is past it; a month is keyed by its first day, so it is over once today is on or
 /// after the first of the next month.
@@ -2390,6 +2405,14 @@ pub fn text(r: &Rule, from_file: &str) -> String {
             r.cadence_name(),
             r.cadence_name()
         );
+        if r.cadence != Cadence::Day {
+            let _ = writeln!(
+                s,
+                "A row belongs to a {p} only when it is dated on {}. The counters refuse the whole file when a row they would count, from the start date asked for on, is dated on any other day: a file of daily dates is never counted by {p}.",
+                keyed_day(r),
+                p = r.cadence_name()
+            );
+        }
         if let Some(f) = &r.filter {
             let _ = writeln!(
                 s,
@@ -2788,13 +2811,28 @@ export function count(text: string, opts: {{ since?: string; today?: string }} =
     filter_window_typescript(r, ts)
 }
 
-/// A rule with a filter or a window gets its counter's extra lines here, so a rule with neither keeps the exact
-/// counter it was published with.
+/// A rule with a filter or a window, or a count of rows by week or month, gets its counter's extra lines here, so
+/// every other rule keeps the exact counter it was published with.
 fn filter_window_typescript(r: &Rule, mut ts: String) -> String {
     let patch = |ts: &mut String, old: &str, new: &str| {
         assert_eq!(ts.matches(old).count(), 1, "the counter template changed: {old}");
         *ts = ts.replace(old, new);
     };
+    if r.count_rows && r.cadence != Cadence::Day {
+        // Checked where a row is known to be one the rule counts, so a row with no readable figure refuses nothing.
+        patch(
+            &mut ts,
+            "    if (ENDS_ON >= 0 && new Date(t).getUTCDay() !== ENDS_ON) continue;\n    if (MONTHLY && period.slice(8, 10) !== \"01\") continue;\n",
+            "    const anotherDay = (ENDS_ON >= 0 && new Date(t).getUTCDay() !== ENDS_ON) || (MONTHLY && period.slice(8, 10) !== \"01\");\n",
+        );
+        patch(
+            &mut ts,
+            "    if (v === null) continue;\n",
+            &format!(
+                "    if (v === null) continue;\n    // The number says it counts every row of the period, and this one would be left out: refuse the file.\n    if (anotherDay) throw new Error(\"{OTHER_DAY_ERROR}\");\n"
+            ),
+        );
+    }
     if let Some(f) = &r.filter {
         // Typed as a string, so `VALUE !== ""` in the shared reader compiles under a strict TypeScript.
         let value = format!(

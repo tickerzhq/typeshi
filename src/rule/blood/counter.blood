@@ -770,6 +770,26 @@ pub fn passes(figure: std.bigint.BigInt, at: std.bigint.BigInt) -> bool {
     figure == at
 }
 
+/// Whether a date names a period of this rule: the day a week ends on, the first of a month, any day otherwise.
+pub fn is_key(period: str, day: i64) -> bool {
+    if ENDS_ON >= 0 && modulo(day + 4, 7) != ENDS_ON { return false }
+    if MONTHLY && period.byte(8) != '0' { return false }
+    if MONTHLY && period.byte(9) != '1' { return false }
+    true
+}
+
+/// A count of rows says it counts every row of its period, so a row it would count on a day that names no period
+/// refuses the file. A row with no readable figure is not a row of the rule and refuses nothing.
+priv fn refuse_other_days(rows: Vec<Row>, since: str) fails { Unread } {
+    for row in rows {
+        let .Some(period) = date_text(row.period) else { continue }
+        let .Some(day) = days_from_civil(period) else { continue }
+        if period < since || is_key(period, day) { continue }
+        if exact(row.value).is_none() { continue }
+        fail Unread { why: "source_row_on_another_day: a row is dated $period, which names no period of this rule, so nothing is counted" }
+    }
+}
+
 /// Count rows already read: every closed, complete period from `since` up to (not including) `today`, sorted by
 /// period, as the number a print carries. `at` is the filter's bar, exact at 10^-18 (unused without a filter).
 pub fn tally(rows: Vec<Row>, since: str, today: str, at: std.bigint.BigInt, window: u64) -> Vec<Count> {
@@ -781,11 +801,8 @@ pub fn tally(rows: Vec<Row>, since: str, today: str, at: std.bigint.BigInt, wind
         let .Some(period) = date_text(row.period) else { continue }
         let .Some(day) = days_from_civil(period) else { continue }
         if period < since { continue }
-        // A week is keyed by the day it ends on; a row keyed by any other day is not a week of this rule.
-        if ENDS_ON >= 0 && modulo(day + 4, 7) != ENDS_ON { continue }
-        // A month is keyed by its first day.
-        if MONTHLY && period.byte(8) != '0' { continue }
-        if MONTHLY && period.byte(9) != '1' { continue }
+        // A row keyed by any other day is no row of a sum. `count` has refused the file if this is a count of rows.
+        if !is_key(period, day) { continue }
         let key = std.text.upper(row.key)
         let .Some(figure) = exact(row.value) else { continue }
         if key.is_empty() { continue }
@@ -866,6 +883,7 @@ pub fn tally(rows: Vec<Row>, since: str, today: str, at: std.bigint.BigInt, wind
 pub fn count(text: str, since: str, today: str) -> Vec<Count> fails { Unread } {
     let body = if text.starts_with("\u{feff}") { text[3..].clone() } else { text.clone() }
     let rows = if JSON { json_rows(body)? } else { csv_rows(body)? }
+    if COUNT_ROWS { refuse_other_days(rows.clone(), since.clone())? }
     let at = exact(WHERE) ?? std.bigint.BigInt.zero()
     tally(rows, since, today, at, WINDOW)
 }

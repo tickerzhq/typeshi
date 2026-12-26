@@ -91,7 +91,9 @@ jobs:
       # The teaching loop: every committed raw answer graded again gives the committed ledger. No model is asked.
       - run: |
           # bench/teach/lib.mjs is hashed in its protocol, so it still asks for the binary by its old variable.
-          export LEAN="$RUNNER_TEMP/lean-4.36.0-linux/bin/lean" TYPESHI_BIN="$PWD/target/release/tock"
+          # The answers are graded with the compiler they were written for, pinned in bench/teach/compiler.sh.
+          TYPESHI_BIN="$(bench/teach/compiler.sh)"
+          export LEAN="$RUNNER_TEMP/lean-4.36.0-linux/bin/lean" TYPESHI_BIN
           npm ci --prefix site --ignore-scripts
           node bench/teach/loop.mjs regrade
           node --test bench/test/teach-loop.test.mjs

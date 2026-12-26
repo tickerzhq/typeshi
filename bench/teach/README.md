@@ -82,10 +82,13 @@ So `loop.mjs` runs every agent from a new empty directory and refuses an answer 
 ## Check it yourself
 
 ```
-cargo build --release && (cd site && npm ci)
+(cd site && npm ci)
+export TYPESHI_BIN="$(bench/teach/compiler.sh)"  # builds the compiler the answers are graded with, from its pinned commit
 node bench/teach/loop.mjs regrade              # grades every raw answer again and compares ledger.json. No model, no network
 node --test bench/test/teach-loop.test.mjs
 ```
+
+The compiler is pinned because the language has changed since. The learners were taught that a row keyed on another day is skipped, and the hidden files of RECALLS and BIGQUAKES each hold one such row. Today's compiler refuses those two files for `count rows` ([why](../../docs/rules.md#counting-rows)), so it would mark right answers wrong.
 
 `runs/<run>/` holds every prompt, raw answer and token count. Regrading proves the grades and the arithmetic. It cannot prove which model wrote an answer.
 
