@@ -6,6 +6,8 @@ A model writes tock programs, the interpreter runs them on hidden inputs, and th
 **No GPU run has finished yet, so there is no result.** The rule is [result.json](result.json). It was committed before the first training step.
 The whole job has run once on four CPU cores, on 2026-12-26 in 16 minutes, with a 0.5B model and six tasks. That shows the steps work and nothing else:
 in tock that model wrote no right program, so there was nothing to learn from.
+The learning step was checked apart: the 0.5B model practised two easy TypeScript tasks over and over, taught by the reward alone, and its right programs went
+from 1, 0 and 1 of 32 in the first three rounds to 13, 16 and 15 in the last three.
 
 A neighbouring test, [pull request 149](https://github.com/tickerzhq/tock/pull/149), asks this of a 7B model in tock alone. There the model learns from its right programs only, and
 the arms get the same number of programs. Here it learns from right and wrong ones, the arms get the same GPU time, and TypeScript is trained beside tock.
