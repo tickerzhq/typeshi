@@ -3,7 +3,7 @@
 GPU: both languages at once, a T4 each, first the tiny plan and then the full one. CPU: the tiny plan alone, on a smaller model, as a rehearsal.
 Settings: COMMIT (required), SEED, and PLAN=tiny to stop after the tiny plan. What it writes to OUT is kept.
 """
-import hashlib, io, json, os, shutil, subprocess, sys, tarfile, time, urllib.request
+import base64, hashlib, io, json, os, shutil, subprocess, sys, tarfile, time, urllib.request
 from pathlib import Path
 
 COMMIT, OUT, WORK = os.environ["COMMIT"], Path(os.environ.get("OUT", "/kaggle/working")), Path(os.environ.get("WORK", "/tmp/result"))
@@ -33,13 +33,17 @@ def unpack(data: bytes, to: Path) -> Path:
 WORK.mkdir(parents=True, exist_ok=True)
 OUT.mkdir(parents=True, exist_ok=True)
 assert len(COMMIT) == 40, "COMMIT must be a full commit id"
-repo = unpack(get(f"https://codeload.github.com/tickerzhq/tock/tar.gz/{COMMIT}"), WORK / "repo")
+# A checkout and not an archive: bench/gpu reads the grader at a commit of its own, and fetches it the same way.
+repo = WORK / "repo"
+shutil.rmtree(repo, ignore_errors=True)
+for cmd in (["init", "-q", str(repo)], ["-C", str(repo), "remote", "add", "origin", "https://github.com/tickerzhq/tock"],
+            ["-C", str(repo), "fetch", "-q", "--depth=1", "origin", COMMIT], ["-C", str(repo), "checkout", "-q", COMMIT]):
+    subprocess.run(["git", *cmd], check=True)
 packed = get(NODE[0])
 assert hashlib.sha256(packed).hexdigest() == NODE[1], "Node is not the pinned one"
 env = {**os.environ, "PATH": f"{unpack(packed, WORK / 'node') / 'bin'}:{os.environ['PATH']}", "HF_HUB_DISABLE_TELEMETRY": "1", "DO_NOT_TRACK": "1", "TOKENIZERS_PARALLELISM": "false", "PYTORCH_ALLOC_CONF": "expandable_segments:True"}
 want = json.loads((repo / "site/package-lock.json").read_text())["packages"]["node_modules/gpt-tokenizer"]
 data = get(want["resolved"])
-import base64
 assert want["integrity"] == "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode(), "gpt-tokenizer is not the locked one"
 shutil.copytree(unpack(data, WORK / "npm"), repo / "site/node_modules/gpt-tokenizer")
 here = repo / "bench/result"
