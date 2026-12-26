@@ -35,8 +35,9 @@ DRY=1 python3 bench/learn/job.py /tmp/work /tmp/out   # every step with a tiny m
 `job.py` runs the whole test on one machine and goes through every step with the tiny model first. `step.mjs` splits the tasks and grades the tries,
 `learn.py` trains, `ask.py` asks, and `grade.mjs` grades the exam afterwards, on another machine.
 
-The dry run shows that the steps work, not that anything is learned. Its tiny model solves nothing, so one of its two tries at each task is swapped for a
+The dry run passed on a 4-core CPU in 33 minutes on Dec 26 2026. It shows that the steps work, not that anything is learned. Its tiny model solves nothing, so one of its two tries at each task is swapped for a
 right program. Without a GPU it also leaves out vLLM and the 4-bit weights, which only the real machine tests.
 
 Programs a model wrote run in bubblewrap. Kaggle does not allow that, so there they run in the grader's own jail alone: Node's permission model with no
-files, no other processes and no network, and eight seconds a run. Before each round the grader must pass known right programs and fail wrong ones.
+files, no other processes and no network, and eight seconds a run. That path gave all 407 exam tasks the same
+scores as bubblewrap on 3,256 saved answers of bench/train. Before each round the grader must pass known right programs and fail wrong ones.

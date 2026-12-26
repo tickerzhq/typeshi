@@ -117,6 +117,7 @@ jobs:
           node --test --test-concurrency=1 bench/test/gpu.test.mjs bench/test/bedrock.test.mjs # one at a time: each may fetch the pinned commit
           # The compiler of the redesigned language does what its interpreter does, on programs written to be hard.
           node --test bench/test/loop.test.mjs
+          node --test bench/test/learn.test.mjs
           node bench/compiler/check.mjs cases
 
   blood:
