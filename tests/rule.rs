@@ -452,20 +452,40 @@ fn a_month_is_keyed_by_its_first_day_only() {
     let r = rule::from_source(&monthly)
         .unwrap_or_else(|d| panic!("{d:?}"))
         .remove(0);
-    // A Nov 15 row is no month key: it is skipped, so November is one period, from the Nov 1 row.
-    let csv = "st,rptdate,c3\nAK,2026-11-01,5\nAK,2026-11-15,9";
-    let want = vec![("2026-11-01".to_string(), 5)];
-    assert_eq!(
-        rule::count(&r, csv, "2026-01-01", "2026-12-07")
-            .unwrap()
-            .into_iter()
-            .collect::<Vec<_>>(),
-        want
-    );
-    assert_eq!(
-        ts_count(&r, csv, "2026-01-01", "2026-12-07"),
-        vec![("2026-11-01".to_string(), 5.0)]
-    );
+    // One figure a day for a member: reading only the 1st gave that day's figure as the month's.
+    let since = "2026-01-01";
+    let today = "2026-12-07";
+    let refused = |r: &Rule, csv: &str| {
+        let rust = rule::count(r, csv, since, today).expect_err("a row on another day");
+        assert!(rust.starts_with("source_row_on_another_day: a row is dated "), "{rust}");
+        let ts = ts_run(r, csv, since, today).expect_err("a row on another day");
+        assert!(ts.contains("source_row_on_another_day"), "{ts}");
+    };
+    let keyed = "st,rptdate,c3\nAK,2026-11-01,5\n";
+    refused(&r, &format!("{keyed}AK,2026-11-15,9\n"));
+    assert!(rule::text(&r, "rules/m.shi").contains("refuse the whole file"));
+    // Before `since`, no member, no figure and no real day are no rows of the rule: they refuse nothing.
+    for extra in [
+        "AK,2025-11-15,9",
+        ",2026-11-15,9",
+        "AK,2026-11-15,",
+        "AK,2026-11-15,n/a",
+        "AK,2026-11-31,9",
+    ] {
+        let csv = format!("{keyed}{extra}\n");
+        let rust = rule::count(&r, &csv, since, today).unwrap();
+        assert_eq!(rust, [("2026-11-01".to_string(), 5)].into(), "{extra}");
+        assert_eq!(
+            ts_count(&r, &csv, since, today),
+            [("2026-11-01".to_string(), 5.0)],
+            "{extra}"
+        );
+    }
+    // A week, on the published rule: the Labor Department's file with one row moved to a Friday.
+    let weekly = layoffs();
+    let file = common::fixture("rules/ar539-from-2026-08-01.csv");
+    assert!(!rule::count(&weekly, &file, since, today).unwrap().is_empty());
+    refused(&weekly, &file.replacen("2026-11-28", "2026-11-27", 1));
 }
 
 // ---------------------------------------------------------------------------------------------

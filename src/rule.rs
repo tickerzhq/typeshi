@@ -58,7 +58,7 @@ pub const TICKERZ_ORACLE: &str = "838cdWMpb2WeAT4stt7rgaBcwEcJh5ziS9P9RKLeTw7o";
 const NEVER_EDITED: &str =
     "A print is never edited: a correction is a new signed report that names the one it corrects.";
 const ROW_LIMIT_ERROR: &str = "source_row_limit_reached";
-/// `count rows` by month or week over a file with rows on other days: the file is refused, see `keyed_day`.
+/// A rule by month or week over a file with rows on other days: the file is refused, see `keyed_day`.
 const OTHER_DAY_ERROR: &str = "source_row_on_another_day";
 
 const DAYS: [&str; 7] = [
@@ -1708,10 +1708,6 @@ fn count_copy(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap
                 continue;
             }
             another_day = !is_key(r, period, day);
-            // A sum reads one figure per member per period, so a row keyed by any other day is not one of its rows.
-            if another_day && !r.count_rows {
-                continue;
-            }
         }
         let Some(v) = exact(value) else {
             continue;
@@ -1719,7 +1715,7 @@ fn count_copy(r: &Rule, text: &str, since: &str, today: &str) -> Result<BTreeMap
         if key.is_empty() {
             continue;
         }
-        // A count of rows says it counts every row of the period, and this one would be left out.
+        // The number is said to cover the whole period, and this row of it would be left out.
         if another_day {
             return Err(format!(
                 "{OTHER_DAY_ERROR}: a row is dated {period}, and this rule reads a {p} only from rows dated on {}. Counting the rest would leave this row out, so nothing is counted. For a file of daily dates, count by day: `period day = ...;`",
@@ -2405,14 +2401,6 @@ pub fn text(r: &Rule, from_file: &str) -> String {
             r.cadence_name(),
             r.cadence_name()
         );
-        if r.cadence != Cadence::Day {
-            let _ = writeln!(
-                s,
-                "A row belongs to a {p} only when it is dated on {}. The counters refuse the whole file when a row they would count, from the start date asked for on, is dated on any other day: a file of daily dates is never counted by {p}.",
-                keyed_day(r),
-                p = r.cadence_name()
-            );
-        }
         if let Some(f) = &r.filter {
             let _ = writeln!(
                 s,
@@ -2449,6 +2437,14 @@ pub fn text(r: &Rule, from_file: &str) -> String {
             s,
             "The counter reads the file {}. Columns are found by their header, never by position: one row per {} in column `{}`, {} in column `{}`, and {}. A figure that is not a plain number is not counted. A {} listed twice with two different figures makes the period unreadable, so it is not counted at all.",
             r.file, r.row.label, r.row.name, r.value.label, r.value.name, when, r.row.label
+        );
+    }
+    if r.bls.is_none() && r.cadence != Cadence::Day {
+        let _ = writeln!(
+            s,
+            "A row belongs to a {p} only when it is dated on {}. The counters refuse the whole file when a row they would count, from the start date asked for on, is dated on any other day: a file of daily dates is never counted by {p}.",
+            keyed_day(r),
+            p = r.cadence_name()
         );
     }
     if let Some(limit) = r.row_limit {
@@ -2811,15 +2807,15 @@ export function count(text: string, opts: {{ since?: string; today?: string }} =
     filter_window_typescript(r, ts)
 }
 
-/// A rule with a filter or a window, or a count of rows by week or month, gets its counter's extra lines here, so
+/// A rule with a filter or a window, or a period of a week or a month, gets its counter's extra lines here, so
 /// every other rule keeps the exact counter it was published with.
 fn filter_window_typescript(r: &Rule, mut ts: String) -> String {
     let patch = |ts: &mut String, old: &str, new: &str| {
         assert_eq!(ts.matches(old).count(), 1, "the counter template changed: {old}");
         *ts = ts.replace(old, new);
     };
-    if r.count_rows && r.cadence != Cadence::Day {
-        // Checked where a row is known to be one the rule counts, so a row with no readable figure refuses nothing.
+    if r.cadence != Cadence::Day {
+        // Checked where a row is known to be one the rule counts, so a row with no member or no readable figure refuses nothing.
         patch(
             &mut ts,
             "    if (ENDS_ON >= 0 && new Date(t).getUTCDay() !== ENDS_ON) continue;\n    if (MONTHLY && period.slice(8, 10) !== \"01\") continue;\n",
@@ -2829,7 +2825,7 @@ fn filter_window_typescript(r: &Rule, mut ts: String) -> String {
             &mut ts,
             "    if (v === null) continue;\n",
             &format!(
-                "    if (v === null) continue;\n    // The number says it counts every row of the period, and this one would be left out: refuse the file.\n    if (anotherDay) throw new Error(\"{OTHER_DAY_ERROR}\");\n"
+                "    if (v === null) continue;\n    // The number is said to cover the whole period, and this row of it would be left out: refuse the file.\n    if (anotherDay) throw new Error(\"{OTHER_DAY_ERROR}\");\n"
             ),
         );
     }
