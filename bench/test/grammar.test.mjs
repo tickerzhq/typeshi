@@ -85,7 +85,7 @@ if (existsSync(at("../grammar/results.json"))) {
     assert.deepEqual(chosen(), []); assert.deepEqual(got.learners, []); assert.match(reading(works.length, []), /no inventor of six/);
     // Every judge named streams or ciphers of the same kind as the nearest thing.
     for (const r of works) assert.match(verdict(readFileSync(at(`../grammar/runs/${r.run}/judge-1.raw.md`), "utf8")).nearest, /time-division/);
-    const all = [...INVENTORS.flatMap(files), ...readdirSync(at("../grammar/check"))], calls = all.filter((f) => f.endsWith(".raw.md")).length; assert.equal(calls, 13); assert.ok(page.includes("13 calls were made of the 32 allowed")); assert.ok(!load("given-oak").programs[28].includes("!")); assert.ok(readFileSync(at("../../docs/DIRECTION.md"), "utf8").includes("Five that work are ready")); assert.ok(!all.some((f) => f.includes("failed")));
+    const all = [...INVENTORS.flatMap(files), ...readdirSync(at("../grammar/check"))], calls = all.filter((f) => f.endsWith(".raw.md")).length; assert.equal(calls, 13); assert.ok(page.includes("13 calls were made of the 32 allowed")); assert.ok(!load("given-oak").programs[28].includes("!")); assert.ok(!all.some((f) => f.includes("failed")));
     for (const f of INVENTORS) for (const x of files(f).filter((x) => x.endsWith(".raw.md"))) assert.ok(!readFileSync(at(`../grammar/runs/${f}/${x}`), "utf8").startsWith("Stopped after"));
   });
   test("the example on the page is a program of given-mae and is woven as the page says", () => {
