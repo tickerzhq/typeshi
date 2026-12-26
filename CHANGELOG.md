@@ -4,6 +4,11 @@ Every release of tock. The format follows [Keep a Changelog](https://keepachange
 
 ## [Unreleased]
 
+### A month counts every row or none
+
+- `count rows;` with `period month` or `period week ending ...` now refuses a file with a row dated any other day than the one that names the period, with `source_row_on_another_day`. Before, it skipped those rows in silence: over a file of daily dates it printed the rows of the 1st as the month's count. The Rust, TypeScript and Blood counters all refuse, and RULE.md says so. Files keyed by month or week give the same numbers, every committed rule keeps its rule hash and code hash, and `sum over` rules are unchanged.
+- The teaching loop's answers were written for the rule as it was, so `bench/teach/compiler.sh` pins the compiler that grades them. Its ledger is unchanged.
+
 ### One object a page
 
 - Every page of [tock.tickerz.com](https://tock.tickerz.com) and [labs.tickerz.com](https://labs.tickerz.com) is rebuilt for a phone first, round one carved object cut with the language's own marks. `brand/objects` draws them with Blender from code. One line, one way in, the part that works, and everything else closed until asked for.

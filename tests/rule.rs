@@ -858,6 +858,135 @@ fn a_rule_can_count_rows_in_json_and_csv() {
     assert!(ts_run(&c, "Court\na\n", "2026-01-01", "2026-12-09").is_err());
 }
 
+/// `filings` with a month or a week (ending Saturday) for its period.
+fn filings_by(format: &str, cadence: &str) -> Rule {
+    let period = match cadence {
+        "week" => "week ending saturday",
+        other => other,
+    };
+    let src = filings(format)
+        .replace("period day =", &format!("period {period} ="))
+        .replace("until the day is over", &format!("until the {cadence} is over"));
+    rule::from_source(&src).unwrap_or_else(|d| panic!("{d:?}")).remove(0)
+}
+
+/// One row per date, in either format.
+fn dated_rows(format: &str, dates: &[String]) -> String {
+    if format == "csv" {
+        return format!("filed-on\n{}\n", dates.join("\n"));
+    }
+    let rows: Vec<String> = dates.iter().map(|d| format!(r#"{{"filed-on":"{d}"}}"#)).collect();
+    day_doc(&rows.iter().map(String::as_str).collect::<Vec<_>>())
+}
+
+#[test]
+fn a_count_of_rows_by_month_or_week_refuses_a_file_of_daily_dates() {
+    // Three rows a day from 2026-08-01 to 2026-11-30. August holds 93 rows; reading only the 1st printed 3.
+    let (from, to) = ("2026-08-01", "2026-11-30");
+    let days = rule::days_from_civil(from).unwrap()..=rule::days_from_civil(to).unwrap();
+    let daily: Vec<String> = days.flat_map(|d| vec![rule::civil_from_days(d); 3]).collect();
+    for format in ["json", "csv"] {
+        let file = dated_rows(format, &daily);
+        for (cadence, key) in [("month", "its first day"), ("week", "the Saturday it ends on")] {
+            let r = filings_by(format, cadence);
+            let rust = rule::count(&r, &file, from, "2026-12-10").expect_err("daily dates are refused");
+            assert!(
+                rust.starts_with("source_row_on_another_day: a row is dated 2026-08-02"),
+                "{rust}"
+            );
+            assert!(rust.contains(key) && rust.contains("nothing is counted"), "{rust}");
+            let ts = ts_run(&r, &file, from, "2026-12-10").expect_err("daily dates are refused");
+            assert!(ts.contains("source_row_on_another_day"), "{ts}");
+            // The generated rule says so.
+            let text = rule::text(&r, "rules/f.shi");
+            assert!(text.contains("refuse the whole file") && text.contains(key), "{text}");
+        }
+        // The same file by day is what the rule can count.
+        let r = filings_by(format, "day");
+        let by_day = rule::count(&r, &file, from, "2026-12-10").unwrap();
+        assert_eq!((by_day.len(), by_day["2026-08-02"]), (122, 3));
+        assert!(!rule::text(&r, "rules/f.shi").contains("refuse the whole file"));
+    }
+}
+
+#[test]
+fn a_count_of_rows_keyed_by_month_or_week_still_counts() {
+    let rows = |dates: &[&str]| dates.iter().map(|d| d.to_string()).collect::<Vec<_>>();
+    for format in ["json", "csv"] {
+        for (cadence, dates, since, first, second) in [
+            // Before `since`, no real day and no date are no rows of the rule, as before: they refuse nothing.
+            (
+                "month",
+                rows(&[
+                    "2026-09-01",
+                    "2026-10-01T00:00:00",
+                    "2026-09-01",
+                    "2026-08-15",
+                    "2026-02-30",
+                    "soon",
+                ]),
+                "2026-09-01",
+                "2026-09-01",
+                "2026-10-01",
+            ),
+            (
+                "week",
+                rows(&[
+                    "2026-11-21",
+                    "2026-11-28T09:00:00",
+                    "2026-11-21",
+                    "2026-11-13",
+                    "2026-02-30",
+                    "soon",
+                ]),
+                "2026-11-14",
+                "2026-11-21",
+                "2026-11-28",
+            ),
+        ] {
+            let r = filings_by(format, cadence);
+            let file = dated_rows(format, &dates);
+            let rust = rule::count(&r, &file, since, "2026-12-10").unwrap();
+            assert_eq!(rust, [(first.to_string(), 2), (second.to_string(), 1)].into());
+            assert_eq!(
+                ts_count(&r, &file, since, "2026-12-10"),
+                [(first.to_string(), 2.0), (second.to_string(), 1.0)]
+            );
+            // The row before `since` is on another day, so from the start of the file both refuse it.
+            assert!(rule::count(&r, &file, "2026-01-01", "2026-12-10").is_err());
+            assert!(ts_run(&r, &file, "2026-01-01", "2026-12-10").is_err());
+        }
+    }
+}
+
+#[test]
+fn a_filtered_count_by_month_refuses_another_day_only_for_a_row_it_can_read() {
+    let src = common::seeded::synth(">=", "70", Some(2))
+        .replace("period day = day;", "period month = day;")
+        .replace(" over 2 days;", " over 2 months;")
+        .replace("in the 2 days ending that day", "in the 2 months ending that month")
+        .replace("open until the day is over;", "open until the month is over;");
+    let r = rule::from_source(&src).unwrap_or_else(|d| panic!("{d:?}")).remove(0);
+    let keyed = "day,score\n2026-09-01,80\n2026-10-01,70\n2026-10-01,5\n";
+    // A row whose figure is no number is not a row of the rule, whatever its day.
+    for extra in ["", "2026-10-15,\n", "2026-10-15,abc\n"] {
+        let file = format!("{keyed}{extra}");
+        let rust = rule::count(&r, &file, "2026-01-01", "2026-12-10").unwrap();
+        assert_eq!(rust, [("2026-10-01".to_string(), 2)].into());
+        assert_eq!(
+            ts_count(&r, &file, "2026-01-01", "2026-12-10"),
+            [("2026-10-01".to_string(), 2.0)]
+        );
+    }
+    // A row that does not pass is still a row of its month, so it refuses the file as one that passes does.
+    for extra in ["2026-10-15,90\n", "2026-10-15,1\n"] {
+        let file = format!("{keyed}{extra}");
+        assert!(rule::count(&r, &file, "2026-01-01", "2026-12-10").is_err());
+        let ts = ts_run(&r, &file, "2026-01-01", "2026-12-10").unwrap_err();
+        assert!(ts.contains("source_row_on_another_day"), "{ts}");
+    }
+}
+
 #[test]
 fn a_count_of_rows_and_a_sum_do_not_mix() {
     let msgs = |src: String| -> String {
