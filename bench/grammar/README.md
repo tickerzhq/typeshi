@@ -4,7 +4,66 @@ Can an AI invent a grammar that matches no way people already write, and can ano
 
 Four inventors were asked for one before ([bench/unknown](../unknown/README.md)). All four came to ways people have written before. This time every known way we listed is named in the prompt and banned, and each language is judged before anybody learns it.
 
-**Not run yet.** The rules below are committed and pushed before the first model call.
+**No, not by the rules set before the run.** Run on 2026-12-26. All six inventors came to the same idea, and it is not one of the seven ways we listed: parts that are woven through each other. Then a search found that people have described that before. So no language went to learners, and whether another AI can learn a grammar like this is still open.
+
+| inventor | how parts are put together | works | our reading | the judge | the search |
+|---|---|---|---|---|---|
+| `given-mae` | the owner's mark returns on an even beat, and a part is every mark at the same place in bar after bar | yes | none | none | known |
+| `given-nel` | marks at the start bring in voices, one each, and the voices take turns | yes | 2 | none | known |
+| `given-oak` | a beat, as in `given-mae` | no | | | |
+| `given-pip` | marks are dealt like cards round a circle of parts that grows | yes | 2 | none | known |
+| `given-rue` | a beat that lasts until the mark misses one | yes | none | none | known |
+| `given-sol` | a beat, and the last bar may be cut short | yes | none | none | known |
+
+## What the languages look like
+
+This is `given-mae` saying "if positive, join doubled and squared. If not, add one":
+
+```
+=&.=*.=^+
+```
+
+`=` asks whether a number is positive. It comes back every third mark, so there are two parts. The first is the first mark after each `=`, and the second is the second one:
+
+```
+=   &   .
+=   *   .
+=   ^   +
+    |   |
+   &*^  ..+
+```
+
+`&*^` is read again the same way: `&` joins what `*` and `^` give. `.` is a rest. No part is ever written in one piece.
+
+## Why it counts as known
+
+- **One source says the same rule.** The page for the esoteric language [2/9 of an esolang](https://esolangs.org/wiki/2/9_of_an_esolang) runs several programs woven into one text. It gives each character to a program by its distance from the mark that started them, divided by the number of programs and keeping the remainder. It also says that the weaving is nested. That is what decides which part a mark belongs to in all five languages. `given-pip` differs in one way: its parts all sit in one circle, where the other four weave again inside each part.
+- **Two more come close.** A [2023 post on INTERCAL](https://groups.google.com/g/alt.lang.intercal/c/ad40zv96yvY) weaves whole programs one character at a time, and the compiler works out the spacing from the text. Telephone lines have long sent [many calls in turns](https://www.itu.int/rec/T-REC-G.704), with a mark that comes back at a fixed distance so that the receiver can find its place.
+- **The judge named a relative too.** It said "none of the listed ways" for all five. For all five it also named streams that take turns on one line among the nearest things.
+- **What we did not find** is a language that writes its choices, joins and loops this way, with the owner's own mark keeping the beat. The rule was about what decides which marks belong to what, and that has been described. So it counts as known. Finding no such language does not prove there is none.
+
+## What this suggests
+
+- **Naming the known ways worked.** In bench/unknown four of four inventors stayed inside them. Here none of the six wrote brackets, dots, depth or a pile. By our strict reading two of them still count parts with marks, which is way 2.
+- **Six minds had one idea.** Four of the six wrote nearly the same rule, down to the smallest beat that fits or the next return. They look less like six inventions than like one that this model reaches when the usual ways are closed. It is one model family and one prompt.
+- **A judge with only a list is not enough.** Our list had a gap, and the judge could only answer about the list. The search is what found it.
+- **These are real languages, not lists of answers.** All five that work can say questions 11, 13, 14 and 15. The answers were written by hand and ran right, in marks the 32 programs already use.
+
+## What went wrong
+
+- **The table of outcomes did not foresee this one.** Its row for "none matches none" says the inventors did not leave the ways we listed. Three languages did leave them, by our reading and the judge's, and were known by the search alone. The rule to stop holds. That row's meaning does not, and it is left as it was written.
+- `given-oak` was refused fairly. Its program 29 leaves out the step that drops the first number.
+- Our reading of `given-nel` and `given-pip` differs from the judge's. We say the entrances and the rests count the parts, one each. The judge says turns decide. By the rule a disagreement counts as known, and the search made them known anyway.
+- The flag on `given-rue`, that `@` fences on both sides, was a false alarm. A loop also runs with one `@` and with three.
+- No call failed and none was stopped. 13 calls were made of the 32 allowed: 2 to try the judge, which named both known ways, 6 inventors and 5 judges.
+
+## What this does not show
+
+- Whether a woven grammar can be learned from examples. Nobody was asked. That needs its own rules, set before it runs.
+- Whether the page we found is older than any other use, or whether its language was ever built. It is a description, and that was enough for the rule.
+- That an AI cannot invent a new grammar. Six tries by one model family did not.
+
+The rules below were fixed, committed and pushed before the first model call. They are unchanged.
 
 ## The rules
 

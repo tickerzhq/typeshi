@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { ask, replyOf, scrub, veil } from "../wordless/run.mjs";
+import { ask, execute, replyOf, scrub, veil } from "../wordless/run.mjs";
 import { readInvention, seedOf } from "../nested/run.mjs";
 import { apply, asked, held, hidden, shown } from "../nested/world.mjs";
 import { load as loadOld } from "../unfenced/run.mjs";
 import { inventPrompt as unknownPrompt } from "../unknown/run.mjs";
 import { prompts as depthPrompts } from "../depth/run.mjs";
-import { ALL, ARMS, CHECKS, flags, gate, inventPrompt, INVENTORS, judgePrompt, learned, MOST, oldLanguage, prompts, reading, say, verdict, WAYS } from "../grammar/run.mjs";
+import { ALL, ARMS, CHECKS, chosen, flags, gate, inventPrompt, INVENTORS, judgePrompt, learned, load, MOST, oldLanguage, prompts, reading, regrade, judged, say, trusted, verdict, WAYS } from "../grammar/run.mjs";
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), old = (dir, run) => loadOld(run, at(`../${dir}/runs`)).inv, page = readFileSync(at("../grammar/README.md"), "utf8");
 const line = (x) => JSON.stringify(x), turn = (id, text) => line({ type: "assistant", message: { id, content: [{ type: "text", text }] } }), end = (more) => line({ type: "result", is_error: false, num_turns: 1, result: "", ...more });
@@ -72,3 +72,25 @@ test("the reading follows the rules written before the run", () => {
   assert.throws(() => learned(rows(8, 8).slice(1), "x")); assert.match(reading(0, []), /works/); assert.match(reading(3, []), /no inventor of six/); assert.match(reading(3, [{ says: "learned" }, { says: "not learned" }]), /and learned/); assert.match(reading(3, [{ says: "not learned" }]), /not learned/); assert.match(reading(3, [{ says: "not read" }]), /control failed/);
   assert.equal(INVENTORS.length, 6); assert.equal(MOST, 2); assert.equal(2 + 6 + 6 + MOST * Object.values(ARMS).reduce((a, b) => a + b), 26);
 });
+if (existsSync(at("../grammar/results.json"))) {
+  const got = JSON.parse(readFileSync(at("../grammar/results.json"), "utf8")), row = (run) => got.languages.find((r) => r.run === run), works = got.languages.filter((r) => !r.refused.length), files = (run) => readdirSync(at(`../grammar/runs/${run}`));
+  test("the committed table is every saved answer read again, and the prompts are the ones the script writes", () => {
+    assert.deepEqual(got, { trusted: trusted(), languages: INVENTORS.map((r) => judged(r)), learners: regrade() });
+    for (const run of INVENTORS) assert.equal(readFileSync(at(`../grammar/runs/${run}/invent.prompt.md`), "utf8"), inventPrompt()); for (const r of works) assert.equal(readFileSync(at(`../grammar/runs/${r.run}/judge-1.prompt.md`), "utf8"), judgePrompt(load(r.run)));
+    for (const run of Object.keys(CHECKS)) assert.equal(readFileSync(at(`../grammar/check/${run}.prompt.md`), "utf8"), judgePrompt(oldLanguage(run)));
+  });
+  test("the page says what the readings say", () => {
+    const say = (w) => (w.length ? w.join(", ") : "none"); assert.equal(works.length, 5); assert.equal(got.trusted, true); assert.deepEqual(row("given-oak").refused, ["program 29: wrong output on some list"]);
+    for (const r of works) { assert.ok(page.split("\n").some((l) => l.startsWith(`| \`${r.run}\` |`) && l.endsWith(`| yes | ${say(r.ours)} | ${say(r.judge)} | ${r.relative ? "known" : "none found"} |`)), r.run); assert.deepEqual(r.says, [11, 13, 14, 15]); assert.equal(r.none, false); }
+    assert.deepEqual(chosen(), []); assert.deepEqual(got.learners, []); assert.match(reading(works.length, []), /no inventor of six/);
+    // Every judge named streams or ciphers of the same kind as the nearest thing.
+    for (const r of works) assert.match(verdict(readFileSync(at(`../grammar/runs/${r.run}/judge-1.raw.md`), "utf8")).nearest, /time-division/);
+    const all = [...INVENTORS.flatMap(files), ...readdirSync(at("../grammar/check"))], calls = all.filter((f) => f.endsWith(".raw.md")).length; assert.equal(calls, 13); assert.ok(page.includes("13 calls were made of the 32 allowed")); assert.ok(!load("given-oak").programs[28].includes("!")); assert.ok(readFileSync(at("../../docs/DIRECTION.md"), "utf8").includes("Five that work are ready")); assert.ok(!all.some((f) => f.includes("failed")));
+    for (const f of INVENTORS) for (const x of files(f).filter((x) => x.endsWith(".raw.md"))) assert.ok(!readFileSync(at(`../grammar/runs/${f}/${x}`), "utf8").startsWith("Stopped after"));
+  });
+  test("the example on the page is a program of given-mae and is woven as the page says", () => {
+    const { source, programs } = load("given-mae"), p = programs[26], part = (k) => [...p].filter((_, i) => i % 3 === k).join(""); assert.equal(p, "=&.=*.=^+"); assert.ok(page.includes(p)); assert.equal(say(ALL[26]), "for each number: if positive {join {double} and {square}} else {add one}");
+    assert.deepEqual([part(0), part(1), part(2)], ["===", "&*^", "..+"]); assert.deepEqual(execute(source, [[p, [3, -2]], ["&*^", [3]], ["..+", [-2]]]), [[6, 9, -1], [6, 9], [-1]]);
+  });
+  test("the flag on given-rue is a false alarm: a loop runs with one mark and with three", () => { assert.deepEqual(row("given-rue").flags, ["brackets: @ fences on both sides"]); assert.deepEqual(execute(load("given-rue").source, [["@#+", [1, 9]], ["@#.@.+@..", [1, 9]]]), [[6, 9], [6, 9]]); });
+}
