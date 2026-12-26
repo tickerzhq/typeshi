@@ -1,6 +1,6 @@
 {
   "protocol": "tock-train/2",
-  "question": "With about three times the practice, does the same model solve more problems in tock or in TypeScript?",
+  "question": "With about twice the practice, does the same model solve more problems in tock or in TypeScript?",
   "why": "In round one practice helped tock more than TypeScript, and trained tock still trailed. That exam held only tasks TypeScript had solved while they were made. Here both languages had the same say in which tasks stayed.",
   "model": {
     "name": "qwen2.5-coder-14b",
