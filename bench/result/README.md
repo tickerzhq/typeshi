@@ -9,6 +9,9 @@ in tock that model wrote no right program, so there was nothing to learn from.
 The learning step was checked apart: the 0.5B model practised two easy TypeScript tasks over and over, taught by the reward alone, and its right programs went
 from 1, 0 and 1 of 32 in the first three rounds to 13, 16 and 15 in the last three.
 
+**Known before the run:** untrained, the 1.5B model wrote no right tock program in 64 tries on practice tasks, and 58 of them stopped with an error. In TypeScript it wrote 7 of 96.
+Learning from results needs some right programs to start from, so in tock all depends on what copying gives it first.
+
 A neighbouring test, [pull request 149](https://github.com/tickerzhq/tock/pull/149), asks this of a 7B model in tock alone. There the model learns from its right programs only, and
 the arms get the same number of programs. Here it learns from right and wrong ones, the arms get the same GPU time, and TypeScript is trained beside tock.
 
