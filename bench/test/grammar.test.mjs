@@ -23,15 +23,17 @@ test("a reply in one turn, in two turns, and one that failed", () => {
   assert.equal(replyOf([turn("a", "x"), turn("a", "y"), end({ result: "xy" })].join("\n")).turns, 1);
   assert.match(replyOf(end({ is_error: true, result: "limit reached" })).failed, /limit reached/); assert.match(replyOf(`${turn("a", "half")}\n{"type":"resu`).failed, /without a result/); assert.equal(replyOf(turn("a", "half")).said, "half");
 });
-const fake = async (body, go) => {
-  const dir = mkdtempSync(join(tmpdir(), "fake-")), was = process.env.PATH; writeFileSync(join(dir, "claude"), `#!${process.execPath}\n${body}`); chmodSync(join(dir, "claude"), 0o755); process.env.PATH = `${dir}:${was}`;
+// A command that prints the lines of a file beside it, then ends or hangs.
+const FAKE = (after) => `#!${process.execPath}\nconst out = require("fs").readFileSync(__dirname + "/lines", "utf8"); process.stdin.resume().on("end", () => { console.log(out); ${after} });\n`, HANG = "setInterval(() => {}, 1000);";
+const fake = async (lines, after, go) => {
+  const dir = mkdtempSync(join(tmpdir(), "fake-")), was = process.env.PATH; writeFileSync(join(dir, "claude"), FAKE(after)); writeFileSync(join(dir, "lines"), lines.join("\n")); chmodSync(join(dir, "claude"), 0o755); process.env.PATH = `${dir}:${was}`;
   try { return await go(); } finally { process.env.PATH = was; rmSync(dir, { recursive: true, force: true }); }
 };
 test("what a fake command prints is kept before it is read, whether it answers, fails or is stopped", async () => {
-  const kept = [], keep = (out) => kept.push(out), print = (...ls) => `process.stdin.resume().on("end",()=>{${ls.map((l) => `console.log(${line(l)})`).join(";")}});`;
-  assert.equal(await fake(print(turn("a", "one "), turn("b", "two"), end({ num_turns: 2, result: "two" })), () => ask("q", 0, keep)), "one two"); assert.ok(kept[0].includes("one "));
-  await assert.rejects(fake(print(turn("a", "lost?"), end({ is_error: true, result: "broke" })), () => ask("q", 0, keep)), /broke/); assert.ok(kept[1].includes("lost?"));
-  assert.equal(await fake(`console.log(${line(turn("a", "slow"))});setInterval(()=>{},1000);`, () => ask("q", 1500, keep)), null); assert.ok(kept[2].includes("slow"));
+  const kept = [], keep = (out) => kept.push(out);
+  assert.equal(await fake([turn("a", "one "), turn("b", "two"), end({ num_turns: 2, result: "two" })], "", () => ask("q", 0, keep)), "one two"); assert.ok(kept[0].includes("one "));
+  await assert.rejects(fake([turn("a", "lost?"), end({ is_error: true, result: "broke" })], "", () => ask("q", 0, keep)), /broke/); assert.ok(kept[1].includes("lost?"));
+  assert.equal(await fake([turn("a", "slow")], HANG, () => ask("q", 1500, keep)), null); assert.ok(kept[2].includes("slow"));
 });
 test("names of models and sessions do not reach a saved failure", () => assert.equal(scrub("claude-x-1[1m] 01234567-89ab-cdef-0123-456789abcdef req_01ab someone@example.com ok"), "(model) (id) (id) (address) ok"));
 
