@@ -15,7 +15,7 @@ The rules of each round were pushed before its GPU ran ([train.json](train.json)
 
 - **The planned main comparison:** trained tock is 7.0 points behind trained TypeScript, p = 0.0005. TypeScript was ahead on 82 tasks, tock on 37.
 - tock gained 3.3 points more than TypeScript. That is within noise here (p = 0.1788), so round one's finding that practice helps tock more did not repeat.
-- Of the 117 answers between the two, 76 are programs that stopped with an error (127 in tock, 51 in TypeScript) and 44 are wrong values (783 against 739).
+- Of the 117 answers between the two, 76 are programs that stopped with an error (127 in tock, 51 in TypeScript) and 44 are wrong values (783 against 739). TypeScript had 3 more that did not parse or were cut off.
 
 Round one's 199 exam tasks were sat again, so only the amount of practice differs:
 
