@@ -5,3 +5,4 @@
 .env
 .env.*
 /bench/grammar/printed
+/bench/woven/printed
