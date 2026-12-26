@@ -32,6 +32,8 @@ The other three rules were met. With the same questions, brackets scored 64 of 6
 - **The examples hardly show depth.** One program of 26 in `given-jun` goes two deep. In `given-lou` no mark has more than two dots, and as we wrote them all four of those questions need three or more. The earlier languages had no nested examples either, and their learners went deeper without being shown.
 - **So part of the earlier scores may be recognition.** A learner that knows brackets knows they nest. These grammars are less familiar, and there the step to a new depth was not taken. This run cannot tell an unfamiliar grammar from one that needs more examples. Showing a few nested programs would.
 
+**Answered on 2026-12-26.** The same two languages with six nested programs more: 47 of the 64 combined questions, against 25 with six flat ones. It suggests that depth was shown too little ([bench/depth](../depth/README.md)). That run also corrects this page: question 15 can be got round, by negating first and then making two flat choices. Nobody here did.
+
 ## What else this does not show
 
 - One model family, two inventors, eight veiled learners.
