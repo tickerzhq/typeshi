@@ -12,7 +12,9 @@ if __name__ == "__main__":  # vLLM starts its workers by loading this file again
     exam, out, cell, model, revision = sys.argv[1:6]
     opt = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
     T = json.loads((Path(__file__).parent / "train.json").read_text())
-    rows = [json.loads(l) for l in open(exam, encoding="utf-8")][: int(opt("--limit") or 10**9)]
+    rows = [json.loads(l) for l in open(exam, encoding="utf-8")]
+    # The untrained model has already sat the last round's exam.
+    rows = [r for r in rows if not (r["set"] == "old" and cell.startswith("base-"))][: int(opt("--limit") or 10**9)]
     lm = LLM(model, revision=revision, max_model_len=12288, enable_prefix_caching=True, enable_lora=bool(opt("--adapter")), max_lora_rank=T["lora"]["r"], seed=1)
     s = T["sampling"]
     got = lm.chat([[{"role": "system", "content": r["system"]}, {"role": "user", "content": r["text"]}] for r in rows],

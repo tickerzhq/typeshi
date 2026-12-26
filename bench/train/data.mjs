@@ -79,7 +79,7 @@ export async function boxed(jobs) {
 const safely = (jobs, or) => boxed(jobs).catch(() => jobs.map(() => or));
 
 async function run(dir) {
-  mkdirSync(dir, { recursive: true }); for (const f of ["tasks", "tries", "refused"]) writeFileSync(join(dir, `${f}.jsonl`), ""); const ask = asker(D.cap_usd), t0 = Date.now(), ts = base("ts"), tock = base("g1b"), why = {}, count = { asked: 0, valid: 0, agreed: 0, both: 0 }, names = new Set();
+  mkdirSync(dir, { recursive: true }); for (const f of ["tasks", "tries", "refused"]) writeFileSync(join(dir, `${f}.jsonl`), ""); const ask = asker(D.cap_usd), t0 = Date.now(), ts = base("ts"), tock = base("g1b"), why = {}, count = { asked: 0, valid: 0, agreed: 0, ts: 0, tock: 0, both: 0 }, names = new Set();
   const save = (f, x) => appendFileSync(join(dir, f), JSON.stringify(x) + "\n"), miss = (w) => { const k = w.split(":")[0]; why[k] = (why[k] ?? 0) + 1; }, late = () => Date.now() - t0 > D.minutes * 60000;
   const model = (effort) => ({ ...D.writer, extra: { reasoning_effort: effort } }), sampling = D.sampling;
   /** Some tries at a task in one language. The right programs. */
@@ -94,13 +94,14 @@ async function run(dir) {
     const p = parseTask(r.text); if (p.why) { save("refused.jsonl", { n, why: p.why, finish: r.finish, text: r.text }); return miss(p.why); } const no = near(`${p.name} ${p.text}`); if (no) return miss(no.replace(/ of .*/, "")); 
     const [m] = await safely([{ make: p.code, seed: 1000 + n }], { why: "the box failed" }); if (m.why) return miss(m.why); count.valid++;
     const name = names.has(p.name) ? `${p.name}-${n}` : p.name; names.add(name); const t = { id: `t${n}`, name, text: p.text, cases: m.cases };
-    const a = await tries(t, "ts", ts, D.typescript_tries, "low"); if (!a.length) return miss("no other program agrees with its solution"); count.agreed++;
-    let b = await tries(t, "tock", tock, D.tock_tries, "low"); if (!b.length) b = await tries(t, "tock", tock, D.tock_tries_medium, "medium");
-    save("tasks.jsonl", { ...t, code: p.code, right: { ts: a.length, tock: b.length } }); if (b.length) count.both++;
+    // Neither language decides alone which tasks stay: both get the same tries, and one right program in either keeps the task.
+    const both = async (lang, v) => { const low = await tries(t, lang, v, D.tries, "low"); return low.length ? low : tries(t, lang, v, D.tries_medium, "medium"); }, [a, b] = await Promise.all([both("ts", ts), both("tock", tock)]);
+    if (!a.length && !b.length) return miss("no other program agrees with its solution"); count.agreed++; count.ts += a.length > 0; count.tock += b.length > 0;
+    save("tasks.jsonl", { ...t, code: p.code, right: { ts: a.length, tock: b.length } }); if (a.length && b.length) count.both++;
   }
   const tick = setInterval(() => console.log(`${Math.round((Date.now() - t0) / 60000)}m ${ask.spent().toFixed(2)} USD ${JSON.stringify(count)}`), 120_000);
   // Forty tasks at a time, so one that is begun is soon finished.
-  let next = D.first; const end = D.first + D.asks; await Promise.all(Array.from({ length: 40 }, async () => { while (next < end) await one(next++).catch((e) => miss(e.message.slice(0, 60))); }));
+  let next = D.first + D.asks * Number(process.env.BATCH ?? 0); const end = next + D.asks; await Promise.all(Array.from({ length: 40 }, async () => { while (next < end) await one(next++).catch((e) => miss(e.message.slice(0, 60))); }));
   clearInterval(tick); ask.end(); writeFileSync(join(dir, "summary.json"), JSON.stringify({ protocol: D.protocol, ...count, usd: +ask.spent().toFixed(4), minutes: Math.round((Date.now() - t0) / 60000), refused: why }, null, 1) + "\n");
   for (const f of ["tasks", "tries", "refused"]) writeFileSync(join(dir, `${f}.jsonl.gz`), gzipSync(readFileSync(join(dir, `${f}.jsonl`)))); console.log(JSON.stringify({ ...count, usd: ask.spent() }), why);
 }

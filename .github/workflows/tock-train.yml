@@ -3,18 +3,21 @@ name: tock train data
 
 on:
   push:
-    branches: [claude/tock-train]
+    branches: [claude/tock-train-2]
     paths: [bench/train/data.json]
 
 permissions:
   contents: read
   id-token: write
 
-concurrency:
-  group: tock-train-data
-
 jobs:
   data:
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [0, 1]
+    concurrency:
+      group: tock-train-data-${{ matrix.batch }}
     runs-on: ubuntu-24.04
     timeout-minutes: 330
     steps:
@@ -32,9 +35,10 @@ jobs:
       - run: node --no-warnings bench/train/data.mjs run out
         env:
           AWS_LEARNER_ROLE: ${{ secrets.AWS_LEARNER_ROLE }} # the role's ARN; unset, the job ends before any call
+          BATCH: ${{ matrix.batch }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: train-data
+          name: train-data-${{ matrix.batch }}
           path: out
           retention-days: 90

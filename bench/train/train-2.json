@@ -1,0 +1,58 @@
+{
+  "protocol": "tock-train/2",
+  "question": "With about twice the practice, does the same model solve more problems in tock or in TypeScript?",
+  "why": "In round one practice helped tock more than TypeScript, and trained tock still trailed. That exam held only tasks TypeScript had solved while they were made. Here both languages had the same say in which tasks stayed.",
+  "model": {
+    "name": "qwen2.5-coder-14b",
+    "id": "Qwen/Qwen2.5-Coder-14B-Instruct",
+    "revision": "aedcc2d42b622764e023cf882b6652e646b95671",
+    "licence": "Apache 2.0"
+  },
+  "tiny": {
+    "id": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+    "revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25"
+  },
+  "practice": "Every task of both rounds that both languages have a right program for, except the exams of either round and any task sharing more than 30 percent of its five-word runs with one of them. For each task the same number of programs in each language, three at most, in the same chats of eight and the same order. One new task in six is held out, chosen by a hash of its id.",
+  "programs_a_task": 3,
+  "programs_a_chat": 8,
+  "held_out_one_in": 6,
+  "lora": {
+    "r": 32,
+    "alpha": 64,
+    "dropout": 0.05
+  },
+  "epochs": 1,
+  "learning_rate": 0.0001,
+  "batch": 1,
+  "accumulate": 1,
+  "max_length": 16384,
+  "cells": [
+    [
+      "base",
+      "tock"
+    ],
+    [
+      "base",
+      "ts"
+    ],
+    [
+      "tock",
+      "tock"
+    ],
+    [
+      "ts",
+      "ts"
+    ]
+  ],
+  "learners": 8,
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "max_tokens": 4096
+  },
+  "metric": "Programs right on every hidden input and edge case, one try. Cut off is not solved.",
+  "primary": "On the new exam, the held-out tasks of round two: the model trained on tock, writing tock, against the model trained on TypeScript, writing TypeScript. Exact two-sided sign-flip test paired by task, p < 0.05.",
+  "secondary": "The same on the 24 tasks of bench/loop. Trained against untrained in each language, and whether training helped tock more, on both. On round one's 199 exam tasks, this round's trained models against the last round's. For reading, not corrected for their number.",
+  "exam_from": 5000,
+  "near": 0.3
+}
