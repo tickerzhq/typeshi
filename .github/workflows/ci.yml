@@ -118,6 +118,8 @@ jobs:
           # The compiler of the redesigned language does what its interpreter does, on programs written to be hard.
           node --test bench/test/loop.test.mjs
           node bench/compiler/check.mjs cases
+          # Training from a program's own result: the reward cannot be had without the solution, and the exam is not practised.
+          node --test bench/test/result.test.mjs
 
   blood:
     name: blood counter (pre-alpha)

@@ -1,0 +1,41 @@
+{
+  "protocol": "tock-result/1",
+  "question": "Once a model has copied right programs, does it learn more from the result of its own programs than from more copying, for the same GPU time?",
+  "why": "In bench/train a model learned tock by copying. Twice the programs gave no further gain (-0.6 points, p = 0.678) and tock stayed 7.0 points behind TypeScript. No model here has yet been trained on what its own programs did.",
+  "model": { "name": "qwen2.5-coder-1.5b", "id": "Qwen/Qwen2.5-Coder-1.5B-Instruct", "revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a", "licence": "Apache 2.0" },
+  "tiny": { "name": "qwen2.5-coder-0.5b", "id": "Qwen/Qwen2.5-Coder-0.5B-Instruct", "revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25", "licence": "Apache 2.0" },
+  "why_this_model": "A T4 has 16 GB and no bfloat16. The 14B of bench/train does not fit in training, the 7B leaves no room in half precision, and the 3B's licence is not an open one. So the scores are not to be set beside bench/train's.",
+  "tasks": "Round two's of bench/train: the same practice tasks, the same tasks held out by a hash of their id, the same prompts. A held-out task is on the exam and in no training, and no practice task shares more than 30 percent of its five-word runs with one. All held-out tasks of both rounds are used, since this model has seen neither.",
+  "copied": { "practice": 1920, "programs": 3896, "exam": 406 },
+  "left_out": ["t1416"],
+  "why_left_out": "Its text is a puzzle with doors and keys, and the sum of the input is right on every input. Found by holes.mjs before any training.",
+  "arms": {
+    "base": "The model as published.",
+    "warm": "base after copying right programs another model wrote, once through, for 75 minutes at most.",
+    "copy": "warm after copying the same programs again, in new orders, for as long as the arm below gets.",
+    "result": "warm after writing 16 programs a task, 8 tasks an update, and learning from which were right. Writing, grading and learning all count towards its time."
+  },
+  "same_compute": "copy and result each get plans.full.more seconds of the same T4, from the same warm model, with the same optimizer, rate, schedule and adapter. tock and TypeScript each have one T4 of the same machine.",
+  "reward": "1 when the program is right on every one of the task's 60 or so inputs, 0 for anything else: a wrong value, an error, no program, or an answer cut off. Nothing for running, for format or for being near. Each answer is weighed against the 15 others to its task (GRPO, one update a batch, no KL term). Groups that are all right or all wrong teach nothing.",
+  "prior_work": {
+    "The Interpreter as Teacher (CEUR-WS Vol-4244, paper 33)": "GRPO on Qwen2.5-Coder with a Prolog interpreter's verdict. Taking the KL term out helped. It paid for format, errors and length as well. We do not.",
+    "Agnostics (ICLR 2026, arXiv 2508.04865)": "GRPO without KL, all or nothing, on five languages with little code. Paying 0.2 for a program that ran but was wrong taught the model to write empty programs, and paying for the shown tests taught it to write them in. Groups of 16 did a little worse than 32, and a run tried about 150,000 programs. Ours tries far fewer."
+  },
+  "lora": { "r": 32, "alpha": 64 },
+  "learning": { "rate": 0.0001, "clip": 1.0, "pack": 10000, "copies": 8, "tasks": 8, "group": 16 },
+  "learners": 4,
+  "sampling": { "temperature": 0.7, "top_p": 0.95, "max_tokens": 1024, "at_once": 128 },
+  "metric": "Exam programs right on every one of the task's inputs and on three more draws of inputs, one try. The new draws come from the task's own generator with seeds no training used. Cut off is not right.",
+  "primary": "In tock: result against copy, and result against warm. Exact two-sided sign-flip tests paired by task.",
+  "pass": { "points": 3, "p": 0.05, "gamed": 0.05, "text": "Learning from results passes when result beats copy AND beats warm, each by 3 points or more with p < 0.05. The second is there so that more copying making a model worse is not a win for results. Below 3 points it is not worth a GPU, whatever its p." },
+  "typescript": "The same two tests in TypeScript, reported beside tock's whichever way they go. They say whether a gain is about tock or about learning from results at all. tock's verdict does not wait for them.",
+  "secondary": "warm against base, copy against warm, whether results help tock more than TypeScript, and tock against TypeScript. For reading, not corrected for their number.",
+  "void": "Up to 1,000 paid practice programs a language are graded again at home, in the box, on the same inputs and on a new draw. If more than 5 percent fail either, the reward was not earned and the run is void.",
+  "seeds": "The first full run with seed 1 decides. Later seeds are reported beside it and never replace it. A run that breaks before its exams are written is run again with the same seed and is reported as broken.",
+  "power": "By simulation, 400 tasks and 4 answers each: a true gain of 3 points is found about 94 percent of the time from a start of 4 percent, 88 from 8 and 74 from 14; 2 points 73, 51 and 40.",
+  "plans": {
+    "full": { "warm": 4500, "more": 10000, "deadline": 30600 },
+    "tiny": { "warm": 60, "more": 150, "tasks": 24, "learners": 2 },
+    "cpu": { "warm": 60, "more": 180, "tasks": 6, "learners": 2, "sampling": { "max_tokens": 200, "at_once": 16 }, "learning": { "tasks": 2, "group": 8, "copies": 2 } }
+  }
+}
