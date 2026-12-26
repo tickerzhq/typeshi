@@ -5,13 +5,13 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-// Git blob IDs from tickerzhq/tickerz-open at f346bdf657f5ea121aec19f8c75763a8334b09db,
-// oracle/src/data/typeshi/{ticker}.count.ts. No network access during a build or test.
+// Git blob IDs of tickerzhq/tickerz src/data/typeshi/{ticker}.count.ts after the noUncheckedIndexedAccess change
+// (Dec 26 2026), which tickerz-open's oracle/src/data/typeshi copies. No network access during a build or test.
 const counters = {
-  JOBS: "362a6173702918cd2b1d464e775df27ee6d37815",
-  UNEMP: "7a93e573bebec56ccaa834565817f59a949ac77e",
-  CPI: "559490932308126822b3d418795972b182c168af",
-  CORECPI: "bacd043019685455e1694a62850f44b41c4e4b4f",
+  JOBS: "f838b9d124fc54e86eab4fcc4704a0f037949855",
+  UNEMP: "81bbdc5e61ee675c816b084dd99c4e7e3f62fe00",
+  CPI: "001b9dcc6004fc4b7f54c68a067d3fe5d5ac2ff3",
+  CORECPI: "d7356f476078040d596dea3dc5782a132757cd09",
 };
 const tickers = Object.keys(counters);
 const file = name => new URL(name, import.meta.url);

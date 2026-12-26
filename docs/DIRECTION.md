@@ -27,6 +27,8 @@ signal means something?
 | Can a model learn a language with no words, from examples alone? | Yes, a small one: 46 of 48 new programs, and 0 of 48 when the examples were scrambled | [bench/wordless](../bench/wordless/README.md) |
 | Can it learn a wordless language with grammar: choices, loops, programs inside programs? | Yes: 128 of 128, and 127 of 128 where the inventor also chose what to say. 0 of 64 when the results were scrambled. One model family. A small OpenAI model solved 15 of 192, and two others were too weak to tell | [bench/nested](../bench/nested/README.md) |
 | Can the grammar be something other than brackets? | Yes: 126 of 128, in two languages where a mark comes first and says how many parts follow. People have written that way since the 1920s, so it is not a new grammar. Three of the four control learners ran out of time. One model family | [bench/unfenced](../bench/unfenced/README.md) |
+| Can it be a grammar people do not already use? | Not yet. With brackets and fixed counts both banned, four inventors still came to ways people have written before. Learners solved 80 of 128, and 23 of the 64 questions that combine forms in a new way, under the bar of 32 | [bench/unknown](../bench/unknown/README.md) |
+| Was that the grammar, or too few examples of depth? | Too few, it suggests (2026-12-26). In the same two languages, six nested programs more gave 47 of those 64. Six flat ones gave 25. One language carries most of the gap: in the other, two of the four nested learners ran out of time. One model family | [bench/depth](../bench/depth/README.md) |
 | Can models redesign tock and teach each version on? | Yes, three times. All 48 programs passed. Only size improved | [bench/teach](../bench/teach/README.md) |
 | Does a redesigned language make a model better at hard tasks? | Not shown: 32 of 72 against 22, p = 0.051. Plain TypeScript got 28 | [bench/solve](../bench/solve/README.md) |
 | Does it hold for other model families? | Not shown. The redesigned language beat the starting one on one open model of three, 444 of 1,200 programs against 204, and changed nothing on the other two. TypeScript solved 687 on that same model | [bench/gpu](../bench/gpu/BEDROCK.md) |
@@ -49,8 +51,8 @@ Counting public numbers is a use of tock, not the point of it. New language work
 
 ## What comes next
 
-1. The wordless language with grammar in front of a large model from another company, and one whose grammar people do not already use.
-   Done so far: brackets ([bench/nested](../bench/nested/README.md)), three small models from other companies, and no brackets ([bench/unfenced](../bench/unfenced/README.md)).
+1. A wordless language in a grammar nobody writes in, with a few nested programs among the examples from the start. Without them a miss says little about the grammar ([bench/depth](../bench/depth/README.md)).
+   After that, a large model from another company.
 2. The harder tasks with enough learners to settle the 32 against 22, on several model families.
 3. Then the gain itself: a language that lets a model solve what it could not solve before.
 

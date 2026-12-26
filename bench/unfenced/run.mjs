@@ -33,7 +33,7 @@ export function fences(programs) {
   }
   return found;
 }
-const RULE = "- Nothing may open and close. No brackets of any kind, in any disguise: no mark that has to be matched by another mark later on, no mark that says where a part ends, and no mark that fences a part on both sides. How far a part reaches has to be plain some other way, and that way is yours to invent.\n";
+export const RULE = "- Nothing may open and close. No brackets of any kind, in any disguise: no mark that has to be matched by another mark later on, no mark that says where a part ends, and no mark that fences a part on both sides. How far a part reaches has to be plain some other way, and that way is yours to invent.\n";
 export const inventPrompt = (world) => { const p = nestedPrompt(world), at = p.indexOf("- Another mind will learn"); return p.slice(0, at) + RULE + p.slice(at); };
 export const gate = (inv, world) => [...nestedGate(inv, world), ...fences([...inv.programs, ...inv.exam]).map((f) => `brackets: ${f}`)];
 
@@ -47,14 +47,15 @@ export function gradeAnswer(inv, world, seed, arm, raw) {
 }
 export const load = (run, runs = RUNS) => { const world = run.split("-")[0]; return { world, inv: readInvention(readFileSync(join(runs, run, "invent.raw.md"), "utf8"), world) }; };
 const STOPPED = "Stopped after fifteen minutes without an answer.";
-export function regrade() {
+/** Another experiment can bring its own runs and its own gate. */
+export function regrade(runs = RUNS, check = gate) {
   const rows = [];
-  for (const run of existsSync(RUNS) ? readdirSync(RUNS).sort() : []) {
-    let it, failed; try { it = load(run); failed = gate(it.inv, it.world); } catch (e) { failed = [e.message]; }
+  for (const run of existsSync(runs) ? readdirSync(runs).sort() : []) {
+    let it, failed; try { it = load(run, runs); failed = check(it.inv, it.world); } catch (e) { failed = [e.message]; }
     if (failed.length) { rows.push({ run, arm: "gate", failed }); continue; }
-    for (const f of readdirSync(join(RUNS, run)).filter((f) => /^(veiled|jumbled|scrambled|source)-\d\.raw\.md$/.test(f)).sort()) {
-      const [arm, n] = f.split(".")[0].split("-"), raw = readFileSync(join(RUNS, run, f), "utf8"), { ok, answered } = gradeAnswer(it.inv, it.world, seedOf(run), arm, raw);
-      rows.push({ run, arm, learner: +n, solved: ok.filter(Boolean).length, of: N, answered, stopped: raw === STOPPED, ok: ok.map(Number).join("") });
+    for (const f of readdirSync(join(runs, run)).filter((f) => /^(veiled|jumbled|scrambled|source)-\d\.raw\.md$/.test(f)).sort()) {
+      const [arm, n] = f.split(".")[0].split("-"), raw = readFileSync(join(runs, run, f), "utf8"), { ok, answered } = gradeAnswer(it.inv, it.world, seedOf(run), arm, raw);
+      rows.push({ run, arm, learner: +n, solved: ok.filter(Boolean).length, of: N, answered, stopped: raw.startsWith("Stopped after"), ok: ok.map(Number).join("") });
     }
   }
   return rows;

@@ -190,13 +190,14 @@ export function count(text: string, opts: { since?: string; today?: string } = {
   // Periods are sorted, so the window slides: one pass, each period added once and dropped once.
   const counted = [...out];
   out.clear();
-  const floor = counted.length > 0 && counted[0][0] > since ? counted[0][0] : since;
+  const start = counted[0];
+  const floor = start !== undefined && start[0] > since ? start[0] : since;
   let total = 0;
   let lo = 0;
   for (const [period, v] of counted) {
     total += v;
     const first = shiftBack(period, WINDOW - 1);
-    while (counted[lo][0] < first) total -= counted[lo++][1];
+    for (let gone = counted[lo]; gone !== undefined && gone[0] < first; gone = counted[++lo]) total -= gone[1];
     if (first >= floor) out.set(period, total);
   }
   for (let i = 0; i < STILL_FILLING; i++) {
