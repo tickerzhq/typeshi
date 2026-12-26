@@ -1,0 +1,12 @@
+{
+  "ways": [
+    2
+  ],
+  "reading": "The marks of a part are woven, one for each voice in turn. But which parts belong to a choice or a join is said by the marks that stand together at its start, and each of those brings in exactly one part. That is one part for each mark, a fixed count, so by the strict rule it is way 2. What is unlisted is how a part is spelled out, not how the parts are found.",
+  "right": {
+    "11": "&&$/:.*.-.",
+    "13": "%:#.@..-+.",
+    "14": "&&+%+@+..+",
+    "15": "$:%^:.*.-."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "ways": [
+    2
+  ],
+  "reading": "The marks are dealt round a circle of parts that grows, which matches nothing on the list. But how many parts an owner has is said by the rests dealt to it right after it, one more part for each rest. That is a count written beside the owner, one mark for each part, so by the strict rule it is way 2.",
+  "right": {
+    "11": ":?/__*%-",
+    "13": "?&_@-#=___+",
+    "14": ":+_+@&=+__+",
+    "15": "?/_?^&=__*-"
+  }
+}
