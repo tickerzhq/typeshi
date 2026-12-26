@@ -6,6 +6,8 @@ Four inventors were asked for one before ([bench/unknown](../unknown/README.md))
 
 **No, not by the rules set before the run.** Run on 2026-12-26. All six inventors came to the same idea, and it is not one of the seven ways we listed: parts that are woven through each other. Then a search found that people have described that before. So no language went to learners, and whether another AI can learn a grammar like this is still open.
 
+Two of these languages went to learners later, under rules of their own: [bench/woven](../woven/README.md).
+
 | inventor | how parts are put together | works | our reading | the judge | the search |
 |---|---|---|---|---|---|
 | `given-mae` | the owner's mark returns on an even beat, and a part is every mark at the same place in bar after bar | yes | none | none | known |

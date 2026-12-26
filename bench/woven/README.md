@@ -2,7 +2,83 @@
 
 In [bench/grammar](../grammar/README.md) six inventors had every listed way of writing banned, and all six wove the parts of a program through each other. A search found that rule already described, so no learner was asked. This asks. Can a fresh AI learn a woven grammar from 32 programs and what they do, with no word of explanation?
 
-**Not run yet.** These rules, the bar and the meaning of each outcome were committed and pushed before the first model call.
+**Yes, by the bar set before the run.** Run on 2026-12-26. Eight fresh learners solved 124 of 128 questions in two woven languages.
+
+| | veiled | the bar | jumbled | scrambled |
+|---|---|---|---|---|
+| all questions | 124 of 128 | 64 | 4 of 64 | 0 of 32 |
+| questions that combine forms | 60 of 64 | 32 | 0 of 32 | 0 of 16 |
+| questions with no flat answer found | 29 of 32 | 16 | 0 of 16 | 0 of 8 |
+
+| language | all | forms combined | no flat answer found |
+|---|---|---|---|
+| `given-mae` | 60 of 64 | 28 of 32 | 17 of 20 |
+| `given-rue` | 64 of 64 | 32 of 32 | 12 of 12 |
+
+Each language passes alone. All fourteen learners answered, and none ran out of time.
+
+## One woven program
+
+All four `given-mae` learners wrote this for question 13. It says "if even, add one until it is over five. If not, negate":
+
+```
+%#.%+-
+```
+
+`%` asks whether a number is even. It comes back every third mark, so there are two parts, and neither is in one piece:
+
+```
+%   #   .
+%   +   -
+    |   |
+    #+  .-
+```
+
+`#+` is a program of its own: until over five, add one. `.` is a rest. The learners never saw these marks. They saw `⣏⣹⣽⣏⢈⣵`, and no example has its owners and rests in those places.
+
+## Beat or shape?
+
+**They worked out a rule, and it is a table.** Nobody wrote of a beat. Most describe rows and columns: write the parts side by side as columns, start each row with the owner's mark, and read the rows off one after another. That is the same rule seen from another side, and it is how they built programs no example shows.
+
+- `veiled-3` in `given-rue`: "These are written in rows that each start with the block symbol, and each column is read downwards as its own program."
+- `veiled-4` in `given-rue`: "a block inside a column is spread down that column, one symbol per row."
+- `veiled-3` in `given-mae`: "Longer arguments are written as columns, repeating the head symbol on each row."
+
+The two counts fixed before the run, over the 124 right answers:
+
+- **36 hold a weave inside a weave.**
+- **60 have a shape no example has.** Among the 29 right answers with no flat one found, 21 do.
+
+**Two learners were less sure of the rule in `given-mae`, and all four mistakes are theirs.**
+
+- `veiled-2` wrote that the rest mark "extends a part to more than one symbol". That is a shape seen in the examples and not the rule. In 12 and 14 it wrote one part after the other where they had to stand side by side. In 16 it wrote the outer owner once and did not bring it back.
+- `veiled-4` missed only 16, in the same way.
+
+**One learner found its own rest.** `veiled-4` in `given-rue` filled an idle place with two negations, which cancel out. No example does that, and it ran right.
+
+**Without the order, the words are learned and the grammar is not.** All four jumbled learners worked out what the single marks do. Each solved one of 16: "drop the first three", which is one mark three times, so its order cannot be wrong. One wrote: "I did not find the rule for the order in which the glyphs of a longer program are read."
+
+## What this suggests
+
+- **A grammar can be far from brackets and still be learned from 32 examples.** That holds for two languages that keep time in the same way.
+- **The order of the marks taught it.** With the same marks in another order, the score falls from 97% to 6%.
+- **Weaving may be less strange to a model than it looks.** A weave is a table written out row by row, and tables are everywhere in what models read. That is our guess at why it was easy, and nothing here tests it.
+
+## What went wrong
+
+- **One thing said before the run was wrong.** The rules below say that the questions with no flat answer cannot be had by copying the shape of an example. That is true of the answers we wrote, and not of every right answer. In `given-mae` all four learners put the rests of 11 and 15 in other places than we did, and there both have the shape of example 27. So those eight answers could be copies with other steps in them. Without them, 21 of 24 are right.
+- **The comparison with bench/depth is not like for like.** There, learners solved 47 of 64 combined questions, and some ran out of thirty minutes. Here they solved 60 of 64, and the slowest took under four minutes by our logs, which are not public because they name models. The grammars differ, and the model or its settings may have changed between the runs. Neither run kept a public record of that. So this does not show that weaving is easier to learn.
+- The sixty minutes and the second jumbled learner turned out not to be needed. No call failed, and none was asked twice.
+
+## What this does not show
+
+- That the grammar is new. A search found the rule described before ([bench/grammar](../grammar/README.md)).
+- Anything about other models. The learners are the same model family as the inventors, and may share the habits that led to these languages.
+- That every woven grammar can be learned. Both of these keep time with the owner's mark. Nobody was asked to learn the two that deal parts out in turns.
+- How few examples would do. Near the top of the scale, 32 programs may be more than enough.
+- That a learner cannot get round the depth. The search for flat answers has bounds, given below. All 29 right answers it bears on do hold a weave inside a weave.
+
+The rules below were fixed, committed and pushed before the first model call. They are unchanged.
 
 ## The rules
 

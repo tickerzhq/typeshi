@@ -48,3 +48,30 @@ test("the reading follows the rules written before the run", () => {
   assert.throws(() => reading(rows(all).slice(1)), /does not have every/); assert.equal(rows(all).length, 14); assert.deepEqual(reading(rows(all)).each["given-rue"].asked, { solved: 64, combined: 32, deep: 12 });
   assert.ok(limited("the command failed: usage limit reached")); assert.ok(!limited("the reply was empty"));
 });
+if (existsSync(at("../woven/results.json"))) {
+  const got = JSON.parse(readFileSync(at("../woven/results.json"), "utf8")), of = (arm, run) => got.filter((r) => r.arm === arm && (!run || r.run === run)), raw = (run, f) => readFileSync(at(`../woven/runs/${run}/${f}.raw.md`), "utf8"), ones = (rows, key) => rows.reduce((n, r) => n + [...r[key]].filter((c) => c === "1").length, 0);
+  const hit = (rows, pick, key = "ok") => rows.reduce((n, r) => n + pick(r.run).filter((q) => r[key][q - 1] === "1").length, 0), COMBINED = () => [9, 10, 11, 12, 13, 14, 15, 16], ALL = () => held.map((_, k) => k + 1), depth = (run) => DEEP[run], veiled = of("veiled");
+  test("the committed table is every saved answer graded again, and the prompts are the ones the script writes", () => {
+    assert.deepEqual(got, regrade()); assert.equal(got.length, 14);
+    for (const r of got) assert.equal(readFileSync(at(`../woven/runs/${r.run}/${r.arm}-${r.learner}.prompt.md`), "utf8"), prompts(load(r.run), seedOf(r.run))[r.arm]);
+  });
+  test("the page says what the answers say", () => {
+    const read = reading(got), row = (name, pick, bar) => `| ${name} | ${hit(veiled, pick)} of ${veiled.reduce((n, r) => n + pick(r.run).length, 0)} | ${bar} | ${["jumbled", "scrambled"].map((a) => `${hit(of(a), pick)} of ${of(a).reduce((n, r) => n + pick(r.run).length, 0)}`).join(" | ")} |`;
+    assert.equal(read.says, "learned"); for (const l of [row("all questions", ALL, 64), row("questions that combine forms", COMBINED, 32), row("questions with no flat answer found", depth, 16)]) assert.ok(page.includes(l), l);
+    for (const run of LANGUAGES) { const e = read.each[run]; assert.ok(e.half); assert.ok(page.includes(`| \`${run}\` | ${["solved", "combined", "deep"].map((k) => `${e[k]} of ${e.asked[k]}`).join(" | ")} |`), run); }
+    assert.ok(got.every((r) => !r.stopped && r.answered === 16)); assert.ok(LANGUAGES.every((run) => !readdirSync(at(`../woven/runs/${run}`)).some((f) => f.includes("failed"))));
+    assert.ok(page.includes(`**${ones(veiled, "nested")} hold a weave inside a weave.**`)); assert.ok(page.includes(`**${ones(veiled, "fresh")} have a shape no example has.**`));
+    assert.deepEqual([hit(veiled, depth), hit(veiled, depth, "nested"), hit(veiled, depth, "fresh")], [29, 29, 21]); assert.equal(Math.round((100 * read.solved) / 128), 97); assert.equal(Math.round(100 * read.jumbled), 6);
+    for (const r of of("jumbled")) assert.equal(r.ok, "0010000000000000"); assert.ok(readFileSync(at("../../docs/DIRECTION.md"), "utf8").includes("124 of 128 in two of those languages, and 29 of the 32"));
+  });
+  test("what the page says about single answers is what was written", () => {
+    const mae = of("veiled", "given-mae"), programs = (run, f) => wrote(run, raw(run, f)), seen = examples("given-mae").map((p) => shape("given-mae", p));
+    for (const r of mae) { assert.equal(programs("given-mae", `veiled-${r.learner}`)[12], "%#.%+-"); assert.ok(raw("given-mae", `veiled-${r.learner}`).includes("⣏⣹⣽⣏⢈⣵")); for (const q of [11, 15]) assert.equal(shape("given-mae", programs("given-mae", `veiled-${r.learner}`)[q - 1]), seen[26]); }
+    assert.ok(page.includes("%#.%+-") && page.includes("⣏⣹⣽⣏⢈⣵")); assert.ok(!seen.includes(shape("given-mae", "%#.%+-"))); assert.deepEqual(unweave("given-mae", [..."%#.%+-"]).parts.map((x) => x.join("")), ["#+", ".-"]);
+    assert.deepEqual(got.filter((r) => r.arm === "veiled" && r.solved < 16).map((r) => [r.run, r.learner, ALL().filter((q) => r.ok[q - 1] === "0")]), [["given-mae", 2, [12, 14, 16]], ["given-mae", 4, [16]]]);
+    for (const f of ["veiled-2", "veiled-4"]) assert.equal(unweave("given-mae", [...programs("given-mae", f)[15]]).bars, 1); assert.equal(programs("given-rue", "veiled-4")[11], "&+-+-&++--"); assert.ok(!examples("given-rue").some((p) => p.includes("--")));
+    const quotes = [["given-rue", "veiled-3", "These are written in rows that each start with the block symbol, and each column is read downwards as its own program."], ["given-rue", "veiled-4", "a block inside a column is spread down that column, one symbol per row."], ["given-mae", "veiled-3", "Longer arguments are written as columns, repeating the head symbol on each row."], ["given-mae", "veiled-2", "extends a part to more than one symbol"], ["given-rue", "jumbled-2", "I did not find the rule for the order in which the glyphs of a longer program are read."]];
+    for (const [run, f, q] of quotes) { assert.ok(raw(run, f).includes(q), q); assert.ok(page.includes(`"${q}"`), q); } assert.equal(quotes.length, page.match(/"[^"\n]{30,}"/g).filter((q) => !/if (even|positive)/i.test(q)).length);
+    for (const run of LANGUAGES) for (const f of readdirSync(at(`../woven/runs/${run}`)).filter((f) => f.endsWith(".raw.md"))) assert.ok(!/\bbeat\b/i.test(readFileSync(at(`../woven/runs/${run}/${f}`), "utf8")), f);
+  });
+}
