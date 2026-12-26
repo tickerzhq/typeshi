@@ -13,6 +13,7 @@ Every release of tock. The format follows [Keep a Changelog](https://keepachange
 ### A model trained on tock
 
 - `bench/train`: Qwen2.5-Coder-14B practised the redesigned language and TypeScript on the same 957 tasks, then sat 199 new ones. tock went from 33.4% to 47.6% and TypeScript from 46.3% to 54.6%. Practice helped tock more, and TypeScript is still ahead by 7.0 points (p = 0.0004).
+- A second round with twice the practice changed neither score on the same exam. On 208 new tasks tock got 45.3% and TypeScript 52.3%, again 7.0 points apart (p = 0.0005), and tock's larger gain did not repeat.
 
 ### Native speed for the redesigned language
 

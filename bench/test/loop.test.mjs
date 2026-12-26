@@ -40,3 +40,9 @@ test("the numbers in the training write-up are the ones in its saved results", a
   for (const s of Object.values(sets)) for (const [n, c] of Object.entries(s.cells)) assert.ok(page.includes(`${c.solved} (${((100 * c.solved) / c.of).toFixed(1)}%)`), n);
   const main = sets.new.tests[0]; assert.ok(page.includes(`${(-main.points).toFixed(1)} points behind trained TypeScript, p = ${main.p}. TypeScript was ahead on ${main.tasksDown} tasks, tock on ${main.tasksUp}.`));
 });
+test("the numbers of the second training round are the ones in its saved results", async () => {
+  const { readFileSync } = await import("node:fs"), read = (p) => readFileSync(new URL(p, import.meta.url), "utf8"), page = read("../train/README.md"), { sets } = JSON.parse(read("../train/runs-2/results.json"));
+  for (const s of Object.values(sets)) for (const [n, c] of Object.entries(s.cells)) assert.ok(page.includes(`${c.solved} (${((100 * c.solved) / c.of).toFixed(1)}%)`), n);
+  const main = sets.new.tests[0]; assert.ok(page.includes(`${(-main.points).toFixed(1)} points behind trained TypeScript, p = ${main.p}. TypeScript was ahead on ${main.tasksDown} tasks, tock on ${main.tasksUp}.`));
+  for (const t of sets.old.tests.slice(1)) assert.ok(page.includes(`${t.points} points, p = ${t.p}`), t.what);
+});
