@@ -1,0 +1,33 @@
+{
+  "protocol": "tock-learn/1",
+  "question": "From the same start, does a model get better at tock by learning from its own right programs than by copying as many right programs of another model?",
+  "why": "bench/train taught tock by copying. Twice the copying did not help. Here the model tries tasks, the grader runs every program on hidden inputs, and the model learns only from what it got right itself.",
+  "model": { "name": "qwen2.5-coder-7b", "id": "Qwen/Qwen2.5-Coder-7B-Instruct", "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242", "licence": "Apache 2.0" },
+  "tiny": { "id": "Qwen/Qwen2.5-Coder-0.5B-Instruct", "revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25" },
+  "machine": "Kaggle, two T4 GPUs, 9 hours at most, free",
+  "practice": "The practice tasks of bench/train round two, in an order set by a hash of their id. The first start_tasks are copied by both arms. Then rounds of round_tasks new tasks each.",
+  "start_tasks": 600,
+  "start_programs": 1,
+  "rounds": 2,
+  "round_tasks": 480,
+  "tries": 8,
+  "programs_a_task": 2,
+  "programs_a_chat": 8,
+  "arms": {
+    "start": "Copies start_tasks right programs of gpt-oss-20b. Both arms go on from it.",
+    "try": "In each round its latest version tries every task of the round, and learns its own right programs.",
+    "copy": "In each round it learns right programs of gpt-oss-20b for the same tasks."
+  },
+  "same_amount": "In a round both arms learn the same number of programs: the smaller of what the two have, first programs before second ones, in the same hashed order of tasks. The settings are the same.",
+  "lora": { "r": 32, "alpha": 64, "dropout": 0.05 },
+  "learning_rate": 0.0001,
+  "max_length": 16384,
+  "learners": 8,
+  "sampling": { "temperature": 0.7, "top_p": 0.95, "max_tokens": 2048 },
+  "exam": "The 407 held-out tasks of bench/train, never trained on in any round, and the 24 harder tasks of bench/loop. This model has not sat them.",
+  "metric": "Programs right on every hidden input and edge case, one try. Cut off is not solved.",
+  "primary": "On the 407 held-out tasks: try against copy. Exact two-sided sign-flip test paired by task, p < 0.05.",
+  "rule": "Learning by trying wins only if try is ahead of copy and ahead of start, each at p < 0.05. Anything else is a loss and is written down as one.",
+  "secondary": "Try against start and copy against start on the held-out tasks, and all three on the 24 harder ones. For reading, not corrected for their number.",
+  "void": "If a stage does not finish, there is no result and nothing is scored."
+}
