@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the compiler the frozen answers are graded with, and print its path.
 # The learners were taught that a row keyed on another day is skipped, and two of the frozen files hold one such row.
-# Later compilers refuse those files for `count rows`, so the grade needs a compiler from before that change.
+# Later compilers refuse those files, so the grade needs a compiler from before that change.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 commit=1e850aa486d71f5c208e1b9da1f87203b0164c64

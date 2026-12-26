@@ -101,13 +101,14 @@ export function count(text: string, opts: { since?: string; today?: string } = {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(period) || period < since) continue;
     if (!isDay(period)) continue;
     const t = Date.parse(period + "T00:00:00Z");
-    if (ENDS_ON >= 0 && new Date(t).getUTCDay() !== ENDS_ON) continue;
-    if (MONTHLY && period.slice(8, 10) !== "01") continue;
+    const anotherDay = (ENDS_ON >= 0 && new Date(t).getUTCDay() !== ENDS_ON) || (MONTHLY && period.slice(8, 10) !== "01");
     const key = (f[iRow] ?? "").toUpperCase();
     const raw = f[iValue] ?? "";
     if (!key || !PLAIN_NUMBER.test(raw)) continue;
     const v = exact(raw);
     if (v === null) continue;
+    // The number is said to cover the whole period, and this row of it would be left out: refuse the file.
+    if (anotherDay) throw new Error("source_row_on_another_day");
     const p = periods.get(period) ?? { by: new Map<string, bigint>(), conflict: false };
     const prev = p.by.get(key);
     if (prev === undefined) p.by.set(key, v);

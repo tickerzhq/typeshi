@@ -778,14 +778,14 @@ pub fn is_key(period: str, day: i64) -> bool {
     true
 }
 
-/// A count of rows says it counts every row of its period, so a row it would count on a day that names no period
-/// refuses the file. A row with no readable figure is not a row of the rule and refuses nothing.
+/// A number is said to cover its whole period, so a row it would count on a day that names no period refuses the
+/// file. A row with no member or no readable figure is not a row of the rule and refuses nothing.
 priv fn refuse_other_days(rows: Vec<Row>, since: str) fails { Unread } {
     for row in rows {
         let .Some(period) = date_text(row.period) else { continue }
         let .Some(day) = days_from_civil(period) else { continue }
         if period < since || is_key(period, day) { continue }
-        if exact(row.value).is_none() { continue }
+        if row.key.is_empty() || exact(row.value).is_none() { continue }
         fail Unread { why: "source_row_on_another_day: a row is dated $period, which names no period of this rule, so nothing is counted" }
     }
 }
@@ -801,7 +801,7 @@ pub fn tally(rows: Vec<Row>, since: str, today: str, at: std.bigint.BigInt, wind
         let .Some(period) = date_text(row.period) else { continue }
         let .Some(day) = days_from_civil(period) else { continue }
         if period < since { continue }
-        // A row keyed by any other day is no row of a sum. `count` has refused the file if this is a count of rows.
+        // `count` has refused a file with a row it would count on any other day.
         if !is_key(period, day) { continue }
         let key = std.text.upper(row.key)
         let .Some(figure) = exact(row.value) else { continue }
@@ -883,7 +883,7 @@ pub fn tally(rows: Vec<Row>, since: str, today: str, at: std.bigint.BigInt, wind
 pub fn count(text: str, since: str, today: str) -> Vec<Count> fails { Unread } {
     let body = if text.starts_with("\u{feff}") { text[3..].clone() } else { text.clone() }
     let rows = if JSON { json_rows(body)? } else { csv_rows(body)? }
-    if COUNT_ROWS { refuse_other_days(rows.clone(), since.clone())? }
+    refuse_other_days(rows.clone(), since.clone())?
     let at = exact(WHERE) ?? std.bigint.BigInt.zero()
     tally(rows, since, today, at, WINDOW)
 }

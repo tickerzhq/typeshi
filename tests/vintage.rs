@@ -159,6 +159,11 @@ fn a_rule_with_no_vintage_compiles_to_the_bytes_it_always_did() {
             .replace("  const start = counted[0];\n  const floor = start !== undefined && start[0] > since ? start[0] : since;", "  const floor = counted.length > 0 && counted[0][0] > since ? counted[0][0] : since;")
             .replace("    for (let gone = counted[lo]; gone !== undefined && gone[0] < first; gone = counted[++lo]) total -= gone[1];", "    while (counted[lo][0] < first) total -= counted[lo++][1];")
             .replace("BigInt((match[1] ?? \"\") + (match[2] ?? \"\") + (match[3] ?? \"\").padEnd(3, \"0\"))", "BigInt(match[1] + match[2] + (match[3] ?? \"\").padEnd(3, \"0\"))");
+        // A weekly or monthly sum refuses a row on another day since Dec 26 2026, where it skipped it. Undone here.
+        let compiled = compiled
+            .replace("    const anotherDay = (ENDS_ON >= 0 && new Date(t).getUTCDay() !== ENDS_ON) || (MONTHLY && period.slice(8, 10) !== \"01\");\n", "    if (ENDS_ON >= 0 && new Date(t).getUTCDay() !== ENDS_ON) continue;\n    if (MONTHLY && period.slice(8, 10) !== \"01\") continue;\n")
+            .replace("    // The number is said to cover the whole period, and this row of it would be left out: refuse the file.\n    if (anotherDay) throw new Error(\"source_row_on_another_day\");\n", "")
+            .replace("A row belongs to a week only when it is dated on the Saturday it ends on. The counters refuse the whole file when a row they would count, from the start date asked for on, is dated on any other day: a file of daily dates is never counted by week.\n", "");
         assert_eq!(rule::hex(&rule::sha256(compiled.as_bytes())), all, "{name} changed");
     }
 }

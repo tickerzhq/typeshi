@@ -15,6 +15,7 @@ People filing a first claim for unemployment insurance in the week, added across
 US Department of Labor, ETA 539 weekly claims file, state rows (https://oui.doleta.gov/unemploy/claims.asp). Terms: US government work, public domain.
 
 The counter reads the file https://oui.doleta.gov/unemploy/csv/ar539.csv. Columns are found by their header, never by position: one row per state in column `st`, initial claims in column `c3`, and the Saturday the week ends on is in column `rptdate`. A figure that is not a plain number is not counted. A state listed twice with two different figures makes the period unreadable, so it is not counted at all.
+A row belongs to a week only when it is dated on the Saturday it ends on. The counters refuse the whole file when a row they would count, from the start date asked for on, is dated on any other day: a file of daily dates is never counted by week.
 
 ## How it is counted
 

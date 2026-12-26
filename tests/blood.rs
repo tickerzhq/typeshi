@@ -221,6 +221,10 @@ fn every_committed_rule_counts_the_same_in_blood_and_rust() {
         "ar539 before the last week is over",
     );
     b.agrees(&r, &file, "2026-10-01", "2026-12-07", "ar539 from October");
+    // One row moved to a Friday refuses the file.
+    let friday = file.replacen("2026-11-28", "2026-11-27", 1);
+    b.refuses_another_day(&r, &friday, "2026-08-01", "2026-12-07");
+    b.agrees(&r, &friday, "2026-11-28", "2026-12-07", "the Friday is before since");
     // A jurisdiction missing, a row twice, a row that disagrees, a header that changed.
     let without_wy: String = file
         .lines()
