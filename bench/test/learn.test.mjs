@@ -38,3 +38,8 @@ test("the prepared job holds no exam task in practice, and its exam is the whole
     assert.equal(exam.filter((t) => t.set !== "fresh").length, 407); assert.ok(exam.filter((t) => t.set !== "fresh").every((t) => heldOut(t.task))); assert.equal(exam.filter((t) => t.set === "fresh").length, 24);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+test("a machine without a box stops the grading, and never counts the answers as wrong", () => {
+  // No bubblewrap on the PATH, and a Node told not to stand in for it.
+  const r = spawnSync(process.execPath, ["--no-warnings", "--input-type=module", "-e", `Object.defineProperty(process, "allowedNodeEnvironmentFlags", { value: new Set() }); const { gradeAll } = await import(${JSON.stringify(at("../learn/step.mjs"))}); console.log(JSON.stringify(await gradeAll([{ source: "", program: "x", cases: [[1, 1]] }])));`], { encoding: "utf8", env: { PATH: "/nowhere" } });
+  assert.notEqual(r.status, 0); assert.match(r.stderr, /no box for a model's code/); assert.equal(r.stdout, "");
+});

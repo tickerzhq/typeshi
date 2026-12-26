@@ -47,8 +47,11 @@ let how; export async function box(jobs) {
   const c = spawn(process.execPath, ["--no-warnings", "/w/bench/train/worker.mjs"], { stdio: ["pipe", "pipe", "ignore"], env: { PATH: process.env.PATH }, cwd: "/" });
   return new Promise((ok, no) => { let o = ""; const t = setTimeout(() => c.kill("SIGKILL"), 240_000); c.stdout.setEncoding("utf8").on("data", (d) => (o += d)); c.stdin.on("error", () => {}); c.on("error", no); c.on("close", (code) => { clearTimeout(t); if (code === 0) ok(JSON.parse(o)); else no(new Error("the box failed")); }); c.stdin.end(JSON.stringify(jobs)); });
 }
+/** The box runs and tells right from wrong, or this throws. Without it a machine with no box would count every answer as wrong. */
+let proved; const works = () => (proved ??= box(["return input", "return null"].map((body) => ({ source: TOCK.source, program: `fn main(input) { ${body} }`, cases: [[1, 1], [[2], [2]]] }))).then(([a, b]) => { if (!a.solved || b.solved) throw new Error("the grader does not tell right from wrong on this machine"); }));
 /** Every job graded. A program that stops the box is graded alone, so it cannot take others with it. */
 export async function gradeAll(jobs) {
+  await works();
   const out = new Array(jobs.length); let next = 0; const one = (j) => box([j]).then((r) => r[0], () => ({ solved: false, why: "stopped the grader" }));
   await Promise.all(Array.from({ length: Math.max(1, availableParallelism()) }, async () => { while (next < jobs.length) { const at = next, part = jobs.slice(at, (next += 24)); const got = await box(part).catch(() => Promise.all(part.map(one))); got.forEach((g, i) => (out[at + i] = g)); } }));
   return out;
