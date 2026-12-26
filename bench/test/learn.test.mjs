@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import "../learn/round.mjs";
 import { chats, even, parts, pick } from "../learn/step.mjs";
 import { compare, wins } from "../learn/grade.mjs";
 import { heldOut } from "../train/prep.mjs";

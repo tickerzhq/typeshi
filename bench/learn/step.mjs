@@ -7,8 +7,11 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from
 import { availableParallelism } from "node:os";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
-process.env.ROUND = "2"; // round two's split: its exam, its practice and its check for tasks that are too near
-const { ROOT } = await import("../gpu/lib.mjs"), { FRESH, SYSTEM, base, prompt, sha } = await import("../loop/kit.mjs"), { boxed, learnPrompt, programOf } = await import("../train/data.mjs"), { heldOut, setOf, split } = await import("../train/prep.mjs");
+import "./round.mjs";
+import { ROOT } from "../gpu/lib.mjs";
+import { FRESH, SYSTEM, base, prompt, sha } from "../loop/kit.mjs";
+import { boxed, learnPrompt, programOf } from "../train/data.mjs";
+import { heldOut, setOf, split } from "../train/prep.mjs";
 const HERE = new URL("./", import.meta.url).pathname, L = JSON.parse(readFileSync(join(HERE, "learn.json"), "utf8")), RUNS = join(HERE, "../train/runs-2"), TOCK = base("g1b");
 const gz = (f) => gunzipSync(readFileSync(join(RUNS, f))).toString().trim().split("\n").map((l) => JSON.parse(l)), rows = (f) => { const s = readFileSync(f, "utf8").trim(); return s ? s.split("\n").map((l) => JSON.parse(l)) : []; }, save = (f, xs) => writeFileSync(f, xs.map((x) => JSON.stringify(x) + "\n").join(""));
 

@@ -3,11 +3,12 @@
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
+import "./round.mjs";
 import { SOLVE } from "../gpu/lib.mjs";
 import { FRESH, base, signFlip } from "../loop/kit.mjs";
 import { programOf } from "../train/data.mjs";
 import { gradeAll } from "./step.mjs";
-import { heldOut } from "../train/prep.mjs"; // after step.mjs, which picks the round
+import { heldOut } from "../train/prep.mjs";
 const HERE = new URL("./", import.meta.url).pathname, L = JSON.parse(readFileSync(join(HERE, "learn.json"), "utf8"));
 export const ARMS = ["start", "try", "copy"];
 /** The rule of learn.json: ahead of copying and ahead of the start, both below 0.05. */
