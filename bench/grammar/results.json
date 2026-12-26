@@ -1,0 +1,94 @@
+{
+  "trusted": true,
+  "languages": [
+    {
+      "run": "given-mae",
+      "refused": [],
+      "flags": [],
+      "ours": [],
+      "judge": [],
+      "relative": true,
+      "says": [
+        11,
+        13,
+        14,
+        15
+      ],
+      "none": false
+    },
+    {
+      "run": "given-nel",
+      "refused": [],
+      "flags": [],
+      "ours": [
+        2
+      ],
+      "judge": [],
+      "relative": true,
+      "says": [
+        11,
+        13,
+        14,
+        15
+      ],
+      "none": false
+    },
+    {
+      "run": "given-oak",
+      "refused": [
+        "program 29: wrong output on some list"
+      ],
+      "none": false
+    },
+    {
+      "run": "given-pip",
+      "refused": [],
+      "flags": [],
+      "ours": [
+        2
+      ],
+      "judge": [],
+      "relative": true,
+      "says": [
+        11,
+        13,
+        14,
+        15
+      ],
+      "none": false
+    },
+    {
+      "run": "given-rue",
+      "refused": [],
+      "flags": [
+        "brackets: @ fences on both sides"
+      ],
+      "ours": [],
+      "judge": [],
+      "relative": true,
+      "says": [
+        11,
+        13,
+        14,
+        15
+      ],
+      "none": false
+    },
+    {
+      "run": "given-sol",
+      "refused": [],
+      "flags": [],
+      "ours": [],
+      "judge": [],
+      "relative": true,
+      "says": [
+        11,
+        13,
+        14,
+        15
+      ],
+      "none": false
+    }
+  ],
+  "learners": []
+}

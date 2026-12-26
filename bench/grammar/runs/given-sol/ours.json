@@ -1,0 +1,31 @@
+{
+  "ways": [],
+  "reading": "The parts of all the forms this language has are woven: a part is every mark at the same place in bar after bar, and a bar is the distance at which the owner's own mark keeps returning. The same rule as given-mae with one difference: the last bar may be cut short. Here a repeat does have a form of its own, and its body is found by the same beat. Not a listed way, for the same reasons as given-mae.",
+  "right": {
+    "11": "&!/&*.&-.",
+    "13": "=?-=#.=+.",
+    "14": "&+?&+=&++",
+    "15": "!=^!*.!-."
+  },
+  "relatives": {
+    "same": true,
+    "nearest": "Which part a mark belongs to is its distance from the owner, counted round by round, and the same again inside each part. 2/9 of an esolang says exactly that. What it does not have is the owner's mark coming back to show how long a round is. Telephone lines have that.",
+    "source": [
+      {
+        "what": "2/9 of an esolang, How interleaved programs are parsed",
+        "url": "https://esolangs.org/wiki/2/9_of_an_esolang",
+        "says": "Characters where (position - position_of_c_command) % 3 is 0, 1 or 2 belong to three different programs, and if a program starts more programs, the interleaving is nested."
+      },
+      {
+        "what": "Program interleaving, alt.lang.intercal, 2023-10-06",
+        "url": "https://groups.google.com/g/alt.lang.intercal/c/ad40zv96yvY",
+        "says": "Programs woven one character each in turn. The compiler finds how many there are by trying every spacing that fits."
+      },
+      {
+        "what": "ITU-T G.704, frame structures, and G.701, terms",
+        "url": "https://www.itu.int/rec/T-REC-G.704",
+        "says": "A mark at the start of every frame, always at the same distance, and channels that own the same place in every frame. The receiver finds the frame by that mark."
+      }
+    ]
+  }
+}

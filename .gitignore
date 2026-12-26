@@ -4,3 +4,4 @@
 /site/wasm/target
 .env
 .env.*
+/bench/grammar/printed

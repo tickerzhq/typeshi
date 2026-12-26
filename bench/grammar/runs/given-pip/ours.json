@@ -1,0 +1,33 @@
+{
+  "ways": [
+    2
+  ],
+  "reading": "The marks are dealt round a circle of parts that grows, which matches nothing on the list. But how many parts an owner has is said by the rests dealt to it right after it, one more part for each rest. That is a count written beside the owner, one mark for each part, so by the strict rule it is way 2.",
+  "right": {
+    "11": ":?/__*%-",
+    "13": "?&_@-#=___+",
+    "14": ":+_+@&=+__+",
+    "15": "?/_?^&=__*-"
+  },
+  "relatives": {
+    "same": true,
+    "nearest": "Which part a mark belongs to is whose turn it is, and new parts join at the end of the order as they start. 2/9 of an esolang says both. There a program started by another gets an order of its own, and here all parts sit in one circle.",
+    "source": [
+      {
+        "what": "2/9 of an esolang, How interleaved programs are parsed",
+        "url": "https://esolangs.org/wiki/2/9_of_an_esolang",
+        "says": "Characters where (position - position_of_c_command) % 3 is 0, 1 or 2 belong to three different programs, and if a program starts more programs, the interleaving is nested."
+      },
+      {
+        "what": "Program interleaving, alt.lang.intercal, 2023-10-06",
+        "url": "https://groups.google.com/g/alt.lang.intercal/c/ad40zv96yvY",
+        "says": "Programs woven one character each in turn. The compiler finds how many there are by trying every spacing that fits."
+      },
+      {
+        "what": "ITU-T G.704, frame structures, and G.701, terms",
+        "url": "https://www.itu.int/rec/T-REC-G.704",
+        "says": "A mark at the start of every frame, always at the same distance, and channels that own the same place in every frame. The receiver finds the frame by that mark."
+      }
+    ]
+  }
+}
