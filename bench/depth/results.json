@@ -1,0 +1,182 @@
+[
+  {
+    "run": "given-jun",
+    "arm": "flat",
+    "learner": 1,
+    "solved": 10,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111101111000001"
+  },
+  {
+    "run": "given-jun",
+    "arm": "flat",
+    "learner": 2,
+    "solved": 10,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111101111000001"
+  },
+  {
+    "run": "given-jun",
+    "arm": "flat",
+    "learner": 3,
+    "solved": 10,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111101111000001"
+  },
+  {
+    "run": "given-jun",
+    "arm": "flat",
+    "learner": 4,
+    "solved": 10,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111101111000001"
+  },
+  {
+    "run": "given-jun",
+    "arm": "nested",
+    "learner": 1,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-jun",
+    "arm": "nested",
+    "learner": 2,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-jun",
+    "arm": "nested",
+    "learner": 3,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-jun",
+    "arm": "nested",
+    "learner": 4,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-jun",
+    "arm": "scrambled",
+    "learner": 1,
+    "solved": 0,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "0000000000000000"
+  },
+  {
+    "run": "given-lou",
+    "arm": "flat",
+    "learner": 1,
+    "solved": 12,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111010001"
+  },
+  {
+    "run": "given-lou",
+    "arm": "flat",
+    "learner": 2,
+    "solved": 11,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111110000011"
+  },
+  {
+    "run": "given-lou",
+    "arm": "flat",
+    "learner": 3,
+    "solved": 10,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1011111111000001"
+  },
+  {
+    "run": "given-lou",
+    "arm": "flat",
+    "learner": 4,
+    "solved": 11,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111000001"
+  },
+  {
+    "run": "given-lou",
+    "arm": "nested",
+    "learner": 1,
+    "solved": 0,
+    "of": 16,
+    "answered": 0,
+    "stopped": true,
+    "ok": "0000000000000000"
+  },
+  {
+    "run": "given-lou",
+    "arm": "nested",
+    "learner": 2,
+    "solved": 15,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111011111"
+  },
+  {
+    "run": "given-lou",
+    "arm": "nested",
+    "learner": 3,
+    "solved": 0,
+    "of": 16,
+    "answered": 0,
+    "stopped": true,
+    "ok": "0000000000000000"
+  },
+  {
+    "run": "given-lou",
+    "arm": "nested",
+    "learner": 4,
+    "solved": 16,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "1111111111111111"
+  },
+  {
+    "run": "given-lou",
+    "arm": "scrambled",
+    "learner": 1,
+    "solved": 0,
+    "of": 16,
+    "answered": 16,
+    "stopped": false,
+    "ok": "0000000000000000"
+  }
+]
