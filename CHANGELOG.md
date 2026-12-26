@@ -22,6 +22,7 @@ Every release of tock. The format follows [Keep a Changelog](https://keepachange
 
 ### Native speed for the redesigned language
 
+- `bench/compiler/tock.mjs quick` keeps the runtime between builds. On six tasks a program built in 230 to 374 milliseconds in place of about 2,200, and ran 5 to 34% slower. `run` uses it.
 - `bench/compiler` compiles the language a model redesigned to native code through Rust. On programs gpt-oss-20b wrote for 14 tasks it took 0.76 microseconds an input, against 246 in the interpreter, 0.93 for Rust and 1.43 for TypeScript. 217,427 results of 3,370 programs are the same as the interpreter's. It covers the experimental language in `bench/`, not `.shi`.
 - `bench/loop`: on 24 new tasks gpt-oss-20b solved 134 of 384 programs in the redesigned language against 60 in the starting one, and 253 against 192 with more thinking. TypeScript got 200 and 294. Python 185, Ruby 171, Rust 162 and Go 131, all at low effort. A loop that redesigns the language with no person in it ran for nine rounds and did not improve it.
 
