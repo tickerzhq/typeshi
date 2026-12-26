@@ -1,7 +1,7 @@
 """The whole job on one Kaggle machine. It gets the code and the tasks from the public repository at one commit.
 
 GPU: both languages at once, a T4 each, first the tiny plan and then the full one. CPU: the tiny plan alone, on a smaller model, as a rehearsal.
-Settings: COMMIT (required), SEED, PLAN. What it writes to OUT is kept.
+Settings: COMMIT (required), SEED, and PLAN=tiny to stop after the tiny plan. What it writes to OUT is kept.
 """
 import hashlib, io, json, os, shutil, subprocess, sys, tarfile, time, urllib.request
 from pathlib import Path
@@ -74,7 +74,7 @@ def both(plan: str, out: Path) -> None:
         raise SystemExit(1)
 
 
-both("tiny" if gpus else "cpu", WORK / "tiny" if gpus else OUT)
-if gpus:
-    both(os.environ.get("PLAN", "full"), OUT)
+both("tiny" if gpus else "cpu", OUT / "tiny" if gpus else OUT)
+if gpus and os.environ.get("PLAN", "full") == "full":
+    both("full", OUT)
 (OUT / "job.json").write_text(json.dumps({"commit": COMMIT, "seed": os.environ.get("SEED", "1"), "torch": torch.__version__, "gpus": [torch.cuda.get_device_name(i) for i in range(gpus)], "seconds": round(time.time() - start)}))

@@ -44,7 +44,9 @@ for r in practice + exam:
     r["ids"] = r["ids"][shared:]
 for r in practice:
     r["programs"] = [tok(p, add_special_tokens=False)["input_ids"] + [tok.convert_tokens_to_ids("<|im_end|>")] for p in r["programs"]]
-practice, exam = practice[: plan.get("tasks")], exam[: plan.get("tasks")]
+if "tasks" in plan:  # a trial: the shortest tasks, so that the untrained model gets some right and every step is reached
+    practice = sorted(practice, key=lambda r: min(map(len, r["programs"])))[: plan["tasks"]]
+    exam = exam[: plan["tasks"]]
 m = Model(folder, device, dtype, R["lora"]["r"], R["lora"]["alpha"], seed)
 S, L = {**R["sampling"], **plan.get("sampling", {})}, {**R["learning"], **plan.get("learning", {})}
 say(f"{len(practice)} tasks to practise, {len(exam)} on the exam, a guide of {len(guide)} tokens, {len(m.params())} parts to learn")
