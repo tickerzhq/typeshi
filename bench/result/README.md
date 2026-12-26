@@ -3,7 +3,12 @@
 A model writes tock programs, the interpreter runs them on hidden inputs, and the model learns from which were right.
 [bench/train](../train/README.md) taught a model by copying right programs, and twice as many gave no further gain. This asks whether the result teaches what copying does not.
 
-**No GPU run has been made yet, so there is no result.** The rule is [result.json](result.json). It was committed before the first training step.
+**No GPU run has finished yet, so there is no result.** The rule is [result.json](result.json). It was committed before the first training step.
+The whole job has run once on four CPU cores, on 2026-12-26 in 16 minutes, with a 0.5B model and six tasks. That shows the steps work and nothing else:
+in tock that model wrote no right program, so there was nothing to learn from.
+
+A neighbouring test, [pull request 149](https://github.com/tickerzhq/tock/pull/149), asks this of a 7B model in tock alone. There the model learns from its right programs only, and
+the arms get the same number of programs. Here it learns from right and wrong ones, the arms get the same GPU time, and TypeScript is trained beside tock.
 
 ## The test
 
